@@ -10,12 +10,11 @@ ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använde
 4. Trall – brädor, bjälkar och skruv.
 5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar.
 6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.
-7. Staket – planerad beräkning av ribbor, avstånd och mellanrum.
-8. Panel med lockläkt – planerad beräkning av panelbrädor, lockläkt och mellanrum.
+7. Staket & panel – beräkning av stående staketbrädor samt stående panel med lockläkt, valda dimensioner och mellanrum.
 
-## Beslutade kommande beräkningar
+## Staket och panel med lockläkt
 
-Staket och panel med lockläkt ska läggas till som egna beräkningsalternativ. Dessa är beslutade men ännu inte implementerade. De ska beräkna materialåtgång efter användarens egna dimensioner och val av mellanrum.
+Beräkningarna är nya appregler och ingår inte i originalarbetsboken. Staketet räknas som stående brädor över vald längd. Panel med lockläkt räknas som stående panelbrädor med en lockläkt per skarv. Dimensioner, mellanrum, inköpslängder och spill anges av användaren. Resultatet visar teoretisk löpmeter, spill och separat inköpsförslag. Funktionen är ännu inte manuellt verifierad i webbläsare.
 
 ## Beräkningsprinciper
 
