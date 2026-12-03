@@ -378,3 +378,23 @@ Read-only-granskning av `src/AdminMenu.jsx`, `src/CompanyMembersPanel.jsx`, `src
 - Denna granskning har endast läst kod och databasmetadata.
 - Ingen SQL, migration, RLS-policy, tabellbehörighet, Edge Function eller produktionsinställning har ändrats.
 - Databasändringar ska först läggas fram som en konkret plan och genomföras efter uttryckligt godkännande.
+
+
+## Beslutad rollmodell – förtydligande från användaren – 2026-12-03
+
+Användaren har beslutat följande målmodell för administrationen:
+
+- **Superuser (Micke):** global systemadministratör med full behörighet i hela ByggKalk. Ska kunna administrera samtliga företag, användare, medlemskap, roller och systemets versionshistorik samt övriga systeminställningar.
+- **VD / företagsägare:** ska kunna bjuda in och lägga till medlemmar i sitt eget företag samt administrera företagets användare inom företagets gränser. VD ska inte få global systembehörighet.
+- **Medlem / medarbetare:** använder företagets funktioner enligt tilldelad behörighet och ska inte kunna administrera företagets medlemskap om inte sådan rätt uttryckligen införs senare.
+
+### Konsekvenser för implementationen
+- Företagets VD/företagsägare ska kunna bjuda in vanliga medlemmar. Detta ska fungera i både gränssnitt, Edge Function, tabellprivilegier och RLS.
+- Superuser ska vara en separat global roll, inte en vanlig owner- eller admin-roll i company_members.
+- Superuser-rollen måste lagras och kontrolleras säkert på serversidan/databassidan. Den får aldrig kunna tilldelas av en vanlig användare genom klienten eller genom att ändra medlemskap.
+- Superuser ska kunna hantera alla företag och användare samt publicera produktens globala versionshistorik.
+- Företagsägare/VD ska endast kunna administrera det egna företagets medlemskap och ska inte kunna publicera global versionshistorik eller ändra andra företags data.
+- Den befintliga koden/policyn ska anpassas till denna målmodell efter en separat designgranskning. Nuvarande gränssnitt och RLS har inte verifierats som fullt fungerande.
+- Testa superuser, VD/owner och member med minst två separata testföretag, inklusive negativa tester där VD försöker komma åt ett annat företag och medlem försöker administrera användare.
+
+Detta är ett användarbeslut om målbehörigheter, inte en uppgift om att funktionerna redan är implementerade. Ingen databas- eller kodändring av behörigheter har gjorts i samband med beslutet.
