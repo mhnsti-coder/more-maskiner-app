@@ -486,3 +486,24 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Förslag till nästa versionsnotering när denna del har passerat CI och funktionstester: **Global administration – första version**. Den ska inte publiceras som färdig produktrelease innan migration, Edge Function, UI och rolltester är genomförda.
 
 - Efter implementationen har samtliga svarsvägar i `superuser-admin` justerats att returnera korrekt CORS-origin. Senaste Edge Function-kodcommit: `812238d4dd40e66bdbdec6a42e039316068db668`.
+
+
+## Säkerhetsgranskning av global superuser – första hårdningen – 2026-12-03
+
+### Genomfört i utvecklingsgrenen
+- Edge Function `superuser-admin` validerar nu UUID-format för användar- och företags-ID:n och kontrollerar att berörda Auth-konton/företag faktiskt finns.
+- Kontouppdatering hämtar befintlig Auth-användare och bevarar övriga `user_metadata`-fält när fullständigt namn ändras.
+- Superuser-konton skyddas mot avaktivering och borttagning via den vanliga kontohanteringen. Självavaktivering och självborttagning blockeras fortsatt.
+- Ägaransvar skyddas: en ägare kan inte nedgraderas, kopplas bort eller tas bort om företaget då blir utan ägare. Ägarskapet måste först överlåtas.
+- Revisionslogg skrivs före administrativa mutationer. Loggfel stoppar åtgärden. Loggposterna beskriver därför begärda åtgärder; de är inte en garanti för att efterföljande Auth-/databasoperation lyckades.
+- Samtliga svarsvägar i den granskade funktionen använder nu samma CORS-hantering.
+- Kontolistan avbryter med tydligt fel om den överskrider den definierade pagineringsgränsen i stället för att tyst returnera ett ofullständigt resultat.
+
+### Kvar att granska och verifiera
+- Detta är en första kodhärdning, inte en färdig säkerhetscertifiering.
+- Ägarantal kontrolleras före ändring men kontroll och mutation är inte atomära; samtidiga administrativa ändringar kan fortfarande kräva en databasfunktion/transaktion som nästa steg.
+- Auditloggen registrerar avsikt före operation. En mer fullständig lösning bör även logga resultat/fel separat och korrelera begäran.
+- CORS-allowlisten innehåller fortfarande endast känd Preview-domän och lokala utvecklingsadresser. Rätt produktionsdomän måste fastställas före driftsättning.
+- Funktionen, migrationen och databasen är inte driftsatta eller testade med verkliga roller. Inga liveändringar har gjorts.
+- CI/build och manuell verifiering för de nya ändringarna inväntas.
+- Ingen ändring i `main`, produktion eller live-databas.
