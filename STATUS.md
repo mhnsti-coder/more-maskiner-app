@@ -573,3 +573,34 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Bilagor ska använda den befintliga privata bucketen. Läsning ska ske med behörighetskontrollerade/signerade länkar; inga publika filadresser.
 - Push behöver ett separat, säkert serverflöde för prenumerationer och utskick. Webbläsarens service worker finns, men det räcker inte för att registrera eller skicka push.
 - Ingen tabell, policy, bucket eller Edge Function har ändrats i denna inventering. Ingen live-databas eller driftsatt miljö har ändrats.
+
+
+## Interninfo – första fungerande företagsflödet i utvecklingsgrenen – 2026-12-03
+
+### Kod som nu är incheckad
+- Ny migrationsfil `20261203050000_interninfo_company_isolation.sql`.
+- Nya tabeller:
+  - `interninfo_posts` för företagets inlägg.
+  - `interninfo_reads` för varje användares egna läskvitton.
+  - `interninfo_attachments` för metadata till bilagor.
+  - `interninfo_push_subscriptions` som grund för användarnas push-prenumerationer.
+- RLS aktiverad på samtliga nya tabeller.
+- Inlägg kan läsas av medlemmar i rätt företag. Endast owner/admin får publicera, redigera och ta bort inlägg.
+- Läskvitton är personliga och kopplade till inlägg som användaren har rätt att läsa.
+- Bilagebucketen är privat. Storage-policys kräver företagsmedlemskap för läsning och företagsadministratör för uppladdning/ändring/borttagning. Filstorleksgräns i metadata är 15 MB.
+- Ny `src/Interninfo.jsx` med företagsflöde, publiceringsformulär, oläst-status, markera som läst, uppdatering och borttagning för owner/admin.
+- Startsidan är kopplad till den nya Interninfo-vyn i stället för tidigare platshållare.
+- CSS och strukturtester har lagts till.
+
+### Viktiga begränsningar som kvarstår
+- Migrationen är inte applicerad i live-databasen. Interninfo kan därför inte användas i liveappen ännu.
+- Bilage-tabell, privat bucket och RLS-grund finns, men filuppladdning/nedladdning är ännu inte inkopplad i gränssnittet.
+- Push-prenumerationstabell och service worker-grund finns, men klientregistrering, VAPID-konfiguration och säker serverfunktion för pushutskick saknas. Inga pushnotiser skickas ännu.
+- Ingen realtime-uppdatering är inkopplad; användaren kan uppdatera flödet manuellt.
+- Behörighets- och tvåföretagstester med riktiga konton är inte utförda.
+- Automatiska tester/build har ännu inte verifierats för den senaste samlade grenen.
+- Ingen migration har körts och inga Edge Functions, Vercel Preview eller produktionsmiljöer har ändrats.
+
+### Säkerhetsnotering för fortsatt granskning
+- Storage-policys använder första sökvägssegmentet som företags-UUID. Fortsatt test behöver kontrollera ogiltiga sökvägar, åtkomst mellan två företag och hantering av överblivna objekt.
+- Push-subscriptions innehåller endpoint och nyckelmaterial och ska endast kunna läsas/ändras av den ägande användaren; serverutskick ska använda service role på serversidan.
