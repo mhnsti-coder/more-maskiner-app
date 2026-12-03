@@ -892,3 +892,12 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Fem automatiska tester täcker lyckad uppladdning, korrekt ordning vid fel, misslyckad filstädning, misslyckad metadataåterställning och metadatafel före uppladdning.
 - Implementation och tester är committade på utvecklingsgrenen. Aktuell kod-HEAD: ec27c19cb82736ba4b70905d22567a59c92745f6. GitHub Actions push-resultat vid statusnoteringen: ingen körning har ännu registrerats.
 - Detta löser inte hela transaktionsproblemet vid borttagning av redan publicerade inlägg. Om Storage-filer raderas men databasraderingen av inlägget misslyckas kan metadata fortfarande peka på saknade filer; detta kräver separat återställningsdesign. Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
+
+
+## Interninfo – borttagning i tydliga återställningssteg – 2026-12-03
+- Infört separat borttagningsflöde i `src/interninfoPostDeletion.js`: Storage-objekt tas bort först, därefter bilagemetadata och sist själva inlägget. Varje steg avbryter nästa steg om det misslyckas.
+- RLS-granskningen av migrationen visar att Storage DELETE för Interninfo styrs av bucket, företags-ID i objektets sökväg och `private.can_manage_company`; policyn kräver inte att metadata-raden finns kvar. Metadata kan därför rensas efter lyckad Storage-borttagning utan att bryta den granskade policyn.
+- Om Storage-borttagning misslyckas lämnas metadata och inlägg kvar. Om metadata-rensning misslyckas lämnas inlägget kvar. Om själva inläggsborttagningen misslyckas efter filstädningen visas tydligt att inlägget finns kvar men saknar bilagor; användaren kan försöka ta bort inlägget igen.
+- Fyra tester täcker ordningen och fel i varje fas. Dessutom rättades ett test i bilageuppladdningsflödet: regexen var skiftlägeskänslig trots att felmeddelandet börjar med versalt M. Det var testfelet bakom CI #47162004089; 80 av 81 tester passerade, och felet låg i assertionens versal/gemen.
+- Implementation committad i utvecklingsgrenen. HEAD vid dokumentation: 27affb3560d2309542999b81dab1d798d50991a1. CI-resultat: ingen körning rapporterad ännu.
+- Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
