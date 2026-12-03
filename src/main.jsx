@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
 import HomeScreen from './HomeScreen.jsx';
 import AdminMenu from './AdminMenu.jsx';
+import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import { supabase } from './supabase.js';
@@ -63,6 +64,7 @@ function App({company,session,onSignOut}){
   const [active,setActive]=useState('home');
   const [projectView,setProjectView]=useState(false);
   const [showAdmin,setShowAdmin]=useState(false);
+  const [members,setMembers]=useState(false);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
@@ -263,7 +265,8 @@ function App({company,session,onSignOut}){
       </div>
     </main>
     {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
-  {showAdmin&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)}/>}
+  {members&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
+  {showAdmin&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)} onOpenMembers={()=>{setShowAdmin(false);setMembers(true)}}/>}
   </div>
 }
 
