@@ -71,3 +71,25 @@ Det här är checklistan för den första manuella genomgången av den aktuella 
 - Kända begränsningar och kvarvarande fel dokumenteras innan beslut om nästa steg.
 
 **Viktigt:** Godkänd CI och lyckad Vercel-build är inte samma sak som godkänt manuellt test eller klar för produktionsdrift.
+
+## 10. Nya beräkningar – staket och panel med lockläkt
+
+Dessa funktioner är beslutade men ännu inte implementerade. Lägg till testerna nedan när utvecklingen är klar; markera dem inte som godkända innan manuella och automatiska kontroller har genomförts.
+
+### Staket
+- [ ] Ange staketets totala längd och höjd.
+- [ ] Ange ribb-/bräddimension och önskat fritt mellanrum.
+- [ ] Kontrollera antal ribbor, kantavslut och faktisk täckning.
+- [ ] Kontrollera löpmeter, spill och inköpsavrundning separat.
+- [ ] Testa flera dimensioner, mellanrum, korta sträckor och gränsfall.
+- [ ] Jämför mot oberoende handräknade exempel.
+
+### Husvägg med panel och lockläkt
+- [ ] Ange vägglängd och vägghöjd samt panelbrädornas dimension och mellanrum.
+- [ ] Ange lockläktens dimension och kontrollera att panelbrädor och lockläkt redovisas separat.
+- [ ] Kontrollera antal och löpmeter för respektive material samt avslut vid väggkanter.
+- [ ] Testa olika panelbredder, lockläktsbredder och mellanrum.
+- [ ] Kontrollera spill och inköpsförslag separat från grundåtgången.
+- [ ] Jämför mot oberoende handräknade exempel.
+
+För båda funktionerna ska användarens val styra beräkningen. Ingen dold standard för mellanrum eller dimension får användas utan att den visas och kan ändras.
