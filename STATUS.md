@@ -17,9 +17,9 @@
 - iOS zoom-/scrollproblemet är fortfarande öppet och inte verifierat på fysisk iPhone.
 
 ## Senast verifierat
-- Senaste bekräftade automatiska testkörning före 0.9.4: 35 tester godkända.
-- Senaste bekräftade `npm run build` före 0.9.4: godkänd.
-- 0.9.4 måste genomgå ny CI och preview-kontroll innan dess byggresultat betraktas som verifierat.
+- GitHub Actions CI för 0.9.4, körning #126 på commit `5fdeeb620f1b3cc6eb4092295fe91bb6d088c159`: godkänd.
+- `npm test` och `npm run build`: båda godkända i samma CI-körning.
+- Vercel-preview för 0.9.4 har ännu inte bekräftats; därför är previewkontroll och manuell iPhone-verifiering kvar.
 
 ## Kvar före skarp användning
 - Undersök och verifiera iPhone PWA:s zoom-/scrollproblem på fysisk enhet.
