@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
   webpush.setVapidDetails(subject, publicKey, privateKey);
   const payload = JSON.stringify({ title: post.title, body: "Ny information finns i företagets Interninfo.", url: "/" });
   let sent = 0, failed = 0, removed = 0;
-  const outcomes = await Promise.all((subscriptions || []).map(async (subscription) => {
+  await Promise.all((subscriptions || []).map(async (subscription) => {
     try {
       await webpush.sendNotification({
         endpoint: subscription.endpoint,
