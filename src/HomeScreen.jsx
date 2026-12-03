@@ -13,6 +13,13 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
   <header className="home-heading"><div className="brand-mark">BK</div><div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div></header>
   <div className="home-grid">
    {cards.map(([id,title,desc,Icon])=><button className="home-card" key={id} onClick={()=>onOpen(id)}><span className="home-card-icon"><Icon/></span><b className="home-card-title">{title}</b><span className="home-card-desc">{desc}</span><span className="home-card-arrow">Öppna →</span></button>)}
+   <section className="home-card-group" aria-label="Staket och panelberäkningar">
+    <div className="home-card-group-heading"><span className="home-card-icon"><Ruler/></span><div><b className="home-card-title">Staket &amp; panel</b><span className="home-card-desc">Beräkna material till staket och fasadpanel.</span></div></div>
+    <div className="home-card-group-options">
+     <div className="home-card-group-option"><b>Staket</b><span>Ribbor, dimensioner och valda mellanrum</span><small>Kommande beräkning</small></div>
+     <div className="home-card-group-option"><b>Panel med lockläkt</b><span>Panelbrädor, lockläkt och valda mellanrum</span><small>Kommande beräkning</small></div>
+    </div>
+   </section>
    <button className="home-card" onClick={onProjects}><span className="home-card-icon"><FolderOpen/></span><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla beräkningar när du själv vill.</span><span className="home-card-arrow">Öppna →</span></button>
 
    <button className="home-card" onClick={onSaved}><span className="home-card-icon"><Save/></span><b className="home-card-title">Sparade beräkningar</b><span className="home-card-desc">{savedCount} sparade beräkningar.</span><span className="home-card-arrow">Öppna →</span></button>
