@@ -16,6 +16,7 @@ import {
   numberValue
 } from './calculationEngine.js';
 import './style.css';
+import './legacy.css';
 
 const fmt = (n, d=2) => Number.isFinite(Number(n)) ? new Intl.NumberFormat('sv-SE',{maximumFractionDigits:d}).format(Number(n)) : '–';
 const money = n => `${fmt(n,2)} kr`;
