@@ -346,3 +346,35 @@ Följande punkter är tillagda i lanseringens att-göra-lista. De är inte färd
 ### Lanseringsspärr
 - ByggKalk får inte markeras lanseringsklar förrän admin-/medlemshantering, rollbehörigheter, företagsisolering och versionshistorik är implementerade och testade.
 - Ingen produktions- eller databasändring görs utan separat granskning och uttryckligt godkännande där det krävs.
+
+
+## Teknisk fördjupning av admin och versionshistorik – 2026-12-03
+
+Read-only-granskning av `src/AdminMenu.jsx`, `src/CompanyMembersPanel.jsx`, `src/main.jsx` och Supabase-policyer/behörigheter. Inga databasändringar har gjorts.
+
+### Befintligt gränssnitt och funktioner
+- Adminmenyn finns redan och visar företagsnamn, knappen **Hantera medlemmar** och versionshistorik.
+- Medlemspanelen kan lista företagets medlemmar, bjuda in med e-post via Edge Function `company-invite-member`, ändra roller och ta bort medlemskap.
+- Inbjudningsflödet skiljer på owner/admin: endast owner kan bjuda in en admin; admin kan bjuda in en vanlig medlem.
+- Endast owner får ändra roller i nuvarande gränssnitt. Ägare kan inte tas bort från medlemslistan.
+- Detta är befintlig kod, inte en bekräftelse på att alla flöden fungerar i verklig användarsession.
+
+### Bekräftade problem
+1. **Versionshistorikens läsning:** `app_release_notes` har RLS aktiverat och en SELECT-policy för authenticated, men rollen `authenticated` saknar SELECT-privilegium på tabellen. Därför uppstår `permission denied for table app_release_notes` innan RLS-policyn kan ge åtkomst.
+2. **Versionshistorikens skrivning:** authenticated saknar även INSERT-privilegium. Den befintliga INSERT-policyn ger dessutom adminrätt utifrån om användaren är owner/admin i någon medlemsrad, inte genom en uttrycklig systemadministratörsroll. Det behöver ses över innan någon skrivväg aktiveras.
+3. **Ändring av medlemsroller:** authenticated saknar UPDATE-privilegium på `company_members`. Den befintliga rolländringen i gränssnittet kommer därför inte att kunna genomföras via klienten som den är nu, även om UPDATE-policy finns.
+4. **Medlemsbehörigheter:** RLS-policyn tillåter owner/admin att hantera medlemskap med begränsningar, men detta måste testas med separata konton. UI-villkor, SQL-policy och tabellprivilegier måste stämma överens.
+5. **Versionshistorikens datamodell:** `app_release_notes` är global och har ingen company_id. Den bör hanteras som produktens gemensamma versionshistorik, inte som en företagsadministratörs funktion. Systemadministration behöver skiljas från företagsadministration.
+
+### Rekommenderad fortsättning
+- Utforma en säker, tydlig modell för global versionshistorik: vem får läsa och vem får publicera, med separat systemadministratörsbehörighet. Företagsadmin ska inte automatiskt bli systemadmin.
+- Rätta tabellprivilegier och RLS i en granskad migration; ge endast minsta nödvändiga åtkomst. Verifiera med SQL-kontroller och autentiserade testkonton.
+- Rätta och testa medlemsrollernas tabellprivilegier, RLS och gränssnitt tillsammans.
+- Granska Edge Function `company-invite-member` för kontosökning, inbjudan, dubbletter, felhantering och företagsisolering. Funktionen använder service role för Auth-/medlemsoperationer och kräver därför noggrann kontroll av varje behörighetskontroll.
+- Testa owner, admin och member i minst två separata testföretag, inklusive försök att läsa/ändra andra företagets medlemskap.
+- Versionsposter ska dokumenteras av assistenten vid varje ny version och införas i den gemensamma historiken genom en kontrollerad publiceringsväg.
+
+### Ändringsspärr
+- Denna granskning har endast läst kod och databasmetadata.
+- Ingen SQL, migration, RLS-policy, tabellbehörighet, Edge Function eller produktionsinställning har ändrats.
+- Databasändringar ska först läggas fram som en konkret plan och genomföras efter uttryckligt godkännande.
