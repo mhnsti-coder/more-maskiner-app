@@ -106,3 +106,37 @@ Read-only-granskning av Supabase-projektet `More-maskiner` och appkoden på arbe
 - Testa uppladdning, visning och borttagning av foton.
 - Prioritera Auth-varningen om läckta lösenord före skarp användning.
 - Gör ingen destruktiv databasstädning innan beroenden för gamla funktioner och buckets är kartlagda.
+
+
+## Beslutad riktning för projekt- och fasaddokumentation – 2026-12-03
+
+### Ett gemensamt arbetsflöde
+- **Projektarkiv/Supabase blir den långsiktiga huvudlösningen** för projekt, fasadfoton, öppningsmarkeringar och modulmått.
+- Funktionen **Fönster & dörrar** ska vara användarens arbetsyta för att fotografera fasader och markera öppningar i ett valt projekt. Den ska inte skapa ett separat lokalt dokumentationsarkiv vid sidan av projektarkivet.
+- Projektets foton och öppningar ska fortsatt vara kopplade till företag och projekt, så att flera behöriga medarbetare kan arbeta med samma underlag.
+- PDF/utskrift ska finnas kvar som utdata från den gemensamma projektinformationen.
+- Den befintliga lokala IndexedDB-funktionen får inte raderas eller kopplas bort innan en säker möjlighet att exportera eller föra över befintliga lokala dokumentationer har ordnats. Befintliga användardata får inte riskera att försvinna.
+- Under övergången ska den gamla lokala funktionen kunna finnas kvar som tillfällig läs-/exportväg, men den ska inte vara den nya standardvägen för dokumentation.
+
+### Varför denna riktning
+- `ProjectsWorkspace.jsx` och `projectStore.js` har redan projektkoppling, företagsisolering, privat fotolagring, signerade bildlänkar och öppningsmarkeringar i Supabase.
+- `OpeningsSurvey.jsx` har ett mer färdigt arbetsflöde med fyra fasader, markeringar och PDF-sammanställning, men sparar allt i IndexedDB på en enda enhet.
+- Funktionerna överlappar därför i syfte, men har olika lagringsmodell. Att låta projektarkivet vara gemensam datakälla undviker dubbla arkiv och lokala dataöar.
+
+### Materialregler – säker inkoppling
+- Databasen innehåller 60 aktiva regler i åtta kategorier: ohyvlat virke, hyvlat virke, spontat virke, panel, reglar c/c, skruv, golvskruv och trallskruv.
+- De sju kategorier som används i Materialåtgångslistan kan hämtas från databasen. Trallskruv används av trallberäkningen.
+- Databastabellens kolumner heter `category`, `item_name`, `dimension`, `rate`, `rate_unit`, `result_unit`, `details`, `source_sheet` och `source_cell`.
+- Reglerna pekar på källblad och cellområden i Excel. De avlästa dimensionerna och åtgångstalen överensstämmer med de motsvarande tabellvärdena i den uppladdade arbetsboken.
+- Databasen saknar däremot flera grupper som fortfarande finns i kalkylatorn, bland annat massivt trägolv, skivmaterial, puts och flera blocktyper. Dessa ska därför tills vidare ligga kvar i den befintliga, källkontrollerade tabellen.
+- Inkopplingen ska vara selektiv: använd databasregler för de kategorier som faktiskt finns där och behåll befintliga källvärden för övriga kategorier. Ändra inte beräkningsformler, avrundning eller resultatformat i samband med bytet av datakälla.
+- Om databasläsningen misslyckas ska appen visa ett tydligt fel eller använda en uttryckligt dokumenterad reservväg; den får inte tyst visa en gammal uppsättning regler som om de vore uppdaterade.
+
+### Kvar före implementation
+1. Bygg en separat adapter som översätter databasrader till kalkylatorns befintliga tabellformat.
+2. Lägg regressionstester som jämför adapterresultatet med de nuvarande källtabellerna.
+3. Koppla in adapterdata i Materialåtgång och trall utan att ändra beräkningsmotorn.
+4. Samla Fönster & dörrar i projektflödet, behåll PDF-utdata och skapa en export-/övergångsväg för gamla lokala dokumentationer.
+5. Testa allt med separata testföretag och användare innan funktionen används skarpt.
+
+Ingen kod, databasregel eller användardata ändrades när denna riktning dokumenterades.
