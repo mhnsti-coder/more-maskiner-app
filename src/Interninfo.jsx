@@ -48,6 +48,12 @@ export default function Interninfo({company,session,onBack}){
  },[company.id,session.user.id]);
  useEffect(()=>{load();},[load]);
  useEffect(()=>{
+  const channel=supabase.channel('interninfo-company-'+company.id)
+   .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts',filter:'company_id=eq.'+company.id},()=>load())
+   .subscribe();
+  return()=>{supabase.removeChannel(channel)};
+ },[company.id,load]);
+ useEffect(()=>{
   let alive=true;
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){setPushState('unsupported');return()=>{alive=false};}
   navigator.serviceWorker.register('/sw.js').then(reg=>reg.pushManager.getSubscription()).then(async sub=>{
