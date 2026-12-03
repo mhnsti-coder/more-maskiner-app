@@ -1050,3 +1050,23 @@ Förberedande kodarbete på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-
 - Inaktivitet ska baseras på användaraktivitet, inte enbart på att en webbläsarflik fortfarande har en giltig auth-session.
 - Ingen databasändring eller Edge Function får aktiveras i Supabase utan separat uttryckligt godkännande.
 - Ingen Preview har ännu byggts för denna funktion. Den är beslutad och inlagd i kommande arbetsomfattning, men ännu inte implementerad eller verifierad.
+
+
+## Superuser – närvarolista för inloggade användare – 2026-12-04
+
+### Implementerat på arbetsgrenen
+- Ny privat databastabell `user_presence_sessions` för sessionsbaserad närvaro. Direkt åtkomst nekas anon/authenticated; endast service role används av Edge Function.
+- Ny Edge Function `user-presence` med autentiserad aktivitetsping, explicit utloggning och närvarolista som kräver global Superuser-behörighet.
+- Klienten rapporterar aktivitet vid pek-/musinteraktion, tangenttryckning, touch och scroll. Pingar begränsas till högst en gång per 15 sekunder.
+- Superuser-panelen visar aktiv respektive nyligen aktiv användare, namn, e-post, företag och senaste aktivitet. Listan uppdateras var 15:e sekund.
+- Närvaroposter äldre än två minuter tas bort när listan hämtas. En uttrycklig utloggning markeras och visas inte som aktiv.
+- Automatiska källkodstester har lagts till för databasbehörighet, serverkontroll, tvåminutersgräns, klientrapportering och Superuser-vyn.
+
+### Kvar före aktivering
+- Migrationen `20261204020000_superuser_presence.sql` är endast committad på arbetsgrenen; den är inte körd i Supabase.
+- Edge Function `user-presence` är endast committad; den är inte deployad.
+- Funktionaliteten kräver därför Preview + migration + Edge Function innan praktiskt test kan göras.
+- Kontrollera att två minuter efter senaste registrerade aktivitet är rätt tolkning av önskad visningstid.
+- Kontrollera närvaro med flera användare, flera flikar/enheter, explicit utloggning och stängd webbläsare.
+
+Ingen produktionsändring, Supabase-migration eller Edge Function-deploy har gjorts.
