@@ -100,3 +100,10 @@ test('Interninfo push sender validates the company role and removes expired subs
   assert.match(interninfoPush, /status === 404 \|\| status === 410/);
   assert.match(interninfoPush, /\.eq\("company_id", body\.companyId\)/);
 });
+
+test('Interninfo feed subscribes to company-filtered realtime post changes', () => {
+  assert.match(interninfo, /postgres_changes/);
+  assert.match(interninfo, /company_id=eq\./);
+  assert.match(interninfo, /removeChannel/);
+  assert.match(interninfoMigration, /alter publication supabase_realtime add table public\.interninfo_posts/);
+});
