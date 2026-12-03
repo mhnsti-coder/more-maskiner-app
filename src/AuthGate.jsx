@@ -20,6 +20,10 @@ export default function AuthGate({ children }) {
   const [authFlow, setAuthFlow] = useState(() => { const p = new URLSearchParams(window.location.hash.slice(1)); return ['invite','recovery'].includes(p.get('type')) ? 'set-password' : 'login'; });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [changePasswordError, setChangePasswordError] = useState('');
+  const [changePasswordNotice, setChangePasswordNotice] = useState('');
+  const [changePasswordBusy, setChangePasswordBusy] = useState(false);
   const presenceSessionKey = useRef(null);
   if (!presenceSessionKey.current && typeof crypto !== 'undefined' && crypto.randomUUID) presenceSessionKey.current = crypto.randomUUID();
 
@@ -135,6 +139,27 @@ export default function AuthGate({ children }) {
     setBusy(false);
   };
 
+  const changeOwnPassword = async event => {
+    event.preventDefault();
+    setChangePasswordBusy(true); setChangePasswordError(''); setChangePasswordNotice('');
+    if (newPassword.length < 8) { setChangePasswordError('Lösenordet måste innehålla minst 8 tecken.'); setChangePasswordBusy(false); return; }
+    if (newPassword !== confirmPassword) { setChangePasswordError('Lösenorden stämmer inte överens.'); setChangePasswordBusy(false); return; }
+    const { error: updateError } = await requireSupabase().auth.updateUser({ password: newPassword });
+    if (updateError) setChangePasswordError('Lösenordet kunde inte ändras: ' + updateError.message);
+    else {
+      setNewPassword(''); setConfirmPassword('');
+      setChangePasswordNotice('Ditt lösenord har ändrats.');
+      setShowPasswordChange(false);
+    }
+    setChangePasswordBusy(false);
+  };
+
+  const closePasswordChange = () => {
+    if (changePasswordBusy) return;
+    setShowPasswordChange(false); setNewPassword(''); setConfirmPassword('');
+    setChangePasswordError(''); setChangePasswordNotice('');
+  };
+
   const signIn = async event => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     const { error: signInError } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
@@ -205,5 +230,18 @@ export default function AuthGate({ children }) {
     {error && <p className="auth-error">{error}</p>}<button className="auth-link" onClick={signOut}>Logga ut</button>
   </section></div></>;
 
-  return <><ViewportDiagnostics/>{children({ company, session, memberships, onCompanyChange: changeCompany, onSignOut: signOut })}</>;
+  return <><ViewportDiagnostics/>{children({ company, session, memberships, onCompanyChange: changeCompany, onSignOut: signOut, onChangePassword: () => { setChangePasswordError(''); setChangePasswordNotice(''); setNewPassword(''); setConfirmPassword(''); setShowPasswordChange(true); } })}
+    {showPasswordChange && <div className="modal-backdrop" onClick={closePasswordChange}><section className="auth-card" role="dialog" aria-modal="true" aria-labelledby="change-password-title" onClick={event => event.stopPropagation()}>
+      <h1 id="change-password-title">Byt mitt lösenord</h1>
+      <p>Välj ett nytt personligt lösenord. Minst 8 tecken.</p>
+      <form className="auth-form" onSubmit={changeOwnPassword}>
+        <label>Nytt lösenord<input type="password" autoComplete="new-password" minLength="8" value={newPassword} onChange={event => setNewPassword(event.target.value)} required /></label>
+        <label>Upprepa nytt lösenord<input type="password" autoComplete="new-password" minLength="8" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required /></label>
+        <button className="auth-primary" disabled={changePasswordBusy}>{changePasswordBusy ? 'Sparar…' : 'Spara nytt lösenord'}</button>
+        <button type="button" className="auth-link" onClick={closePasswordChange} disabled={changePasswordBusy}>Avbryt</button>
+      </form>
+      {changePasswordError && <p className="auth-error">{changePasswordError}</p>}
+      {changePasswordNotice && <p className="auth-notice">{changePasswordNotice}</p>}
+    </section></div>}
+  </> ;
 }
