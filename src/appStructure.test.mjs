@@ -86,8 +86,8 @@ test('Interninfo attachments are uploaded into company-scoped private storage an
   assert.match(interninfo, /createSignedUrl\(file\.object_path,300\)/);
   assert.match(interninfo, /storage\.from\(BUCKET\)\.upload/);
   assert.match(interninfo, /storage\.from\(BUCKET\)\.remove/);
-  assert.match(interninfoMigration, /object_path like interninfo_attachments\\.company_id::text/);
-  assert.match(interninfoMigration, /case[\\s\\S]*split_part\\(name/);
+  assert.match(interninfoMigration, /object_path like interninfo_attachments\.company_id::text/);
+  assert.match(interninfoMigration, /case[\s\S]*split_part\(name/);
 });
 
 const interninfoPush = readFileSync(new URL('../supabase/functions/interninfo-push/index.ts', import.meta.url), 'utf8');
@@ -111,7 +111,7 @@ test('Interninfo feed subscribes to company-filtered realtime post changes', () 
 test('Interninfo attachment metadata is bound to the exact post and company', () => {
   assert.match(interninfoMigration, /interninfo_attachments\.company_id/);
   assert.match(interninfoMigration, /interninfo_attachments\.post_id/);
-  assert.match(interninfoMigration, /object_path like interninfo_attachments\\.company_id::text/);
+  assert.match(interninfoMigration, /object_path like interninfo_attachments\.company_id::text/);
   assert.match(interninfoMigration, /private\.is_company_member\(p\.company_id\)/);
 });
 
