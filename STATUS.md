@@ -33,3 +33,16 @@
 - Endast publishable/anon-nyckel i klienten.
 - Service role-nyckel endast som Edge Function-secret.
 - Bilder ligger i privat bucket.
+
+
+## Senaste arbete på testgrenen
+- Flyttat medlemsadministrationen från startsidans genvägar till Adminmenyn.
+- Rensat startsidan från medlems- och utloggningskort; utloggning finns kvar i navigeringen.
+- Uppdaterat webbmanifestets namn och beskrivning till Byggkalk.
+- Uppdaterat navigeringens produktnamn till Byggkalk.
+- Lagt till strukturtester för dessa ändringar.
+
+## Kvar att bygga om
+- Interninfo och privata meddelanden är inte portade. De gamla MÖRE-tabellerna finns inte längre i Byggkalk-databasen.
+- Pushfunktionerna i Supabase finns kvar som Edge Functions, men måste granskas och anpassas till Byggkalks företagsisolering innan de används.
+- Bilagor för kommunikation kräver separat företagsäker lagringsstruktur och RLS.
