@@ -1,31 +1,254 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MATERIAL_TABLES,calculateMaterialFromWorkbook,calculateVirkesSurfaces,calculateRoof,calculateTrall,calculateRevealAndTrimRows} from './calculationEngine.js';
+import { readFileSync } from 'node:fs';
+import {
+  calculateMaterialLinear, calculateMaterialFromWorkbook, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
+  calculateRoof, calculateTrall, calculateRevealAndTrim, calculateRevealAndTrimRows, calculateCubicConversion,
+  calculatePercent, calculateSupplierComparison, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
+} from './calculationEngine.js';
+const workbookTables = JSON.parse(readFileSync(new URL('./sourceWorkbookTables.json', import.meta.url), 'utf8'));
 
-test('material calculation returns base quantity and separate purchase allowance',()=>{
- const result=calculateMaterialFromWorkbook({group:'ohyvlat',row:MATERIAL_TABLES.ohyvlat[3],areaM2:10,boardLengthM:4.8,wastePercent:10});
- assert.equal(result.excelLpm,100);
- assert.equal(result.excelBoards,21);
- assert.equal(result.recommendedBoards,23);
+test('Excel ROUNDUP rounds upward to requested decimal precision', () => {
+  assert.equal(excelRoundUp(8.341, 2), 8.35);
+  assert.equal(excelRoundUp(3.01, 1), 3.1);
 });
-test('wall calculation aggregates several surfaces and counts end studs',()=>{
- const result=calculateVirkesSurfaces({group:'reglarCc',stockLengthM:3,wastePercent:10,surfaces:[{id:'a',label:'Vägg 1',selection:'600',lengthM:4.2,heightM:2.4},{id:'b',label:'Gavel',selection:'600',lengthM:4,heightM:2.5,isGable:true}]});
- assert.equal(result.rows.length,2);
- assert.equal(result.totalStandingStuds,16);
- assert.ok(result.recommendedPurchaseCount>=result.totalExcelPieces);
+
+test('Materialåtgång: lpm and board count match spreadsheet formula pattern', () => {
+  const result = calculateMaterialLinear({ areaM2: 10, lpmPerM2: 20, boardLengthM: 3.6 });
+  assert.equal(result.theoreticalLpm, 200);
+  assert.equal(result.boards, 56);
+  assert.equal(result.purchasedLpm, 201.6);
 });
-test('roof calculation handles a known area',()=>{
- const result=calculateRoof({roofType:'Betong',knownAreaM2:100});
- assert.equal(result.areaM2,100);
- assert.equal(result.tileCount,900);
+
+test('Virkesåtgång legacy keeps Excel decimal rounding before waste', () => {
+  const result = calculateVirkesatgangLegacy({ areaM2: 10, lpmPerM2: 11.36, boardLengthM: 3, wastePercent: 10 });
+  assert.equal(result.baseBoards, 37.9);
+  assert.ok(Math.abs(result.excelResult - 41.69) < 1e-10);
+  assert.equal(result.recommendedPurchaseCount, 42);
 });
-test('deck calculation reports area and joist quantity',()=>{
- const result=calculateTrall({widthMm:120,longSideM:5,shortSideM:4,ccM:.6});
- assert.equal(result.areaM2,20);
- assert.equal(result.joists,10);
+
+test('Virkesåtgång reglar includes the extra stock length specified in the hidden Excel sheet', () => {
+  const wall = calculateWallStudsLegacy({ lengthM: 4, heightM: 2.4, ccM: 0.6, studLengthM: 2.4 });
+  assert.equal(wall.areaM2, 9.6);
+  assert.ok(Math.abs(wall.theoreticalLpm - 16.032) < 1e-10);
+  assert.equal(wall.excelLpm, 18.5); // ROUNDUP(16.032 + 2.4, 1)
+  assert.equal(wall.baseStudCount, 8);
+  const gable = calculateWallStudsLegacy({ lengthM: 4, heightM: 2.4, ccM: 0.6, studLengthM: 2.4, isGable: true });
+  assert.equal(gable.areaM2, 4.8);
+  assert.equal(gable.excelLpm, 10.5); // ROUNDUP(4.8 × 1.67 + 2.4, 1)
+  assert.equal(gable.baseStudCount, 5);
 });
-test('reveal and trim calculation supports multiple openings',()=>{
- const result=calculateRevealAndTrimRows({rows:[{id:1,label:'Fönster',widthDm:12,heightDm:12,count:2,trimWidthMm:95},{id:2,label:'Dörr',widthDm:10,heightDm:21,count:1,trimWidthMm:95}]});
- assert.equal(result.rows.length,2);
- assert.ok(result.recommendedTrimLpm>result.excelTrimLpm);
+
+test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
+  const result = calculateRoof({ roofType: 'Betong', ridgeLengthM: 16, eaveToRidgeM: 4.4 });
+  assert.equal(result.areaM2, 140.8);
+  assert.equal(result.tileCount, 1268);
+  assert.equal(result.ridgeCount, 45);
+  assert.equal(result.strapping.totalLpm, 235.136);
+  assert.ok(Math.abs(result.batten.totalLpm - 422.4) < 1e-10);
+});
+
+test('Roof accepts known area without ridge length', () => {
+  const result = calculateRoof({ roofType: 'Betong', knownAreaM2: 120 });
+  assert.equal(result.areaM2, 120);
+  assert.equal(result.tileCount, 1080);
+  assert.equal(result.ridgeCount, null);
+});
+
+test('Trall calculation exposes area mismatch instead of hiding it', () => {
+  const result = calculateTrall({ widthMm: 120, longSideM: 4.35, shortSideM: 46.5, areaM2: 120, ccM: 0.6 });
+  assert.ok(Math.abs(result.areaFromDimensionsM2 - 202.275) < 1e-10);
+  assert.equal(result.areaMismatch, true);
+  assert.equal(result.joists, 9);
+  assert.equal(result.excelScrews, 3840);
+  assert.equal(result.recommendedScrews, 3840);
+});
+
+test('Window and door reveal formulas and trim allowances', () => {
+  const window = calculateRevealAndTrim({ widthDm: 12, heightDm: 13, count: 2, trimWidthMm: 95, kind: 'window' });
+  assert.equal(window.revealLpm, 10);
+  assert.equal(window.excelTrimLpm, 10.46);
+  assert.equal(window.recommendedTrimLpm, 10.92);
+  const door = calculateRevealAndTrim({ widthDm: 9, heightDm: 21, count: 1, trimWidthMm: 120, kind: 'door' });
+  assert.equal(door.revealLpm, 5.1);
+  assert.ok(Math.abs(door.excelTrimLpm - 5.37) < 1e-10);
+  assert.ok(Math.abs(door.recommendedTrimLpm - 5.37) < 1e-10);
+});
+
+test('Cubic conversion matches 45x120 mm section from workbook', () => {
+  const result = calculateCubicConversion({ thicknessMm: 45, widthMm: 120, pieceLengthM: 3.6, volumeM3: 4 });
+  assert.ok(Math.abs(result.m3PerLpm - 0.0054) < 1e-12);
+  assert.ok(Math.abs(result.lpmPerM3 - 185.1851851851852) < 1e-10);
+  assert.ok(Math.abs(result.totalLpm - 740.7407407407408) < 1e-9);
+});
+
+test('Percentage decrease and increase', () => {
+  assert.equal(calculatePercent({ amount: 21000, percent: 35 }).finalAmount, 13650);
+  assert.equal(calculatePercent({ amount: 130, percent: 10, mode: 'increase' }).finalAmount, 143);
+});
+
+test('Supplier comparison includes freight and difference from cheapest', () => {
+  const [a, b] = calculateSupplierComparison([
+    { name: 'A', rows: [{ quantity: 10, unitPrice: 100 }], freight: 500 },
+    { name: 'B', rows: [{ quantity: 10, unitPrice: 90 }], freight: 700 },
+  ]);
+  assert.equal(a.total, 1500);
+  assert.equal(b.total, 1600);
+  assert.equal(a.differenceFromLowest, 0);
+  assert.equal(b.differenceFromLowest, 100);
+});
+
+
+test('Materialtabeller include Ergotherm and both source Skalblock rows', () => {
+  assert.equal(BLOCK_TABLES.ergotherm.length, 2);
+  assert.deepEqual(BLOCK_TABLES.ergotherm[0], ['290 x 195 x 600', 8.3, 35, 'Sträng']);
+  assert.equal(MATERIAL_TABLES.skalblock.length, 4);
+  assert.deepEqual(MATERIAL_TABLES.skalblock[0], ['500x150x200', 10, 110, 12, 10]);
+});
+
+
+test('Material sheet: reglar c/c uses board length and preserves Excel count separately from waste', () => {
+  const row = MATERIAL_TABLES.reglarCc.find(([cc]) => cc === 400);
+  const result = calculateMaterialFromWorkbook({ group: 'reglarCc', row, areaM2: 10, boardLengthM: 3, wastePercent: 10 });
+  assert.equal(result.excelLpm, 25);
+  assert.equal(result.excelBoards, 9);
+  assert.ok(Math.abs(result.recommendedLpm - 27.5) < 1e-10);
+  assert.equal(result.recommendedBoards, 10);
+});
+
+test('Material sheet: solid wood floor returns linear metres, not board count', () => {
+  const row = MATERIAL_TABLES.massivtTragolv.find(([dimension]) => dimension === '15 x 112');
+  const result = calculateMaterialFromWorkbook({ group: 'massivtTragolv', row, areaM2: 10, wastePercent: 5 });
+  assert.equal(result.excelLpm, 89.3);
+  assert.ok(Math.abs(result.recommendedLpm - 93.765) < 1e-10);
+});
+
+test('Material sheet: blocks preserve raw Excel quantities and show whole-unit purchase separately', () => {
+  const row = BLOCK_TABLES.lattklinker.find(([format]) => format === '70 x 190 x 590');
+  const result = calculateMaterialFromWorkbook({ group: 'lattklinker', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelBlocks, 83);
+  assert.equal(result.mortarKg, 150);
+  assert.equal(result.recommendedBlocks, 92);
+});
+
+test('Material sheet: gypsum board count follows area divided by sheet coverage', () => {
+  const row = MATERIAL_TABLES.skivor.find(([format]) => format === '900x2400');
+  const result = calculateMaterialFromWorkbook({ group: 'skivor', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelSheets, 5);
+  assert.equal(result.recommendedSheets, 6);
+});
+
+test('Material sheet: screw quantities preserve Excel decimals before purchase rounding', () => {
+  const row = MATERIAL_TABLES.skruvPerM2.find(([name]) => name === 'Ytterpanel');
+  const result = calculateMaterialFromWorkbook({ group: 'skruvPerM2', row, areaM2: 2.5, wastePercent: 0 });
+  assert.equal(result.excelQuantity, 30);
+  assert.equal(result.recommendedCount, 30);
+});
+
+
+test('Supplier comparison sums freight from each article row, as the workbook total formulas do', () => {
+  const [supplier] = calculateSupplierComparison([{
+    name: 'Moelven',
+    rows: [
+      { article: 'Ribb', quantity: 3310, unitPrice: 44.04, freight: 1500 },
+      { article: 'Duk', quantity: 220, unitPrice: 96.3, freight: 2500 },
+    ],
+  }]);
+  assert.equal(supplier.materialTotal, 166958.4);
+  assert.equal(supplier.freight, 4000);
+  assert.equal(supplier.total, 170958.4);
+});
+
+
+test('Trall screws preserve the exact Excel quantity and separate whole-unit purchase', () => {
+  const result = calculateTrall({ widthMm: 120, longSideM: 4, shortSideM: 3, areaM2: 10.01, ccM: 0.6 });
+  assert.equal(result.excelScrews, 320.32);
+  assert.equal(result.recommendedScrews, 321);
+});
+
+
+test('All 19 material and block tables match normalized values from the uploaded workbook', () => {
+  assert.deepEqual(MATERIAL_TABLES, workbookTables.materials);
+  assert.deepEqual(BLOCK_TABLES, workbookTables.blocks);
+});
+
+
+test('Multi-surface Virkesåtgång reproduces the reglar formula with one added stock length per wall', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc', stockLengthM: 2.4, wastePercent: 10,
+    surfaces: [
+      { id: 'a', label: 'Vägg 1', selection: 600, lengthM: 4, heightM: 2.4 },
+      { id: 'b', label: 'Gavel 1', selection: 600, lengthM: 4, heightM: 2.4, isGable: true },
+    ],
+  });
+  assert.equal(result.rows[0].excelLpm, 18.5);
+  assert.equal(result.rows[0].excelPieces, 8);
+  assert.equal(result.rows[1].areaM2, 4.8);
+  assert.equal(result.rows[1].excelLpm, 10.5);
+  assert.equal(result.rows[1].excelPieces, 5);
+  assert.equal(result.recommendedPurchaseCount, 15);
+});
+
+test('Multi-surface panel calculation preserves Excel decimal ROUNDUP and gable half-area', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'panel', stockLengthM: 3, wastePercent: 10,
+    surfaces: [{ id: 'p1', label: 'Vägg 1', selection: 95, lengthM: 4, heightM: 2, isGable: false }],
+  });
+  assert.equal(result.totalAreaM2, 8);
+  assert.ok(Math.abs(result.rows[0].excelLpm - 90.88) < 1e-10);
+  assert.equal(result.rows[0].excelPieces, 30.3);
+  assert.ok(Math.abs(result.rows[0].excelWithWaste - 33.33) < 1e-10);
+  assert.equal(result.recommendedPurchaseCount, 34);
+});
+
+
+test('Multi-surface Virkesåtgång rejects a partly entered wall instead of silently omitting a dimension', () => {
+  assert.throws(() => calculateVirkesSurfaces({
+    group: 'ohyvlat', stockLengthM: 3,
+    surfaces: [{ id: 'x', selection: 100, lengthM: 4, heightM: '' }],
+  }), /höjd på yta 1/);
+});
+
+test('Stående reglar: c/c-intervall plus one extra end stud (4.2 m / 600 mm = 8)', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc', stockLengthM: 3, wastePercent: 0,
+    surfaces: [{ id: 'w1', label: 'Vägg 4,2 m', selection: 600, lengthM: 4.2, heightM: 2.4 }],
+  });
+  assert.equal(result.rows[0].standingStudCount, 8);
+  assert.equal(result.totalStandingStuds, 8);
+});
+
+test('Stående reglar: a non-even wall length still includes an end stud after the last full c/c interval', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc', stockLengthM: 3, wastePercent: 0,
+    surfaces: [{ id: 'w2', label: 'Vägg 4,3 m', selection: 600, lengthM: 4.3, heightM: 2.4 }],
+  });
+  assert.equal(result.rows[0].standingStudCount, 9);
+});
+
+test('Gable stud count uses the wall width and still includes both end studs', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc', stockLengthM: 3, wastePercent: 0,
+    surfaces: [{ id: 'g1', label: 'Gavel', selection: 600, lengthM: 4.2, heightM: 2.4, isGable: true }],
+  });
+  assert.equal(result.rows[0].standingStudCount, 8);
+  assert.equal(result.rows[0].areaM2, 5.04);
+});
+
+
+test('Smyg/foder supports multiple Excel rows and keeps Excel allowance separate from per-unit purchase allowance', () => {
+  const result = calculateRevealAndTrimRows({ rows: [
+    { id: 'w1', kind: 'window', widthDm: 12, heightDm: 13, count: 2, trimWidthMm: 95 },
+    { id: 'd1', kind: 'door', widthDm: 9, heightDm: 21, count: 1, trimWidthMm: 120 },
+  ] });
+  assert.equal(result.rows.length, 2);
+  assert.equal(result.revealLpm, 15.1);
+  assert.ok(Math.abs(result.excelTrimLpm - 15.83) < 1e-10);
+  assert.ok(Math.abs(result.recommendedTrimLpm - 16.29) < 1e-10);
+});
+
+test('Smyg/foder rejects a partly completed row rather than silently ignoring it', () => {
+  assert.throws(() => calculateRevealAndTrimRows({ rows: [
+    { kind: 'window', widthDm: 12, heightDm: '', count: 2, trimWidthMm: 95 },
+  ] }), /Fyll i bredd, höjd och antal/);
 });
