@@ -483,7 +483,7 @@ export function calculateRevealAndTrim({ widthDm, heightDm, count, trimWidthMm =
   // Excel lägger på tillägget en gång per ifylld rad, inte per fönster/dörr.
   // Vi visar både exakt Excel-resultat och ett sannolikt inköpsförslag per enhet.
   return {
-    totalDm, revealLpm,
+    totalDm, revealLpm, trimWidthMm: trimWidth,
     excelTrimLpm: revealLpm + trimAllowanceM,
     recommendedTrimLpm: revealLpm + trimAllowanceM * quantity,
     trimAllowanceMPerUnit: trimAllowanceM,
