@@ -149,7 +149,6 @@ export default function AuthGate({ children }) {
     else {
       setNewPassword(''); setConfirmPassword('');
       setChangePasswordNotice('Ditt lösenord har ändrats.');
-      setShowPasswordChange(false);
     }
     setChangePasswordBusy(false);
   };
