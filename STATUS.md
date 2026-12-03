@@ -772,3 +772,32 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Multi-tenant från början.
 - Endast utvecklingsgrenen används för implementation.
 - Beskriv alltid status separat som implementerad, automatiskt verifierad, praktiskt verifierad och driftsatt.
+
+
+
+## Fortsatt granskning – 2026-12-03 kl. 18:00
+
+### Aktuell branch- och CI-kontroll
+- Branch head vid granskning: `b2703a91ff9dd5498b0f4ed89aae3322d6d30061` (dokumentationscommit för denna överlämning).
+- GitHub Actions push #447 och PR #448 är SUCCESS på exakt denna commit.
+- Båda körningarna har godkänt `npm install`, `npm test` och `npm run build`.
+- Vercel-checken rapporterar fortsatt failure med build/deployment rate limit (upgradeToPro/build-rate-limit). Detta är separat från GitHub CI; ingen ny READY Preview är bekräftad.
+- Grenen ligger 249 commits före `main`, 0 bakom. PR #2 är fortsatt öppen; ingen merge har gjorts.
+
+### Read-only-granskning av Projektarkiv och behörigheter
+- Granskat `src/ProjectsWorkspace.jsx`, `src/projectStore.js`, `src/legacySurveyImport.js`, importtester och migrationen `20261203060000_legacy_project_photo_identity.sql`.
+- Importen har stabil fasadidentitet, bildvalidering före base64-avkodning, dm→mm-konvertering, återupptagning och återhämtning vid unikhetskonflikt. Lokala IndexedDB-original lämnas kvar.
+- Live-schemat bekräftar att `project_openings` kräver giltiga positiva modulmått. Markeringar utan mått kan därför inte importeras ännu; de finns kvar lokalt och kan kompletteras där före ny import.
+- **Säkerhetsfynd:** live-policyn för UPDATE på `project_openings` tillåter alla företagsmedlemmar. Gränssnittet begränsar redigering till markeringens skapare, projektets skapare eller företagsadmin, men databaspolicyn upprätthåller inte samma begränsning. Detta behöver rättas med en ny utvecklingsmigration som använder samma ägar-/adminvillkor för både `USING` och `WITH CHECK`. Ingen sådan ändring har applicerats live.
+- Storage DELETE-policyn för projektbilder kontrollerar den befintliga `project_photos`-raden och dess projekt. Därför kan man inte bara vända ordningen i bild-/projektborttagningen utan att även ändra cleanup-strategin. Säker hantering av partiella fel behöver utredas innan kodändring.
+- Foreign keys för projektbilder och öppningar har ON DELETE CASCADE från projekt/fasad. Read-only-granskningen har inte ändrat schema eller data.
+- Ingen praktisk testning med separata användarsessioner eller verkliga lokala bilder har genomförts.
+
+### Nästa arbetssteg
+1. Förbered och verifiera en utvecklingsmigration som begränsar UPDATE på `project_openings` till skaparen av markeringen, projektets skapare eller företagsadmin. Inkludera både `USING` och `WITH CHECK`; applicera inte live.
+2. Lägg till automatiska kontroller för den avsedda policylogiken och granska övriga projekt-/bildpolicyer mot gränssnittets behörighetsregler.
+3. Utred säker cleanup vid borttagning av fasad/projekt utan att skapa trasiga metadata eller otillåtna Storage-objekt.
+4. Fortsätt därefter med den gemensamma Projektarkiv-arbetsytan och ett säkert praktiskt test när en aktuell Preview finns.
+5. Behåll lokala originaldokumentationer tills användaren uttryckligen verifierat importresultatet.
+
+Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edge Function-deployments och inga produktionsändringar har gjorts under granskningen.
