@@ -16,7 +16,7 @@ export default function SuperuserPanel({onClose}){
  };
  const load=async()=>{
   setLoading(true);setError('');
-  try{const data=await invoke('list_users');setUsers(data.users||[]);setCompanies(data.companies||[]);}
+  try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(data.users||[]);setCompanies(companyData.companies||[]);}
   catch(e){setError(e.message);}
   setLoading(false);
  };
