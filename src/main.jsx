@@ -18,6 +18,7 @@ import {
   calculateCubicConversion, calculatePercent, calculateSupplierComparison,
   numberValue
 } from './calculationEngine.js';
+import { adaptMaterialRules } from './materialRules.js';
 import './style.css';
 import './legacy.css';
 
@@ -49,7 +50,7 @@ const tableGroups = [
   ['markdistanser','Markdistanser'],['skivor','Skivmaterial'],['puts','Puts'],['skalblock','Skalblock'],
   ['lattklinker','Lättklinkerblock'],['isolerblock','Isolerblock'],['ergotherm','Ergotherm'],['lattbetong','Lättbetong'],['betonghalsten','Betonghålsten'],['tegel','Tegel'],['glasbetong','Glasbetong']
 ];
-const tableFor = key => MATERIAL_TABLES[key] || BLOCK_TABLES[key] || [];
+const tableFor = (key, materialTables = MATERIAL_TABLES) => materialTables[key] || BLOCK_TABLES[key] || [];
 const itemLabel = (key,row) => key==='ohyvlat'||key==='hyvlat'||key==='spontat'||key==='reglarCc' ? `${row[0]} mm` : String(row[0]);
 
 function Field({label,value,onChange,unit,type='number',step='0.01',placeholder,children}) {
@@ -67,7 +68,20 @@ function App({company,session,onSignOut}){
   const [members,setMembers]=useState(false);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
+  const [materialRules,setMaterialRules]=useState({materialTables:MATERIAL_TABLES,trallScrew:TRALL_SCREW,loadedRuleCount:0});
+  const [materialRulesError,setMaterialRulesError]=useState('');
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{
+    let alive=true;
+    if(!supabase){setMaterialRulesError('Supabase är inte konfigurerat. Visar arbetsbokens inbyggda materialtabeller.');return()=>{alive=false};}
+    supabase.from('build_material_rules').select('category,item_name,dimension,rate,details,is_active,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).then(({data,error})=>{
+      if(!alive)return;
+      if(error){setMaterialRulesError('Databasens materialregler kunde inte läsas. Visar arbetsbokens inbyggda tabeller tills vidare.');return;}
+      try{setMaterialRules(adaptMaterialRules(data||[]));setMaterialRulesError('');}
+      catch(e){setMaterialRulesError('Databasens materialregler kunde inte tolkas. Visar arbetsbokens inbyggda tabeller tills vidare.');}
+    });
+    return()=>{alive=false};
+  },[]);
   const [title,setTitle]=useState('');
   const [showSaved,setShowSaved]=useState(false);
   const [search,setSearch]=useState('');
@@ -75,7 +89,7 @@ function App({company,session,onSignOut}){
   const [mobileMenu,setMobileMenu]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
-  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Yta ${x.wall.surfaces.length+1}`,selection:String(tableFor(x.wall.group)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
+  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Yta ${x.wall.surfaces.length+1}`,selection:String(tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
   const removeWallSurface=id=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.filter(row=>row.id!==id)}}));};
   const updateAdditionalTimber=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:(x.wall.additionalTimber||[]).map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addAdditionalTimber=()=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:[...(x.wall.additionalTimber||[]),{id:`extra-${Date.now()}`,label:'',count:'',lengthM:x.wall.stock||'3'}]}}));};
@@ -88,16 +102,16 @@ function App({company,session,onSignOut}){
     try{
       if(active==='openings'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='material'){
-        const rows=tableFor(d.group); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
+        const rows=tableFor(d.group,materialRules.materialTables); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
         return {result:{...calculateMaterialFromWorkbook({group:d.group,row,areaM2:d.area,boardLengthM:d.length,wastePercent:d.waste||0}),type:'material'}};
       }
-      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map(row=>({id:row.id,label:row.label,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste}); return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null}}; }
+      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map(row=>({id:row.id,label:row.label,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null}}; }
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
         return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board})};
       }
-      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined})};
+      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='cubic'&&d.thickness&&d.width&&d.length) return {result:calculateCubicConversion({thicknessMm:d.thickness,widthMm:d.width,pieceLengthM:d.length,volumeM3:d.volume||1})};
       if(active==='percent'&&d.amount!==''&&d.percent!=='') return {result:calculatePercent({amount:d.amount,percent:d.percent,mode:d.mode})};
@@ -150,8 +164,9 @@ function App({company,session,onSignOut}){
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
+            {['material','wall','trall'].includes(active)&&<div className="hint">{materialRulesError||(materialRules.loadedRuleCount?'Databasregler laddade: '+materialRules.loadedRuleCount+'. Övriga materialtabeller kommer från arbetsboken.':'Läser materialregler från databasen…')}</div>}
             {active==='material'&&<>
-              <Select label="Materialgrupp" value={d.group} onChange={v=>{const row=tableFor(v)[0];setData(x=>({...x,material:{...x.material,group:v,item:String(row?.[0]??'')}}))}} options={tableGroups}/>
+              <Select label="Materialgrupp" value={d.group} onChange={v=>{const row=tableFor(v,materialRules.materialTables)[0];setData(x=>({...x,material:{...x.material,group:v,item:String(row?.[0]??'')}}))}} options={tableGroups}/>
               <Select label="Dimension / material" value={d.item} onChange={v=>update('material','item',v)} options={tableFor(d.group).map(r=>[String(r[0]),itemLabel(d.group,r)])}/>
               <div className="field-grid"><Field label="Yta" unit="m²" value={d.area} onChange={v=>update('material','area',v)}/><Field label="Spill" unit="%" value={d.waste} onChange={v=>update('material','waste',v)}/></div>
               {['ohyvlat','hyvlat','spontat','panel','reglarCc'].includes(d.group)&&<Select label="Längd per bräda / regel" value={d.length} onChange={v=>update('material','length',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/>}
@@ -190,7 +205,7 @@ function App({company,session,onSignOut}){
               <div className="field-grid"><Select label="Lös råspont längd" value={d.loose} onChange={v=>update('roof','loose',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Råspontlucka" value={d.board} onChange={v=>update('roof','board',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
             </>}
             {active==='trall'&&<>
-              <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={TRALL_SCREW.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
+              <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={materialRules.trallScrew.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
               <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
               <div className="hint">Trallbrädorna räknas kant i kant utan mellanrum. Bjälkarnas c/c och skruvåtgång hämtas automatiskt från vald dimension. Brädornas fem längdalternativ visas separat.</div>
