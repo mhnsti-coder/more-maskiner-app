@@ -1,0 +1,74 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
+
+const allowedOrigins = new Set([
+  "https://byggkalk-test.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+const cors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://byggkalk-test.vercel.app",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+});
+const reply = (body: unknown, status: number, origin: string | null) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
+  if (origin && !allowedOrigins.has(origin)) return reply({ error: "Origin not allowed." }, 403, origin);
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, origin);
+
+  const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = req.headers.get("Authorization");
+  const publicKey = Deno.env.get("VAPID_PUBLIC_KEY"), privateKey = Deno.env.get("VAPID_PRIVATE_KEY");
+  const subject = Deno.env.get("VAPID_SUBJECT");
+  if (!url || !anon || !service || !authorization) return reply({ error: "Server configuration or authorization is missing." }, 500, origin);
+  if (!publicKey || !privateKey || !subject) return reply({ error: "Push is not configured on the server yet." }, 503, origin);
+
+  const callerClient = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authData, error: authError } = await callerClient.auth.getUser();
+  if (authError || !authData.user) return reply({ error: "Du måste vara inloggad." }, 401, origin);
+
+  let body: { companyId?: string; postId?: string };
+  try { body = await req.json(); } catch { return reply({ error: "Ogiltig begäran." }, 400, origin); }
+  if (!UUID.test(body.companyId || "") || !UUID.test(body.postId || "")) return reply({ error: "Ogiltigt företags- eller inläggs-ID." }, 400, origin);
+
+  const { data: membership, error: membershipError } = await callerClient.from("company_members")
+    .select("role").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle();
+  if (membershipError || !membership || !["owner", "admin"].includes(membership.role))
+    return reply({ error: "Endast företagets ägare eller administratör får skicka Interninfo-notiser." }, 403, origin);
+
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: post, error: postError } = await admin.from("interninfo_posts")
+    .select("id,company_id,title").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
+  if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
+
+  const { data: subscriptions, error: subscriptionsError } = await admin.from("interninfo_push_subscriptions")
+    .select("id,user_id,endpoint,p256dh,auth_secret").eq("company_id", body.companyId).neq("user_id", authData.user.id);
+  if (subscriptionsError) return reply({ error: "Kunde inte hämta push-prenumerationer." }, 500, origin);
+
+  webpush.setVapidDetails(subject, publicKey, privateKey);
+  const payload = JSON.stringify({ title: post.title, body: "Ny information finns i företagets Interninfo.", url: "/" });
+  let sent = 0, failed = 0, removed = 0;
+  const outcomes = await Promise.all((subscriptions || []).map(async (subscription) => {
+    try {
+      await webpush.sendNotification({
+        endpoint: subscription.endpoint,
+        keys: { p256dh: subscription.p256dh, auth: subscription.auth_secret },
+      }, payload, { TTL: 60 * 60 });
+      sent++;
+    } catch (error) {
+      failed++;
+      const status = (error as { statusCode?: number })?.statusCode;
+      if (status === 404 || status === 410) {
+        const { error: deleteError } = await admin.from("interninfo_push_subscriptions").delete().eq("id", subscription.id);
+        if (!deleteError) removed++;
+      }
+    }
+  }));
+  return reply({ success: true, attempted: (subscriptions || []).length, sent, failed, removed }, 200, origin);
+});
