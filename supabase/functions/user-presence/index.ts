@@ -36,6 +36,7 @@ Deno.serve(async (req) => {
     const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
     if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
     const cutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    await admin.from("user_presence_sessions").delete().lt("last_activity_at", cutoff);
     const { data: rows, error } = await admin.from("user_presence_sessions")
       .select("id,user_id,company_id,last_activity_at,signed_out_at")
       .gte("last_activity_at", cutoff).order("last_activity_at", { ascending: false });
@@ -71,10 +72,13 @@ Deno.serve(async (req) => {
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
     return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
-  const values = body.action === "heartbeat"
-    ? { user_id: authData.user.id, session_key: body.sessionKey, company_id: body.companyId || null, last_activity_at: new Date().toISOString(), signed_out_at: null }
-    : { user_id: authData.user.id, session_key: body.sessionKey, signed_out_at: new Date().toISOString() };
-  const { error } = await admin.from("user_presence_sessions").upsert(values, { onConflict: "user_id,session_key" });
+  const { error } = body.action === "heartbeat"
+    ? await admin.from("user_presence_sessions").upsert({
+        user_id: authData.user.id, session_key: body.sessionKey, company_id: body.companyId || null,
+        last_activity_at: new Date().toISOString(), signed_out_at: null,
+      }, { onConflict: "user_id,session_key" })
+    : await admin.from("user_presence_sessions").update({ signed_out_at: new Date().toISOString() })
+        .eq("user_id", authData.user.id).eq("session_key", body.sessionKey);
   if (error) return reply({ error: "Närvaron kunde inte uppdateras." }, 500, origin);
   return reply({ success: true }, 200, origin);
 });
