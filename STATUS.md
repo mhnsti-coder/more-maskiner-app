@@ -1,4 +1,4 @@
-# Byggkalk 0.9.4 – status
+# Byggkalk 0.9.5 – status
 
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
@@ -10,14 +10,20 @@
 - Privat bildlagring och RLS för företagets projekt.
 - Responsivt gränssnitt och PWA-stöd.
 
-## Senaste ändringar i 0.9.4
+## Senaste ändringar i 0.9.5
+- Lagt till lokal viewportdiagnostik som aktiveras med `?bkdiag=1` i webbadressen.
+- Panelen visar visningsläge, scrollY, dokumenthöjd samt `visualViewport`-höjd, bredd, skala och offset. Ingen diagnostik skickas till server eller extern tjänst.
+- Diagnostiken kan stängas med knappen Stäng och påverkar inte appens beräknings- eller företagsdata.
+
+## Ändringar i 0.9.4
 - Publicerat `icon.svg`, `apple-touch-icon.png` och `manifest.webmanifest` i Vites `public/`-katalog. Tidigare låg originalen i projektroten och kopierades därför inte automatiskt till byggresultatet.
 - Skapat Apple touch icon som 180 × 180 PNG från samma SVG-symbol som används av appen.
 - Uppdaterat versionshistorik, README och paketversion till 0.9.4.
 - iOS zoom-/scrollproblemet är fortfarande öppet och inte verifierat på fysisk iPhone.
 
 ## Senast verifierat
-- GitHub Actions CI för 0.9.4, körning #126 på commit `5fdeeb620f1b3cc6eb4092295fe91bb6d088c159`: godkänd.
+- GitHub Actions CI för 0.9.4, körning #127 på commit `a8c510ed8b21d45768b5cabc5635553825e98e57`: godkänd.
+- Vercel preview är fortfarande inte bekräftad för senaste testgrenscommit.
 - `npm test` och `npm run build`: båda godkända i samma CI-körning.
 - Vercel-preview för 0.9.4 har ännu inte bekräftats; därför är previewkontroll och manuell iPhone-verifiering kvar.
 
