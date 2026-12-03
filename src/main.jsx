@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
 import HomeScreen from './HomeScreen.jsx';
+import MaterialsWorkspace from './MaterialsWorkspace.jsx';
 import AdminMenu from './AdminMenu.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
@@ -65,6 +66,7 @@ function ResultPanel({title,children,actions}) { return <section className="resu
 
 function App({company,session,onSignOut}){
   const [active,setActive]=useState('home');
+  const [fenceMode,setFenceMode]=useState('fence');
   const [projectView,setProjectView]=useState(false);
   const [showAdmin,setShowAdmin]=useState(false);
   const [members,setMembers]=useState(false);
@@ -155,7 +157,7 @@ function App({company,session,onSignOut}){
         <div className="side-label">MATERIAL &amp; VIRKE</div>
         {tools.filter(t=>['material','wall'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
         <div className="side-label">ÖVRIGA BERÄKNINGAR</div>
-        {tools.filter(t=>!['material','wall'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
+        {tools.filter(t=>!['material','wall','fence'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
       </nav>
       <div className="sidebar-bottom"><button className="nav-item" onClick={()=>setShowSaved(true)}><Save/><span>Sparade beräkningar</span><span className="count">{saved.length}</span></button><div className="source-note"><span className="green-dot"/> Företagets arbetsverktyg<br/><small>Excelmodellen är beräkningskälla</small></div></div>
     </aside>
@@ -167,7 +169,7 @@ function App({company,session,onSignOut}){
         <button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
-      <div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={id=>setActive(id)} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator/>:active==='openings'?<OpeningsSurvey/>:<div className="tool-content">
+      <div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={id=>setActive(id)} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='materials'?<MaterialsWorkspace onBack={()=>setActive('home')} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<div className="tool-content"><section className="page-heading"><div><div className="eyebrow">BYGGKALK / FÖRETAG</div><h1>Interninfo</h1><p>Den här funktionen byggs med företagsisolering och behörigheter innan meddelanden aktiveras.</p></div></section><button className="home-back" onClick={()=>setActive('home')}>← Till startsidan</button></div>:active==='openings'?<OpeningsSurvey/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
