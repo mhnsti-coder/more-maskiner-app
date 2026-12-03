@@ -193,3 +193,12 @@ Förberedda men ej deployade Edge Function-ändringar:
 Börja med att läsa `STATUS.md` och denna fil från Library/repo. Kontrollera sedan GitHub branch HEAD, PR #2 och CI samt Vercel deploymenthistorik. Bekräfta nuläget innan kod ändras.
 
 Fortsätt direkt där vi slutade. Börja inte om, rör inte `main), gör ingen merge, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan uttryckligt godkännande. Skapa inte Preview förrän kvoten tillåter det. Håll `STATUS.md` uppdaterad under arbetet.
+
+
+## Nytt produktbeslut – reklamfri modell – 2026-12-03
+
+- ByggKalk ska vara helt reklamfri för alla användare, även på eventuell gratisnivå.
+- Ingen annonsering eller sponsrade annonsytor ska byggas in.
+- Intäktsmodellen ska bygga på abonnemang, inte reklam.
+- Priser, abonnemangsnivåer och provperioder är inte fastställda av detta beslut.
+- Ingen kod, databas eller betalningsintegration har ändrats. Detta är ett dokumenterat produktbeslut.
