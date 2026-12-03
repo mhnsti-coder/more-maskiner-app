@@ -117,3 +117,15 @@ Skärmbilder ska tas från den aktuella arbetsgrensversionen efter att den har b
 - Smyg och foder: flera rader och resultatskillnaden
 - Fönster och dörrar: fasadbild med markeringar samt PDF-sammanställning
 - Spara och hitta en sparad beräkning
+
+## Kommande beräkningar – ännu inte tillgängliga
+
+Följande funktioner är beslutade för kommande utveckling men finns ännu inte i appen:
+
+### Staket
+Beräkningen ska kunna utgå från staketets längd och höjd, ribbornas/brädornas dimension samt valt mellanrum. Resultatet ska visa antal och materialåtgång. Exakta indata och beräkningsregler fastställs innan funktionen byggs.
+
+### Husvägg med panel och lockläkt
+Beräkningen ska redovisa panelbrädor och lockläkt separat. Användaren ska kunna ange dimensioner och önskat mellanrum. Exakta indata och beräkningsregler fastställs innan funktionen byggs.
+
+Dessa avsnitt är planerad funktionalitet, inte instruktioner för funktioner som redan går att använda.
