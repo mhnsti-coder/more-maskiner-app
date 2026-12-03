@@ -89,3 +89,14 @@ test('Interninfo attachments are uploaded into company-scoped private storage an
   assert.match(interninfoMigration, /object_path like company_id::text \|\| '\/%'/);
   assert.match(interninfoMigration, /case when split_part\(name,'\/',1\) ~\*/);
 });
+
+const interninfoPush = readFileSync(new URL('../supabase/functions/interninfo-push/index.ts', import.meta.url), 'utf8');
+
+test('Interninfo push sender validates the company role and removes expired subscriptions', () => {
+  assert.match(interninfoPush, /auth\.getUser\(\)/);
+  assert.match(interninfoPush, /\["owner", "admin"\]/);
+  assert.match(interninfoPush, /VAPID_PUBLIC_KEY/);
+  assert.match(interninfoPush, /VAPID_PRIVATE_KEY/);
+  assert.match(interninfoPush, /status === 404 \|\| status === 410/);
+  assert.match(interninfoPush, /\.eq\("company_id", body\.companyId\)/);
+});
