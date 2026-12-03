@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Byggkalk",
+  "short_name": "Byggkalk",
+  "description": "Byggkalk – kalkyler och projektdokumentation för byggföretag.",
+  "lang": "sv-SE",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
