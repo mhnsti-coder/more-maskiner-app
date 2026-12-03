@@ -457,3 +457,30 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Om databasen saknar poster visas ett tydligt tomläge. Databasfel visas separat.
 - Ändringen är incheckad i commit `c64cdeab09238ea7f898b99a18544c43fbe1562c`. CI-resultat för denna senaste commit är ännu inte tillgängligt och ändringen räknas därför inte som testgodkänd.
 - Versionshistoriken kan fortfarande visa databasfel tills den separata behörighetsmigrationen har granskats och applicerats. Ingen live-databasändring har gjorts.
+
+
+## Global superuser-panel – implementation på arbetsgren – 2026-12-03
+
+### Kod som nu finns i utvecklingsgrenen
+- Ny komponent `src/SuperuserPanel.jsx` med global kontolista, sökning på namn/e-post, inbjudan av nytt konto, aktivering/inaktivering samt hantering av företagskoppling och roll (företagsägare, administratör, medarbetare).
+- Panelen hämtar konton och företagslista via den skyddade Edge Function `superuser-admin`. Superuser-knappen visas först efter att klienten fått positivt svar från databasfunktionen `is_superuser()`.
+- Superuser-panelen är separat från företagets vanliga Admin/Medlemmar-vyer.
+- Edge Function har fått en `list_companies`-åtgärd och kontolistan returnerar namn, medlemskap och superuser-markering.
+- CORS är ändrad från wildcard till en explicit allowlist för känd previewadress och lokal utveckling. Den slutliga produktionsdomänen måste läggas till innan driftsättning om den skiljer sig.
+- Responsiv grundlayout för superuser-panelen är tillagd.
+
+### Säkerhetsbegränsningar och kvarstående arbete
+- Kontoborttagning är medvetet inte exponerad i panelen ännu. Först behövs säkra skydd mot borttagning av sista ägaren, superuser-konton och konton med kritiska kopplingar.
+- Edge Function och migration är ännu inte deployade/applicerade. Superuser-knappen kommer därför inte att visas i liveappen innan migrationen är godkänd och applicerad.
+- CORS-allowlisten måste kompletteras med korrekt produktionsdomän innan Edge Function kan deployas.
+- Behörighetskontroll, databasgrants och RLS måste testas med separata konton. Koden har inte verifierats genom verklig inloggad användarsession.
+- Ändringar i Auth och medlemskap kan fortfarande lyckas även om efterföljande revisionsloggning misslyckas; detta behöver göras atomärt eller få en tydlig återställnings-/kompensationsstrategi.
+- Företagsinbjudningsfunktionen behöver separat rättning för sökning över samtliga Auth-sidor och tester av befintliga/nya konton.
+
+### Verifieringsstatus
+- Senaste kända godkända CI är körning #290 för tidigare commit `115ad04d1fa5fd9d60305cdffc09c5b0782edb9e`.
+- CI för den nya panelen och efterföljande ändringar har ännu inte returnerat något workflow-resultat. Denna implementation är därför **inte testgodkänd** ännu.
+- Ingen Supabase-migration eller Edge Function har deployats. Ingen ändring i `main`, Vercel Preview eller produktion har gjorts.
+
+### Versionshistorik / utvecklingsnotering
+- Förslag till nästa versionsnotering när denna del har passerat CI och funktionstester: **Global administration – första version**. Den ska inte publiceras som färdig produktrelease innan migration, Edge Function, UI och rolltester är genomförda.
