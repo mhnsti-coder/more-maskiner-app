@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Building2, LogIn, UserPlus } from 'lucide-react';
 import { requireSupabase, supabase, supabaseConfigured } from './supabase.js';
 import ViewportDiagnostics from './ViewportDiagnostics.jsx';
@@ -20,6 +20,8 @@ export default function AuthGate({ children }) {
   const [authFlow, setAuthFlow] = useState(() => { const p = new URLSearchParams(window.location.hash.slice(1)); return ['invite','recovery'].includes(p.get('type')) ? 'set-password' : 'login'; });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const presenceSessionKey = useRef(null);
+  if (!presenceSessionKey.current && typeof crypto !== 'undefined' && crypto.randomUUID) presenceSessionKey.current = crypto.randomUUID();
 
   const loadMemberships = useCallback(async (userId, keepCompanyId = null) => {
     if (!userId) { setMemberships([]); setCompany(null); return; }
@@ -67,6 +69,23 @@ export default function AuthGate({ children }) {
     if (session?.user?.id) loadMemberships(session.user.id);
     else { setMemberships([]); setCompany(null); }
   }, [session?.user?.id, loadMemberships]);
+
+  useEffect(() => {
+    if (!session?.user?.id || !company?.id || !presenceSessionKey.current) return undefined;
+    let lastSent = 0;
+    const ping = async () => {
+      const now = Date.now();
+      if (now - lastSent < 15000) return;
+      lastSent = now;
+      await supabase.functions.invoke('user-presence', {
+        body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company.id },
+      });
+    };
+    ping();
+    const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+    events.forEach(event => window.addEventListener(event, ping, { passive: true }));
+    return () => events.forEach(event => window.removeEventListener(event, ping));
+  }, [session?.user?.id, company?.id]);
 
   const requestPasswordReset = async event => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
@@ -116,7 +135,12 @@ export default function AuthGate({ children }) {
     setBusy(false);
   };
 
-  const signOut = async () => { await requireSupabase().auth.signOut(); setCompany(null); setMemberships([]); };
+  const signOut = async () => {
+    if (session?.user?.id && presenceSessionKey.current) {
+      await supabase.functions.invoke('user-presence', { body: { action: 'signout', sessionKey: presenceSessionKey.current } });
+    }
+    await requireSupabase().auth.signOut(); setCompany(null); setMemberships([]);
+  };
   const changeCompany = companyId => {
     const selected = memberships.find(row => row.companyId === companyId);
     if (selected) setCompany({ ...selected.company, role: selected.role });
