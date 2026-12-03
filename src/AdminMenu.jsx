@@ -3,10 +3,10 @@ import {History,Activity,X} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const CURRENT_RELEASE = {
- version: '0.9.2',
+ version: '0.9.3',
  date: '2026-12-03',
- title: 'Uppdaterad appikon och PWA-identitet',
- description: 'Byggkalk har fått en ny bygginriktad ikon i svart, rött och metalliskt guld. PWA-manifestet använder den nya symbolen. iPhone-appens zoom- och scrollproblem är fortfarande under utredning och är inte markerat som löst.'
+ title: 'iOS PWA: justerad dokumenthöjd och ikonlänk',
+ description: 'Dokumentets scrollstruktur har justerats för iOS-hemskärmsappen genom att ta bort viewportbaserade höjdkrav från appens huvudskal. Apple touch icon använder PNG-format för iOS-kompatibilitet. Ändringen är inte verifierad på fysisk iPhone; zoom-/scrollfelet är fortsatt under utredning.'
 };
 
 export default function AdminMenu({company,onClose,onOpenMembers}){
