@@ -484,3 +484,5 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 
 ### Versionshistorik / utvecklingsnotering
 - Förslag till nästa versionsnotering när denna del har passerat CI och funktionstester: **Global administration – första version**. Den ska inte publiceras som färdig produktrelease innan migration, Edge Function, UI och rolltester är genomförda.
+
+- Efter implementationen har samtliga svarsvägar i `superuser-admin` justerats att returnera korrekt CORS-origin. Senaste Edge Function-kodcommit: `812238d4dd40e66bdbdec6a42e039316068db668`.
