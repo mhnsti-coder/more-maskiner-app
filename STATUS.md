@@ -995,3 +995,12 @@ Från och med 2026-12-03 ska versionshistoriken uppdateras löpande när en funk
 - Migration `20261203220000_superuser_admin_service_access.sql` applicerad i Supabase. Efterkontroll bekräftar samtliga avsedda tabellbehörigheter, RPC EXECUTE för service_role och ingen EXECUTE för authenticated. En aktiv global superuser finns.
 - `superuser-admin` deployad som ACTIVE version 3 med JWT-verifiering.
 - Nästa steg: praktiskt test från hemskärmsappen av företagslista, användarlista och publicering. CI/Preview för kodgrenen behöver också bekräftas.
+
+
+## Versionshistorik – publiceringsflöde 2026-12-03
+- Superuser-panelens versionspublicering flyttad från direkt klientinsert till `superuser-admin`-åtgärden `publish_release`. Edge Function verifierar JWT och global superuser, validerar fält, stoppar dubbla versionsnummer, skriver revisionslogg och sparar posten.
+- Migration `20261203223000_superuser_release_publishing.sql` applicerad: `service_role` får endast SELECT/INSERT på `app_release_notes` för den serverkontrollerade publiceringen.
+- `superuser-admin` deployad ACTIVE version 4 med JWT-verifiering.
+- GitHub CI run #558 för frontendcommit `56426b74971c915138d740a70d1f4787eeccd712`: test och build godkända.
+- Vercel Preview kunde inte uppdateras: Vercel returnerade HTTP 402 och kvotgränsen `api-deployments-free-per-day` (retry efter 24 timmar). Ingen alternativ deploymentväg användes.
+- Därför återstår praktiskt test av nya publiceringsknappen i Preview. Den befintliga hemskärmsappen har ännu inte fått den nya frontendkoden. Inga versionsposter har publicerats manuellt.
