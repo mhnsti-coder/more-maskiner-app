@@ -23,10 +23,11 @@
 
 ## Senast verifierat
 - GitHub Actions CI för 0.9.4, körning #127 på commit `a8c510ed8b21d45768b5cabc5635553825e98e57`: godkänd.
-- GitHub Actions CI körning #134: `npm install`, `npm test` och `npm run build` godkända för 0.9.5.
-- Vercel preview för den samlade 0.9.5-committen inväntas; den tidigare previewn innehöll endast första diagnostikfilen.
+- GitHub Actions CI körning #135: `npm install`, `npm test` och `npm run build` godkända för commit `ba4a4d73c9f45955480dcc00908f478077208f7b`.
+- Vercel Git-integrationen är verifierad: den skapade automatiskt preview `more-maskiner-efomil2am-mhnsti-coder.vercel.app` från commit `0c498f9`.
+- Previewn ligger fortfarande efter aktuell testgrens-HEAD (`ba4a4d7`); senaste 0.9.5-preview återstår att verifiera. Ingen manuell deploy har gjorts.
 - `npm test` och `npm run build`: båda godkända i samma CI-körning.
-- Vercel-preview för 0.9.4 har ännu inte bekräftats; därför är previewkontroll och manuell iPhone-verifiering kvar.
+- Previewkontroll av den samlade 0.9.5-versionen och manuell iPhone-verifiering är kvar.
 
 ## Kvar före skarp användning
 - Undersök och verifiera iPhone PWA:s zoom-/scrollproblem på fysisk enhet.
