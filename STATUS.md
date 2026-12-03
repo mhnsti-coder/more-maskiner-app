@@ -179,3 +179,20 @@ Den här avstämningen ersätter äldre formuleringar ovan där materialreglerna
 - Ny checklista finns i `TESTPLAN-VERCEL.md` och är länkad från README. Den omfattar företagsisolering, materialregler, beräkningar mot Excel, projekt/bilder, lokala dokument, utskrift och fysisk iPhone/PWA.
 - Kvarstående tekniska risker inför skarp användning: testa RLS med separata företag/konton, verifiera uppladdning och borttagning av foton, kontrollera PDF/bildformat inklusive HEIC och hantera Supabase Auth-varningen om läckta lösenord. Inga av dessa manuella kontroller är godkända ännu.
 - Ingen Vercel-deployment, produktionspublicering, ändring i `main` eller databasändring har gjorts i denna avstämning.
+
+## Nya beslut – staket och panel med lockläkt – 2026-12-03
+
+Användaren har beslutat att ByggKalk ska kompletteras med två nya materialberäkningar:
+
+1. **Staket:** beräkna antal ribbor/brädor, materialåtgång och mellanrum utifrån staketets längd och höjd samt valda dimensioner och avstånd.
+2. **Husvägg med panel och lockläkt:** beräkna underliggande panelbrädor och lockläkt separat. Användaren ska kunna ange panelbredd, lockläktens dimension och önskat mellanrum. Resultatet ska visa antal och löpmeter för respektive material.
+
+Gemensamma principer:
+- Användaren bestämmer dimensioner och mellanrum; kalkylatorn ska inte tvinga ett visst utförande.
+- Beräkna faktisk materialåtgång utifrån valda mått, inklusive tydlig åtskillnad mellan grundresultat, spill och inköpsförslag.
+- Kontrollera orientering/riktning och hur avslut vid kanter/hörn påverkar antal innan formler bestäms.
+- Dessa funktioner är beslutade men **inte implementerade**. Befintlig panelberäkning per m² är inte en ersättning för de nya funktionerna.
+- Lägg till oberoende räkneexempel och tester innan de betraktas som klara.
+- Lägg in funktionerna i produktens navigering först när de är byggda och testade.
+
+Nästa steg vid återupptaget utvecklingsarbete: ta fram exakta indata och beräkningsregler för respektive funktion, kontrollera om originalarbetsboken innehåller relevant stöd och bygg därefter separata funktioner med tester. Ingen kod eller databas har ändrats för dessa nya beräkningar i samband med beslutet.
