@@ -87,3 +87,10 @@ body {
   min-height: 100vh;
   overflow: visible;
 }
+
+
+/* iOS standalone: restore normal document flow like the original MÖRE app */
+html, body { height: auto; min-height: 0; }
+#root { height: auto; min-height: 0; }
+.app-shell { display: block; height: auto; min-height: 0; overflow: visible; }
+.main { height: auto; min-height: 0; }
