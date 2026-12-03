@@ -1,0 +1,80 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const allowedOrigins = new Set([
+  "https://byggkalk-test.vercel.app",
+  "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
+  "https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+const cors = (origin: string | null) => ({
+  "Access-Control-Allow-Origin": origin && allowedOrigins.has(origin) ? origin : "https://byggkalk-test.vercel.app",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+});
+const reply = (body: unknown, status: number, origin: string | null) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
+  if (origin && !allowedOrigins.has(origin)) return reply({ error: "Origin not allowed." }, 403, origin);
+  if (req.method !== "POST") return reply({ error: "Method not allowed." }, 405, origin);
+  const url = Deno.env.get("SUPABASE_URL"), anon = Deno.env.get("SUPABASE_ANON_KEY");
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = req.headers.get("Authorization");
+  if (!url || !anon || !service || !authorization) return reply({ error: "Server configuration or authorization is missing." }, 500, origin);
+  const callerClient = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: authData, error: authError } = await callerClient.auth.getUser();
+  if (authError || !authData.user) return reply({ error: "Du måste vara inloggad." }, 401, origin);
+  let body: { action?: string; sessionKey?: string; companyId?: string };
+  try { body = await req.json(); } catch { return reply({ error: "Ogiltig begäran." }, 400, origin); }
+  if (!["heartbeat", "signout", "list"].includes(body.action || "")) return reply({ error: "Okänd åtgärd." }, 400, origin);
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (body.action === "list") {
+    const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
+    if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
+    const cutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString();
+    const { data: rows, error } = await admin.from("user_presence_sessions")
+      .select("id,user_id,company_id,last_activity_at,signed_out_at")
+      .gte("last_activity_at", cutoff).order("last_activity_at", { ascending: false });
+    if (error) return reply({ error: "Kunde inte hämta närvarolistan." }, 500, origin);
+    const userIds = [...new Set((rows || []).map(row => row.user_id))];
+    const companyIds = [...new Set((rows || []).map(row => row.company_id).filter(Boolean))];
+    const { data: members, error: membersError } = userIds.length
+      ? await admin.from("company_members").select("user_id,full_name,company_id,companies(name)").in("user_id", userIds)
+      : { data: [], error: null };
+    if (membersError) return reply({ error: "Kunde inte hämta användarnamn och företag." }, 500, origin);
+    const { data: companies } = companyIds.length ? await admin.from("companies").select("id,name").in("id", companyIds) : { data: [] };
+    const users = new Map<string, { email?: string; user_metadata?: Record<string, unknown> }>();
+    for (const id of userIds) {
+      const { data } = await admin.auth.admin.getUserById(id);
+      if (data?.user) users.set(id, { email: data.user.email, user_metadata: data.user.user_metadata });
+    }
+    const now = Date.now();
+    const presence = (rows || []).map(row => {
+      const user = users.get(row.user_id);
+      const member = (members || []).find(m => m.user_id === row.user_id);
+      const company = (companies || []).find(c => c.id === row.company_id);
+      const activity = new Date(row.last_activity_at).getTime();
+      return {
+        id: row.id, user_id: row.user_id, email: user?.email || "",
+        full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
+        company_name: company?.name || member?.companies?.name || "Inget företag",
+        last_activity_at: row.last_activity_at,
+        status: !row.signed_out_at && now - activity < 45_000 ? "active" : "recent",
+      };
+    });
+    const deduped = [...new Map(presence.map(row => [row.user_id, row])).values()];
+    return reply({ users: deduped }, 200, origin);
+  }
+  if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
+    return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
+  const values = body.action === "heartbeat"
+    ? { user_id: authData.user.id, session_key: body.sessionKey, company_id: body.companyId || null, last_activity_at: new Date().toISOString(), signed_out_at: null }
+    : { user_id: authData.user.id, session_key: body.sessionKey, signed_out_at: new Date().toISOString() };
+  const { error } = await admin.from("user_presence_sessions").upsert(values, { onConflict: "user_id,session_key" });
+  if (error) return reply({ error: "Närvaron kunde inte uppdateras." }, 500, origin);
+  return reply({ success: true }, 200, origin);
+});
