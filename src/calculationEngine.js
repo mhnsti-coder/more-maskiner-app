@@ -290,6 +290,30 @@ export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePe
   };
 }
 
+/**
+ * Manuellt tillagt kompletteringsvirke. Detta hålls separat från Excels
+ * regelåtgång eftersom syll, bärlina och hammarband inte ingår automatiskt.
+ */
+export function calculateAdditionalTimber(rows = []) {
+  if (!Array.isArray(rows)) throw new Error('Kompletterande virke måste anges som rader.');
+  const configured = rows.filter(row =>
+    [row.label, row.count, row.lengthM].some(value => String(value ?? '').trim() !== '')
+  );
+  const results = configured.map((row, index) => {
+    const label = String(row.label ?? '').trim();
+    if (!label) throw new Error(`Ange benämning för kompletterande virke på rad ${index + 1}.`);
+    const count = requirePositive(row.count, `antal på kompletteringsrad ${index + 1}`);
+    if (!Number.isInteger(count)) throw new Error(`Antalet på kompletteringsrad ${index + 1} måste vara hela stycken.`);
+    const lengthM = requirePositive(row.lengthM, `längd på kompletteringsrad ${index + 1}`);
+    return { id: row.id, label, count, lengthM, totalLpm: count * lengthM };
+  });
+  return {
+    rows: results,
+    totalPieces: results.reduce((sum, row) => sum + row.count, 0),
+    totalLpm: results.reduce((sum, row) => sum + row.totalLpm, 0),
+  };
+}
+
 export function calculateAreaMaterial({ areaM2, ratePerM2, wastePercent = 0, purchaseUnit = 'st' }) {
   const area = positive(areaM2, 'area');
   const rate = requirePositive(ratePerM2, 'åtgång per m²');
