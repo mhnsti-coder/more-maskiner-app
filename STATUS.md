@@ -632,3 +632,13 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Nya strukturtester täcker företagsisolering och bilageflödet, men har inte körts i en faktisk CI/buildmiljö.
 - Vercel rapporterar fortfarande build-rate-limit på commit-statusen. Ingen ny Preview har kunnat verifieras.
 - Interninfo-migrationen är inte applicerad. Edge Function är inte deployad. Inga produktionsdata eller produktionsinställningar har ändrats.
+
+
+### Senaste komplettering – 2026-12-03
+- Bilageflödet är inkopplat i Interninfo: validering av filtyp/storlek, uppladdning, metadata, signerad visningslänk och borttagning.
+- Push-klienten kan registrera och avregistrera enhetsprenumerationer per företag. Den visar att konfiguration saknas om VAPID-public key inte finns i klientens buildmiljö.
+- Ny Edge Function `interninfo-push` kontrollerar inloggning och owner/admin-roll i rätt företag innan utskick. Den skickar endast till prenumerationer kopplade till det aktuella företaget och rensar endpoints som svarar 404/410.
+- Pushfunktionens serverhemligheter och klientens publika VAPID-nyckel är inte konfigurerade här; funktionen är inte deployad. Därför är push ännu inte verifierat eller aktivt.
+- Interninfo-migrationen har granskats och skrivits om i sin helhet efter att en automatisk policyändring gav felaktigt SQL-innehåll. Den nuvarande filen har kompletta fail-closed CASE-uttryck för Storage-sökvägar. Vanlig UPDATE-behörighet för inlägg har tagits bort eftersom redigeringsfunktion inte finns i gränssnittet ännu.
+- Strukturtester för bilagor och push har lagts till. De är inte körda lokalt eller i CI.
+- Senaste commit efter denna komplettering: `a704e2d`. Vercel-status rapporterar fortfarande build-rate-limit; GitHub Actions har inte rapporterat någon workflow-run för committen.
