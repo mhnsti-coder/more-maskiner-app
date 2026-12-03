@@ -1,43 +1,28 @@
-# Byggkalk – status 0.9.1
+# Byggkalk – utvecklingsstatus 0.9.1
 
-## Riktning
+## Inlagt i GitHub
+- Byggkalks huvudvy med kalkylatorflöde och sparade beräkningar.
+- Fyra aktiva kalkylområden i den aktuella huvudvyn: materialåtgång, tak, trall samt smyg/foder.
+- Projektarkiv med fasadfoton och manuella markeringar för fönster/dörrar.
+- Supabase-inloggning, företagsyta och medlemsinbjudan.
+- Databasmigration för företag, projekt, öppningar, kalkyler, RLS och privat bildbucket.
+- Grundläggande CI för tester och produktionsbygge.
 
-Byggkalk ersätter MÖRE Maskiner i det befintliga GitHub-repot och använder samma Supabase-projekt. MÖRE:s gamla maskinfunktioner ska inte finnas i Byggkalks frontend.
-
-## Genomfört
-
-- Byggkalks fem kalkylatorer och Excelbaserade beräkningsmotor.
-- Supabase Auth, företagsyta och medlemsroller.
-- Projekt, fasadbilder och manuella fönster-/dörrmarkeringar.
-- Sparade beräkningar i företagsgemensam databas.
-- Privat `project-photos`-bucket.
-- `create_company` RPC.
-- `company-invite-member` Edge Function, version 3, med JWT-verifiering.
-- Rättat medlemsvyn så att den inte längre frågar efter borttagna MÖRE-tabellen `profiles`.
-- Lagt till `company_members.full_name`; namn sparas vid skapande/inbjudan i stället för att läsa den gamla profiltabellen.
-- Lagt till CI- och Edge Function-deploy-workflows för GitHub.
-- 27/27 automatiska tester passerar.
+## Viktigt – inte produktionsklart
+- Beräkningsmotorn som förts över till GitHub är en förenklad arbetsversion och är ännu inte verifierad mot originalarbetsbokens samtliga formler. Den får inte betraktas som slutgiltig mängdberäkning.
+- Virkesåtgångsvyn och alla ursprungliga tabellgrupper är ännu inte fullt återställda i huvudvyn.
+- Supabase-migrationerna är inlagda i repot men har inte körts mot projektet från denna arbetsgång.
+- Inloggning, företagsskapande, inbjudan, bildflöde, RLS och PDF-utskrift behöver verifieras i en riktig miljö.
+- GitHub Actions har tidigare rapporterat byggfel i huvudvyn. En korrigerad version är incheckad; slutlig CI-status behöver kontrolleras.
 
 ## Supabase
+- Projektref: gjjtavsxpznxcuzfoqfq.
+- Använd endast Supabase publishable/anon-nyckel i klienten. Service role-nyckeln får endast finnas som Edge Function-secret.
+- Kör migrationerna i datumordning innan appen används med riktiga konton.
 
-- Projekt: `gjjtavsxpznxcuzfoqfq`.
-- Status: ACTIVE_HEALTHY.
-- Publika Byggkalk-tabeller har RLS aktiverat.
-- Endast ett Auth-konto finns kvar enligt senaste kontrollen.
-- MÖRE:s gamla publika tabeller är borttagna.
-- Gamla Storage-buckets `interninfo-attachments` och `machine-photos` finns fortfarande kvar och behöver tas bort via Storage-gränssnittet om användaren vill rensa även dessa.
-- Äldre MÖRE Edge Functions finns fortfarande kvar i Supabase; de används inte av Byggkalk.
-
-## Teststatus
-
-- `npm test`: 27/27 godkända.
-- `npm run build`: inte verifierat i denna arbetsmiljö eftersom installation av npm-beroenden fastnade mot npm-registret. GitHub Actions är konfigurerat att köra bygget i GitHubs miljö.
-- Inloggning, företagsskapande, inbjudan, bildflöde och PDF behöver fortfarande provas i riktig iPhone-webbläsare.
-
-## Viktiga beräkningsregler
-
-- Originalarbetsbokens formler ska bevaras.
-- Excelvärden och alternativa inköpsförslag visas separat.
-- Ingen automatisk bildmätning.
-- Ingen automatisk extra regel runt öppningar, hörnförstärkning eller kortlingar.
-- Inget ERP eller leverantörsjämförelsesystem i denna version.
+## Nästa tekniska steg
+1. Återställ den exakta beräkningsmotorn och regressionstesterna från originalarbetsboken.
+2. Slutför och kontrollera samtliga kalkylatorer och projektflöden.
+3. Kör CI tills både tester och produktionsbygge är gröna.
+4. Kör Supabase-migrationer och verifiera RLS/Storage/Edge Function.
+5. Testa på iPhone innan driftsättning.
