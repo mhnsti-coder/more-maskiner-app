@@ -1,4 +1,4 @@
-# Byggkalk 0.9.3
+# Byggkalk 0.9.4
 
 Byggkalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasadbilder och sparade kalkyler.
 
@@ -14,8 +14,8 @@ Byggkalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använde
 9. Leverantörsjämförelse
 
 ## Senaste ändring
-Appikonen följer Byggkalks grafiska riktning: svart grund, röd markering och metalliskt guld, med symboler för byggnad, ritning och kalkylering. PWA-manifestet använder samma ikon och färgtema.
+PWA-ikoner och manifest finns nu även i Vites public-katalog, vilket gör att filerna faktiskt kopieras till byggresultatet. Apple touch icon är en PNG-rendering av Byggkalk-symbolen. SVG- och PNG-ikonerna använder samma formspråk: svart grund, rött och metalliskt guld, med byggnad, ritning och kalkylator.
 
-Dokumentets höjdstruktur har justerats för iOS PWA och Apple touch icon pekar på PNG-ikonen. iOS-hemskärmsappens zoom-/scrollproblem är fortfarande under utredning och ska inte betraktas som löst förrän det verifierats på en fysisk iPhone.
+iOS-hemskärmsappens zoom-/scrollproblem är fortfarande under utredning och ska inte betraktas som löst förrän det verifierats på en fysisk iPhone.
 
 Se [STATUS.md](STATUS.md) för verifieringsläge, begränsningar och återstående arbete.
