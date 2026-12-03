@@ -1271,3 +1271,15 @@ Detta är granskningspunkter, inte automatiska tillstånd att ändra live-databa
 - Inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
 - Ingen destruktiv databas-/Storage-städning utan beroendegranskning.
 - Ingen annonsering i produkten.
+
+
+## Efterföljande samlad förbättring – 2026-12-04
+
+Efter commit `2401d324` har följande ändringar lagts till på samma arbetsgren:
+- Dokumentation och testplan har uppdaterats så att redan genomförda manuella kalkyltester inte begärs om och Staket & panel inte längre felaktigt beskrivs som oimplementerad.
+- Användarmanualen beskriver nu val av syll, hammarband och bärlina per vägg samt automatisk löpmeterberäkning och inköpssummering.
+- Närvaropulsen skickas även var 30:e sekund medan en inloggad app är öppen, inte bara vid användarinteraktion. Regressionstest kontrollerar heartbeat och städning av intervallet.
+- Service worker registreras globalt vid appstart och uppdateringskontroll görs vid fokus/återkomst. Därmed är PWA-uppdateringskontrollen inte beroende av att användaren först öppnar Interninfo.
+- README, STATUS, HANDOVER, TESTPLAN och ANVANDARMANUAL har uppdaterats.
+- Korrigerad CI för commit `cf3b8370c42d0fd9daa5215ef9070ac25c2bcf12`: push-test/build godkänd. CI för den efterföljande dokumentations-/manualuppdateringen `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`: PR-körning godkänd; push-körning var fortfarande i arbete vid senaste kontroll.
+- Aktuell arbetsgren-HEAD vid denna notering: `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`. Ingen Vercel-deployment, live-migration, Edge Function-deploy, merge eller produktionspublicering har gjorts.
