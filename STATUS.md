@@ -1334,3 +1334,18 @@ Senaste kod-/test-HEAD vid denna kontroll: `1d61af206ed0487ff4c1cb208274bb5e8b99
 - Push-funktionen ska inte driftsättas innan `recipient_user_ids` finns. `user-presence` ska inte driftsättas innan `user_presence_sessions` finns.
 - Ordningen och verifieringspunkterna är dokumenterade; ingenting har körts mot live i detta steg.
 - Kodtest på `ed030731fb48cfcbeb272287acc52115419bdc96` passerade push-CI inklusive `npm test` och `npm run build`. Senare dokumentationscommits har egna CI-jobb som ska inväntas.
+
+
+## Korrigerad aktuell status – 2026-12-04 (senaste avstämning)
+
+Detta avsnitt ersätter äldre motstridiga statusnoteringar ovan om live-Supabase. Historiska avsnitt beskriver läget före den samordnade driftsättningen.
+
+- Aktuell verifierad arbetsgrens-HEAD efter senaste ändringen: `793e3ac80d81bcdd9356c1585755048d19495582`.
+- Ändringen begränsar Interninfo-läskvitton för INSERT, UPDATE och DELETE till användare som får läsa det aktuella inlägget (författare, företagsgemensam mottagare eller uttryckligen vald mottagare). Regressionstest tillagt.
+- GitHub Actions push-run `47231519745` för HEAD `793e3ac`: **success**. `npm install`, `npm test` och `npm run build` godkända.
+- **Live Supabase har sedan tidigare faktiskt fått** mottagarmigrationen och närvaromigrationen applicerade. Migration history visar `20261203234939 interninfo_recipients` och `20261203234945 superuser_presence`. Live `company-invite-member` v4, `interninfo-push` v3 och `user-presence` v1 är deployade. Detta är utfört; äldre noteringar om att de ännu inte är deployade är inaktuella.
+- Den nya läskvittesbegränsningen från `793e3ac` är **endast i arbetsgrenen**. Den har inte applicerats live. Ingen ny Supabase-migration eller Edge Function-deploy har gjorts i denna fortsättning.
+- Read-only-granskning av `projects`, `project_photos`, `project_openings`, `build_saved_calculations` och `company_members` visar RLS aktiverat och företagsmedlemskapskontroller. Projektbildernas Storage SELECT-policy är företagsavgränsad. Inget ytterligare live-ingrepp gjordes.
+- VAPID-hemligheternas närvaro kunde inte verifieras med de tillgängliga Supabase-anslutningsfunktionerna. Pushens faktiska leverans är därför fortfarande inte bekräftad; kontrollera hemligheternas status säkert i Supabase Dashboard och testa med mottagarkonton.
+- Vercel Preview är fortsatt blockerad av Hobby build-rate limit. Ingen ny Vercel-build startad.
+- PR #2 ska fortsatt hållas öppen; ingen merge, ingen ändring av `main`, ingen produktionspublicering.
