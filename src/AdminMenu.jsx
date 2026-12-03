@@ -3,10 +3,10 @@ import {History,Activity,X} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const CURRENT_RELEASE = {
- version: '0.9.3',
+ version: '0.9.4',
  date: '2026-12-03',
- title: 'iOS PWA: justerad dokumenthöjd och ikonlänk',
- description: 'Dokumentets scrollstruktur har justerats för iOS-hemskärmsappen genom att ta bort viewportbaserade höjdkrav från appens huvudskal. Apple touch icon använder PNG-format för iOS-kompatibilitet. Ändringen är inte verifierad på fysisk iPhone; zoom-/scrollfelet är fortsatt under utredning.'
+ title: 'PWA: publicerade ikoner och manifest',
+ description: 'Flyttat PWA-ikoner och manifest till Vites public-katalog så att de följer med i produktionsbygget. Apple touch icon har nu en PNG-version av Byggkalk-symbolen. iOS zoom-/scrollfelet är fortfarande inte verifierat och kvarstår som öppet.'
 };
 
 export default function AdminMenu({company,onClose,onOpenMembers}){
