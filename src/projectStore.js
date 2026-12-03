@@ -1,4 +1,5 @@
 import { requireSupabase } from './supabase.js';
+import { persistFacadeObject } from './facadePersistence.js';
 import { validateOpening } from './projectValidation.js';
 import { legacySurveyImportPlan, legacyPhotoDataUrlInfo } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
@@ -60,20 +61,20 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
   const id = crypto.randomUUID();
   const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
   const client = requireSupabase();
-  const { error: uploadError } = await client.storage.from('project-photos').upload(storagePath, imageBlob, {
-    contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
-  });
-  fail(uploadError, 'Kunde inte ladda upp bilden');
-  const { data, error } = await client.from('project_photos').insert({
+  const photoValues = {
     id, company_id: companyId, project_id: projectId,
     name: String(name || 'Fasad').trim(), storage_path: storagePath,
     mime_type: mimeType || imageBlob.type || 'image/jpeg', file_size: imageBlob.size,
     created_by: userId,
-  }).select('id').single();
-  if (error) {
-    await client.storage.from('project-photos').remove([storagePath]);
-    fail(error, 'Kunde inte spara bildinformationen');
-  }
+  };
+  await persistFacadeObject({
+    createMetadata: () => client.from('project_photos').insert(photoValues).select('id').single(),
+    uploadObject: () => client.storage.from('project-photos').upload(storagePath, imageBlob, {
+      contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
+    }),
+    removeObject: () => client.storage.from('project-photos').remove([storagePath]),
+    deleteMetadata: photoId => client.from('project_photos').delete().eq('id', photoId).eq('company_id', companyId),
+  });
   await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
   return data.id;
 }
