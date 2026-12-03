@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ByggKalk",
-  "short_name": "ByggKalk",
-  "description": "ByggKalk – kalkyler och projektdokumentation för byggföretag.",
+  "name": "Byggkalk",
+  "short_name": "Byggkalk",
+  "description": "Byggkalk – kalkyler och projektdokumentation för byggföretag.",
   "lang": "sv-SE",
   "start_url": "/",
   "scope": "/",
