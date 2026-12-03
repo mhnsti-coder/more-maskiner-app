@@ -1,11 +1,21 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {ArrowLeft,MessageSquare,Plus,RefreshCw,Send,Check,Trash2,Clock} from 'lucide-react';
+import {ArrowLeft,MessageSquare,Plus,RefreshCw,Send,Check,Trash2,Clock,Paperclip,Download,FileText,X} from 'lucide-react';
 import {supabase} from './supabase.js';
 
+const BUCKET='interninfo-attachments';
+const MAX_FILE_SIZE=15*1024*1024;
+const ALLOWED_TYPES=new Set([
+ 'image/jpeg','image/png','image/webp','image/gif','application/pdf',
+ 'application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+ 'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+ 'text/plain','text/csv'
+]);
+const safeName=name=>name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(-100)||'bilaga';
+
 export default function Interninfo({company,session,onBack}){
- const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[loading,setLoading]=useState(true);
- const [showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState('');
- const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[attachments,setAttachments]=useState({});
+ const [loading,setLoading]=useState(true),[showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState('');
+ const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const canPublish=['owner','admin'].includes(company.role);
  const load=useCallback(async()=>{
   setLoading(true);setError('');
@@ -13,13 +23,20 @@ export default function Interninfo({company,session,onBack}){
    .select('id,company_id,author_id,title,body,created_at,updated_at')
    .eq('company_id',company.id).order('created_at',{ascending:false}).limit(100);
   if(postError){setError('Kunde inte hämta Interninfo. Kontrollera att databasmigreringen är installerad. '+postError.message);setPosts([]);setLoading(false);return;}
-  setPosts(postRows||[]);
-  const ids=(postRows||[]).map(p=>p.id);
+  const rows=postRows||[];setPosts(rows);
+  const ids=rows.map(p=>p.id);
   if(ids.length){
-   const {data:readRows,error:readError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',ids);
+   const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
+    supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',ids),
+    supabase.from('interninfo_attachments').select('id,post_id,company_id,object_path,file_name,mime_type,file_size').in('post_id',ids)
+   ]);
    if(readError)setError('Inläggen kunde hämtas, men lässtatus kunde inte hämtas.');
+   if(fileError)setError('Bilagor kunde inte hämtas: '+fileError.message);
    setReads(new Set((readRows||[]).map(r=>r.post_id)));
-  }else setReads(new Set());
+   const grouped={};
+   for(const file of fileRows||[])(grouped[file.post_id]??=[]).push(file);
+   setAttachments(grouped);
+  }else{setReads(new Set());setAttachments({});}
   setLoading(false);
  },[company.id,session.user.id]);
  useEffect(()=>{load();},[load]);
@@ -29,6 +46,33 @@ export default function Interninfo({company,session,onBack}){
   if(error){setError('Kunde inte uppdatera lässtatus: '+error.message);return;}
   setReads(old=>new Set([...old,postId]));
  };
+ const chooseFiles=e=>{
+  const selected=Array.from(e.target.files||[]);
+  const valid=[];
+  for(const file of selected){
+   if(file.size<=0||file.size>MAX_FILE_SIZE){setError(file.name+' är tom eller större än 15 MB.');continue;}
+   if(!ALLOWED_TYPES.has(file.type)){setError(file.name+' har en filtyp som inte stöds.');continue;}
+   valid.push(file);
+  }
+  setFiles(old=>[...old,...valid].slice(0,8));
+  e.target.value='';
+ };
+ const uploadAttachments=async postId=>{
+  const failures=[];
+  for(const file of files){
+   const objectPath=company.id+'/'+postId+'/'+crypto.randomUUID()+'-'+safeName(file.name);
+   const {error:uploadError}=await supabase.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
+   if(uploadError){failures.push(file.name+': '+uploadError.message);continue;}
+   const {error:metadataError}=await supabase.from('interninfo_attachments').insert({
+    post_id:postId,company_id:company.id,object_path:objectPath,file_name:file.name,mime_type:file.type,file_size:file.size
+   });
+   if(metadataError){
+    await supabase.storage.from(BUCKET).remove([objectPath]);
+    failures.push(file.name+': kunde inte spara filinformationen.');
+   }
+  }
+  return failures;
+ };
  const publish=async e=>{
   e.preventDefault();setBusy(true);setError('');setNotice('');
   const cleanTitle=title.trim(),cleanBody=body.trim();
@@ -36,16 +80,29 @@ export default function Interninfo({company,session,onBack}){
   const {data,error}=await supabase.from('interninfo_posts').insert({
    company_id:company.id,author_id:session.user.id,title:cleanTitle,body:cleanBody
   }).select('id').single();
-  if(error)setError('Kunde inte publicera informationen: '+error.message);
-  else{setTitle('');setBody('');setShowCompose(false);setNotice('Informationen har publicerats för företagets medlemmar.');await load();}
-  setBusy(false);
+  if(error){setError('Kunde inte publicera informationen: '+error.message);setBusy(false);return;}
+  const failures=files.length?await uploadAttachments(data.id):[];
+  setTitle('');setBody('');setFiles([]);setShowCompose(false);
+  setNotice(failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.');
+  await load();setBusy(false);
+ };
+ const openAttachment=async file=>{
+  setError('');
+  const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(file.object_path,300);
+  if(error||!data?.signedUrl){setError('Kunde inte öppna bilagan: '+(error?.message||'Länk kunde inte skapas.'));return;}
+  window.open(data.signedUrl,'_blank','noopener,noreferrer');
  };
  const remove=async post=>{
-  if(!window.confirm('Vill du ta bort det här inlägget?'))return;
+  if(!window.confirm('Vill du ta bort det här inlägget och dess bilagor?'))return;
   setBusy(true);setError('');
+  const postFiles=attachments[post.id]||[];
+  if(postFiles.length){
+   const {error:storageError}=await supabase.storage.from(BUCKET).remove(postFiles.map(f=>f.object_path));
+   if(storageError){setError('Bilagorna kunde inte tas bort. Inlägget har lämnats kvar. '+storageError.message);setBusy(false);return;}
+  }
   const {error}=await supabase.from('interninfo_posts').delete().eq('id',post.id);
-  if(error)setError('Kunde inte ta bort inlägget: '+error.message);
-  else{setPosts(old=>old.filter(p=>p.id!==post.id));setNotice('Inlägget har tagits bort.');}
+  if(error)setError('Filerna togs bort men inlägget kunde inte tas bort: '+error.message);
+  else{setPosts(old=>old.filter(p=>p.id!==post.id));setNotice('Inlägget och dess bilagor har tagits bort.');}
   setBusy(false);
  };
  const unread=posts.filter(p=>!reads.has(p.id)).length;
@@ -61,12 +118,16 @@ export default function Interninfo({company,session,onBack}){
    <h2>Publicera information</h2>
    <label>Rubrik<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Vad behöver medarbetarna veta?"/></label>
    <label>Meddelande<textarea rows="6" maxLength="12000" value={body} onChange={e=>setBody(e.target.value)} placeholder="Skriv informationen här…"/></label>
-   <div className="interninfo-compose-actions"><button type="button" className="secondary-btn" onClick={()=>setShowCompose(false)} disabled={busy}>Avbryt</button><button className="primary-btn" disabled={busy||!title.trim()}><Send size={15}/>{busy?'Publicerar…':'Publicera'}</button></div>
+   <label className="interninfo-file-picker"><Paperclip size={16}/> Lägg till bilagor<input type="file" multiple onChange={chooseFiles} accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"/></label>
+   <small>Max 8 filer, 15 MB per fil. Bilder, PDF, Office, text och CSV.</small>
+   {files.length>0&&<div className="interninfo-selected-files">{files.map((f,i)=><div key={i}><FileText size={14}/><span>{f.name}</span><button type="button" className="icon-button" onClick={()=>setFiles(old=>old.filter((_,n)=>n!==i))} aria-label="Ta bort vald fil"><X size={14}/></button></div>)}</div>}
+   <div className="interninfo-compose-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowCompose(false);setFiles([])}} disabled={busy}>Avbryt</button><button className="primary-btn" disabled={busy||!title.trim()}><Send size={15}/>{busy?'Publicerar…':'Publicera'}</button></div>
    <small>Publiceras endast till medlemmar i {company.name}.</small>
   </form>}
   {loading?<div className="interninfo-empty">Hämtar företagets information…</div>:posts.length===0?<div className="interninfo-empty"><MessageSquare size={30}/><b>Ingen information publicerad ännu</b><span>{canPublish?'Publicera det första meddelandet till företagets medlemmar.':'Här visas information från företagets administratörer.'}</span></div>:<div className="interninfo-list">{posts.map(post=><article className={'interninfo-post '+(!reads.has(post.id)?'is-unread':'')} key={post.id} onClick={()=>markRead(post.id)}>
    <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{canPublish&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
+   {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={e=>{e.stopPropagation();openAttachment(file)}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
    <div className="interninfo-post-foot">{reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
   </article>)}</div>}
  </div>;
