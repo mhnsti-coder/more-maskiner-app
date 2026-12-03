@@ -1158,3 +1158,16 @@ Följande basfunktioner har tidigare applicerats/deployats och är inte samma sa
 - Bygg vidare stegvis på befintlig kod. Starta inte om projektet och gör inte onödiga omskrivningar.
 
 Se även `HANDOVER-NEXT-CHAT.md` för den kortare operativa överlämningen att använda som startunderlag i nästa chat.
+
+
+## Produktbeslut – reklamfri ByggKalk – 2026-12-03
+
+Användaren har fattat ett uttryckligt produktbeslut:
+
+- ByggKalk ska vara helt reklamfri.
+- Ingen annonsering eller sponsrade annonsytor ska förekomma, varken för gratisanvändare eller betalande företag.
+- Intäktsmodellen ska bygga på abonnemang, inte annonsvisningar eller annonsförsäljning.
+- Beslutet gäller produktens fortsatta utformning och ska följas i UX, produktplanering, marknadsföring och framtida tekniska implementationer.
+- Eventuella gratisnivåer får alltså inte finansieras med reklam. Prissättning, abonnemangsnivåer och eventuella provperioder är separata frågor och är ännu inte fastställda genom detta beslut.
+
+Ingen kod, databas, betalningsintegration eller abonnemangsfunktion har ändrats i samband med beslutet.
