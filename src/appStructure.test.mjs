@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const home = readFileSync(new URL('./HomeScreen.jsx', import.meta.url), 'utf8');
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
+const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 
@@ -24,4 +25,11 @@ test('Installed app manifest uses the Byggkalk identity', () => {
   assert.equal(manifest.name, 'Byggkalk');
   assert.equal(manifest.short_name, 'Byggkalk');
   assert.match(manifest.description, /byggföretag/i);
+});
+
+test('Company admins can manage member roles and remove only permitted members', () => {
+  assert.match(members, /updateRole/);
+  assert.match(members, /removeMember/);
+  assert.match(members, /member\.role !== 'owner'/);
+  assert.match(members, /company\.role === 'owner'/);
 });
