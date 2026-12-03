@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
     if (email !== undefined) attributes.email = email;
     if (fullName !== undefined) attributes.user_metadata = { ...(user!.user_metadata || {}), full_name: fullName };
     if (!Object.keys(attributes).length) return reply({ error: "Inga kontouppgifter att ändra." }, 400, origin);
-    const auditError = await audit("update_user_requested", userId, { email_changed: email !== undefined, name_changed: fullName !== undefined });
+    const auditError = await audit("update_user_requested", userId as string, { email_changed: email !== undefined, name_changed: fullName !== undefined });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data, error } = await admin.auth.admin.updateUserById(userId as string, attributes);
     if (error) return reply({ error: error.message }, 400, origin);
