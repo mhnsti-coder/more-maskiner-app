@@ -46,8 +46,9 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: post, error: postError } = await admin.from("interninfo_posts")
-    .select("id,company_id,title,recipient_user_ids").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
+    .select("id,company_id,title,author_id,recipient_user_ids").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
   if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
+  if (post.author_id !== authData.user.id) return reply({ error: "Endast den som publicerade inlägget kan starta dess pushutskick." }, 403, origin);
 
   // Only notify active company members who are allowed to read this specific post.
   const { data: members, error: membersError } = await admin.from("company_members")
