@@ -25,6 +25,7 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i By
 
 ## Dokumentation
 
-Se [STATUS.md](STATUS.md) för verifieringsläge, begränsningar och återstående arbete.
+- [Användarmanual](ANVANDARMANUAL.md)
+- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.
 
 PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
