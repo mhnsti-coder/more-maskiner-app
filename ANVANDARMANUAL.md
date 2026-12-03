@@ -137,4 +137,4 @@ Skärmbilder ska tas från den aktuella arbetsgrensversionen efter att den har b
 4. Ange inköpslängd separat för panelbrädor och lockläkt samt önskat spill.
 5. Resultatet visar panelbrädor och lockläkt separat. En lockläkt räknas för varje skarv mellan två panelbrädor.
 
-**Avgränsningar:** Beräkningen gäller stående material. Kantavslut, hörn, underkonstruktion och infästning ingår inte. Inköpsförslaget bygger på total löpmeter delat med vald inköpslängd och är inte en kapoptimerad kaplista. Dessa nya beräkningsregler är inte hämtade från originalarbetsboken och ska kontrolleras i manuell test innan mängderna används för beställning.
+**Avgränsningar:** Beräkningen gäller stående material. Kantavslut, hörn, underkonstruktion och infästning ingår inte. Inköpsförslaget bygger på total löpmeter delat med vald inköpslängd och är inte en kapoptimerad kaplista. Dessa beräkningsregler är nya appregler och inte hämtade från originalarbetsboken. Användaren har redan testat Staket & panel; funktionen ska ändå ingå i den samlade Preview-kontrollen efter senare kodändringar.
