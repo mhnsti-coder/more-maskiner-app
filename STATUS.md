@@ -901,3 +901,12 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Fyra tester täcker ordningen och fel i varje fas. Dessutom rättades ett test i bilageuppladdningsflödet: regexen var skiftlägeskänslig trots att felmeddelandet börjar med versalt M. Det var testfelet bakom CI #47162004089; 80 av 81 tester passerade, och felet låg i assertionens versal/gemen.
 - Implementation committad i utvecklingsgrenen. HEAD vid dokumentation: 27affb3560d2309542999b81dab1d798d50991a1. CI-resultat: ingen körning rapporterad ännu.
 - Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
+
+
+### CI-bekräftelse och fortsatt Interninfo-granskning – 2026-12-03
+- GitHub Actions push #47162301679 för Interninfo-uppladdningsrättning och stegvis borttagning är SUCCESS. Jobbet `test-and-build` passerade. Detta verifierar automatiska tester och build i CI, inte praktisk användning eller driftsättning.
+- Fortsatt granskning av `20261203050000_interninfo_company_isolation.sql` bekräftar att Storage DELETE-policyn för Interninfo använder bucket + företags-ID i objektets sökväg + `private.can_manage_company`. Den är inte beroende av bilagemetadata. Metadata kan därför tas bort efter lyckad Storage-radering enligt den granskade policyn.
+- RLS för läskvitton begränsar SELECT/INSERT/UPDATE till den egna användaren och medlemskap i företagets inlägg. DELETE begränsar till den egna användarens kvitto; detta ger inte åtkomst till andra användares kvitton.
+- Edge Function `interninfo-push` kontrollerar inloggad användare, owner/admin-roll, att inlägget tillhör angivet företag och skickar endast till företagets medlemslista. Den tillåtna CORS-listan omfattar stabila testaliaset och lokal utveckling, men inte unika Vercel Preview-adresser.
+- Kvarstående begränsning: om Storage-radering lyckas men metadata-rensningen misslyckas, lämnas inlägget kvar. Ett nytt försök gör om Storage-raderingen; idempotens för saknade objekt har inte verifierats mot Supabase. Detta ska inte betraktas som helt återställningssäkert förrän det testats eller en explicit städstatus införts.
+- Aktuell branch HEAD vid noteringen: 8d4495ce720d2713edc5065f0fbf2f5ce01c29f2. Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
