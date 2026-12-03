@@ -266,3 +266,16 @@ Detta avsnitt kompletterar den tidigare statusen. Punkterna nedan är beslutade 
 5. Genomför kvarvarande manuella säkerhets-, iPhone-, PDF- och kalkyltester.
 6. Uppdatera manual, versionshistorik och verifierad Preview efter varje färdig del.
 
+
+
+## Genomförda kodändringar – startsida och Material & virke – 2026-12-03
+
+- Startsidan har förenklats till huvudfunktioner: Material & virke, Takberäkning, Trall, Smyg & foder, Fönster & dörrar, Projektarkiv och Sparade beräkningar.
+- Material & virke öppnar nu en separat valvy med Materialberäkning, Virkesberäkning, Staket och Husfasad / panel med lockläkt.
+- Staket- och panelberäkningen kan nu öppnas direkt i respektive läge i den befintliga kalkylatorn.
+- Befintliga beräkningsmotorer och beräknings-ID:n har inte avsiktligt ändrats i denna navigeringsändring.
+- Interninfo finns som en kompakt länk på startsidan. Vyn är endast en tydlig byggmarkering i nuläget; läsning och publicering är inte aktiverade. Företagsanpassad datamodell, RLS, roller och olästmarkering återstår.
+- CI körning #262 rapporterade godkänt för kodändringarna (run 47141597840). Vercel Preview för senaste commit behöver bli READY och därefter kontrolleras manuellt på mobil och desktop.
+- Den godkända logotypen har identifierats och PNG-storlekar har förberetts lokalt, men ikonfilerna är ännu inte incheckade i repot eller verifierade i en Preview.
+
+Ingen merge till main, produktionsdeployment eller databasändring har gjorts.
