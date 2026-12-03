@@ -5,16 +5,16 @@ ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använde
 ## Kalkylfunktioner
 
 1. Materialåtgång – virke, dimensioner, skivmaterial, skruv, puts och byggmaterial.
-2. Virkesåtgång – väggar, gavlar, reglar, panel och spont.
+2. Virkesåtgång – väggar, gavlar, reglar, panel och spont. För reglar kan syll, hammarband och bärlina väljas per vägg med automatiskt beräknad löpmeter.
 3. Takberäkning – takpannor, nock, läkt och råspont.
 4. Trall – brädor, bjälkar och skruv.
-5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar.
+5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar, med foderdimension per rad.
 6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.
 7. Staket & panel – beräkning av stående staketbrädor samt stående panel med lockläkt, valda dimensioner och mellanrum.
 
 ## Staket och panel med lockläkt
 
-Beräkningarna är nya appregler och ingår inte i originalarbetsboken. Staketet räknas som stående brädor över vald längd. Panel med lockläkt räknas som stående panelbrädor med en lockläkt per skarv. Dimensioner, mellanrum, inköpslängder och spill anges av användaren. Resultatet visar teoretisk löpmeter, spill och separat inköpsförslag. Funktionen är ännu inte manuellt verifierad i webbläsare.
+Beräkningarna är nya appregler och ingår inte i originalarbetsboken. Staketet räknas som stående brädor över vald längd. Panel med lockläkt räknas som stående panelbrädor med en lockläkt per skarv. Dimensioner, mellanrum, inköpslängder och spill anges av användaren. Resultatet visar teoretisk löpmeter, spill och separat inköpsförslag. Funktionen har redan testats av användaren. Den ska ändå ingå i den samlade Preview-kontrollen efter senare kodändringar.
 
 ## Beräkningsprinciper
 
@@ -35,3 +35,11 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i By
 - [Testplan för Vercel](TESTPLAN-VERCEL.md) – manuell checklista inför test i previewmiljö.
 
 PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
+
+
+## Utvecklings- och testläge
+
+- Aktuell arbetsgren och versionsstatus finns i [STATUS.md](STATUS.md).
+- Den samlade manuella kontrollen finns i [TESTPLAN-VERCEL.md](TESTPLAN-VERCEL.md). Kalkylfall som redan har godkänts av användaren ska inte upprepas utan konkret anledning.
+- GitHub Actions CI och Vercel Preview är separata verifieringssteg. Preview kan vara fördröjd av Vercels Hobby-kvot; se STATUS.md för aktuell driftstatus.
+- Ingen produktionspublicering ingår i denna utvecklingsgren.
