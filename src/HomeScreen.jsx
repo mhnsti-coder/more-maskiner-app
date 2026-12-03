@@ -16,8 +16,8 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
    <section className="home-card-group" aria-label="Staket och panelberäkningar">
     <div className="home-card-group-heading"><span className="home-card-icon"><Ruler/></span><div><b className="home-card-title">Staket &amp; panel</b><span className="home-card-desc">Beräkna material till staket och fasadpanel.</span></div></div>
     <div className="home-card-group-options">
-     <div className="home-card-group-option"><b>Staket</b><span>Ribbor, dimensioner och valda mellanrum</span><small>Kommande beräkning</small></div>
-     <div className="home-card-group-option"><b>Panel med lockläkt</b><span>Panelbrädor, lockläkt och valda mellanrum</span><small>Kommande beräkning</small></div>
+     <button className="home-card-group-option" onClick={()=>onOpen('fence')}><b>Staket</b><span>Ribbor, dimensioner och valda mellanrum</span><small>Öppna beräkning</small></button>
+     <button className="home-card-group-option" onClick={()=>onOpen('fence')}><b>Panel med lockläkt</b><span>Panelbrädor, lockläkt och valda mellanrum</span><small>Öppna beräkning</small></button>
     </div>
    </section>
    <button className="home-card" onClick={onProjects}><span className="home-card-icon"><FolderOpen/></span><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla beräkningar när du själv vill.</span><span className="home-card-arrow">Öppna →</span></button>
