@@ -8,7 +8,7 @@ import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import { supabase } from './supabase.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList,
-  Download, Hammer, Layers, Menu, Plus, Printer, Ruler, Save, Search,
+  Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
   Settings2, Trash2, Triangle, Wallet, X, FolderOpen, Users, LogOut
 } from 'lucide-react';
 import {
