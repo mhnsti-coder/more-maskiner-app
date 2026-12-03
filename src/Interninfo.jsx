@@ -156,7 +156,7 @@ export default function Interninfo({company,session,onBack}){
    else if(pushResult?.attempted>0)pushMessage=' Push skickades till '+pushResult.sent+' enheter.';
   }
   setTitle('');setBody('');setFiles([]);setRecipientMode('all');setSelectedRecipients([]);setShowCompose(false);
-  setNotice((failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.')+pushMessage);
+  setNotice((failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):(recipientMode==='selected'?'Informationen har publicerats till valda mottagare.':'Informationen har publicerats till alla företagets medlemmar.'))+pushMessage);
   await load();setBusy(false);
  };
  const openAttachment=async file=>{
