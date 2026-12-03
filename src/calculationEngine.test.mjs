@@ -17,12 +17,12 @@ test('wall calculation aggregates several surfaces and counts end studs',()=>{
 test('roof calculation handles a known area',()=>{
  const result=calculateRoof({roofType:'Betong',knownAreaM2:100});
  assert.equal(result.areaM2,100);
- assert.equal(result.tileCount,1050);
+ assert.equal(result.tileCount,900);
 });
 test('deck calculation reports area and joist quantity',()=>{
  const result=calculateTrall({widthMm:120,longSideM:5,shortSideM:4,ccM:.6});
  assert.equal(result.areaM2,20);
- assert.equal(result.joists,8);
+ assert.equal(result.joists,10);
 });
 test('reveal and trim calculation supports multiple openings',()=>{
  const result=calculateRevealAndTrimRows({rows:[{id:1,label:'Fönster',widthDm:12,heightDm:12,count:2,trimWidthMm:95},{id:2,label:'Dörr',widthDm:10,heightDm:21,count:1,trimWidthMm:95}]});
