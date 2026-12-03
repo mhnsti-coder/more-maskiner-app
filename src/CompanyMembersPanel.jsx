@@ -50,13 +50,13 @@ export default function CompanyMembersPanel({ company, onClose }) {
       <section className="members-list"><h3>Företagets användare</h3>
         {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => <div className="member-row" key={member.user_id}><span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span><div><b>{member.fullName}</b><small>{roleLabel(member.role)}</small></div></div>)}
       </section>
-      <form className="member-invite-form" onSubmit={invite}>
+      {['owner','admin'].includes(company.role)&&<><form className="member-invite-form" onSubmit={invite}>
         <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
         <label>Namn<input value={fullName} onChange={event => setFullName(event.target.value)} maxLength="120" placeholder="För- och efternamn" /></label>
         <label>E-post<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="namn@foretag.se" /></label>
         {company.role === 'owner' && <label>Behörighet<select value={role} onChange={event => setRole(event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label>}
         <button className="auth-primary" disabled={busy}><Mail size={16}/> {busy ? 'Skickar…' : 'Bjud in'}</button>
-      </form>
+      </form></>}
       {error && <p className="auth-error">{error}</p>}{message && <p className="auth-notice">{message}</p>}
       <p className="members-note">Inbjudna användare får ett e-postmeddelande för att ansluta till företaget.</p>
     </section>
