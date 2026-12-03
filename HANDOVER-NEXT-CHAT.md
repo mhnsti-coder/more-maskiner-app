@@ -270,3 +270,14 @@ Senaste dokumentations-HEAD: `ee31d96009f54c81ad745ad2db4b3d3ea10ece1a`. Läs se
 - Nästa steg är fortsatt read-only-granskning och förberedelse inför en samlad Preview. Verkliga e-post-/lösenordsflöden kräver Preview och testkonton.
 - Vercel Hobby-kvot stoppar fortfarande nya builds. Ingen Preview har skapats för den senaste HEAD.
 - Ändra inte main, mergea inte PR #2, publicera inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+
+## Viktig Supabase-säkerhetsgranskning – 2026-12-04
+
+Se senaste avsnittet i `STATUS.md` för detaljer. Kort sammanfattning:
+
+- Live Supabase har en äldre permissiv Storage-policy `Staff can view Interninfo attachment files` som ger åtkomst till hela Interninfo-bilagebucketen. Mottagar-migreringen i arbetsgrenen är korrigerad för att ta bort denna policy innan den nya begränsade policyn skapas.
+- Live `company-invite-member` v3 och `interninfo-push` v2 skiljer sig från säkrare versioner i arbetsgrenen. De är inte uppdaterade i detta arbete.
+- Migreringarna `20261204010000_interninfo_recipients` och `20261204020000_superuser_presence` är ännu inte applicerade i live DB.
+- Nytt test: `src/interninfoRecipientsSecurity.test.mjs`. Senaste kod-HEAD vid testskapandet `ed030731fb48cfcbeb272287acc52115419bdc96`; dokumentationsuppdatering har därefter flyttat HEAD till `63da97a707f26e1f812a89131b3d7bbb2e50236f`. Kontrollera CI för dokumentations-HEAD innan du hävdar att senaste versionen är grön.
+- Inga live migrations, Edge Function deployments, Vercel deployments eller PR-merge har utförts. Behåll kravet på separat godkännande.
