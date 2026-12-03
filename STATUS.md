@@ -37,6 +37,7 @@
 
 ## Senaste arbete på testgrenen
 - Flyttat medlemsadministrationen från startsidans genvägar till Adminmenyn.
+- Kompletterat medlemslistan med rolländring för ägare samt borttagning enligt befintliga RLS-behörigheter.
 - Rensat startsidan från medlems- och utloggningskort; utloggning finns kvar i navigeringen.
 - Uppdaterat webbmanifestets namn och beskrivning till Byggkalk.
 - Uppdaterat navigeringens produktnamn till Byggkalk.
