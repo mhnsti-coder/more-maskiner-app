@@ -7,8 +7,8 @@ function NumberField({label,unit,value,onChange,step='0.01'}) {
 }
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 
-export default function FenceCladdingCalculator() {
-  const [mode,setMode]=useState('fence');
+export default function FenceCladdingCalculator({initialMode='fence'}) {
+  const [mode,setMode]=useState(initialMode);
   const [fence,setFence]=useState({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});
   const [wall,setWall]=useState({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});
   const [error,setError]=useState('');
