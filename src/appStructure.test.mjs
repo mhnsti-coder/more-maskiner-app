@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const home = readFileSync(new URL('./HomeScreen.jsx', import.meta.url), 'utf8');
+const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
+const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+
+test('Home screen keeps member management and sign-out out of the quick cards', () => {
+  assert.doesNotMatch(home, /onMembers|onSignOut|Medlemmar|Logga ut/);
+  assert.match(home, /Projektarkiv/);
+  assert.match(home, /Sparade beräkningar/);
+});
+
+test('Admin menu exposes company member management through the existing company panel', () => {
+  assert.match(admin, /CompanyMembersPanel/);
+  assert.match(admin, /Hantera medlemmar/);
+  assert.match(main, /<AdminMenu[^>]+company=\{company\}/);
+  assert.doesNotMatch(main, /<CompanyMembersPanel/);
+});
+
+test('Installed app manifest uses the Byggkalk identity', () => {
+  assert.equal(manifest.name, 'Byggkalk');
+  assert.equal(manifest.short_name, 'Byggkalk');
+  assert.match(manifest.description, /byggföretag/i);
+});
