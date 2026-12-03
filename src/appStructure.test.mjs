@@ -6,6 +6,8 @@ const home = readFileSync(new URL('./HomeScreen.jsx', import.meta.url), 'utf8');
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
+const diagnostics = readFileSync(new URL('./ViewportDiagnostics.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const icon = readFileSync(new URL('../icon.svg', import.meta.url), 'utf8');
@@ -46,4 +48,14 @@ test('Company admins can manage member roles and remove only permitted members',
   assert.match(members, /removeMember/);
   assert.match(members, /member\.role !== 'owner'/);
   assert.match(members, /company\.role === 'owner'/);
+});
+
+
+test('iOS viewport diagnostics are opt-in, local-only and mounted across auth states', () => {
+  assert.match(auth, /ViewportDiagnostics/);
+  assert.match(diagnostics, /get\('bkdiag'\) === '1'/);
+  assert.match(diagnostics, /visualViewport/);
+  assert.match(diagnostics, /scrollY/);
+  assert.match(diagnostics, /display-mode: standalone/);
+  assert.doesNotMatch(diagnostics, /fetch\(|supabase|sendBeacon/);
 });
