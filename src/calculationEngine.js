@@ -547,6 +547,31 @@ export function calculatePercent({ amount, percent, mode = 'decrease' }) {
   return { amount: base, percent: pct, finalAmount, difference: Math.abs(finalAmount - base), mode };
 }
 
+export function calculateStructureTimber({ lengths, stockLengthM, wastePercent = 0 }) {
+  const stock = positive(stockLengthM, 'virkeslängd');
+  const waste = positive(wastePercent ?? 0, 'påslag');
+  const definitions = [
+    ['syll', 'Syll'],
+    ['hammarband', 'Hammarband'],
+    ['barlina', 'Bärlina'],
+  ];
+  const rows = definitions.map(([key, label]) => {
+    const lpm = positive(lengths?.[key] ?? 0, label.toLowerCase());
+    const withWasteLpm = lpm * (1 + waste / 100);
+    return {
+      key, label, lpm, withWasteLpm,
+      purchaseCount: lpm > 0 ? Math.ceil(withWasteLpm / stock) : 0,
+    };
+  });
+  return {
+    rows,
+    stockLengthM: stock,
+    wastePercent: waste,
+    totalLpm: rows.reduce((sum, row) => sum + row.lpm, 0),
+    totalPurchaseCount: rows.reduce((sum, row) => sum + row.purchaseCount, 0),
+  };
+}
+
 export function calculateSupplierComparison(suppliers) {
   if (!Array.isArray(suppliers) || suppliers.length === 0) throw new Error('Lägg till minst en leverantör.');
   const results = suppliers.map((supplier) => {
