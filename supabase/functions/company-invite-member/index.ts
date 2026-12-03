@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
   "https://byggkalk-test.vercel.app",
+  "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
+  "https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
@@ -88,7 +90,7 @@ Deno.serve(async (req) => {
     if (existing) return reply({ error: "Användaren tillhör redan företaget." }, 409, origin);
   } else {
     const appUrl = Deno.env.get("APP_URL");
-    const redirectTo = appUrl || (origin && allowedOrigins.has(origin) ? origin : undefined);
+    const redirectTo = appUrl && /^https:\/\//.test(appUrl) ? appUrl : (origin && allowedOrigins.has(origin) ? origin : "https://byggkalk-test.vercel.app");
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : {},
       redirectTo,
