@@ -3,7 +3,7 @@ import { validateOpening } from './projectValidation.js';
 import { legacySurveyImportPlan, legacyPhotoDataUrlInfo } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
 
-const fail = (error, fallback) => { if (error) throw new Error(`${fallback}: ${error.message}`); };
+const fail = (error, fallback) => { if (error) { const wrapped = new Error(`${fallback}: ${error.message}`); wrapped.code = error.code; throw wrapped; } };
 const mapProject = row => ({ ...row, createdAt: row.created_at, updatedAt: row.updated_at });
 const mapOpening = row => ({
   ...row, projectId: row.project_id, facadeId: row.photo_id, number: row.marker_number,
@@ -108,8 +108,18 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
       summary.reusedFacades += 1;
     } else {
       const imageBlob = legacyPhotoBlob(facade.photo);
-      facadeId = await saveFacade({ projectId, companyId, userId, name: taggedName, imageBlob, mimeType: imageBlob.type });
-      summary.importedFacades += 1;
+      try {
+        facadeId = await saveFacade({ projectId, companyId, userId, name: taggedName, imageBlob, mimeType: imageBlob.type });
+        summary.importedFacades += 1;
+      } catch (error) {
+        if (error.code !== '23505') throw error;
+        const { data: racedFacade, error: raceError } = await client.from('project_photos')
+          .select('id').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
+        fail(raceError, 'Kunde inte återfinna fasadbild efter samtidig import');
+        if (!racedFacade?.id) throw error;
+        facadeId = racedFacade.id;
+        summary.reusedFacades += 1;
+      }
     }
 
     const { data: savedOpenings, error: openingsError } = await client.from('project_openings')
