@@ -9,7 +9,8 @@ for select to authenticated
 using (
   private.is_company_member(company_id)
   and (
-    cardinality(recipient_user_ids) = 0
+    author_id = (select auth.uid())
+    or cardinality(recipient_user_ids) = 0
     or (select auth.uid()) = any(recipient_user_ids)
   )
 );
@@ -42,7 +43,7 @@ using (
     select 1 from public.interninfo_posts p
     where p.id = interninfo_attachments.post_id
       and p.company_id = interninfo_attachments.company_id
-      and (cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
+      and (p.author_id = (select auth.uid()) or cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
   )
 );
 
@@ -60,7 +61,7 @@ using (
       where p.id = split_part(name,'/',2)::uuid
         and p.company_id = split_part(name,'/',1)::uuid
         and private.is_company_member(p.company_id)
-        and (cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
+        and (p.author_id = (select auth.uid()) or cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
     )
     else false
   end
