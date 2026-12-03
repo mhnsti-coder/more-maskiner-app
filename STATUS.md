@@ -1070,3 +1070,10 @@ Förberedande kodarbete på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-
 - Kontrollera närvaro med flera användare, flera flikar/enheter, explicit utloggning och stängd webbläsare.
 
 Ingen produktionsändring, Supabase-migration eller Edge Function-deploy har gjorts.
+
+
+### Teknisk kontroll av närvarofunktionen
+- Närvaroposter kopplas till autentiserad användare och session.
+- Företagskopplingen i en aktivitetsping verifieras mot användarens faktiska medlemskap innan den sparas.
+- Utloggning får en egen tidsstämpel; listningen räknar tvåminutersfönstret från senaste aktivitet eller utloggning.
+- En tidigare CI-körning för närvarofunktionen har godkänt samtliga 99 tester samt produktionsbygget. Efterföljande testförtydligande och medlemskapskontroll har egna CI-körningar pågående/köade.
