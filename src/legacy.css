@@ -72,36 +72,46 @@ body{margin:0}
 
 
 
-/* iOS home-screen: one natural document scroll, no nested scroll containers */
-html, body {
-  height: auto;
+/* iOS PWA: keep the document as the only scroll surface.
+   Avoid viewport-height units on the app shell; iOS standalone viewport
+   changes during browser chrome/keyboard transitions can otherwise reset scroll. */
+html {
+  width: 100%;
   min-height: 100%;
-  overflow: visible;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 body {
-  min-height: 100vh;
-  overflow-x: visible;
-  overflow-y: visible;
-  -webkit-overflow-scrolling: auto;
-}
-#root, .app-shell, .main, .content {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
   height: auto;
-  min-height: 0;
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: visible;
+  -webkit-text-size-adjust: 100%;
+}
+#root {
+  width: 100%;
+  min-height: 100%;
+  height: auto;
   overflow: visible;
 }
 .app-shell {
   display: block;
-  min-height: 100vh;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
 }
-.topbar {
-  position: static;
+.main, .content, .tool-content {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
 }
 
-/* Prevent iOS Safari and Home Screen apps from auto-zooming small form controls on focus. */
+/* Prevent iOS form-focus auto zoom without restricting pinch gestures. */
 @media (max-width: 760px) {
-  input,
-  select,
-  textarea {
-    font-size: 16px;
-  }
+  input, select, textarea { font-size: 16px; }
 }
