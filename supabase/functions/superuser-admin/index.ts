@@ -2,6 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
   "https://byggkalk-test.vercel.app",
+  "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
