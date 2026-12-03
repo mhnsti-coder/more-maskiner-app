@@ -75,9 +75,7 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
     removeObject: () => client.storage.from('project-photos').remove([storagePath]),
     deleteMetadata: photoId => client.from('project_photos').delete().eq('id', photoId).eq('company_id', companyId),
   });
-  const { error: projectUpdateError } = await client.from('projects')
-    .update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
-  fail(projectUpdateError, 'Bilden sparades, men projektets ändringstid kunde inte uppdateras');
+  await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
   return photoId;
 }
 
