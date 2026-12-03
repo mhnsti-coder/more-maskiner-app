@@ -539,3 +539,20 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - CORS-allowlisten behöver kompletteras med den slutliga produktionsdomänen innan Edge Function deployas.
 - Inbjudan av nytt Auth-konto och skapandet av medlemsrad är två separata operationer. Om medlemsraden misslyckas efter skickad inbjudan kan ett Auth-konto/inbjudningsmejl redan finnas; funktionen rapporterar detta tydligt men kan inte göra en atomär rollback över Auth och Postgres.
 - Ingen live-databas, Edge Function, main-branch eller produktionsmiljö har ändrats.
+
+
+## Global versionshistorik – superuser-publicering i gränssnittet – 2026-12-03
+
+### Genomfört i utvecklingsgrenen
+- Superuser-panelen har fått ett separat formulär för publicering av versionsposter: versionsnummer, rubrik och beskrivning.
+- Formuläret verifierar att en inloggad användare finns, kontrollerar om versionsnumret redan används och sparar aktuell användares ID som `created_by`.
+- Publiceringslistan visar de senast publicerade posterna och kan uppdateras separat.
+- Databasen är fortsatt den verkliga behörighetsgränsen: klienten försöker inte tilldela sig superuser-rättigheter. Den befintliga migrationspolicyn kräver `is_superuser()` och att `created_by` matchar den inloggade användaren.
+- Superuser-panelen visar fel om läsning eller publicering nekas, bland annat om migrationsgrunden ännu inte är applicerad.
+
+### Kvar att verifiera
+- Kodändringen är incheckad men ännu inte verifierad med färsk CI/build eller riktig inloggad superuser-session.
+- Migrationen `20261203030000_global_superuser_foundation.sql` är fortfarande inte applicerad i live-databasen. Därför är publiceringsflödet inte aktivt i liveappen.
+- Behörighetstester behöver omfatta superuser som publicerar, företagsägare/admin som nekas samt oinloggad användare.
+- Versionsnumret är fritt textfält med dubblettkontroll i gränssnittet. Databasen har ännu ingen unik constraint för versionsnummer; parallella publiceringsförsök kan därför kräva senare databasförstärkning.
+- Ingen ändring i `main`, produktion, Vercel Preview eller live-databas har gjorts.
