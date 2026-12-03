@@ -94,3 +94,10 @@ html, body { height: auto; min-height: 0; }
 #root { height: auto; min-height: 0; }
 .app-shell { display: block; height: auto; min-height: 0; overflow: visible; }
 .main { height: auto; min-height: 0; }
+
+
+/* iOS PWA: keep scrolling on the document viewport, not on body */
+html { overflow-x: hidden; overflow-y: auto !important; height: auto !important; }
+body { overflow-x: hidden; overflow-y: visible !important; height: auto !important; min-height: 0 !important; position: static !important; }
+#root, .app-shell, .main, .content { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+.app-shell { display: block !important; }
