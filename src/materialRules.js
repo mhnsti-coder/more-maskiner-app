@@ -28,7 +28,11 @@ function rowForMaterialRule(rule) {
     const dimension = Number.parseFloat(String(rule.dimension || '').replace(/^c\/c\s*/i, '').replace(',', '.'));
     return Number.isFinite(dimension) ? [dimension, Number(rule.rate)] : null;
   }
-  if (key === 'spontat' || key === 'panel') {
+  if (key === 'spontat') {
+    const width = Number.parseFloat(String(rule.dimension || '').replace(',', '.'));
+    return Number.isFinite(width) ? [width, Number(rule.rate)] : null;
+  }
+  if (key === 'panel') {
     return [rule.dimension, Number(rule.rate)];
   }
   const label = DISPLAY_ALIASES[rule.item_name] || rule.item_name;
