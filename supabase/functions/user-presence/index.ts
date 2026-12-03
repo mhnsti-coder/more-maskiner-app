@@ -64,11 +64,12 @@ Deno.serve(async (req) => {
         id: row.id, user_id: row.user_id, email: user?.email || "",
         full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
         company_name: company?.name || member?.companies?.name || "Inget företag",
-        last_activity_at: row.last_activity_at,
+        last_activity_at: row.signed_out_at && new Date(row.signed_out_at).getTime() > new Date(row.last_activity_at).getTime() ? row.signed_out_at : row.last_activity_at,
         status: !row.signed_out_at && now - new Date(row.last_activity_at).getTime() < 45_000 ? "active" : "recent",
       };
     });
-    const deduped = [...presence.reduce((map, row) => { if (!map.has(row.user_id)) map.set(row.user_id, row); return map; }, new Map<string, typeof presence[number]>()).values()];
+    const deduped = [...presence].sort((a, b) => new Date(b.last_activity_at).getTime() - new Date(a.last_activity_at).getTime())
+      .reduce((map, row) => { if (!map.has(row.user_id)) map.set(row.user_id, row); return map; }, new Map<string, typeof presence[number]>()).values();
     return reply({ users: deduped }, 200, origin);
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
