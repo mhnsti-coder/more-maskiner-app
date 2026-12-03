@@ -19,6 +19,7 @@ test('presence endpoint authenticates users and restricts listing to global supe
   assert.match(edge, /rpc\("is_superuser"\)/);
   assert.match(edge, /2 \* 60 \* 1000/);
   assert.match(edge, /signed_out_at/);
+  assert.match(edge, /last_activity_at\\.gte.*signed_out_at\\.gte/);
   assert.match(edge, /heartbeat/);
 });
 
