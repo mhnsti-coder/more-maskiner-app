@@ -986,3 +986,12 @@ Från och med 2026-12-03 ska versionshistoriken uppdateras löpande när en funk
 - Exakt origin har nu lagts till i både `superuser-admin` och `interninfo-push`.
 - Båda Edge Functions har deployats på nytt med JWT-verifiering fortsatt aktiverad; båda är ACTIVE version 2.
 - Användarens hemskärmsapp har inte behövt byta adress. Praktisk kontroll av kontolistan/publicering efter CORS-fixen återstår.
+
+
+## Superadmin HTTP 500 – korrigering 2026-12-03
+- Loggarna visade att anropen nådde Edge Function efter CORS-fixen men returnerade HTTP 500.
+- Read-only kontroll visade att `service_role` saknade SELECT på `companies` samt SELECT/INSERT/UPDATE/DELETE på `company_members`. Det gjorde listning och medlemsadministration omöjlig.
+- Edge Function försökte dessutom läsa `private.superuser_accounts` direkt via PostgREST; det ersattes med en smal `public.list_active_superuser_ids()` RPC som endast `service_role` får anropa.
+- Migration `20261203220000_superuser_admin_service_access.sql` applicerad i Supabase. Efterkontroll bekräftar samtliga avsedda tabellbehörigheter, RPC EXECUTE för service_role och ingen EXECUTE för authenticated. En aktiv global superuser finns.
+- `superuser-admin` deployad som ACTIVE version 3 med JWT-verifiering.
+- Nästa steg: praktiskt test från hemskärmsappen av företagslista, användarlista och publicering. CI/Preview för kodgrenen behöver också bekräftas.
