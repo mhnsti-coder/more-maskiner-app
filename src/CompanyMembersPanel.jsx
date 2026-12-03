@@ -1,0 +1,64 @@
+import React, { useEffect, useState } from 'react';
+import { Mail, UserPlus, Users, X } from 'lucide-react';
+import { supabase } from './supabase.js';
+
+const roleLabel = role => ({ owner: 'Ägare', admin: 'Administratör', member: 'Medarbetare' }[role] || 'Medarbetare');
+
+export default function CompanyMembersPanel({ company, onClose }) {
+  const [members, setMembers] = useState([]);
+  const [email, setEmail] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [role, setRole] = useState('member');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const loadMembers = async () => {
+    setLoading(true);
+    const { data, error: memberError } = await supabase.from('company_members')
+      .select('user_id, role, created_at, full_name').eq('company_id', company.id).order('created_at');
+    if (memberError) {
+      setError('Kunde inte hämta medlemmar: ' + memberError.message);
+      setMembers([]); setLoading(false); return;
+    }
+    setMembers((data || []).map(row => ({
+      ...row,
+      fullName: row.full_name?.trim() || `Medlem ${row.user_id.slice(0, 8)}`,
+    })));
+    setLoading(false);
+  };
+
+  useEffect(() => { loadMembers(); }, [company.id]);
+
+  const invite = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setMessage('');
+    const { data, error: inviteError } = await supabase.functions.invoke('company-invite-member', {
+      body: { companyId: company.id, email: email.trim(), fullName: fullName.trim(), role },
+    });
+    if (inviteError || data?.error) setError(data?.error || inviteError?.message || 'Inbjudan kunde inte skickas.');
+    else {
+      setMessage(data.invited ? `Inbjudan skickad till ${data.email}.` : `${data.email} har lagts till i företaget.`);
+      setEmail(''); setFullName(''); setRole('member'); await loadMembers();
+    }
+    setBusy(false);
+  };
+
+  return <div className="modal-backdrop" onClick={onClose}>
+    <section className="members-modal" onClick={event => event.stopPropagation()}>
+      <div className="modal-head"><div><span className="eyebrow">FÖRETAG</span><h2><Users size={20}/> Medlemmar</h2><p>{company.name}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>
+      <section className="members-list"><h3>Företagets användare</h3>
+        {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => <div className="member-row" key={member.user_id}><span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span><div><b>{member.fullName}</b><small>{roleLabel(member.role)}</small></div></div>)}
+      </section>
+      <form className="member-invite-form" onSubmit={invite}>
+        <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
+        <label>Namn<input value={fullName} onChange={event => setFullName(event.target.value)} maxLength="120" placeholder="För- och efternamn" /></label>
+        <label>E-post<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="namn@foretag.se" /></label>
+        {company.role === 'owner' && <label>Behörighet<select value={role} onChange={event => setRole(event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label>}
+        <button className="auth-primary" disabled={busy}><Mail size={16}/> {busy ? 'Skickar…' : 'Bjud in'}</button>
+      </form>
+      {error && <p className="auth-error">{error}</p>}{message && <p className="auth-notice">{message}</p>}
+      <p className="members-note">Inbjudna användare får ett e-postmeddelande för att ansluta till företaget.</p>
+    </section>
+  </div>;
+}
