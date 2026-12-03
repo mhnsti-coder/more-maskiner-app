@@ -819,3 +819,12 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Ändringen är committad endast på utvecklingsgrenen i commit `cc6da1e5c353e7d0c9f99c57c48093976932cb8b`. Ingen merge eller produktionspublicering har gjorts.
 - GitHub Actions för den nya committen har ännu inte startat/rapporterat resultat vid statusnoteringen. iPhone-installation och faktisk hemskärmsvisning återstår att verifiera.
 - Android använder fortsatt SVG-ikonen från PWA-manifestet; kontroll på fysisk Android-enhet återstår.
+
+
+## Projektarkiv – behörighetsrättning för öppningsmarkeringar – 2026-12-03
+- Read-only-kontroll av live-policyn bekräftade att UPDATE tidigare tilläts för alla företagsmedlemmar på `project_openings`, trots att gränssnittet begränsar redigering till markeringens skapare, projektets skapare eller owner/admin.
+- Ny utvecklingsmigration `20261203070000_project_openings_update_permissions.sql` ersätter den breda UPDATE-policyn. Både `USING` och `WITH CHECK` kräver aktivt företagsmedlemskap samt att användaren är markeringens skapare, projektets skapare eller owner/admin via `private.can_manage_company`.
+- Verifierat att `private.is_company_member` kontrollerar medlemskap och `private.can_manage_company` endast owner/admin. Befintliga sammansatta foreign keys binder öppningen till projekt och foto inom samma företag.
+- Strukturellt automatiskt test tillagt i `src/projectOpeningPolicy.test.mjs`, som kontrollerar att samtliga behörighetsvillkor finns i både USING och WITH CHECK.
+- Migrationen är endast committad i utvecklingsgrenen och är INTE applicerad i Supabase. Live-databasen är oförändrad.
+- GitHub Actions push #458 körs för commit `8ce1e1a`; slutligt test/build-resultat inväntas. Vercel Preview är fortsatt blockerad av build-rate-limit.
