@@ -39,6 +39,30 @@ test('Virkesåtgång reglar includes the extra stock length specified in the hid
   assert.equal(gable.baseStudCount, 5);
 });
 
+test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc',
+    surfaces: [
+      { id: 'w1', label: 'Vägg 1', selection: '600', lengthM: '5', heightM: '2.5' },
+      { id: 'w2', label: 'Vägg 2', selection: '600', lengthM: '5', heightM: '2.5' },
+    ],
+    stockLengthM: '2.5',
+    wastePercent: '10',
+    materialTables: workbookTables,
+  });
+  assert.equal(result.totalAreaM2, 25);
+  assert.equal(result.rows[0].theoreticalLpm, 20.875);
+  assert.equal(result.rows[0].excelLpm, 23.4); // Excel: ROUNDUP(12.5*1.67+2.5, 1)
+  assert.equal(result.rows[0].excelPieces, 10); // Excel: ROUNDUP(23.4/2.5, 0)
+  assert.equal(result.rows[0].excelWithWaste, 11); // Excel: 10*(1+10%)
+  assert.equal(result.totalExcelLpm, 46.8);
+  assert.equal(result.totalExcelPieces, 20);
+  assert.equal(result.totalExcelWithWaste, 22);
+  assert.equal(result.recommendedPurchaseCount, 22);
+  // This is a separate geometric estimate; Excel has no corresponding field/formula.
+  assert.equal(result.totalStandingStuds, 20);
+});
+
 test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
   const result = calculateRoof({ roofType: 'Betong', ridgeLengthM: 16, eaveToRidgeM: 4.4 });
   assert.equal(result.areaM2, 140.8);
