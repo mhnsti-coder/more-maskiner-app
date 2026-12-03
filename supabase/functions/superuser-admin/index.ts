@@ -169,7 +169,7 @@ Deno.serve(async (req) => {
         if (link.role === "owner" && !(await hasOtherOwner(link.company_id, userId as string)))
           return reply({ error: "Kontot är ensam ägare till ett företag. Överlåt ägarskapet innan kontot tas bort." }, 409, origin);
       }
-    } catch (error) { return reply({ error: error.message }, 500, origin); }
+    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("delete_user_requested", userId as string);
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.auth.admin.deleteUser(userId as string, false);
@@ -191,7 +191,7 @@ Deno.serve(async (req) => {
     try {
       if (existing?.role === "owner" && role !== "owner" && !(await hasOtherOwner(companyId, userId)))
         return reply({ error: "Företaget måste ha minst en ägare. Tilldela en annan ägare först." }, 409, origin);
-    } catch (error) { return reply({ error: error.message }, 500, origin); }
+    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("set_membership_requested", userId, { company_id: companyId, role, previous_role: existing?.role || null });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.from("company_members").upsert(
@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
     try {
       if (existing.role === "owner" && !(await hasOtherOwner(companyId, userId)))
         return reply({ error: "Företaget måste ha minst en ägare. Tilldela en annan ägare först." }, 409, origin);
-    } catch (error) { return reply({ error: error.message }, 500, origin); }
+    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("remove_membership_requested", userId, { company_id: companyId, previous_role: existing.role });
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.from("company_members").delete().eq("user_id", userId).eq("company_id", companyId);
