@@ -193,7 +193,7 @@ function App({company,session,onSignOut}){
               <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={TRALL_SCREW.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
               <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
-              <div className="hint">Bjälkarnas c/c och skruvåtgång hämtas automatiskt från vald tralldimension. Brädornas fem längdalternativ visas separat.</div>
+              <div className="hint">Trallbrädorna räknas kant i kant utan mellanrum. Bjälkarnas c/c och skruvåtgång hämtas automatiskt från vald dimension. Brädornas fem längdalternativ visas separat.</div>
             </>}
             {active==='openings'&&<>
               <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
