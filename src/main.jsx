@@ -65,7 +65,7 @@ function Select({label,value,onChange,options}) { return <label className="field
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 function ResultPanel({title,children,actions}) { return <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{title}</h2></div>{actions}</div>{children}</section>; }
 
-function App({company,session,onSignOut}){
+function App({company,session,onSignOut,onChangePassword}){
   const [active,setActive]=useState('home');
   const [fenceMode,setFenceMode]=useState('fence');
   const [projectView,setProjectView]=useState(false);
@@ -178,7 +178,7 @@ function App({company,session,onSignOut}){
       <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions">
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
         {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&['owner','admin'].includes(company.role)&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{['owner','admin'].includes(company.role)&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
-        <button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
+        <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
       <div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>setActive('home')}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
