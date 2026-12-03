@@ -49,6 +49,31 @@ export default function AuthGate({ children }) {
   }, []);
 
   useEffect(() => {
+    if (!('serviceWorker' in navigator)) return undefined;
+    let registration = null;
+    let alive = true;
+    const register = async () => {
+      try {
+        const next = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+        if (!alive) return;
+        registration = next;
+        await registration.update();
+      } catch {
+        // App login and calculations must remain usable if service-worker registration is unavailable.
+      }
+    };
+    register();
+    const refresh = () => { if (registration) registration.update().catch(() => {}); };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      alive = false;
+      window.removeEventListener('focus', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!supabase) { setAuthLoading(false); return; }
     let mounted = true;
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
