@@ -1077,3 +1077,11 @@ Ingen produktionsändring, Supabase-migration eller Edge Function-deploy har gjo
 - Företagskopplingen i en aktivitetsping verifieras mot användarens faktiska medlemskap innan den sparas.
 - Utloggning får en egen tidsstämpel; listningen räknar tvåminutersfönstret från senaste aktivitet eller utloggning.
 - En tidigare CI-körning för närvarofunktionen har godkänt samtliga 99 tester samt produktionsbygget. Efterföljande testförtydligande och medlemskapskontroll har egna CI-körningar pågående/köade.
+
+
+### Ytterligare granskning – närvaro och push – 2026-12-04
+- Närvarolistan väljer nu den senast aktiva sessionen om samma användare är inloggad i flera flikar/enheter.
+- Visad tidsstämpel tar hänsyn till uttrycklig utloggning, så listan inte visar en äldre aktivitetstid efter utloggning.
+- Pushutskick för Interninfo kan nu bara startas av den användare som skapade det aktuella inlägget, även om andra företagsadministratörer har rätt att publicera.
+- Test har lagts till för avsändarbehörigheten och senaste session.
+- Dessa kompletteringar är committade på arbetsgrenen. CI-körningar för de senaste ändringarna ska bli klara innan vi låser nästa Preview-paket.
