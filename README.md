@@ -19,3 +19,7 @@ PWA-ikoner och manifest finns nu även i Vites public-katalog, vilket gör att f
 iOS-hemskärmsappens zoom-/scrollproblem är fortfarande under utredning och ska inte betraktas som löst förrän det verifierats på en fysisk iPhone.
 
 Se [STATUS.md](STATUS.md) för verifieringsläge, begränsningar och återstående arbete.
+
+
+### Lokal iOS-diagnostik
+Öppna testversionen med `?bkdiag=1` för att visa en lokal panel med scroll- och Visual Viewport-värden. Panelen skickar ingen information externt och kan stängas när mätningen är klar.
