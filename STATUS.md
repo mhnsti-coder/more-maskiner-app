@@ -1085,3 +1085,6 @@ Ingen produktionsändring, Supabase-migration eller Edge Function-deploy har gjo
 - Pushutskick för Interninfo kan nu bara startas av den användare som skapade det aktuella inlägget, även om andra företagsadministratörer har rätt att publicera.
 - Test har lagts till för avsändarbehörigheten och senaste session.
 - Dessa kompletteringar är committade på arbetsgrenen. CI-körningar för de senaste ändringarna ska bli klara innan vi låser nästa Preview-paket.
+
+
+- Närvaroregistreringen omfattar även inloggade konton som ännu inte har kopplats till ett företag; dessa visas med företagsstatusen ”Inget företag”.
