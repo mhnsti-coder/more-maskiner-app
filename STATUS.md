@@ -1298,3 +1298,15 @@ Senaste arbetsgrens-HEAD efter lösenordsarbetet: `8892b2fc032ff449b0a537fc94c03
 - GitHub Actions har ännu inte returnerat någon workflow-run för de nya commit-SHA:na. Det finns därför **inget bekräftat CI-resultat för lösenordsändringen ännu**.
 - Vercel status är fortsatt `Deployment rate limited — retry in 24 hours`. Ingen deployment har startats.
 - Ändringarna är endast på arbetsgrenen. PR #2 är inte mergad; ingen live-Supabase-ändring eller produktionspublicering har gjorts.
+
+
+## Inbjudningssäkerhet och verifiering – 2026-12-04
+
+Senaste kod-/test-HEAD vid denna kontroll: `1d61af206ed0487ff4c1cb208274bb5e8b992f95`.
+
+- Ny fil `src/companyInviteSecurity.test.mjs` testar att inbjudningsfunktionen autentiserar anroparen, kontrollerar företagsroll, begränsar admininbjudningar till ägare, validerar indata och använder kontrollerad redirect.
+- GitHub Actions push-run `47229719437` för HEAD `1d61af2`: **success**. Stegen `npm install`, `npm test` och `npm run build` är godkända.
+- GitHub Actions pull-request-run `47229727187` för samma HEAD: **success**.
+- En föregående testcommit `4e187fd` föll på ett felaktigt regex i det nya testet; detta korrigerades i `1d61af2`, där båda CI-körningarna nu är gröna.
+- Inbjudningsflödet och lösenordsbytet är kodgranskade på arbetsgrenen. Verklig e-postleverans, val av lösenord och byte i Supabase Preview återstår att verifiera manuellt när Vercel Preview åter är tillgänglig.
+- Vercel build-rate limit kvarstår. Ingen deployment, live-migration, Edge Function-deploy, PR-merge eller produktionspublicering har gjorts.
