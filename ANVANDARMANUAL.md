@@ -129,3 +129,22 @@ Beräkningen ska kunna utgå från staketets längd och höjd, ribbornas/brädor
 Beräkningen ska redovisa panelbrädor och lockläkt separat. Användaren ska kunna ange dimensioner och önskat mellanrum. Exakta indata och beräkningsregler fastställs innan funktionen byggs.
 
 Dessa avsnitt är planerad funktionalitet, inte instruktioner för funktioner som redan går att använda.
+
+## 7. Staket & panel
+
+Öppna **Staket & panel** från startsidan eller sidomenyn. Välj sedan **Staket** eller **Panel med lockläkt**.
+
+### Staket
+1. Ange staketets totala längd och höjd.
+2. Ange brädans bredd och önskat fritt mellanrum i millimeter.
+3. Ange inköpslängden på brädorna och önskat spill i procent.
+4. Resultatet visar antal stående brädor, beräknad täckbredd, teoretisk löpmeter, spill och ett separat inköpsförslag.
+
+### Panel med lockläkt
+1. Ange väggens längd och höjd.
+2. Ange panelbrädans bredd och fritt mellanrum.
+3. Ange lockläktens bredd.
+4. Ange inköpslängd separat för panelbrädor och lockläkt samt önskat spill.
+5. Resultatet visar panelbrädor och lockläkt separat. En lockläkt räknas för varje skarv mellan två panelbrädor.
+
+**Avgränsningar:** Beräkningen gäller stående material. Kantavslut, hörn, underkonstruktion och infästning ingår inte. Inköpsförslaget bygger på total löpmeter delat med vald inköpslängd och är inte en kapoptimerad kaplista. Dessa nya beräkningsregler är inte hämtade från originalarbetsboken och ska kontrolleras i manuell test innan mängderna används för beställning.
