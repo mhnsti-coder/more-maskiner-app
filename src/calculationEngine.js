@@ -479,6 +479,7 @@ export function calculateRevealAndTrimRows({ rows }) {
       id: row.id ?? `trim-${index + 1}`,
       label: row.label || `${row.kind === 'door' ? 'Dörr' : 'Fönster'} ${index + 1}`,
       kind: row.kind || 'window',
+      count: positive(row.count, 'antal'),
       ...calculateRevealAndTrim({
         widthDm: row.widthDm,
         heightDm: row.heightDm,
