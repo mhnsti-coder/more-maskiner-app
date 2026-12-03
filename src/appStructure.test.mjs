@@ -64,7 +64,7 @@ const interninfo = readFileSync(new URL('./Interninfo.jsx', import.meta.url), 'u
 const interninfoMigration = readFileSync(new URL('../supabase/migrations/20261203050000_interninfo_company_isolation.sql', import.meta.url), 'utf8');
 
 test('Interninfo is connected and uses company-scoped posts and personal read receipts', () => {
-  assert.match(main, /<Interninfo company=\{company\} session=\{session\}/);
+  assert.match(main, /<Interninfo company=\{effectiveCompany\} session=\{session\}/);
   assert.match(interninfo, /\.eq\('company_id',company\.id\)/);
   assert.match(interninfo, /interninfo_reads/);
   assert.match(interninfo, /Markera som läst/);
