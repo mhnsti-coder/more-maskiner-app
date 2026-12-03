@@ -935,3 +935,15 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Fyra tester tillagda: vanlig lyckad radering, fel men alla filer saknas, en fil finns fortfarande kvar, samt listningsfel. Koden ligger endast i utvecklingsgrenen.
 - HEAD vid noteringen: dd47c318b0ff07f7295df7f57c30f5b2df65b990. CI-status: [{"id":47163026203,"status":"in_progress","conclusion":null}].
 - Ingen live-migration, produktion eller main har ändrats.
+
+
+## Admin och versionshistorik – kontroll 2026-12-03
+- Kontrollerad aktuell arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändringar görs endast här; `main` lämnas orörd.
+- Företagsadminens medlemsvy finns i `src/CompanyMembersPanel.jsx`; den stödjer inbjudningar, rollhantering enligt owner/admin-regler och borttagning av medlemmar.
+- Adminmenyn finns i `src/AdminMenu.jsx` och läser globala poster från `app_release_notes`. Live-tabellen finns och SELECT-policyn tillåter inloggade användare att läsa poster.
+- Read-only-kontroll av live-tabellen visade **0 publicerade versionsposter**. Därför var historiken tom, inte för att listfrågan saknade tabell eller läsrättighet.
+- Adminmenyn har uppdaterats med en manuell uppdateringsknapp, tydligare felhantering och förklaring om att versionsposter publiceras av global systemadministratör.
+- Superuser-panelens kod för publicering av versionsposter finns redan i `src/SuperuserPanel.jsx`. Den globala behörighetsgrunden saknas däremot i aktiv Supabase: `public.is_superuser()`, `private.superuser_accounts`, `private.superuser_audit_log` och audit-funktionen finns inte live enligt read-only-kontroll.
+- Motsvarande migration `20261203030000_global_superuser_foundation.sql` och Edge Function-koden finns i utvecklingsgrenen, men migrationen är **inte applicerad live** och Edge Function är **inte deployad**. Superuser-publicering kan därför inte betraktas som fungerande i den aktiva miljön.
+- Live-migration `create_app_release_notes` är registrerad. Ingen versionspost har skapats och inga live-data, policies, Edge Functions eller produktionsinställningar har ändrats.
+- Nästa steg: verifiera Adminmenyn i Preview, granska Superuser-funktionens fullständiga behörighets- och auditflöde, kontrollera CORS för den stabila testadressen, därefter invänta uttryckligt godkännande innan live-migration eller Edge Function-deploy.
