@@ -926,3 +926,12 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Övrig granskning av Projektarkivet: öppningsmått valideras som positiva heltalsmillimeter och positioner inom 0–100 %. Importen konverterar decimeter till millimeter, bevarar okända/omätta markeringar som överhoppade poster i rapporteringen och lämnar originalen lokalt.
 - Kvarstående risk i projekt-/fasadborttagning: Storage-radering sker före databasradering eftersom policyn kräver kvarvarande metadata. Om Storage-raderingen delvis lyckas och returnerar fel lämnas alla metadata kvar. Om DB-raderingen misslyckas efter lyckad Storage-radering kan metadata peka på saknade filer. Supabase Storage-borttagning av saknade objekt har inte verifierats som idempotent; därför ändras inte ordningen utan test.
 - Ingen live-migration, produktion eller main har ändrats.
+
+
+## Projektarkiv – verifierad städning vid saknade Storage-filer – 2026-12-03
+- Supabase-dokumentationen beskriver `remove(paths)` och att Storage-objekt ska tas bort via Storage API, men dokumentationen lovar inte uttryckligen hur en saknad sökväg hanteras. Därför behandlas inte ett lyckat/upprepat `remove()` som bevis för idempotens.
+- Infört `src/storageObjectCleanup.js`: vid lyckad Storage-radering går flödet vidare. Om Storage returnerar fel kontrolleras varje exakt filväg via Storage `list(folder, { search: filename })`. Endast när alla berörda objekt bekräftats saknas betraktas städningen som klar. Finns någon fil kvar eller misslyckas listningen stoppas DB-raderingen och felet visas.
+- Projekt- och fasadborttagning använder nu denna verifierade återhämtningsväg. Projektets befintliga SELECT-policy tillåter företagsmedlemmar att lista projektbilder; DELETE-policyn tillåter projekt-/bildskapare och företagsadmins. Den granskade live-policyn kräver att metadata finns för att ta bort en fil, därför behålls metadata fram till att Storage-städningen är bekräftad.
+- Fyra tester tillagda: vanlig lyckad radering, fel men alla filer saknas, en fil finns fortfarande kvar, samt listningsfel. Koden ligger endast i utvecklingsgrenen.
+- HEAD vid noteringen: dd47c318b0ff07f7295df7f57c30f5b2df65b990. CI-status: [{"id":47163026203,"status":"in_progress","conclusion":null}].
+- Ingen live-migration, produktion eller main har ändrats.
