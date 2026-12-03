@@ -1,37 +1,35 @@
-# Byggkalk – utvecklingsstatus 0.9.1
+# Byggkalk 0.9.1 – status
 
-## Inlagt i GitHub
-- Byggkalks huvudvy och fem kalkylområden: materialåtgång, virkesåtgång, tak, trall samt smyg/foder.
-- Projektarkiv med fasadfoton och manuella markeringar för fönster och dörrar.
-- Manuell registrering av modulbredd och modulhöjd i millimeter.
-- Supabase-inloggning, företagsyta och medlemsinbjudan.
-- Företagsgemensamt arkiv för sparade beräkningar.
-- Responsiv mörk design för mobil och desktop.
-- CI för tester och produktionsbygge.
+## Genomfört
+- Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
+- Återställt samtliga material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
+- Återställt åtta kalkylområden: materialåtgång, virkesåtgång, tak, trall, smyg/foder, löpmeter till kubik, procent/rabatt och leverantörsjämförelse.
+- Behållit skillnaden mellan Excelresultat och inköpsförslag.
+- Projektarkiv med fasadbilder, numrerade öppningsmarkeringar och manuella modulmått.
+- Företagsinloggning, medlemskap och molnsparade beräkningar.
+- Privat bildlagring och RLS för företagets projekt.
+- Responsivt gränssnitt och PWA-stöd.
 
-## Verifierat
-- GitHub Actions: tester och produktionsbygge har passerat på den korrigerade appversionen.
-- 8 automatiska tester finns i repot.
-- Supabase-projektet `gjjtavsxpznxcuzfoqfq` är aktivt.
-- Live-databasen innehåller redan Byggkalks företag-, projekt-, öppnings-, bild- och kalkylschema med RLS.
-- 60 aktiva materialregler finns i `build_material_rules`.
-- Företagsinbjudan finns redan driftsatt som Edge Function version 3.
-- RLS-policyn för fasadbildsuppladdning hade ett felaktigt sökvägsuttryck. Det är nu korrigerat i Supabase och verifierat mot `pg_policies`. Matchande migrationsfiler finns i repot.
+## Senast verifierat i GitHub Actions
+- 31 automatiska tester godkända.
+- `npm run build` godkänt.
+- Produktionsfiler skapades i `dist/`.
 
-## Kvar före produktionsklar
-- Beräkningsmotorn i GitHub är ännu en förenklad arbetsversion. Den är inte verifierad mot originalarbetsbokens samtliga formler och ska inte användas som slutgiltigt mängdfacit.
-- Alla ursprungliga materialgrupper och detaljregler från arbetsboken är inte återställda i huvudvyn.
-- De kompletta regressionstesterna från originalarbetsboken behöver återföras.
-- Inloggning, företagsskapande, inbjudan, bildflöde, PDF och behörigheter behöver provas i riktig iPhone-webbläsare med testkonto.
-- Supabase-projektet är redan migrerat. Kör inte om någon generell schema-baslinje mot det befintliga projektet.
+## Kvar före skarp användning
+- Manuellt test av registrering/inloggning och företag på iPhone.
+- Testa inbjudan och roller med minst två separata testkonton.
+- Testa uppladdning av fasadfoto, signerad visning och borttagning.
+- Kontrollera utskrift/PDF från iPhone och desktop.
+- Gå igenom representativa kalkylfall sida vid sida med originalarbetsboken.
+- Konfigurera och verifiera faktisk webbpublicering/domän om den ska användas externt.
 
-## Säkerhetsnoteringar
-- Endast Supabase publishable/anon-nyckel får ligga i klienten.
-- Service role-nyckeln ska endast finnas som Edge Function-secret.
-- Projektbilder ligger i privat bucket och nås via signerade URL:er.
+## Viktiga begränsningar
+- Resultaten är mängdberäkningar, inte ersättning för projektets handlingar eller yrkesmässig kontroll.
+- Extra reglar kring öppningar, hörnförstärkningar, kortlingar, dubbelreglar, syll och hammarband läggs inte automatiskt till om de inte uttryckligen ingår i källformeln.
+- VBA-koden i originalarbetsboken är inte avkodad; appen har en separat utskriftsfunktion.
+- Supabase-databasen är redan etablerad. Kör inte om en generell baslinjemigration mot det befintliga projektet.
 
-## Nästa tekniska steg
-1. Återställ den exakta beräkningsmotorn och samtliga tabeller från originalarbetsboken.
-2. Återför regressionstester och verifiera varje kalkylområde mot källfilen.
-3. Prova inloggning, företag, inbjudan, bilder och behörigheter i iPhone.
-4. Verifiera PDF-utskrift och slutlig driftsättning.
+## Säkerhet
+- Endast publishable/anon-nyckel i klienten.
+- Service role-nyckel endast som Edge Function-secret.
+- Bilder ligger i privat bucket.
