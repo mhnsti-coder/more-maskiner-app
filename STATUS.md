@@ -1034,3 +1034,19 @@ Förberedande kodarbete på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-
 - Ändringen är committad i arbetsgrenen. Push- och PR-CI för commit `d0e90ea941904141ff0ef81aa16d973ee404232c` och testcommit `82be634f7732c5b389537693348ce346d8949dd5` startade och inväntar resultat vid statusnoteringen.
 - Viktig kvarstående kontroll: migrationen `20261204010000_interninfo_recipients.sql` är fortfarande inte applicerad. Den nya pushkoden förutsätter att kolumnen `recipient_user_ids` finns i databasen; den får därför inte driftsättas innan migrationen är godkänd och applicerad.
 - Ingen Supabase-migration har körts, ingen Edge Function har deployats, ingen Vercel Preview har skapats, ingen merge till `main` och ingen produktionsdeployment har gjorts.
+
+
+## Beslutad funktion inför nästa Preview – Superuser: inloggade användare
+
+Önskemål bekräftat 2026-12-04. Funktionen ska ingå i nästa samlade Preview när Vercels Preview-kvot tillåter ny driftsättning.
+
+- Ny sektion i Superuser-panelen: **Inloggade användare**.
+- Endast global Superuser får se och använda funktionen. Företagsägare, administratörer och medarbetare ska inte ha åtkomst.
+- Visa användarens namn/e-post och företagstillhörighet.
+- Visa tydlig status: **Aktiv** respektive **Nyligen aktiv**.
+- När användaren loggar ut eller blir inaktiv ska posten ligga kvar i listan i två minuter och därefter försvinna.
+- Listan ska uppdateras automatiskt.
+- Lösningen ska bygga på säker server-/databasstyrd närvarodata och verifierad Superuser-behörighet, inte enbart på att dölja UI för andra roller.
+- Inaktivitet ska baseras på användaraktivitet, inte enbart på att en webbläsarflik fortfarande har en giltig auth-session.
+- Ingen databasändring eller Edge Function får aktiveras i Supabase utan separat uttryckligt godkännande.
+- Ingen Preview har ännu byggts för denna funktion. Den är beslutad och inlagd i kommande arbetsomfattning, men ännu inte implementerad eller verifierad.
