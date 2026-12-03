@@ -1,6 +1,6 @@
 import { requireSupabase } from './supabase.js';
 import { validateOpening } from './projectValidation.js';
-import { legacySurveyImportPlan } from './legacySurveyImport.js';
+import { legacySurveyImportPlan, legacyPhotoDataUrlInfo } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
 
 const fail = (error, fallback) => { if (error) throw new Error(`${fallback}: ${error.message}`); };
@@ -55,6 +55,7 @@ export async function getProjectBundle(projectId, companyId) {
 export async function saveFacade({ projectId, companyId, userId, name, imageBlob, mimeType }) {
   if (!projectId || !companyId || !userId) throw new Error('Projekt, företag och användare måste anges.');
   if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
+  if (imageBlob.size > 20 * 1024 * 1024) throw new Error('Bilden är större än tillåtet (20 MB). Välj en mindre bild.');
   const extension = (imageBlob.name?.split('.').pop() || mimeType?.split('/').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   const id = crypto.randomUUID();
   const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
@@ -78,12 +79,13 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
 }
 
 function legacyPhotoBlob(dataUrl) {
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
-  if (!match) throw new Error('En lokal fasadbild har ett format som inte kan importeras.');
-  const binary = atob(match[2]);
+  const info = legacyPhotoDataUrlInfo(dataUrl);
+  if (!info) throw new Error('En lokal fasadbild har ett format som inte stöds eller är större än 20 MB. Välj en JPEG-, PNG-, WebP-, HEIC- eller HEIF-bild under 20 MB.');
+  const base64 = String(dataUrl).slice(String(dataUrl).indexOf(',') + 1);
+  const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return new Blob([bytes], { type: match[1] });
+  return new Blob([bytes], { type: info.mimeType });
 }
 
 export async function importLegacySurveyToProject({ survey, projectId, companyId, userId }) {
@@ -106,10 +108,7 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
       summary.reusedFacades += 1;
     } else {
       const imageBlob = legacyPhotoBlob(facade.photo);
-      facadeId = await saveFacade({
-        projectId, companyId, userId, name: taggedName,
-        imageBlob, mimeType: imageBlob.type,
-      });
+      facadeId = await saveFacade({ projectId, companyId, userId, name: taggedName, imageBlob, mimeType: imageBlob.type });
       summary.importedFacades += 1;
     }
 
@@ -119,14 +118,9 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
     const savedNumbers = new Set((savedOpenings || []).map(row => Number(row.marker_number)));
 
     for (const opening of facade.openings) {
-      if (!opening.value) {
-        summary.skippedOpenings += 1;
-        continue;
-      }
+      if (!opening.value) { summary.skippedOpenings += 1; continue; }
       if (savedNumbers.has(opening.value.number)) continue;
-      await saveOpening({
-        ...opening.value, facadeId, projectId, companyId, userId,
-      });
+      await saveOpening({ ...opening.value, facadeId, projectId, companyId, userId });
       savedNumbers.add(opening.value.number);
       summary.importedOpenings += 1;
     }
