@@ -2,7 +2,7 @@ export const LEGACY_PHOTO_MAX_BYTES = 20 * 1024 * 1024;
 const LEGACY_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']);
 
 export function legacyPhotoDataUrlInfo(dataUrl) {
-  const match = /^data:(image\\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   if (!match) return null;
   const mimeType = match[1].toLowerCase();
   const estimatedBytes = Math.floor(match[2].length * 3 / 4) - (match[2].endsWith('==') ? 2 : match[2].endsWith('=') ? 1 : 0);
