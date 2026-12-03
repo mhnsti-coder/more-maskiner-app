@@ -978,3 +978,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 
 ## Versionshistorik – löpande rutin
 Från och med 2026-12-03 ska versionshistoriken uppdateras löpande när en funktion eller viktig förbättring färdigställs. Varje post ska innehålla versionsnummer, datum, tydlig rubrik, vad som ändrats och vad det innebär för användaren. Skriv kort och begripligt på svenska. Gamla saknade poster återskapas inte. Publicering sker via ByggKalks globala Superadmin och ska kontrolleras i Adminmenyn efteråt.
+
+
+## Superuser/Interninfo – CORS-fel från hemskärmsappen 2026-12-03
+- Loggar från användarens test visade att hemskärmsappen anropade från `https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`.
+- Denna äldre, unika Vercel Preview-origin saknades i CORS-allowlist, vilket orsakade webbläsarfelet `Failed to send a request to the Edge Function` och gjorde att Superuser-panelens kontolista visade 0.
+- Exakt origin har nu lagts till i både `superuser-admin` och `interninfo-push`.
+- Båda Edge Functions har deployats på nytt med JWT-verifiering fortsatt aktiverad; båda är ACTIVE version 2.
+- Användarens hemskärmsapp har inte behövt byta adress. Praktisk kontroll av kontolistan/publicering efter CORS-fixen återstår.
