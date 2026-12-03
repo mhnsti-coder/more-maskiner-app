@@ -450,3 +450,10 @@ Detta förtydligande är ett fastställt produktkrav. Det är ännu inte impleme
 5. Deploya inte migration eller Edge Functions till live förrän separat godkännande och testplan finns.
 
 Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering och funktioner som ännu inte finns i live-systemet. Ingen ändring i `main`, produktion eller live-databas har gjorts.
+
+
+### Versionshistorik – gränssnittsrättning
+- `src/AdminMenu.jsx` har ändrats så att historiken endast visar publicerade poster som hämtas från `app_release_notes`. Den tidigare hårdkodade posten för 0.9.5 är borttagen, så gränssnittet hittar inte längre på en versionspost som saknas i databasen.
+- Om databasen saknar poster visas ett tydligt tomläge. Databasfel visas separat.
+- Ändringen är incheckad i commit `c64cdeab09238ea7f898b99a18544c43fbe1562c`. CI-resultat för denna senaste commit är ännu inte tillgängligt och ändringen räknas därför inte som testgodkänd.
+- Versionshistoriken kan fortfarande visa databasfel tills den separata behörighetsmigrationen har granskats och applicerats. Ingen live-databasändring har gjorts.
