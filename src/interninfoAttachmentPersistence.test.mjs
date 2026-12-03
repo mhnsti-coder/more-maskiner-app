@@ -18,7 +18,7 @@ test('removes partial object before rolling back metadata after upload failure',
   const calls = [];
   await assert.rejects(() => persistInterninfoAttachment({
     createMetadata: async () => ({ data: { id: 'a1' }, error: null }),
-    uploadObject: async () => { calls.push('upload'); return { error: { message: 'upload failed' }; },
+    uploadObject: async () => { calls.push('upload'); return { error: { message: 'upload failed' } }; },
     removeObject: async () => { calls.push('remove'); return { error: null }; },
     deleteMetadata: async id => { calls.push('delete:' + id); return { error: null }; },
   }), /upload failed/);
