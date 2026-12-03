@@ -801,3 +801,12 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 5. Behåll lokala originaldokumentationer tills användaren uttryckligen verifierat importresultatet.
 
 Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edge Function-deployments och inga produktionsändringar har gjorts under granskningen.
+
+
+
+### Preview- och CI-uppdatering – 2026-12-03 kl. 18:02
+- Rättelse av föregående rate-limit-notering: Vercel skapade därefter en ny READY Preview för commit `2da7e7c596c9ead9e39dd9cd42e3f4acc93309ae`.
+- Preview-URL: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+- Vercel commit status för denna commit är SUCCESS. Tidigare rate-limit-fel avser tidigare deployment-försök och blockerar inte längre just denna Preview.
+- GitHub Actions push #449 och PR #450 är båda SUCCESS för commit `2da7e7c`; `npm install`, `npm test` och `npm run build` är godkända.
+- Previewn är skapad från utvecklingsgrenen. Ingen produktionsdriftsättning eller Supabase-ändring har gjorts.
