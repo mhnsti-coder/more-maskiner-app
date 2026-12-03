@@ -151,7 +151,7 @@ export default function Interninfo({company,session,onBack}){
   setError('');
   const {data,error}=await supabase.storage.from(BUCKET).createSignedUrl(file.object_path,300);
   if(error||!data?.signedUrl){setError('Kunde inte öppna bilagan: '+(error?.message||'Länk kunde inte skapas.'));return;}
-  window.open(data.signedUrl,'_blank','noopener,noreferrer');
+  window.location.assign(data.signedUrl);
  };
  const remove=async post=>{
   if(!window.confirm('Vill du ta bort det här inlägget och dess bilagor?'))return;
