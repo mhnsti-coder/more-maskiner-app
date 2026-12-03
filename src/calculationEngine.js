@@ -451,7 +451,7 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
     joists,
     // Excel: D19:D21 = SUM(B6 * B19:B21), utan avrundning.
     excelScrews: area * selected.screwsPerM2,
-    recommendedScrews: ceilToWhole(area * screw.screwsPerM2),
+    recommendedScrews: ceilToWhole(area * selected.screwsPerM2),
     dimension,
     ccMm: selected.ccMm,
     screwDimension: dimension,
