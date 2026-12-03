@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  calculateMaterialLinear, calculateMaterialFromWorkbook, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
+  calculateMaterialLinear, calculateMaterialFromWorkbook, calculateAdditionalTimber, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
   calculateRoof, calculateTrall, calculateRevealAndTrim, calculateRevealAndTrimRows, calculateCubicConversion,
   calculatePercent, calculateSupplierComparison, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
 } from './calculationEngine.js';
@@ -251,4 +251,18 @@ test('Smyg/foder rejects a partly completed row rather than silently ignoring it
   assert.throws(() => calculateRevealAndTrimRows({ rows: [
     { kind: 'window', widthDm: 12, heightDm: '', count: 2, trimWidthMm: 95 },
   ] }), /Fyll i bredd, höjd och antal/);
+});
+test('Manually added supplementary timber stays separate and totals pieces and linear metres', () => {
+  const result = calculateAdditionalTimber([
+    { id: 'sill', label: 'Syll', count: 4, lengthM: 4.8 },
+    { id: 'top', label: 'Hammarband', count: 2, lengthM: 4.8 },
+  ]);
+  assert.equal(result.totalPieces, 6);
+  assert.equal(result.totalLpm, 28.8);
+  assert.deepEqual(result.rows.map(row => row.label), ['Syll', 'Hammarband']);
+});
+
+test('Supplementary timber rejects incomplete rows and fractional piece counts', () => {
+  assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 2, lengthM: '' }]), /längd på kompletteringsrad 1/);
+  assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 1.5, lengthM: 4.8 }]), /hela stycken/);
 });
