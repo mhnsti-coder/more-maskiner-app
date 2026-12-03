@@ -874,3 +874,13 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Live UPDATE-policy för project_openings tillåter fortfarande alla företagsmedlemmar tills utvecklingsmigration 20261203070000_project_openings_update_permissions.sql appliceras. Migrationen är inte applicerad; live-databasen är oförändrad.
 - Projektarkivet: befintliga röda markeringars klick stoppas nu från att skapa en ny markering av misstag. Regressionstest finns.
 - Ingen live-migration, produktionsändring eller merge har gjorts.
+
+
+## Fortsatt granskning – företagskonton och Interninfo – 2026-12-03
+- Kontrollerat aktuell gren och CI: dokumentations-HEAD är f28c167e8580d8472cc0e443e1ccb176598989da; kodcommit 672cb06fc58d994139fc96a8219ad18bb5ebf1a2 har avslutad GitHub Actions push #495 med SUCCESS.
+- Företagsmedlemmar: UI och Edge Function följer avsedd rollmodell. Owner kan hantera admin/member; admin kan bjuda in och ta bort vanliga medlemmar men kan inte ge adminroll. Ägarrollen skyddas i medlemsmigrationen.
+- Inbjudningsfunktionen kontrollerar inloggad användare, aktiv företagsroll och att endast owner kan bjuda in admin. Nya konton bjuds in via Auth och kopplas därefter till företaget. Om kopplingen misslyckas efter skickad e-post visas ett särskilt fel; återställning/återförsök behöver fortsatt hanteras manuellt.
+- CORS i company-invite-member, superuser-admin och interninfo-push tillåter den stabila byggkalk-test.vercel.app-adressen och lokala utvecklingsadresser, men inte den unika Vercel Preview-host som noterats tidigare. Testa via stabil alias eller planera en säker, konfigurerbar tillåtelselista innan Preview-funktionerna provas. Ingen Edge Function har deployats.
+- Interninfo: publicering och bilageuppladdning är begränsad till owner/admin; medlemsläsning är företagsavgränsad. Inlägg har avsiktligt ingen UPDATE-grant/policy, alltså går publicerade inlägg inte att redigera via denna migration.
+- Interninfo-bilagor laddas upp till Storage före metadata. Vid metadatafel försöker klienten ta bort Storage-objektet men kontrollerar inte resultatet av städningen; ett misslyckat borttagningsförsök kan därför lämna en föräldralös fil. Vid borttagning av inlägg tas Storage-filer bort före databasposten; om databasanropet sedan misslyckas kan metadata bli kvar utan fil. Detta bör få ett robust återförsöks-/städflöde innan Interninfo betraktas som helt färdig.
+- Ingen kodändring, live-migration, Edge Function-deployment, produktionsändring eller merge gjord i denna granskning.
