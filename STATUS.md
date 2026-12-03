@@ -1,28 +1,37 @@
 # Byggkalk – utvecklingsstatus 0.9.1
 
 ## Inlagt i GitHub
-- Byggkalks huvudvy med kalkylatorflöde och sparade beräkningar.
-- Fyra aktiva kalkylområden i den aktuella huvudvyn: materialåtgång, tak, trall samt smyg/foder.
-- Projektarkiv med fasadfoton och manuella markeringar för fönster/dörrar.
+- Byggkalks huvudvy och fem kalkylområden: materialåtgång, virkesåtgång, tak, trall samt smyg/foder.
+- Projektarkiv med fasadfoton och manuella markeringar för fönster och dörrar.
+- Manuell registrering av modulbredd och modulhöjd i millimeter.
 - Supabase-inloggning, företagsyta och medlemsinbjudan.
-- Databasmigration för företag, projekt, öppningar, kalkyler, RLS och privat bildbucket.
-- Grundläggande CI för tester och produktionsbygge.
+- Företagsgemensamt arkiv för sparade beräkningar.
+- Responsiv mörk design för mobil och desktop.
+- CI för tester och produktionsbygge.
 
-## Viktigt – inte produktionsklart
-- Beräkningsmotorn som förts över till GitHub är en förenklad arbetsversion och är ännu inte verifierad mot originalarbetsbokens samtliga formler. Den får inte betraktas som slutgiltig mängdberäkning.
-- Virkesåtgångsvyn och alla ursprungliga tabellgrupper är ännu inte fullt återställda i huvudvyn.
-- Supabase-migrationerna är inlagda i repot men har inte körts mot projektet från denna arbetsgång.
-- Inloggning, företagsskapande, inbjudan, bildflöde, RLS och PDF-utskrift behöver verifieras i en riktig miljö.
-- GitHub Actions har tidigare rapporterat byggfel i huvudvyn. En korrigerad version är incheckad; slutlig CI-status behöver kontrolleras.
+## Verifierat
+- GitHub Actions: tester och produktionsbygge har passerat på den korrigerade appversionen.
+- 8 automatiska tester finns i repot.
+- Supabase-projektet `gjjtavsxpznxcuzfoqfq` är aktivt.
+- Live-databasen innehåller redan Byggkalks företag-, projekt-, öppnings-, bild- och kalkylschema med RLS.
+- 60 aktiva materialregler finns i `build_material_rules`.
+- Företagsinbjudan finns redan driftsatt som Edge Function version 3.
+- RLS-policyn för fasadbildsuppladdning hade ett felaktigt sökvägsuttryck. Det är nu korrigerat i Supabase och verifierat mot `pg_policies`. Matchande migrationsfiler finns i repot.
 
-## Supabase
-- Projektref: gjjtavsxpznxcuzfoqfq.
-- Använd endast Supabase publishable/anon-nyckel i klienten. Service role-nyckeln får endast finnas som Edge Function-secret.
-- Kör migrationerna i datumordning innan appen används med riktiga konton.
+## Kvar före produktionsklar
+- Beräkningsmotorn i GitHub är ännu en förenklad arbetsversion. Den är inte verifierad mot originalarbetsbokens samtliga formler och ska inte användas som slutgiltigt mängdfacit.
+- Alla ursprungliga materialgrupper och detaljregler från arbetsboken är inte återställda i huvudvyn.
+- De kompletta regressionstesterna från originalarbetsboken behöver återföras.
+- Inloggning, företagsskapande, inbjudan, bildflöde, PDF och behörigheter behöver provas i riktig iPhone-webbläsare med testkonto.
+- Supabase-projektet är redan migrerat. Kör inte om någon generell schema-baslinje mot det befintliga projektet.
+
+## Säkerhetsnoteringar
+- Endast Supabase publishable/anon-nyckel får ligga i klienten.
+- Service role-nyckeln ska endast finnas som Edge Function-secret.
+- Projektbilder ligger i privat bucket och nås via signerade URL:er.
 
 ## Nästa tekniska steg
-1. Återställ den exakta beräkningsmotorn och regressionstesterna från originalarbetsboken.
-2. Slutför och kontrollera samtliga kalkylatorer och projektflöden.
-3. Kör CI tills både tester och produktionsbygge är gröna.
-4. Kör Supabase-migrationer och verifiera RLS/Storage/Edge Function.
-5. Testa på iPhone innan driftsättning.
+1. Återställ den exakta beräkningsmotorn och samtliga tabeller från originalarbetsboken.
+2. Återför regressionstester och verifiera varje kalkylområde mot källfilen.
+3. Prova inloggning, företag, inbjudan, bilder och behörigheter i iPhone.
+4. Verifiera PDF-utskrift och slutlig driftsättning.
