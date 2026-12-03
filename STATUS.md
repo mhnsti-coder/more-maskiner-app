@@ -701,3 +701,11 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Read-only-kontroll hittade inga befintliga dubbletter av projektbilder med samma projekt/företag/namn. Importens fasadidentifiering använder fortsatt stabilt käll-ID i namnet; samtidig import på flera enheter är inte helt atomiskt skyddad och bör hanteras med en separat unik databasregel innan funktionen används brett.
 - Automatiska tester har utökats för bildformat, storleksgräns och markeringstyper. Den första CI-körningen hittade en felaktigt escapad regex; detta har korrigerats. CI för den korrigerade senaste committen inväntas.
 - Inga live-migrationer, databasändringar eller driftsättningar har gjorts.
+
+
+### Ytterligare importskydd – 2026-12-03
+
+- Read-only-kontroll av live-databasen visade att `project_openings` redan har unik constraint på `(photo_id, marker_number)`; kontrollen hittade inga befintliga dubbletter bland projektbilder med samma projekt/företag/namn.
+- Ny utvecklingsmigration `20261203060000_legacy_project_photo_identity.sql` lägger till ett unikt index för stabilt taggade legacy-fasadbilder per projekt/företag. Migrationen är endast committad i utvecklingsgrenen och är INTE applicerad i Supabase.
+- Importfunktionen hanterar nu en samtidig fasadimport: om den unika regeln rapporterar konflikt läser den in den fasadbild som det andra försöket hann skapa och fortsätter med den.
+- CI för committen med bildvalidering, projektredigering och STATUS-dokumentation: GitHub Actions push #440 och PR #441 godkända. CI för den efterföljande samtidighets-/databasändringen inväntas.
