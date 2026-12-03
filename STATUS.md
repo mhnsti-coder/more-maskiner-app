@@ -660,3 +660,10 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Bilagor öppnas genom navigering till signerad URL, vilket undviker att mobilens popup-blockerare stoppar öppningen.
 - Strukturtesterna uppdaterades efter att CI hittade en föråldrad kontrollsträng i bilagepolicyn. Den tidigare CI-körningen hade 57 av 58 tester godkända; det enda felet var den föråldrade testassertionen, inte ett fel i beräkningsmotorn.
 - Senaste kodändring: `abec02c`. CI för den nya testjusteringen är under körning; build är inte godkänd ännu. Ingen migration eller Edge Function är driftsatt och ingen live-databas har ändrats.
+
+
+### CI-återkoppling – 2026-12-03
+- GitHub Actions-körning 406/407 för commit `93d3dff` passerade både `npm test` och `npm run build`.
+- Den första misslyckade körningen berodde på en gammal testassertion som letade efter tidigare policytext. Den andra rättningen av regexen gav en tillfällig SyntaxError; detta korrigerades.
+- Efterföljande kodändring `07656e4` gör att Interninfo inte anropar pushfunktionen alls när klientens VAPID-nyckel saknas, så vanliga inlägg kan publiceras utan ett onödigt pushfel.
+- CI för `07656e4` pågår fortfarande. Den senaste verifierade gröna körningen av tester och build gäller alltså `93d3dff`, inte den nyaste committen.
