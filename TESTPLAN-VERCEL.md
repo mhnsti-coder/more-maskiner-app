@@ -93,3 +93,13 @@ Dessa funktioner är beslutade men ännu inte implementerade. Lägg till testern
 - [ ] Jämför mot oberoende handräknade exempel.
 
 För båda funktionerna ska användarens val styra beräkningen. Ingen dold standard för mellanrum eller dimension får användas utan att den visas och kan ändras.
+
+## 8. Staket & panel – nya beräkningar
+- [ ] Öppna Staket & panel från startsidan och sidomenyn.
+- [ ] Växla mellan Staket och Panel med lockläkt.
+- [ ] Staket: kontrollera inmatning av längd, höjd, brädbredd, mellanrum, inköpslängd och spill.
+- [ ] Staket: kontrollera kontrollfallet 10 m längd, 1,8 m höjd, 95 mm bräda, 20 mm mellanrum, 4,8 m inköpslängd och 10 % spill: 88 brädor, 158,4 lpm före spill, 15,84 lpm spill och 37 inköpslängder enligt appens löpmeterregel.
+- [ ] Panel: kontrollera att panelbrädor och lockläkt redovisas separat.
+- [ ] Panel: kontrollera kontrollfallet 8 m vägg, 2,4 m höjd, 95 mm panel, 25 mm mellanrum, 45 mm lockläkt och 5 % spill: 67 panelbrädor, 66 lockläkter, 160,8 lpm panel och 158,4 lpm lockläkt före spill.
+- [ ] Kontrollera att noll/negativa mått, negativt mellanrum och spill över 100 % ger begripligt felmeddelande.
+- [ ] Kontrollera att användaren förstår att kantavslut, infästning och kapoptimering inte ingår.
