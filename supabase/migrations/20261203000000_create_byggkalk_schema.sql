@@ -153,3 +153,11 @@ drop policy if exists "company members upload project photos" on storage.objects
 create policy "company members upload project photos" on storage.objects for insert to authenticated with check(bucket_id='project-photos' and public.is_company_member(((storage.foldername(name))[1])::uuid));
 drop policy if exists "company members delete project photos" on storage.objects;
 create policy "company members delete project photos" on storage.objects for delete to authenticated using(bucket_id='project-photos' and public.is_company_member(((storage.foldername(name))[1])::uuid));
+
+-- Ensure the authenticated role can reach the Data API; RLS above controls rows.
+grant select, update on public.companies to authenticated;
+grant select, update on public.company_members to authenticated;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert, update, delete on public.project_photos to authenticated;
+grant select, insert, update, delete on public.project_openings to authenticated;
+grant select, insert, delete on public.build_saved_calculations to authenticated;
