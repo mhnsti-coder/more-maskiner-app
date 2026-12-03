@@ -129,7 +129,10 @@ export function excelRoundUp(value, digits = 0) {
 }
 
 export function ceilToWhole(value) {
-  return Math.ceil(value - Number.EPSILON);
+  // Neutralize only floating-point noise around an exact integer (e.g. 422.4 / 4.8).
+  // Scale epsilon to the magnitude so Excel-style whole-piece rounding is preserved.
+  const tolerance = Number.EPSILON * Math.max(1, Math.abs(value));
+  return Math.ceil(value - tolerance);
 }
 
 function positive(value, name) {
