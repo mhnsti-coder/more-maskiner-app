@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   calculateMaterialLinear, calculateMaterialFromWorkbook, calculateAdditionalTimber, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
   calculateRoof, calculateTrall, calculateRevealAndTrim, calculateRevealAndTrimRows, calculateCubicConversion,
-  calculatePercent, calculateSupplierComparison, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
+  calculatePercent, calculateSupplierComparison, calculateStructureTimber, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
 } from './calculationEngine.js';
 const workbookTables = JSON.parse(readFileSync(new URL('./sourceWorkbookTables.json', import.meta.url), 'utf8'));
 
@@ -306,6 +306,30 @@ test('Smyg/foder rejects a partly completed row rather than silently ignoring it
     { kind: 'window', widthDm: 12, heightDm: '', count: 2, trimWidthMm: 95 },
   ] }), /Fyll i bredd, höjd och antal/);
 });
+test('Syll, hammarband and bärlina calculate separate purchase counts with stock length and waste', () => {
+  const result = calculateStructureTimber({
+    lengths: { syll: 26, hammarband: 16, barlina: 16 },
+    stockLengthM: 4.8,
+    wastePercent: 10,
+  });
+  assert.deepEqual(result.rows.map(row => [row.key, row.lpm, row.withWasteLpm, row.purchaseCount]), [
+    ['syll', 26, 28.6, 6],
+    ['hammarband', 16, 17.6, 4],
+    ['barlina', 16, 17.6, 4],
+  ]);
+  assert.equal(result.totalLpm, 58);
+  assert.equal(result.totalPurchaseCount, 14);
+});
+
+test('Structure timber with no selected length does not suggest a purchase', () => {
+  const result = calculateStructureTimber({
+    lengths: { syll: 0, hammarband: 8, barlina: 0 },
+    stockLengthM: 4.8,
+    wastePercent: 0,
+  });
+  assert.deepEqual(result.rows.map(row => row.purchaseCount), [0, 2, 0]);
+});
+
 test('Manually added supplementary timber stays separate and totals pieces and linear metres', () => {
   const result = calculateAdditionalTimber([
     { id: 'sill', label: 'Syll', count: 4, lengthM: 4.8 },
