@@ -1,25 +1,30 @@
-# Byggkalk 0.9.4
+# ByggKalk
 
-Byggkalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasadbilder och sparade kalkyler.
+ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasaddokumentation och sparade materialberäkningar.
 
-## Kalkylatorer
-1. Materialåtgång
-2. Virkesåtgång
-3. Takberäkning
-4. Trall
-5. Smyg och foder
-6. Fönster och dörrar
-7. Löpmeter till kubik
-8. Procent och rabatt
-9. Leverantörsjämförelse
+## Kalkylfunktioner
 
-## Senaste ändring
-PWA-ikoner och manifest finns nu även i Vites public-katalog, vilket gör att filerna faktiskt kopieras till byggresultatet. Apple touch icon är en PNG-rendering av Byggkalk-symbolen. SVG- och PNG-ikonerna använder samma formspråk: svart grund, rött och metalliskt guld, med byggnad, ritning och kalkylator.
+1. Materialåtgång – virke, dimensioner, skivmaterial, skruv, puts och byggmaterial.
+2. Virkesåtgång – väggar, gavlar, reglar, panel och spont.
+3. Takberäkning – takpannor, nock, läkt och råspont.
+4. Trall – brädor, bjälkar och skruv.
+5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar.
+6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.
 
-iOS-hemskärmsappens zoom-/scrollproblem är fortfarande under utredning och ska inte betraktas som löst förrän det verifierats på en fysisk iPhone.
+## Beräkningsprinciper
+
+- Originalarbetsboken är facit för de beräkningar som har förts över.
+- Excelresultat och separat inköpsförslag ska hållas isär.
+- Spill och inköpsavrundning får inte ändra det redovisade Excelresultatet.
+- Beräkningarna ska följa användarens valda utförande och inmatade förutsättningar.
+- ByggKalk ska redovisa materialåtgång, inte föreskriva byggmetod.
+
+## Avgränsning
+
+Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i ByggKalks produktomfattning. Äldre kod från prototypen kan finnas kvar i repot, men dessa funktioner ska inte presenteras som aktiva produktfunktioner.
+
+## Dokumentation
 
 Se [STATUS.md](STATUS.md) för verifieringsläge, begränsningar och återstående arbete.
 
-
-### Lokal iOS-diagnostik
-Öppna testversionen med `?bkdiag=1` för att visa en lokal panel med scroll- och Visual Viewport-värden. Panelen skickar ingen information externt och kan stängas när mätningen är klar.
+PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
