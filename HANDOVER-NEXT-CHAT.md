@@ -290,3 +290,16 @@ Se senaste avsnittet i `STATUS.md` för detaljer. Kort sammanfattning:
 - Push får inte driftsättas före mottagarmigrationen; närvarofunktionen får inte driftsättas före närvaromigrationen.
 - Allt är förberett och dokumenterat. Inga migrationer eller Edge Functions har deployats och inga live-inställningar har ändrats.
 - Senaste dokumentationscommits vid denna överlämning: runbook `4acb822`, STATUS `e7d9082`; denna handover-uppdatering följer efter dem. Kontrollera PR-head och GitHub Actions innan releasebeslut.
+
+
+## Aktuell överlämning – 2026-12-04, efter läskvittesfix
+
+Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigerar äldre historiska formuleringar i denna fil.
+
+- Arbetsgrens-HEAD: `793e3ac80d81bcdd9356c1585755048d19495582`; GitHub Actions push-run `47231519745` är **success** för npm install, npm test och npm run build.
+- Interninfo-läskvitten är nu begränsade i arbetsgrensmigrationen för INSERT, UPDATE och DELETE till personer som har rätt att läsa inlägget. Regressionstest finns. Ändringen är ännu inte applicerad live.
+- Korrigering av viktig historik: migrations `interninfo_recipients` och `superuser_presence` är redan applicerade live med versionerna `20261203234939` och `20261203234945`. Live Edge Functions är `company-invite-member` v4, `interninfo-push` v3 och `user-presence` v1. Tidigare noteringar om att dessa ännu väntade på deployment är inaktuella.
+- Fortsatt read-only-kontroll av företags- och projektisolering: RLS aktivt på projekt, projektbilder, projektöppningar, sparade beräkningar och medlemskap; policies använder företagsmedlemskap. Ingen ny liveändring gjord.
+- VAPID-secret-status kunde inte läsas med tillgängliga anslutningsverktyg; faktisk pushleverans är inte verifierad.
+- Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Starta inte manuella builds för att kringgå gränsen.
+- PR #2 ska vara öppen. Ändra inte `main`, mergea inte PR, publicera inte produktion. Ingen ny live-migration eller Edge Function-deploy utan separat godkännande.
