@@ -910,3 +910,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Edge Function `interninfo-push` kontrollerar inloggad användare, owner/admin-roll, att inlägget tillhör angivet företag och skickar endast till företagets medlemslista. Den tillåtna CORS-listan omfattar stabila testaliaset och lokal utveckling, men inte unika Vercel Preview-adresser.
 - Kvarstående begränsning: om Storage-radering lyckas men metadata-rensningen misslyckas, lämnas inlägget kvar. Ett nytt försök gör om Storage-raderingen; idempotens för saknade objekt har inte verifierats mot Supabase. Detta ska inte betraktas som helt återställningssäkert förrän det testats eller en explicit städstatus införts.
 - Aktuell branch HEAD vid noteringen: 8d4495ce720d2713edc5065f0fbf2f5ce01c29f2. Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
+
+
+## Projektarkiv – rättad bildskala för öppningsmarkeringar – 2026-12-03
+- CSS för fasadbilder ändrad så att bilden alltid visas med sin naturliga proportion utan maxhöjd som kan skapa tomma marginaler/letterboxing. Markeringarnas procentkoordinater mäts mot bildytans omslutande element; när bilden tidigare begränsades av maxhöjd kunde markeringar hamna fel i förhållande till den synliga bilden, särskilt vid höga bilder och utskrift.
+- Samma maxhöjdsbegränsning har tagits bort i utskriftsläget så att markeringarna behåller samma koordinatrelation.
+- Nytt automatiskt CSS-regressionstest kontrollerar att bildens naturliga proportion behålls.
+- Kodcommits: `5c38d16` (CSS) och `67cc134` (test). HEAD: `67cc134888b4452f74f7d191df8a029fdf58b186`. GitHub Actions push-körning hade ännu inte registrerats vid kontrollen.
+- Praktisk testning på mobil och med stående/höga fasadbilder återstår. Ingen live-databas, produktion eller main har ändrats.
