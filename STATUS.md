@@ -507,3 +507,8 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Funktionen, migrationen och databasen är inte driftsatta eller testade med verkliga roller. Inga liveändringar har gjorts.
 - CI/build och manuell verifiering för de nya ändringarna inväntas.
 - Ingen ändring i `main`, produktion eller live-databas.
+
+
+### Efterföljande typkontroll i superuser-API – 2026-12-03
+- Justerat felhanteringen för okända undantag och typningen av validerat användar-ID i revisionslogganrop.
+- Ändringarna är incheckade i utvecklingsgrenen. CI-resultat för senaste commit inväntas fortfarande.
