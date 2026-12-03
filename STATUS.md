@@ -206,3 +206,63 @@ Nästa steg vid återupptaget utvecklingsarbete: ta fram exakta indata och berä
 - Panel med lockläkt räknar en lockläkt per skarv mellan två panelbrädor. Kantbrädor, hörn, syll, infästning och underkonstruktion ingår inte.
 - Spill läggs på teoretisk löpmeter. Inköpsförslag avrundas uppåt till hela valda inköpslängder; detta är inte en kapoptimering och kan behöva kompletteras med en faktisk kapplan.
 - Exempeltesterna är handräknade kontrollfall. Verklig byggpraxis och användarens tänkta utförande behöver verifieras i manuell test innan funktionen används som inköpsunderlag.
+
+
+## Nya beslut och öppna punkter – 2026-12-03
+
+Detta avsnitt kompletterar den tidigare statusen. Punkterna nedan är beslutade mål eller öppna arbetsuppgifter; de ska inte tolkas som färdig implementation.
+
+### Produkt- och navigeringsbeslut
+- ByggKalk är den produkt som ska utvecklas vidare. MÖRE ska inte leva kvar som en separat parallell produkt; befintlig kod och infrastruktur återanvänds där det är lämpligt.
+- ByggKalk ska byggas för flera byggföretag från början, med tydlig företagsisolering av data och behörigheter.
+- Produktprincip: **Enkelheten ska vara vårt syfte.** ByggKalk ska vara ett lättanvänt digitalt arbetsverktyg för byggföretag, inte ett fullskaligt affärs-/ERP-system.
+- Startsidan ska förenklas och visa tydliga huvudfunktioner, utan att varje beräkning ligger som en liten underfunktion direkt på startsidan.
+- **Material & virke** ska bli en egen huvudfunktion som öppnar en separat sida med beräkningstyperna Materialberäkning, Virkesberäkning, Staket samt Husfasad/panel med lockläkt.
+- **Staket & panel** ska alltså flyttas in under Material & virke. Befintliga beräkningsmotorer ska behållas; formler, avrundning, resultatformat och sparade beräknings-ID:n får inte ändras i samband med omstruktureringen.
+- Virkesberäkningen ska fortsatt stödja flera väggar/gavlar i samma kalkyl och kompletterande virke som separat inställning.
+- Övriga huvudfunktioner på startsidan ska fortsatt vara Takberäkning, Trall, Smyg & foder, Fönster & dörrar, Projektarkiv och Sparade beräkningar.
+- **Interninfo** ska synas på startsidan som en mindre, separat funktion. Den ska öppna en egen vy där användare kan läsa och behöriga användare kan skriva/publicera meddelanden. En markering för olästa meddelanden önskas. Funktionen ska inte dominera startsidan.
+
+### Öppet arbete – startsida och beräkningsnavigering
+1. Bygg om startsidan enligt den beslutade förenklade strukturen.
+2. Skapa undersidan Material & virke och flytta valen för Staket och panel dit.
+3. Säkerställ att valet mellan Staket och Panel med lockläkt öppnar rätt läge i befintlig kalkylator; kontrollera nuvarande navigering så att båda valen inte oavsiktligt öppnar samma standardläge.
+4. Regressionstesta samtliga beräkningsfunktioner efter navigeringsändringen. Ändringen får inte påverka befintliga sparade kalkyler eller kalkyl-ID:n.
+
+### Öppet arbete – Interninfo och push
+- Tidigare MÖRE-Interninfo och privata meddelanden är enligt databaskontrollen inte portade till ByggKalk. Någon aktiv Interninfo-komponent hittades inte i den granskade ByggKalk-koden.
+- Inventera om någon återanvändbar implementation finns kvar i äldre kod eller Edge Functions innan ny lösning byggs.
+- Utforma datamodell och RLS för företagsinterna inlägg/meddelanden så att företag aldrig kan läsa eller ändra ett annat företags information.
+- Bestäm roller för att läsa, skriva, publicera och administrera meddelanden.
+- Bygg läs- och skrivvy, olästmarkering/oläst antal och tydlig sortering av inlägg.
+- Granska och anpassa befintliga pushfunktioner först efter att företagsisolering och behörigheter är verifierade.
+- Bilagor kräver separat privat lagring och RLS. De ska inte aktiveras innan säker lagringsmodell är beslutad.
+- Testa med minst två separata företag och flera roller. Ingen gammal MÖRE-tabell eller funktion får återaktiveras utan kontroll av schema, beroenden och säkerhet.
+
+### Öppet arbete – godkänd logotyp och appikoner
+- Användaren har godkänt en specifik originalbild som ByggKalk-logotyp. Den bilden är den visuella referensen och får inte ersättas med en nytolkning, BK-monogram eller förenklad symbol.
+- Nuvarande ikonfiler i repot behöver jämföras med den godkända originalbilden. Den nuvarande handritade SVG-symbolen är inte den godkända logotypen.
+- Skapa korrekta storlekar från originalbilden för favicon, PWA-ikoner och Apple touch icon. Beskärning/skalning får inte ändra logotypens utformning; behåll proportioner och centrering.
+- Kontrollera både rotfiler och Vites `public/`-filer så att byggresultatet faktiskt använder rätt tillgångar.
+- Verifiera ikonen på iPhone hemskärm samt i webbläsarflik och PWA-installation.
+
+### Övriga öppna produkt- och teknikpunkter
+- Slutför gemensamt projektflöde för Fönster & dörrar och Projektarkiv enligt tidigare beslut. Behåll lokal IndexedDB-data tills export/överföring är säkerställd.
+- Manuellt verifiera materialreglerna från Supabase i den inloggade appen och jämför representativa beräkningar mot originalarbetsboken.
+- Testa registrering, inloggning, företagsskapande, inbjudningar och roller på iPhone och desktop.
+- Testa RLS med två separata företag och konton för owner, admin och member.
+- Testa uppladdning, signerad visning, utskrift/PDF och borttagning av projektbilder, inklusive relevanta iPhone-format.
+- Felsök och verifiera PWA:ns zoom-/scrollbeteende på fysisk iPhone; den tidigare grundläggande scrollfixen har rapporterats fungera, men fullständig regression ska göras efter kommande UI-ändringar.
+- Granska Supabase Auth-varningen om läckta lösenord och övriga Advisor-varningar innan skarp användning.
+- Inventera gamla MÖRE-buckets och Edge Functions. Avveckla ingenting destruktivt innan beroenden är kartlagda.
+- Uppdatera användarmanual och skärmbilder när den nya navigeringen och projektintegrationen är färdig och verifierad.
+- Fortsätt använda arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar` för utveckling. Ingen merge till `main`, produktionsdeployment eller destruktiv databasändring utan uttryckligt godkännande.
+
+### Arbetsordning vid återupptagande
+1. Säkerställ och återställ den godkända logotypen i appikonerna.
+2. Förenkla startsidan och bygg undersidan Material & virke, utan att ändra beräkningslogik.
+3. Inventera och bygg Interninfo med företagsisolering, behörigheter och tester.
+4. Slutför sammanslagningen av Fönster & dörrar med Projektarkivet och säkra lokal data.
+5. Genomför kvarvarande manuella säkerhets-, iPhone-, PDF- och kalkyltester.
+6. Uppdatera manual, versionshistorik och verifierad Preview efter varje färdig del.
+
