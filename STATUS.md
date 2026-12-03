@@ -1202,3 +1202,72 @@ Detta är ett permanent produkt- och arkitekturbeslut som gäller all fortsatt u
 5. Testa på fysisk iPhone: uppdatering, inloggning, hemskärmsstart, zoom/scroll, kamera och lokala dokument. Behåll användarens möjlighet att zooma.
 6. Planera gemensam release till ordinarie adress först efter godkända tester och separat uttryckligt godkännande för produktionspublicering.
 
+
+
+## Samlad aktuell status – 2026-12-04 (auktoritativ uppdatering)
+
+Denna sektion ersätter äldre statusuppgifter ovan när de motsäger nuläget. Historiska avsnitt behålls som historik.
+
+### Kod och versionsläge
+- Produktversionen är ByggKalk 0.9.5.
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell kod-HEAD vid uppdateringen: `2401d324aa05de786807db89cb029fef99a23ad4`.
+- Pull request #2 mot `main` är fortfarande öppen och inte mergad.
+- GitHub Actions för commit `2401d324aa05de786807db89cb029fef99a23ad4`: `npm install`, `npm test` och `npm run build` godkända (workflow run 47225989938).
+- Detta CI-resultat verifierar inte Vercel-preview eller fysisk iPhone.
+- Senaste ändringen i Reglar/stomme: syll, hammarband och bärlina väljs per vägg; löpmeter härleds från respektive vägglängd. Inköpslängder och spill redovisas per material och totalrad. Regressionstest finns. Totalradens commit är `2401d324...`.
+
+### Kalkyltester – redan manuellt genomförda
+Användaren har redan kontrollerat kalkylatorerna mot originalarbetsboken i de dokumenterade fallen. Dessa tester ska inte begäras om:
+- Takberäkning: båda inmatningssätten och samtliga tre takpannetyper.
+- Trall: alla tre dimensioner, fem brädlängdsalternativ och avvikande angiven area.
+- Smyg & foder: flera fönsterrader, olika foderdimensioner och dörrrad.
+- Materialåtgång: ohyvlat virke, skivmaterial, puts och skalblock.
+- Staket & panel: användaren har uttryckligen bekräftat att funktionen redan testats.
+- Reglar/stomme: väggetiketter, c/c-arv, regelpositioner och Exceljämförelse har behandlats; nya syll-/hammarband-/bärlinaval är kodade och CI-testade men behöver visuell previewkontroll när rätt version finns.
+Återstående manuella tester ska koncentreras på nya/ändrade flöden och faktisk miljö, inte upprepa dessa kalkylfall.
+
+### Vercel – verifierat hinder
+- Vercel-teamet är på Hobby-plan.
+- Git-integrationen är kopplad till rätt GitHub-repo.
+- För commit `2401d324aa05de786807db89cb029fef99a23ad4` returnerade GitHub-statusen: `Deployment rate limited — retry in 24 hours`.
+- Därför finns ingen ny Vercel-deployment för aktuell HEAD. Det är en kvotspärr, inte bevis på att Git-integrationen är trasig.
+- Starta inte manuella eller upprepade byggen för att kringgå spärren. Samla ändringar och skapa en samlad Preview när spärren släppt.
+- Användarens valda Preview-adress ska behållas: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`. Byt inte till en annan URL som kanonisk.
+
+### Supabase – aktuellt aktiveringsläge
+- Projektet svarar och befintliga ByggKalk-tabeller/RLS finns.
+- Senaste registrerade migration i live-databasen är `20261203202927_superuser_release_publishing`.
+- Följande migrationsfiler finns i arbetsgrenen men är ännu inte registrerade som applicerade i databasen:
+  - `20261204010000_interninfo_recipients.sql`
+  - `20261204020000_superuser_presence.sql`
+- Edge Function `user-presence` finns i källkoden men finns inte i listan över aktiva deployade funktioner.
+- Uppdaterade källor för `company-invite-member` och `interninfo-push` finns i grenen; live-funktionerna har äldre aktiva versioner. De får inte deployas innan tillhörande kod/migrationer och Preview har granskats.
+- Ordning för riktad Interninfo: applicera mottagarmigrationen först, därefter deploya uppdaterad `interninfo-push`. Detta kräver separat uttryckligt godkännande.
+- Ingen migration eller Edge Function ska aktiveras automatiskt som del av vanlig kodfortsättning.
+
+### Säkerhetsråd – senaste read-only-kontroll
+Supabase Advisors rapporterade:
+- Auth: skydd mot läckta lösenord är avstängt.
+- `pg_net` ligger i `public`.
+- Två SECURITY DEFINER-funktioner i `public` kan köras av authenticated: `is_superuser()` och `record_superuser_audit(...)`. Granska om EXECUTE ska begränsas och kontrollera beroenden innan ändring.
+- Två privata superuser-tabeller har RLS aktiverat utan policies; detta kan vara avsiktligt om åtkomst endast ges via service_role, men ska dokumenteras och verifieras.
+- 14 främmande nycklar saknar täckande index enligt Advisor.
+- Sex index rapporteras som oanvända; ta inte bort dem utan att kontrollera faktisk användning och queryplaner.
+Detta är granskningspunkter, inte automatiska tillstånd att ändra live-databasen.
+
+### Kvar före samlad Vercel-preview
+1. Fortsätt kodgranskning och säkra tester på arbetsgrenen.
+2. Rätta inaktuell dokumentation och testplan så att den beskriver nuvarande funktioner.
+3. Granska Interninfo-mottagarregler, superuser-närvaro, inbjudan och pushflöde mot RLS.
+4. Kontrollera PWA/service-worker-uppdatering och bevara samma origin, lokala data och zoomtillgänglighet.
+5. Kontrollera att samtliga ändringar är samlade på samma branch och att CI är grön.
+6. Vänta in Vercel-kvotens återställning och skapa därefter en enda Preview.
+7. Efter Preview: verifiera ny HEAD, inloggning/företag, nya flöden och fysisk iPhone. Redan godkända kalkylfall ska inte göras om utan konkret anledning.
+
+### Oförändrade skyddsregler
+- Ändra inte `main`; mergea inte PR #2 utan separat godkännande.
+- Ingen produktionsdeploy.
+- Inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+- Ingen destruktiv databas-/Storage-städning utan beroendegranskning.
+- Ingen annonsering i produkten.
