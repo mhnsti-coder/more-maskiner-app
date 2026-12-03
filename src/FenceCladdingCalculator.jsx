@@ -1,0 +1,51 @@
+import React, { useMemo, useState } from 'react';
+import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
+
+const fmt = n => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(n)||0);
+function NumberField({label,unit,value,onChange,step='0.01'}) {
+  return <label className="field"><span>{label}<small>{unit}</small></span><input type="text" inputMode="decimal" value={value} onChange={e=>onChange(e.target.value)} step={step}/></label>;
+}
+function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
+
+export default function FenceCladdingCalculator() {
+  const [mode,setMode]=useState('fence');
+  const [fence,setFence]=useState({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});
+  const [wall,setWall]=useState({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});
+  const [error,setError]=useState('');
+  const update=(setter,key,value)=>{setError('');setter(x=>({...x,[key]:value}));};
+  const result=useMemo(()=>{try{return mode==='fence'?calculateFence(fence):calculateBoardAndBatten(wall)}catch(e){return {error:e.message}}},[mode,fence,wall]);
+  const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
+  const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
+  return <div className="tool-content">
+    <section className="page-heading"><div><div className="eyebrow">BYGGKALK / STAKET &amp; PANEL</div><h1>Staket &amp; panel</h1><p>Beräkna stående ribbor eller stående panel med lockläkt. Mellanrum och dimensioner väljs av dig.</p></div></section>
+    <div className="workspace">
+      <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Välj beräkning</h2><p>Välj konstruktion och fyll i måtten</p></div></div></div>
+        <div className="field-grid"><button className={mode==='fence'?'primary-btn':'secondary-btn'} onClick={()=>setMode('fence')}>Staket</button><button className={mode==='cladding'?'primary-btn':'secondary-btn'} onClick={()=>setMode('cladding')}>Panel med lockläkt</button></div>
+        {mode==='fence'?<>
+          <div className="field-grid"><NumberField label="Staketets längd" unit="m" value={fence.lengthM} onChange={v=>update(setFence,'lengthM',v)}/><NumberField label="Staketets höjd" unit="m" value={fence.heightM} onChange={v=>update(setFence,'heightM',v)}/></div>
+          <div className="field-grid"><NumberField label="Brädans bredd" unit="mm" value={fence.boardWidthMm} onChange={v=>update(setFence,'boardWidthMm',v)}/><NumberField label="Fritt mellanrum" unit="mm" value={fence.gapMm} onChange={v=>update(setFence,'gapMm',v)}/></div>
+          <div className="field-grid"><NumberField label="Inköpslängd" unit="m" value={fence.stockLengthM} onChange={v=>update(setFence,'stockLengthM',v)}/><NumberField label="Spill" unit="%" value={fence.wastePercent} onChange={v=>update(setFence,'wastePercent',v)}/></div>
+        </>:<>
+          <div className="field-grid"><NumberField label="Väggens längd" unit="m" value={wall.wallLengthM} onChange={v=>update(setWall,'wallLengthM',v)}/><NumberField label="Väggens höjd" unit="m" value={wall.wallHeightM} onChange={v=>update(setWall,'wallHeightM',v)}/></div>
+          <div className="field-grid"><NumberField label="Panelbrädans bredd" unit="mm" value={wall.boardWidthMm} onChange={v=>update(setWall,'boardWidthMm',v)}/><NumberField label="Fritt mellanrum" unit="mm" value={wall.gapMm} onChange={v=>update(setWall,'gapMm',v)}/></div>
+          <div className="field-grid"><NumberField label="Lockläktens bredd" unit="mm" value={wall.battenWidthMm} onChange={v=>update(setWall,'battenWidthMm',v)}/><NumberField label="Spill" unit="%" value={wall.wastePercent} onChange={v=>update(setWall,'wastePercent',v)}/></div>
+          <div className="field-grid"><NumberField label="Panelbrädans inköpslängd" unit="m" value={wall.boardStockLengthM} onChange={v=>update(setWall,'boardStockLengthM',v)}/><NumberField label="Lockläktens inköpslängd" unit="m" value={wall.battenStockLengthM} onChange={v=>update(setWall,'battenStockLengthM',v)}/></div>
+        </>}
+        <p className="formula-note">Beräkningen avser stående material. Spill redovisas separat. Inköpsförslaget är en avrundning av löpmeter till vald inköpslängd, inte en kapoptimering.</p>
+      </section>
+      <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div></div>
+        {result.error?<div className="warning-box">{result.error}</div>:<>
+          <div className="metric-grid">
+            <Metric label={mode==='fence'?'Antal staketbrädor':'Antal panelbrädor'} value={fmt(result.boardCount)+' st'}/>
+            {mode==='cladding'&&<Metric label="Antal lockläkter" value={fmt(result.jointCount)+' st'} sub="En per skarv mellan panelbrädor"/>}
+            <Metric label="Beräknad täckbredd" value={fmt(result.coveredWidthMm)+' mm'} sub={`Ändjustering: ${fmt(result.endAdjustmentMm)} mm`}/>
+          </div>
+          <h3>{mode==='fence'?'Staketbrädor':'Panelbrädor'}</h3>{line('Brädor',result.boards)}
+          {mode==='cladding'&&<><h3>Lockläkt</h3>{line('Lockläkt',result.battens)}</>}
+          <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
+          <p className="formula-note">{result.formula}</p>
+        </>}
+      </section>
+    </div>
+  </div>;
+}
