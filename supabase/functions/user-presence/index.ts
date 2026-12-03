@@ -36,10 +36,12 @@ Deno.serve(async (req) => {
     const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
     if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
     const cutoff = new Date(Date.now() - 2 * 60 * 1000).toISOString();
-    await admin.from("user_presence_sessions").delete().lt("last_activity_at", cutoff);
+    await admin.from("user_presence_sessions").delete()
+      .lt("last_activity_at", cutoff).or(`signed_out_at.lt.${cutoff},signed_out_at.is.null`);
     const { data: rows, error } = await admin.from("user_presence_sessions")
       .select("id,user_id,company_id,last_activity_at,signed_out_at")
-      .gte("last_activity_at", cutoff).order("last_activity_at", { ascending: false });
+      .or(`last_activity_at.gte.${cutoff},signed_out_at.gte.${cutoff}`)
+      .order("last_activity_at", { ascending: false });
     if (error) return reply({ error: "Kunde inte hämta närvarolistan." }, 500, origin);
     const userIds = [...new Set((rows || []).map(row => row.user_id))];
     const companyIds = [...new Set((rows || []).map(row => row.company_id).filter(Boolean))];
@@ -58,13 +60,13 @@ Deno.serve(async (req) => {
       const user = users.get(row.user_id);
       const member = (members || []).find(m => m.user_id === row.user_id);
       const company = (companies || []).find(c => c.id === row.company_id);
-      const activity = new Date(row.last_activity_at).getTime();
+      const activity = Math.max(new Date(row.last_activity_at).getTime(), row.signed_out_at ? new Date(row.signed_out_at).getTime() : 0);
       return {
         id: row.id, user_id: row.user_id, email: user?.email || "",
         full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
         company_name: company?.name || member?.companies?.name || "Inget företag",
         last_activity_at: row.last_activity_at,
-        status: !row.signed_out_at && now - activity < 45_000 ? "active" : "recent",
+        status: !row.signed_out_at && now - new Date(row.last_activity_at).getTime() < 45_000 ? "active" : "recent",
       };
     });
     const deduped = [...new Map(presence.map(row => [row.user_id, row])).values()];
