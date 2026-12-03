@@ -7,6 +7,7 @@ const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('Home screen keeps member management and sign-out out of the quick cards', () => {
   assert.doesNotMatch(home, /onMembers|onSignOut|Medlemmar|Logga ut/);
@@ -25,6 +26,8 @@ test('Installed app manifest uses the Byggkalk identity', () => {
   assert.equal(manifest.name, 'Byggkalk');
   assert.equal(manifest.short_name, 'Byggkalk');
   assert.match(manifest.description, /byggföretag/i);
+  assert.match(html, /apple-touch-icon\.png/);
+  assert.doesNotMatch(html, /icon-180\.png/);
 });
 
 test('Company admins can manage member roles and remove only permitted members', () => {
