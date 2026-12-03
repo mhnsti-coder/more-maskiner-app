@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
 import HomeScreen from './HomeScreen.jsx';
+import AdminMenu from './AdminMenu.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import { supabase } from './supabase.js';
@@ -62,6 +63,7 @@ function App({company,session,onSignOut}){
   const [active,setActive]=useState('home');
   const [projectView,setProjectView]=useState(false);
   const [members,setMembers]=useState(false);
+  const [showAdmin,setShowAdmin]=useState(false);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
@@ -134,7 +136,12 @@ function App({company,session,onSignOut}){
     </aside>
     {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Stäng meny"/>}
     <main className="main">
-      <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions"><button className="outline-btn" onClick={()=>setShowSaved(true)}><Save size={16}/> <span>Sparat ({saved.length})</span></button><button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button></div></header>
+      <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions">
+        <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
+        {['owner','admin'].includes(company.role)&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}
+        <button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
+        {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
+      </div></header>
       <div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={id=>setActive(id)} onProjects={()=>setProjectView(true)} onMembers={()=>setMembers(true)} onSaved={()=>setShowSaved(true)} onSignOut={onSignOut}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALKYL / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
@@ -258,6 +265,7 @@ function App({company,session,onSignOut}){
     </main>
     {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">LOKALT SPARADE</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
   {members&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
+  {showAdmin&&<AdminMenu userId={session.user.id} onClose={()=>setShowAdmin(false)}/>}
   </div>
 }
 
