@@ -310,3 +310,15 @@ Denna ändring ska testas med CI och manuell kontroll av alla direktval, sparade
 - Ny commit: `c5d6a46e195050ab7a348765fc4892ff16440c5b`. CI-resultat för denna commit inväntas.
 
 Ingen ändring i `main`, produktion eller databas.
+
+
+## Verifierad CI efter manifesträttning – 2026-12-03
+
+- CI för commit `1684e39c27132dd1f2d5c68f2645895c1b77f7fe` är godkänd.
+- Samtliga 53 tester passerade.
+- `npm run build` genomfördes utan fel.
+- GitHub Actions körning #276 (push) och #277 (pull_request) avslutades med resultatet success.
+- Vercel Preview är fortfarande separat blockerad av den tillfälliga deploy-gränsen. Ingen ny Preview har därför verifierats.
+- Den godkända originalikonen finns nu tillgänglig som en färdig 180 × 180 PNG i arbetsmiljön. Den ska fortfarande läggas in i repot och kontrolleras i en Preview innan ikonfrågan kan markeras klar.
+
+Ingen merge till main, produktionsdeployment eller databasändring.
