@@ -66,7 +66,7 @@ drop policy if exists "Interninfo managers can edit posts" on public.interninfo_
 
 drop policy if exists "Interninfo managers can delete posts" on public.interninfo_posts;
 create policy "Interninfo managers can delete posts" on public.interninfo_posts
-for delete to authenticated using (private.can_manage_company(interninfo_attachments.company_id));
+for delete to authenticated using (private.can_manage_company(interninfo_posts.company_id));
 
 drop policy if exists "Users can read own Interninfo receipts" on public.interninfo_reads;
 create policy "Users can read own Interninfo receipts" on public.interninfo_reads
