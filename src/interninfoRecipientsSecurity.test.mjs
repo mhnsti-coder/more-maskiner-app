@@ -21,6 +21,18 @@ test('Post reads are restricted to addressed company members and the author', ()
   assert.ok(migration.includes('(select auth.uid()) = any(recipient_user_ids)'));
 });
 
+test('Read receipts require the caller to be an addressed recipient for insert, update and delete', () => {
+  assert.ok(migration.includes('create policy "Users can mark own addressed Interninfo reads"'));
+  assert.ok(migration.includes('create policy "Users can update own addressed Interninfo receipts"'));
+  assert.ok(migration.includes('create policy "Users can remove own addressed Interninfo receipts"'));
+  assert.ok(migration.includes('drop policy if exists "Users can mark own Interninfo reads"'));
+  assert.ok(migration.includes('drop policy if exists "Users can update own Interninfo receipts"'));
+  assert.ok(migration.includes('drop policy if exists "Users can remove own Interninfo receipts"'));
+  assert.ok(migration.includes('private.is_company_member(p.company_id)'));
+  assert.ok(migration.includes('cardinality(p.recipient_user_ids) = 0'));
+  assert.ok(migration.includes('(select auth.uid()) = any(p.recipient_user_ids)'));
+});
+
 test('Attachment metadata and private Storage reads inherit the parent post recipient rules', () => {
   assert.ok(migration.includes('from public.interninfo_posts p'));
   assert.ok(migration.includes('p.company_id = interninfo_attachments.company_id'));
