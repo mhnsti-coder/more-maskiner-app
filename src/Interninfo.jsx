@@ -140,9 +140,11 @@ export default function Interninfo({company,session,onBack}){
   if(error){setError('Kunde inte publicera informationen: '+error.message);setBusy(false);return;}
   const failures=files.length?await uploadAttachments(data.id):[];
   let pushMessage='';
-  const {data:pushResult,error:pushError}=await supabase.functions.invoke('interninfo-push',{body:{companyId:company.id,postId:data.id}});
-  if(pushError||pushResult?.error)pushMessage=' Pushnotiser kunde inte skickas.';
-  else if(pushResult?.attempted>0)pushMessage=' Push skickades till '+pushResult.sent+' enheter.';
+  if(VAPID_PUBLIC_KEY){
+   const {data:pushResult,error:pushError}=await supabase.functions.invoke('interninfo-push',{body:{companyId:company.id,postId:data.id}});
+   if(pushError||pushResult?.error)pushMessage=' Pushnotiser kunde inte skickas.';
+   else if(pushResult?.attempted>0)pushMessage=' Push skickades till '+pushResult.sent+' enheter.';
+  }
   setTitle('');setBody('');setFiles([]);setShowCompose(false);
   setNotice((failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.')+pushMessage);
   await load();setBusy(false);
