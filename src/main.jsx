@@ -105,7 +105,7 @@ function App({company,session,onSignOut}){
   const [mobileMenu,setMobileMenu]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
-  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Yta ${x.wall.surfaces.length+1}`,selection:String(tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
+  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
   const removeWallSurface=id=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.filter(row=>row.id!==id)}}));};
   const updateAdditionalTimber=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:(x.wall.additionalTimber||[]).map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addAdditionalTimber=()=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:[...(x.wall.additionalTimber||[]),{id:`extra-${Date.now()}`,label:'',count:'',lengthM:x.wall.stock||'3'}]}}));};
