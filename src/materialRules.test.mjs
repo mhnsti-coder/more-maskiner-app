@@ -20,7 +20,7 @@ test('Database rules map to the existing calculation table format', () => {
 
   assert.deepEqual(result.materialTables.ohyvlat, [[50, 20]]);
   assert.deepEqual(result.materialTables.hyvlat, [[45, 22.22]]);
-  assert.deepEqual(result.materialTables.spontat, [['60 mm täckande bredd', 16.67]]);
+  assert.deepEqual(result.materialTables.spontat, [[60, 16.67]]);
   assert.deepEqual(result.materialTables.panel, [['43 mm', 26.3]]);
   assert.deepEqual(result.materialTables.reglarCc, [[200, 5]]);
   assert.deepEqual(result.materialTables.golvskruv, [['Golvskruv', 15]]);
