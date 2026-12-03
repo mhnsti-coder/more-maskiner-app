@@ -47,8 +47,17 @@ Deno.serve(async (req) => {
     .select("id,company_id,title").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
   if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
 
+  // Only notify accounts that are still active members of this company.
+  const { data: members, error: membersError } = await admin.from("company_members")
+    .select("user_id").eq("company_id", body.companyId);
+  if (membersError) return reply({ error: "Kunde inte kontrollera företagets medlemmar." }, 500, origin);
+  const recipientIds = (members || []).map((member) => member.user_id)
+    .filter((userId) => userId !== authData.user.id);
+  if (recipientIds.length === 0) return reply({ success: true, attempted: 0, sent: 0, failed: 0, removed: 0 }, 200, origin);
+
   const { data: subscriptions, error: subscriptionsError } = await admin.from("interninfo_push_subscriptions")
-    .select("id,user_id,endpoint,p256dh,auth_secret").eq("company_id", body.companyId).neq("user_id", authData.user.id);
+    .select("id,user_id,endpoint,p256dh,auth_secret")
+    .eq("company_id", body.companyId).in("user_id", recipientIds);
   if (subscriptionsError) return reply({ error: "Kunde inte hämta push-prenumerationer." }, 500, origin);
 
   webpush.setVapidDetails(subject, publicKey, privateKey);
