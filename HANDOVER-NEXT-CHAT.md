@@ -202,3 +202,19 @@ Fortsätt direkt där vi slutade. Börja inte om, rör inte `main), gör ingen m
 - Intäktsmodellen ska bygga på abonnemang, inte reklam.
 - Priser, abonnemangsnivåer och provperioder är inte fastställda av detta beslut.
 - Ingen kod, databas eller betalningsintegration har ändrats. Detta är ett dokumenterat produktbeslut.
+
+
+## Permanent krav: app och webb ska alltid vara samma produkt
+
+Användarens uttryckliga krav: installerad app på iPhone, Safari på iPhone och webb på dator ska alltid vara samma ByggKalk med samma funktioner, utseende och publicerade version. Detta gäller framåt i all utveckling.
+
+- En kodbas, en produkt, en gemensam ordinarie HTTPS-origin och en gemensam release.
+- Preview är endast testmiljö och ska aldrig beskrivas som en separat appversion.
+- PWA-manifestet är origin-bundet. Olika Vercel-previewadresser är olika origins och delar inte automatiskt session, localStorage eller IndexedDB.
+- Befintlig hemskärmsapp har tidigare använt `more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`; aktuell Preview använder en annan origin. Därför är det normalt att de inte visar samma commit.
+- PWA-manifest finns i `public/manifest.webmanifest` med root scope/start URL. `public/sw.js` finns, men ingen explicit service-workerregistrering hittades i `src/main.jsx`. Kartlägg hela repot och åtgärda uppdateringsflödet innan release.
+- Välj/bevara en stabil ordinarie origin; byt inte origin eller hemskärmsadress utan plan för befintliga ikoner, sessioner och lokal data.
+- Implementera kontrollerad versionsuppdatering utan att radera Supabase-data eller IndexedDB. Testa fysisk iPhone.
+- Kravet får inte kringgås genom att utveckla en separat native-app eller separat PWA-variant.
+- Fortsätt följa befintliga skyddsregler: ändra inte main, mergea inte PR #2, publicera inte produktion, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan separat uttryckligt godkännande.
+
