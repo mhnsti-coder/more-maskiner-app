@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "MÖRE Maskiner",
-  "short_name": "MÖRE",
-  "description": "MÖRE Maskiners interna maskinregister och information för personalen.",
+  "name": "Byggkalk",
+  "short_name": "Byggkalk",
+  "description": "Byggkalk – kalkyler och projektdokumentation för byggföretag.",
   "lang": "sv-SE",
   "start_url": "/",
   "scope": "/",
