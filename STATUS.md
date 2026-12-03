@@ -856,3 +856,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - GitHub Actions för test och build inväntas. Vercel Preview är inte verifierad för denna ändring.
 
 - Första CI-försöket (#472) hittade ett fel i själva testets regex (73/74 tester passerade); SQL-rättningen var inte orsaken. Testuttrycket har korrigerats och körs om.
+
+
+## Projektarkiv – rättat returvärde vid fasaduppladdning – 2026-12-03
+- Integrationsgranskning hittade att `persistFacadeObject` returnerade bildens ID, men `saveFacade` ignorerade returvärdet och försökte returnera en tidigare lokal variabel som inte fanns i funktionen.
+- `saveFacade` använder nu ID:t från persistence-flödet och returnerar det till importen/anropande gränssnittet.
+- Nytt regressionstest kontrollerar att projektlagret returnerar ID:t från persistence-funktionen.
+- Ingen databasändring krävs. Ändringen är endast i utvecklingsgrenen; praktiskt test med riktiga bilder återstår.
+- CI för implementationen inväntas.
