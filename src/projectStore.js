@@ -1,0 +1,131 @@
+import { requireSupabase } from './supabase.js';
+import { validateOpening } from './projectValidation.js';
+export { createProjectDraft, validateOpening } from './projectValidation.js';
+
+const fail = (error, fallback) => { if (error) throw new Error(`${fallback}: ${error.message}`); };
+const mapProject = row => ({ ...row, createdAt: row.created_at, updatedAt: row.updated_at });
+const mapOpening = row => ({
+  ...row, projectId: row.project_id, facadeId: row.photo_id, number: row.marker_number,
+  type: row.opening_type, widthMm: row.module_width_mm, heightMm: row.module_height_mm,
+  x: Number(row.x_percent), y: Number(row.y_percent),
+});
+
+export async function listProjects(companyId) {
+  const { data, error } = await requireSupabase().from('projects').select('*')
+    .eq('company_id', companyId).order('updated_at', { ascending: false });
+  fail(error, 'Kunde inte hämta projekten');
+  return (data || []).map(mapProject);
+}
+
+export async function saveProject(project) {
+  if (!project?.name?.trim()) throw new Error('Ge projektet ett namn.');
+  const client = requireSupabase();
+  const editableValues = {
+    name: project.name.trim(), customer: project.customer || '', address: project.address || '', notes: project.notes || '',
+    updated_at: new Date().toISOString(),
+  };
+  const query = project.id
+    ? client.from('projects').update(editableValues).eq('id', project.id).eq('company_id', project.companyId).select('id').single()
+    : client.from('projects').insert({ ...editableValues, company_id: project.companyId, created_by: project.createdBy }).select('id').single();
+  const { data, error } = await query;
+  fail(error, 'Kunde inte spara projektet');
+  return data.id;
+}
+
+export async function getProjectBundle(projectId, companyId) {
+  const client = requireSupabase();
+  const { data: project, error: projectError } = await client.from('projects').select('*')
+    .eq('id', projectId).eq('company_id', companyId).single();
+  fail(projectError, 'Kunde inte öppna projektet');
+  const [{ data: photos, error: photosError }, { data: openings, error: openingsError }] = await Promise.all([
+    client.from('project_photos').select('*').eq('project_id', projectId).eq('company_id', companyId).order('created_at'),
+    client.from('project_openings').select('*').eq('project_id', projectId).eq('company_id', companyId).order('marker_number'),
+  ]);
+  fail(photosError, 'Kunde inte hämta fasadbilder');
+  fail(openingsError, 'Kunde inte hämta öppningar');
+  const facades = await Promise.all((photos || []).map(async photo => {
+    const { data, error } = await client.storage.from('project-photos').createSignedUrl(photo.storage_path, 3600);
+    fail(error, 'Kunde inte öppna fasadbilden');
+    return { ...photo, projectId: photo.project_id, imageUrl: data.signedUrl };
+  }));
+  return { project: mapProject(project), facades, openings: (openings || []).map(mapOpening) };
+}
+
+export async function saveFacade({ projectId, companyId, userId, name, imageBlob, mimeType }) {
+  if (!projectId || !companyId || !userId) throw new Error('Projekt, företag och användare måste anges.');
+  if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
+  const extension = (imageBlob.name?.split('.').pop() || mimeType?.split('/').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const id = crypto.randomUUID();
+  const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
+  const client = requireSupabase();
+  const { error: uploadError } = await client.storage.from('project-photos').upload(storagePath, imageBlob, {
+    contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
+  });
+  fail(uploadError, 'Kunde inte ladda upp bilden');
+  const { data, error } = await client.from('project_photos').insert({
+    id, company_id: companyId, project_id: projectId,
+    name: String(name || 'Fasad').trim(), storage_path: storagePath,
+    mime_type: mimeType || imageBlob.type || 'image/jpeg', file_size: imageBlob.size,
+    created_by: userId,
+  }).select('id').single();
+  if (error) {
+    await client.storage.from('project-photos').remove([storagePath]);
+    fail(error, 'Kunde inte spara bildinformationen');
+  }
+  await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
+  return data.id;
+}
+
+export async function saveOpening(opening) {
+  const checked = validateOpening(opening);
+  if (!checked.valid) throw new Error(checked.errors.join(' '));
+  if (!opening.projectId || !opening.facadeId || !opening.companyId || !opening.userId) throw new Error('Koppla öppningen till projekt, fasadbild, företag och användare.');
+  const value = checked.value;
+  const editableValues = {
+    marker_number: value.number, opening_type: value.type,
+    module_width_mm: value.widthMm, module_height_mm: value.heightMm,
+    x_percent: value.x, y_percent: value.y, notes: value.notes,
+    updated_at: new Date().toISOString(),
+  };
+  const client = requireSupabase();
+  const query = opening.id
+    ? client.from('project_openings').update(editableValues).eq('id', opening.id).eq('company_id', opening.companyId)
+    : client.from('project_openings').insert({
+        ...editableValues, company_id: opening.companyId, project_id: opening.projectId,
+        photo_id: opening.facadeId, created_by: opening.userId,
+      });
+  const { error } = await query;
+  fail(error, 'Kunde inte spara öppningen');
+  await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', opening.projectId).eq('company_id', opening.companyId);
+}
+
+export async function deleteProject(projectId, companyId) {
+  const client = requireSupabase();
+  const { data: photos, error: photoError } = await client.from('project_photos').select('storage_path')
+    .eq('project_id', projectId).eq('company_id', companyId);
+  fail(photoError, 'Kunde inte hämta projektbilderna');
+  const paths = (photos || []).map(row => row.storage_path);
+  if (paths.length) {
+    const { error } = await client.storage.from('project-photos').remove(paths);
+    fail(error, 'Kunde inte ta bort projektbilderna');
+  }
+  const { error } = await client.from('projects').delete().eq('id', projectId).eq('company_id', companyId);
+  fail(error, 'Kunde inte ta bort projektet');
+}
+
+export async function deleteFacade(facadeId, companyId) {
+  const client = requireSupabase();
+  const { data: photo, error: readError } = await client.from('project_photos').select('storage_path')
+    .eq('id', facadeId).eq('company_id', companyId).single();
+  fail(readError, 'Kunde inte hitta fasadbilden');
+  const { error: storageError } = await client.storage.from('project-photos').remove([photo.storage_path]);
+  fail(storageError, 'Kunde inte ta bort bildfilen');
+  const { error } = await client.from('project_photos').delete().eq('id', facadeId).eq('company_id', companyId);
+  fail(error, 'Kunde inte ta bort fasadbilden');
+}
+
+export async function deleteOpening(openingId, companyId) {
+  const { error } = await requireSupabase().from('project_openings').delete()
+    .eq('id', openingId).eq('company_id', companyId);
+  fail(error, 'Kunde inte ta bort öppningen');
+}
