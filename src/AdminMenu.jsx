@@ -3,10 +3,10 @@ import {History,Activity,X} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const CURRENT_RELEASE = {
- version: '0.9.4',
+ version: '0.9.5',
  date: '2026-12-03',
- title: 'PWA: publicerade ikoner och manifest',
- description: 'Flyttat PWA-ikoner och manifest till Vites public-katalog så att de följer med i produktionsbygget. Apple touch icon har nu en PNG-version av Byggkalk-symbolen. iOS zoom-/scrollfelet är fortfarande inte verifierat och kvarstår som öppet.'
+ title: 'Lokal iOS viewportdiagnostik',
+ description: 'Lagt till en lokal diagnostikpanel som aktiveras med ?bkdiag=1. Den visar scrollposition, dokumenthöjd och Visual Viewport-värden i installerad app utan att skicka data externt.'
 };
 
 export default function AdminMenu({company,onClose,onOpenMembers}){
