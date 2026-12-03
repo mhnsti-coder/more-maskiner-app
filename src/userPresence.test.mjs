@@ -27,6 +27,7 @@ test('presence endpoint authenticates users and restricts listing to global supe
 test('client reports activity and explicit sign-out to the presence endpoint', () => {
   assert.match(auth, /user-presence/);
   assert.match(auth, /pointerdown/);
+  assert.match(auth, /companyId: company\?\.id \|\| null/);
   assert.match(auth, /action: 'signout'/);
 });
 
