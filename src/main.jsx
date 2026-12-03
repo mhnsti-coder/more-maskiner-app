@@ -167,19 +167,19 @@ function App({company,session,onSignOut}){
             {['material','wall','trall'].includes(active)&&<div className="hint">{materialRulesError||(materialRules.loadedRuleCount?'Databasregler laddade: '+materialRules.loadedRuleCount+'. Övriga materialtabeller kommer från arbetsboken.':'Läser materialregler från databasen…')}</div>}
             {active==='material'&&<>
               <Select label="Materialgrupp" value={d.group} onChange={v=>{const row=tableFor(v,materialRules.materialTables)[0];setData(x=>({...x,material:{...x.material,group:v,item:String(row?.[0]??'')}}))}} options={tableGroups}/>
-              <Select label="Dimension / material" value={d.item} onChange={v=>update('material','item',v)} options={tableFor(d.group).map(r=>[String(r[0]),itemLabel(d.group,r)])}/>
+              <Select label="Dimension / material" value={d.item} onChange={v=>update('material','item',v)} options={tableFor(d.group,materialRules.materialTables).map(r=>[String(r[0]),itemLabel(d.group,r)])}/>
               <div className="field-grid"><Field label="Yta" unit="m²" value={d.area} onChange={v=>update('material','area',v)}/><Field label="Spill" unit="%" value={d.waste} onChange={v=>update('material','waste',v)}/></div>
               {['ohyvlat','hyvlat','spontat','panel','reglarCc'].includes(d.group)&&<Select label="Längd per bräda / regel" value={d.length} onChange={v=>update('material','length',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/>}
               <div className="hint"><Check size={15}/> Excelresultatet visas separat från inköpsförslaget med spill. Påslag ändrar inte källvärdet.</div>
             </>}
             {active==='wall'&&<>
-              <Select label="Virkesgrupp" value={d.group} onChange={v=>{const first=tableFor(v)[0];setData(x=>({...x,wall:{...x.wall,group:v,surfaces:x.wall.surfaces.map(row=>({...row,selection:String(first?.[0]??'')}))}}));setError('')}} options={[
+              <Select label="Virkesgrupp" value={d.group} onChange={v=>{const first=tableFor(v,materialRules.materialTables)[0];setData(x=>({...x,wall:{...x.wall,group:v,surfaces:x.wall.surfaces.map(row=>({...row,selection:String(first?.[0]??'')}))}}));setError('')}} options={[
                 ['reglarCc','Reglar / ströläkt / bärläkt'],['spontat','Spontat virke'],['panel','Panel'],['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke']
               ]}/>
               {d.surfaces.map((surface,index)=><div className="surface-edit" key={surface.id}>
                 <div className="surface-title"><b>{surface.label}</b>{d.surfaces.length>1&&<button className="text-button" onClick={()=>removeWallSurface(surface.id)}><Trash2 size={14}/> Ta bort</button>}</div>
                 <div className="field-grid"><Field label="Längd" unit="m" value={surface.length} onChange={v=>updateWallSurface(surface.id,'length',v)}/><Field label="Höjd" unit="m" value={surface.height} onChange={v=>updateWallSurface(surface.id,'height',v)}/></div>
-                <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
+                <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group,materialRules.materialTables).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
                 <label className="check-field"><input type="checkbox" checked={surface.gable} onChange={e=>updateWallSurface(surface.id,'gable',e.target.checked)}/> Gavelspets (halv väggyta)</label>
               </div>)}
               <button className="secondary-btn full add-row-button" onClick={addWallSurface}><Plus size={15}/> Lägg till vägg eller gavel</button>
