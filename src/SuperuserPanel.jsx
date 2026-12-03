@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2} from 'lucide-react';
+import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const roleLabel={owner:'Företagsägare',admin:'Administratör',member:'Medarbetare'};
@@ -9,16 +9,26 @@ export default function SuperuserPanel({onClose}){
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [companyChoice,setCompanyChoice]=useState(''),[roleChoice,setRoleChoice]=useState('member');
  const [selected,setSelected]=useState('');
+ const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
+ const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
   if(error||data?.error)throw new Error(data?.error||error?.message||'Åtgärden misslyckades.');
   return data;
+ };
+ const loadReleases=async()=>{
+  setReleaseLoading(true);setReleaseError('');
+  const {data,error}=await supabase.from('app_release_notes').select('id,version,title,description,created_at').order('created_at',{ascending:false}).limit(50);
+  if(error){setReleaseError(error.message);setReleaseRows([]);}
+  else setReleaseRows(data||[]);
+  setReleaseLoading(false);
  };
  const load=async()=>{
   setLoading(true);setError('');
   try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(data.users||[]);setCompanies(companyData.companies||[]);}
   catch(e){setError(e.message);}
   setLoading(false);
+  await loadReleases();
  };
  useEffect(()=>{load();},[]);
  const filtered=useMemo(()=>users.filter(u=>(u.email||'').toLowerCase().includes(query.toLowerCase())||(u.full_name||'').toLowerCase().includes(query.toLowerCase())),[users,query]);
@@ -31,9 +41,38 @@ export default function SuperuserPanel({onClose}){
  const invite=async e=>{e.preventDefault();await act('invite_user',{email:email.trim(),fullName:fullName.trim()},'Inbjudan skickad.');setEmail('');setFullName('');};
  const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Företagskopplingen har sparats.');};
  const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
+ const publishRelease=async e=>{
+  e.preventDefault();setBusy(true);setError('');setNotice('');setReleaseError('');
+  try{
+   const cleanVersion=version.trim(),cleanTitle=releaseTitle.trim(),cleanDescription=description.trim();
+   if(!cleanVersion||!cleanTitle)throw new Error('Fyll i både versionsnummer och rubrik.');
+   const {data:userData,error:userError}=await supabase.auth.getUser();
+   if(userError||!userData?.user)throw new Error('Kunde inte verifiera inloggad användare.');
+   const {data:existing,error:checkError}=await supabase.from('app_release_notes').select('id').eq('version',cleanVersion).limit(1);
+   if(checkError)throw checkError;
+   if(existing?.length)throw new Error('Det finns redan en publicerad post med det versionsnumret.');
+   const {error:insertError}=await supabase.from('app_release_notes').insert({version:cleanVersion,title:cleanTitle,description:cleanDescription,created_by:userData.user.id});
+   if(insertError)throw insertError;
+   setNotice('Versionsposten har publicerats.');
+   setVersion('');setReleaseTitle('');setDescription('');
+   await loadReleases();
+  }catch(e){setError(e.message||'Kunde inte publicera versionsposten.');}
+  setBusy(false);
+ };
  return <div className="modal-backdrop" onClick={onClose}><section className="admin-modal superuser-modal" onClick={e=>e.stopPropagation()}>
-  <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2><Shield size={20}/> Superuser</h2><p>Hantera konton och företagskopplingar i hela ByggKalk.</p></div><button className="icon-button" onClick={onClose}><X/></button></header>
+  <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2><Shield size={20}/> Superuser</h2><p>Hantera konton, företagskopplingar och ByggKalks globala versionshistorik.</p></div><button className="icon-button" onClick={onClose}><X/></button></header>
   <section className="admin-status"><div className="admin-section-title"><UserPlus size={18}/><b>Bjud in nytt konto</b></div><form className="member-invite-form" onSubmit={invite}><label>Namn<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength="120" placeholder="För- och efternamn"/></label><label>E-post<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="namn@foretag.se"/></label><button className="auth-primary" disabled={busy||!email.trim()}><UserPlus size={16}/> Skicka inbjudan</button></form></section>
+  <section className="admin-history"><div className="admin-section-title"><History size={18}/><b>Publicera versionshistorik</b></div>
+   <form className="member-invite-form" onSubmit={publishRelease}>
+    <label>Version<input required value={version} onChange={e=>setVersion(e.target.value)} maxLength="32" placeholder="Exempel: 0.9.6"/></label>
+    <label>Rubrik<input required value={releaseTitle} onChange={e=>setReleaseTitle(e.target.value)} maxLength="120" placeholder="Vad innehåller uppdateringen?"/></label>
+    <label>Beskrivning<textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength="2000" rows="3" placeholder="Beskriv ändringarna kortfattat"/></label>
+    <button className="auth-primary" disabled={busy||!version.trim()||!releaseTitle.trim()}><Send size={15}/> Publicera versionspost</button>
+   </form>
+   <div className="admin-section-title"><b>Senast publicerat</b><button className="icon-button" onClick={loadReleases} disabled={releaseLoading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>
+   {releaseLoading?<p>Hämtar versionshistorik…</p>:releaseRows.length?releaseRows.map(row=><article className="release-row" key={row.id}><div><b>Version {row.version} · {row.title}</b><small>{row.created_at?new Date(row.created_at).toLocaleDateString('sv-SE'):'Datum saknas'}</small></div><p>{row.description||'Ingen beskrivning.'}</p></article>):<p>Det finns ännu inga publicerade versionsposter.</p>}
+   {releaseError&&<p className="auth-error">Kunde inte läsa versionshistoriken: {releaseError}</p>}
+  </section>
   <section className="admin-history"><div className="admin-section-title"><Building2 size={18}/><b>Alla användarkonton ({users.length})</b><button className="icon-button" onClick={load} disabled={loading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>
    <div className="search-box"><Search size={16}/><input placeholder="Sök på namn eller e-post" value={query} onChange={e=>setQuery(e.target.value)}/></div>
    {loading?<p>Hämtar konton…</p>:filtered.length===0?<p>Inga konton matchar sökningen.</p>:filtered.map(user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());return <article className="release-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.id}</b><small>{user.email} · {banned?'Inaktiverat':'Aktivt'}</small></div><button className="secondary-btn" disabled={busy||user.is_superuser} onClick={()=>toggle(user)}><Power size={14}/>{banned?'Aktivera':'Inaktivera'}</button></div>
@@ -43,6 +82,6 @@ export default function SuperuserPanel({onClose}){
    </article>})}
   </section>
   {error&&<p className="auth-error">{error}</p>}{notice&&<p className="auth-notice">{notice}</p>}
-  <p className="members-note">Superuser är en separat global behörighet. Företagsroller kan inte ge eller ta bort superuser-status. Kontoborttagning är avsiktligt inte aktiverad i denna första panel.</p>
+  <p className="members-note">Publicering kräver global superuser-behörighet i databasen. Företagsroller kan inte ge eller ta bort superuser-status. Kontoborttagning är avsiktligt inte aktiverad i denna första panel.</p>
  </section></div>;
 }
