@@ -18,12 +18,19 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i pr
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
 - Återställt material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
-- Återställt åtta kalkylområden: materialåtgång, virkesåtgång, tak, trall, smyg/foder, löpmeter till kubik, procent/rabatt och leverantörsjämförelse.
+- Historiskt återställd prototypkod innehåller även kubik, procent/rabatt och leverantörsjämförelse. Dessa tre delar är uttryckligen exkluderade från ByggKalks aktuella produktomfattning och ska inte presenteras eller kvalitetssäkras som aktiva funktioner.
 - Behållit skillnaden mellan Excelresultat och inköpsförslag.
 - Projektarkiv med fasadbilder, numrerade öppningsmarkeringar och manuella modulmått.
 - Företagsinloggning, medlemskap och molnsparade beräkningar.
 - Privat bildlagring och RLS för företagets projekt.
 - Responsivt gränssnitt och PWA-stöd.
+
+## Dokumentation och gränssnitt – pågående
+- Första utkastet till användarmanual finns i `ANVANDARMANUAL.md` och är länkat från README.
+- Manualen beskriver de sex aktiva funktionerna och skiljer smyg/foderberäkningen från den visuella fasaddokumentationen.
+- Startsida och sidomeny har nu samma ordning för Smyg & foder och Fönster & dörrar.
+- Beskrivningen av Fönster & dörrar har förtydligats så att den inte ger intryck av att funktionen är en foderkalkyl.
+- Skärmbilder från aktuell, verifierad testversion återstår. Manualen är därför fortfarande ett arbetsutkast.
 
 ## Senaste ändringar i 0.9.5
 - Lagt till lokal viewportdiagnostik som aktiveras med `?bkdiag=1` i webbadressen.
