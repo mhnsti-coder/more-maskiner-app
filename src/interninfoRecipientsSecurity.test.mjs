@@ -25,6 +25,7 @@ test('Attachment metadata and private Storage reads inherit the parent post reci
   assert.match(migration, /from public\\.interninfo_posts p/);
   assert.match(migration, /p\.company_id = interninfo_attachments\.company_id/);
   assert.match(migration, /p\.recipient_user_ids/);
+  assert.match(migration, /drop policy if exists "Staff can view Interninfo attachment files" on storage\\.objects/i);
   assert.match(migration, /bucket_id = 'interninfo-attachments'/);
   assert.match(migration, /split_part\(name,'\/',2\)::uuid/);
 });
