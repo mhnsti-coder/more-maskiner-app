@@ -1,4 +1,4 @@
-# Byggkalk 0.9.2 – status
+# Byggkalk 0.9.3 – status
 
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
@@ -10,7 +10,10 @@
 - Privat bildlagring och RLS för företagets projekt.
 - Responsivt gränssnitt och PWA-stöd.
 
-## Senaste ändringar i 0.9.2
+## Senaste ändringar i 0.9.3
+- Justerat iOS PWA: tagit bort viewportbaserade höjdkrav på dokumentets huvudskal för att undvika att viewportförändringar återställer scrollposition.
+- Återställt Apple touch icon till PNG-format som stöds av iOS.
+- Zoom-/scrollbeteendet är fortfarande inte verifierat på fysisk iPhone och markeras inte som löst.
 - Bytt appikonen till en sammanhållen byggkalkylsymbol i svart, rött och metalliskt guld: hus/byggnad, ritning och miniräknare.
 - Uppdaterat PWA-manifestets ikonreferens och färgtema.
 - Dokumenterat att iOS-hemskärmsappens zoom-/scrollåterställning fortfarande är ett öppet fel; ingen lösning markeras som verifierad.
