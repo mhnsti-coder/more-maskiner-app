@@ -1,5 +1,6 @@
 import { requireSupabase } from './supabase.js';
 import { validateOpening } from './projectValidation.js';
+import { legacySurveyImportPlan } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
 
 const fail = (error, fallback) => { if (error) throw new Error(`${fallback}: ${error.message}`); };
@@ -74,6 +75,63 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
   }
   await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
   return data.id;
+}
+
+function legacyPhotoBlob(dataUrl) {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (!match) throw new Error('En lokal fasadbild har ett format som inte kan importeras.');
+  const binary = atob(match[2]);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: match[1] });
+}
+
+export async function importLegacySurveyToProject({ survey, projectId, companyId, userId }) {
+  if (!projectId || !companyId || !userId) throw new Error('Välj ett projekt och kontrollera inloggningen.');
+  const plan = legacySurveyImportPlan(survey);
+  const client = requireSupabase();
+  const summary = { importedFacades: 0, reusedFacades: 0, importedOpenings: 0, skippedOpenings: 0, skippedFacades: 0 };
+
+  for (const facade of plan) {
+    if (!facade.photo) {
+      if (facade.openings.length) summary.skippedFacades += 1;
+      continue;
+    }
+    const taggedName = `${facade.tag} ${facade.name}`;
+    const { data: existing, error: existingError } = await client.from('project_photos')
+      .select('id').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
+    fail(existingError, 'Kunde inte kontrollera tidigare import');
+    let facadeId = existing?.id;
+    if (facadeId) {
+      summary.reusedFacades += 1;
+    } else {
+      const imageBlob = legacyPhotoBlob(facade.photo);
+      facadeId = await saveFacade({
+        projectId, companyId, userId, name: taggedName,
+        imageBlob, mimeType: imageBlob.type,
+      });
+      summary.importedFacades += 1;
+    }
+
+    const { data: savedOpenings, error: openingsError } = await client.from('project_openings')
+      .select('marker_number').eq('project_id', projectId).eq('company_id', companyId).eq('photo_id', facadeId);
+    fail(openingsError, 'Kunde inte kontrollera tidigare importerade markeringar');
+    const savedNumbers = new Set((savedOpenings || []).map(row => Number(row.marker_number)));
+
+    for (const opening of facade.openings) {
+      if (!opening.value) {
+        summary.skippedOpenings += 1;
+        continue;
+      }
+      if (savedNumbers.has(opening.value.number)) continue;
+      await saveOpening({
+        ...opening.value, facadeId, projectId, companyId, userId,
+      });
+      savedNumbers.add(opening.value.number);
+      summary.importedOpenings += 1;
+    }
+  }
+  return summary;
 }
 
 export async function saveOpening(opening) {
