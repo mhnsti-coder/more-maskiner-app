@@ -22,7 +22,7 @@ test('Post reads are restricted to addressed company members and the author', ()
 });
 
 test('Attachment metadata and private Storage reads inherit the parent post recipient rules', () => {
-  assert.match(migration, /interninfo_attachments p/);
+  assert.match(migration, /from public\\.interninfo_posts p/);
   assert.match(migration, /p\.company_id = interninfo_attachments\.company_id/);
   assert.match(migration, /p\.recipient_user_ids/);
   assert.match(migration, /bucket_id = 'interninfo-attachments'/);
