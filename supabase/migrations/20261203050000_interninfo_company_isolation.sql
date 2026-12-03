@@ -66,7 +66,7 @@ drop policy if exists "Interninfo managers can edit posts" on public.interninfo_
 
 drop policy if exists "Interninfo managers can delete posts" on public.interninfo_posts;
 create policy "Interninfo managers can delete posts" on public.interninfo_posts
-for delete to authenticated using (private.can_manage_company(company_id));
+for delete to authenticated using (private.can_manage_company(interninfo_attachments.company_id));
 
 drop policy if exists "Users can read own Interninfo receipts" on public.interninfo_reads;
 create policy "Users can read own Interninfo receipts" on public.interninfo_reads
@@ -82,7 +82,13 @@ for insert to authenticated with check (user_id = (select auth.uid()) and exists
 
 drop policy if exists "Users can update own Interninfo receipts" on public.interninfo_reads;
 create policy "Users can update own Interninfo receipts" on public.interninfo_reads
-for update to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+for update to authenticated
+using (user_id = (select auth.uid()) and exists (
+  select 1 from public.interninfo_posts p where p.id = post_id and private.is_company_member(p.company_id)
+))
+with check (user_id = (select auth.uid()) and exists (
+  select 1 from public.interninfo_posts p where p.id = post_id and private.is_company_member(p.company_id)
+));
 
 drop policy if exists "Users can remove own Interninfo receipts" on public.interninfo_reads;
 create policy "Users can remove own Interninfo receipts" on public.interninfo_reads
@@ -95,15 +101,20 @@ with check (user_id = (select auth.uid()) and private.is_company_member(company_
 
 drop policy if exists "Interninfo members can read attachment metadata" on public.interninfo_attachments;
 create policy "Interninfo members can read attachment metadata" on public.interninfo_attachments
-for select to authenticated using (private.is_company_member(company_id) and exists (
-  select 1 from public.interninfo_posts p where p.id = post_id and p.company_id = company_id
+for select to authenticated using (private.is_company_member(interninfo_attachments.company_id) and exists (
+  select 1 from public.interninfo_posts p
+  where p.id = interninfo_attachments.post_id
+    and p.company_id = interninfo_attachments.company_id
 ));
 
 drop policy if exists "Interninfo managers can add attachment metadata" on public.interninfo_attachments;
 create policy "Interninfo managers can add attachment metadata" on public.interninfo_attachments
-for insert to authenticated with check (private.can_manage_company(company_id)
-  and object_path like company_id::text || '/%' and exists (
-    select 1 from public.interninfo_posts p where p.id = post_id and p.company_id = company_id
+for insert to authenticated with check (private.can_manage_company(interninfo_attachments.company_id)
+  and object_path like interninfo_attachments.company_id::text || '/' || interninfo_attachments.post_id::text || '/%'
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_attachments.post_id
+      and p.company_id = interninfo_attachments.company_id
   ));
 
 drop policy if exists "Interninfo managers can delete attachment metadata" on public.interninfo_attachments;
