@@ -82,9 +82,14 @@ export default function AuthGate({ children }) {
       });
     };
     ping();
+    // Keep an open app session marked active even when the user is reading without interacting.
+    const heartbeatInterval = window.setInterval(ping, 30000);
     const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
     events.forEach(event => window.addEventListener(event, ping, { passive: true }));
-    return () => events.forEach(event => window.removeEventListener(event, ping));
+    return () => {
+      window.clearInterval(heartbeatInterval);
+      events.forEach(event => window.removeEventListener(event, ping));
+    };
   }, [session?.user?.id, company?.id]);
 
   const requestPasswordReset = async event => {
