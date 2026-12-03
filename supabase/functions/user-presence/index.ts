@@ -60,7 +60,6 @@ Deno.serve(async (req) => {
       const user = users.get(row.user_id);
       const member = (members || []).find(m => m.user_id === row.user_id);
       const company = (companies || []).find(c => c.id === row.company_id);
-      const activity = Math.max(new Date(row.last_activity_at).getTime(), row.signed_out_at ? new Date(row.signed_out_at).getTime() : 0);
       return {
         id: row.id, user_id: row.user_id, email: user?.email || "",
         full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
@@ -69,7 +68,7 @@ Deno.serve(async (req) => {
         status: !row.signed_out_at && now - new Date(row.last_activity_at).getTime() < 45_000 ? "active" : "recent",
       };
     });
-    const deduped = [...new Map(presence.map(row => [row.user_id, row])).values()];
+    const deduped = [...presence.reduce((map, row) => { if (!map.has(row.user_id)) map.set(row.user_id, row); return map; }, new Map<string, typeof presence[number]>()).values()];
     return reply({ users: deduped }, 200, origin);
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
