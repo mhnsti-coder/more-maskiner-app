@@ -281,3 +281,12 @@ Se senaste avsnittet i `STATUS.md` för detaljer. Kort sammanfattning:
 - Migreringarna `20261204010000_interninfo_recipients` och `20261204020000_superuser_presence` är ännu inte applicerade i live DB.
 - Nytt test: `src/interninfoRecipientsSecurity.test.mjs`. Senaste kod-HEAD vid testskapandet `ed030731fb48cfcbeb272287acc52115419bdc96`; dokumentationsuppdatering har därefter flyttat HEAD till `63da97a707f26e1f812a89131b3d7bbb2e50236f`. Kontrollera CI för dokumentations-HEAD innan du hävdar att senaste versionen är grön.
 - Inga live migrations, Edge Function deployments, Vercel deployments eller PR-merge har utförts. Behåll kravet på separat godkännande.
+
+
+## Ny driftsättningsplan för Supabase
+
+- Läs `SUPABASE-DEPLOYMENT-PLAN.md` innan någon liveåtgärd.
+- Ordningen är: (0) förkontroll och jämförelse mot migration history, (1) `20261204010000_interninfo_recipients.sql` inklusive borttagning av gammal bred Storage-policy, (2) `20261204020000_superuser_presence.sql`, (3) deploy av `company-invite-member`, `interninfo-push`, `user-presence`, (4) verifiering med separata roller och företag.
+- Push får inte driftsättas före mottagarmigrationen; närvarofunktionen får inte driftsättas före närvaromigrationen.
+- Allt är förberett och dokumenterat. Inga migrationer eller Edge Functions har deployats och inga live-inställningar har ändrats.
+- Senaste dokumentationscommits vid denna överlämning: runbook `4acb822`, STATUS `e7d9082`; denna handover-uppdatering följer efter dem. Kontrollera PR-head och GitHub Actions innan releasebeslut.
