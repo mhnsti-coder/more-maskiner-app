@@ -258,7 +258,7 @@ test('Manually added supplementary timber stays separate and totals pieces and l
     { id: 'top', label: 'Hammarband', count: 2, lengthM: 4.8 },
   ]);
   assert.equal(result.totalPieces, 6);
-  assert.equal(result.totalLpm, 28.8);
+  assert.ok(Math.abs(result.totalLpm - 28.8) < 1e-10);
   assert.deepEqual(result.rows.map(row => row.label), ['Syll', 'Hammarband']);
 });
 
