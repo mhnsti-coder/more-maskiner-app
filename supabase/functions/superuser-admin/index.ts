@@ -75,6 +75,26 @@ Deno.serve(async (req) => {
     return (count || 0) > 0;
   };
 
+  if (body.action === "publish_release") {
+    const version = String((body as Record<string, unknown>).version || "").trim();
+    const title = String((body as Record<string, unknown>).title || "").trim();
+    const description = String((body as Record<string, unknown>).description || "").trim();
+    if (!version || version.length > 32 || !title || title.length > 120 || description.length > 2000) {
+      return reply({ error: "Ange versionsnummer, rubrik och en beskrivning på högst 2 000 tecken." }, 400, origin);
+    }
+    const { data: existing, error: existingError } = await admin.from("app_release_notes")
+      .select("id").eq("version", version).limit(1);
+    if (existingError) return reply({ error: "Kunde inte kontrollera befintligt versionsnummer." }, 500, origin);
+    if (existing?.length) return reply({ error: "Det finns redan en publicerad post med det versionsnumret." }, 409, origin);
+    const auditError = await audit("publish_release", null, { version, title });
+    if (auditError) return reply({ error: "Publiceringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    const { data, error } = await admin.from("app_release_notes")
+      .insert({ version, title, description, created_by: caller.id })
+      .select("id,version,title,description,created_at").single();
+    if (error) return reply({ error: "Versionsposten kunde inte sparas." }, 500, origin);
+    return reply({ success: true, release: data }, 200, origin);
+  }
+
   if (body.action === "list_companies") {
     const { data, error } = await admin.from("companies").select("id,name").order("name");
     if (error) return reply({ error: "Kunde inte hämta företag." }, 500, origin);
