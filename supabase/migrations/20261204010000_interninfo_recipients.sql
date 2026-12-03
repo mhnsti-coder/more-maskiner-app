@@ -47,6 +47,9 @@ using (
   )
 );
 
+-- Remove the legacy broad bucket policy: permissive Storage policies are OR-combined.
+drop policy if exists "Staff can view Interninfo attachment files" on storage.objects;
+
 -- Private Storage objects are readable only by members addressed by the parent post.
 drop policy if exists "Interninfo members can read attachments" on storage.objects;
 create policy "Interninfo recipients can read attachments" on storage.objects
