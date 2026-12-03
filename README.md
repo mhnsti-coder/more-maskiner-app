@@ -45,7 +45,7 @@ Senaste GitHub Actions-körningen: 31 tester godkända och Vite produktionsbygge
 
 ## Appskal och administration
 - Startsidan visar kalkylatorer, projektarkiv och sparade beräkningar. Medlemsadministration och utloggning ligger inte längre som startsideskort.
-- Företagets medlemmar hanteras via Adminmenyn och befintlig företags-/rollstyrning.
+- Företagets medlemmar hanteras via Adminmenyn: ägare kan ändra roller och ta bort icke-ägare; administratörer kan hantera medarbetare enligt databasens RLS-regler.
 - Installerad PWA identifierar sig som Byggkalk i webbmanifestet.
 
 ## Funktioner under fortsatt utveckling
