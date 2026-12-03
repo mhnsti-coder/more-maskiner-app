@@ -14,6 +14,22 @@
 
 Du kan börja om med **Rensa fält** eller **Återställ**. Kontrollera alltid mått, dimensioner och materialval innan du använder mängderna.
 
+## Konto, inbjudan och lösenord
+
+### Bjud in en medarbetare
+1. Öppna **Admin** och välj **Hantera medlemmar**.
+2. Ange medarbetarens namn och e-postadress.
+3. Välj behörighet om du är företagsägare. Endast ägaren kan bjuda in en administratör.
+4. Välj **Bjud in**. En ny användare får ett e-postmeddelande med en inbjudningslänk.
+5. Medarbetaren öppnar länken och väljer sitt eget lösenord i ByggKalk. Lösenordet ska vara minst 8 tecken och anges två gånger.
+
+Om e-postadressen redan har ett ByggKalk-konto läggs det befintliga kontot till i företaget. Personen använder sitt vanliga lösenord.
+
+### Glömt eller byt lösenord
+- På inloggningssidan anger användaren sin e-postadress och väljer **Glömt lösenord? Skicka återställningslänk**. Följ länken i e-postmeddelandet och välj ett nytt lösenord.
+- En inloggad användare väljer **Byt lösenord** i appens övre meny. Ange det nya lösenordet två gånger och välj **Spara nytt lösenord**.
+- Varje användare hanterar sitt eget lösenord. Administratören kan inte se eller välja en medarbetares lösenord.
+
 ## 1. Materialåtgång
 
 1. Välj en **Materialgrupp**.
