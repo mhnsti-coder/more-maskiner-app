@@ -79,3 +79,13 @@ test('Interninfo database policies isolate company posts and personal read state
   assert.match(interninfoMigration, /interninfo-attachments/);
   assert.match(interninfoMigration, /file_size <= 15728640/);
 });
+
+test('Interninfo attachments are uploaded into company-scoped private storage and opened with signed URLs', () => {
+  assert.match(interninfo, /interninfo-attachments/);
+  assert.match(interninfo, /MAX_FILE_SIZE=15\*1024\*1024/);
+  assert.match(interninfo, /createSignedUrl\(file\.object_path,300\)/);
+  assert.match(interninfo, /storage\.from\(BUCKET\)\.upload/);
+  assert.match(interninfo, /storage\.from\(BUCKET\)\.remove/);
+  assert.match(interninfoMigration, /object_path like company_id::text \|\| '\/%'/);
+  assert.match(interninfoMigration, /case when split_part\(name,'\/',1\) ~\*/);
+});
