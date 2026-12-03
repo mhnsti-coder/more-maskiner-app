@@ -1088,3 +1088,73 @@ Ingen produktionsändring, Supabase-migration eller Edge Function-deploy har gjo
 
 
 - Närvaroregistreringen omfattar även inloggade konton som ännu inte har kopplats till ett företag; dessa visas med företagsstatusen ”Inget företag”.
+
+
+## Slutavstämning och överlämning – 2026-12-03
+
+Detta avsnitt är den aktuella statusen och ersätter äldre formuleringar i historiken som säger att de senaste CI-körningarna fortfarande väntar.
+
+### Aktuell kod och CI
+- Aktiv arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell HEAD vid överlämningen: `5849d3d95be4c211c195951bbb77c42605c58147`.
+- GitHub PR #2 mot `main` är fortfarande öppen. Den är inte mergad.
+- GitHub Actions för aktuell HEAD: både push- och PR-körning är SUCCESS (run 47206712037 och 47206700338). Test och build är godkända.
+- Senaste ändringar efter föregående statusnotering omfattar närvaro över flera sessioner, korrekt senaste aktivitetstid, pushbehörighet för Interninfo-avsändaren samt närvaro för konton utan företag.
+- Det finns ingen Vercel Preview för exakt aktuell HEAD `5849d3d`. Vercel har tidigare READY-previewar för äldre commits på grenen; dessa ska inte förväxlas med den aktuella koden.
+
+### Vercel
+- Vercel Git-integrationen har tidigare skapat Preview-deployments automatiskt.
+- Den senaste kända deployhistoriken innehåller READY-preview för äldre kod, men ingen deployment för aktuell HEAD.
+- Senaste försök att få fram en ny Preview blockerades tidigare av Vercels Hobby-kvot (HTTP 402 / `api-deployments-free-per-day`). Kontrollera aktuell kvot och deploymenthistorik innan nytt försök. Skapa inte upprepade deployments eller kringgå kvotbegränsningen.
+- En känd äldre Preview-adress är `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`; den kan visa äldre kod. Hemsärmsappen har också tidigare använt `https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`. Byt inte adress eller anta att dessa innehåller senaste ändringar utan verifiering.
+
+### Supabase – redan aktiverat i den delade miljön
+Följande basfunktioner har tidigare applicerats/deployats och är inte samma sak som de nya, ännu ej aktiverade ändringarna:
+- Grundmigration för global Superuser (`20261203030000_global_superuser_foundation.sql`) är applicerad.
+- Interninfo grundmigration med företagsisolering (`20261203050000_interninfo_company_isolation.sql`) är applicerad.
+- Superuser service access (`20261203220000_superuser_admin_service_access.sql`) är applicerad.
+- Superuser release publishing (`20261203223000_superuser_release_publishing.sql`) är applicerad.
+- `superuser-admin` har tidigare deployats ACTIVE version 4 med JWT-verifiering.
+- `interninfo-push` har tidigare deployats; den driftsatta versionen motsvarar inte de senaste mottagar-/avsändarbegränsningarna i repot.
+- Dessa resurser finns i ett Supabase-projekt som delas med den befintliga miljön. Gör inga breda eller destruktiva ändringar.
+
+### Supabase – förberett i kod, inte aktiverat
+- `20261204010000_interninfo_recipients.sql`: mottagarstyrda Interninfo-inlägg och RLS för inlägg, bilagemetadata och privata Storage-objekt. Inte applicerad.
+- `20261204020000_superuser_presence.sql`: privat sessionsbaserad närvarotabell. Inte applicerad.
+- `supabase/functions/company-invite-member/index.ts`: uppdaterad redirect/CORS-logik för inbjudningar. Inte deployad efter senaste kodändring.
+- `supabase/functions/interninfo-push/index.ts`: filtrerar push till mottagare och tillåter endast inläggets författare att starta utskicket. Inte deployad efter senaste kodändring.
+- `supabase/functions/user-presence/index.ts`: ny funktion för aktivitet, utloggning och global Superuser-lista. Inte deployad.
+- Inga av dessa nya migrationer eller Edge Function-versioner får aktiveras utan separat uttryckligt godkännande. Deploya inte pushfunktionen före mottagarmigrationen, eftersom koden läser kolumnen `recipient_user_ids`.
+
+### Viktiga kontroller och risker
+- Supabase Auth URL Configuration måste kontrolleras för redirect-adresser till lösenordsinbjudan och återställning.
+- Mottagar-RLS måste verifieras med två separata användarkonton, inklusive författare, mottagare och icke-mottagare. Admin/owner som inte är mottagare får inte automatiskt utökad läsrätt till riktade inlägg.
+- Bilagor måste testas för metadata, privata Storage-objekt, signerad URL, nedladdning och borttagning.
+- Push måste testas med VAPID-konfiguration och separata enheter. Avsändaren får inte sin egen push.
+- Närvarolistan måste testas med flera användare, flera flikar/enheter, utan företag, explicit utloggning, inaktivitet och stängd webbläsare. Tvåminutersfönstret ska bekräftas i praktiken.
+- Närvarokoden är Deno Edge Function-kod. `npm run build` kompilerar inte automatiskt Edge Functions; kontrollera Deno-/Supabase-funktionskompatibilitet vid aktivering.
+- UI-funktionen ”Testa medarbetarläge” är endast en gränssnittsförhandsvisning, inte ett riktigt RLS-test.
+- Den enda nuvarande globala Superuser-användaren ska inte få sin företagsroll ändrad eller tas bort. Global Superuser är separat från company role.
+- Behåll tidigare öppna kvalitetskontroller för ByggKalk: beräkningar mot originalarbetsboken, materialregler i inloggad app, projekt/fasadfoto, RLS mellan företag, PDF/utskrift, HEIC och fysisk iPhone/PWA-zoom/scroll.
+- Staket/panel med lockläkt är implementerat och har automatiska tester, men manuell Preview-verifiering återstår.
+
+### Säker arbetsordning
+1. Kontrollera branch HEAD och CI innan någon ny ändring. Arbeta endast på ovanstående arbetsgren.
+2. Kontrollera Vercel-kvot och skapa en Preview för aktuell HEAD när kvoten tillåter. Ingen production target.
+3. Verifiera att Preview faktiskt kör aktuell commit.
+4. Gå igenom Supabase-migrationerna och funktionerna som separata förändringspaket. Begär uttryckligt godkännande innan de nya migrationerna körs eller funktionerna deployas.
+5. Applicera mottagarmigrationen före deploy av uppdaterad `interninfo-push`.
+6. Applicera närvaromigrationen före deploy av `user-presence`.
+7. Verifiera Auth redirect allowlist och deploya därefter inbjudningsfunktionen efter godkännande.
+8. Testa med separata konton och dokumentera utfall i denna fil.
+9. Ingen merge av PR #2 och ingen produktionsdeployment utan uttryckligt godkännande.
+
+### Hårda projektgränser
+- Ändra inte `main`, mergea inte PR #2 och gör ingen produktionsdeployment utan uttryckligt godkännande.
+- Gör inga ändringar i den delade/live Supabase-databasen eller deploya Edge Functions utan separat godkännande.
+- Undvik onödiga Vercel-deployments och kringgå aldrig kvotbegränsningar.
+- Ändra inte iPhone-zoominställningar eller stäng av användarens möjlighet att zooma.
+- Behåll Excel som facit för befintliga kalkyler; ändra inte formler, avrundning eller resultatformat utan verifierade räkneexempel.
+- Bygg vidare stegvis på befintlig kod. Starta inte om projektet och gör inte onödiga omskrivningar.
+
+Se även `HANDOVER-NEXT-CHAT.md` för den kortare operativa överlämningen att använda som startunderlag i nästa chat.
