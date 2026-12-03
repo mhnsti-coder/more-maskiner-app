@@ -223,7 +223,7 @@ export function calculateWallStudsLegacy({ lengthM, heightM, ccM, studLengthM, i
  * Stödjer reglar/c-c, spontat, panel, ohyvlat och hyvlat virke.
  * Reglar har ett extra stycklängdspåslag per vägg/gavelrad; övriga grupper har det inte.
  */
-export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePercent = 10 }) {
+export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePercent = 10, materialTables = MATERIAL_TABLES }) {
   const allowedGroups = ['reglarCc', 'spontat', 'panel', 'ohyvlat', 'hyvlat'];
   if (!allowedGroups.includes(group)) throw new Error('Välj en giltig virkesgrupp.');
   if (!Array.isArray(surfaces) || surfaces.length === 0) throw new Error('Lägg till minst en vägg eller gavel.');
@@ -231,7 +231,7 @@ export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePe
   if (configuredSurfaces.length === 0) throw new Error('Fyll i måtten för minst en vägg eller gavel.');
   const stockLength = requirePositive(stockLengthM, 'virkeslängd');
   const waste = positive(wastePercent, 'spill');
-  const table = MATERIAL_TABLES[group];
+  const table = materialTables[group];
   const rows = configuredSurfaces.map((surface, index) => {
     const length = requirePositive(surface.lengthM, `längd på yta ${index + 1}`);
     const height = requirePositive(surface.heightM, `höjd på yta ${index + 1}`);
@@ -428,8 +428,8 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
   };
 }
 
-export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2 }) {
-  const selected = TRALL_SCREW.find((item) => item.dimension === dimension);
+export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, screwTable = TRALL_SCREW }) {
+  const selected = screwTable.find((item) => item.dimension === dimension);
   if (!selected) throw new Error('Välj en giltig trall dimension.');
   const width = Number(dimension.split('x')[1]);
   const longSide = requirePositive(longSideM, 'långsida');
