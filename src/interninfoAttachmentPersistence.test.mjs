@@ -32,7 +32,7 @@ test('retains metadata if object cleanup fails', async () => {
     uploadObject: async () => ({ error: { message: 'upload failed' } }),
     removeObject: async () => ({ error: { message: 'cleanup failed' } }),
     deleteMetadata: async () => { calls.push('rollback'); return { error: null }; },
-  }), /metadata har sparats/);
+  }), /metadata har sparats/i);
   assert.deepEqual(calls, []);
 });
 
