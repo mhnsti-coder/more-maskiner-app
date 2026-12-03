@@ -604,3 +604,31 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 ### Säkerhetsnotering för fortsatt granskning
 - Storage-policys använder första sökvägssegmentet som företags-UUID. Fortsatt test behöver kontrollera ogiltiga sökvägar, åtkomst mellan två företag och hantering av överblivna objekt.
 - Push-subscriptions innehåller endpoint och nyckelmaterial och ska endast kunna läsas/ändras av den ägande användaren; serverutskick ska använda service role på serversidan.
+
+
+## Interninfo – bilagor och pushutskick i utvecklingsgrenen – 2026-12-03
+
+### Bilagor
+- `src/Interninfo.jsx` har filväljare för upp till 8 filer per inlägg.
+- Tillåtna typer: JPEG/PNG/WebP/GIF, PDF, Word, Excel, TXT och CSV.
+- Gräns: 15 MB per fil.
+- Uppladdning sker till den privata bucketen `interninfo-attachments` med sökväg som börjar med företagets UUID och därefter inläggets UUID.
+- Metadata sparas i `interninfo_attachments`; vid metadatafel försöker klienten ta bort den uppladdade filen.
+- Medlemmar får öppna bilagor via signerade länkar med fem minuters giltighet.
+- När administratör tar bort ett inlägg tas filobjekten bort före själva inlägget. Om filborttagning misslyckas avbryts borttagningen av inlägget.
+- Storage-policyerna har förstärkts så att felaktigt formaterade företags-ID i sökvägen nekas utan UUID-cast-fel. Metadata kräver sökväg under rätt företags-ID.
+- Kvarvarande risk: filobjekt kan bli kvar om en klient stängs mitt i uppladdning. Ett schemalagt städjobb för orphaned objects är inte byggt.
+
+### Pushnotiser
+- Ny Edge Function `supabase/functions/interninfo-push/index.ts`.
+- Funktionen verifierar användarens inloggning och kontrollerar att avsändaren är owner/admin i angivet företag.
+- Funktionen verifierar att inlägget tillhör samma företag, hämtar bara företagets prenumerationer och skickar web push. Författaren undantas från utskicket.
+- Prenumerationer som svarar 404/410 rensas bort.
+- Klienten har grund för att registrera/avregistrera push per enhet och företag. Prenumerationer har unik nyckel per användare, företag och endpoint.
+- Push är ännu INTE aktivt: VAPID-konfiguration krävs både i klientens buildmiljö (`VITE_VAPID_PUBLIC_KEY`) och som Edge Function secrets (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`). Edge Function är inte deployad.
+- CORS tillåter för närvarande preview-domänen och localhost; faktisk produktionsdomän måste läggas till före driftsättning.
+
+### Test och driftsättning
+- Nya strukturtester täcker företagsisolering och bilageflödet, men har inte körts i en faktisk CI/buildmiljö.
+- Vercel rapporterar fortfarande build-rate-limit på commit-statusen. Ingen ny Preview har kunnat verifieras.
+- Interninfo-migrationen är inte applicerad. Edge Function är inte deployad. Inga produktionsdata eller produktionsinställningar har ändrats.
