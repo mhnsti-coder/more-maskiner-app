@@ -1,0 +1,130 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Building2, LogIn, UserPlus } from 'lucide-react';
+import { requireSupabase, supabase, supabaseConfigured } from './supabase.js';
+
+export default function AuthGate({ children }) {
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [memberships, setMemberships] = useState([]);
+  const [company, setCompany] = useState(null);
+  const [companyLoading, setCompanyLoading] = useState(false);
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const loadMemberships = useCallback(async (userId, keepCompanyId = null) => {
+    if (!userId) { setMemberships([]); setCompany(null); return; }
+    setCompanyLoading(true);
+    const { data, error: loadError } = await requireSupabase()
+      .from('company_members')
+      .select('company_id, role, company:companies(id, name)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: true });
+    if (loadError) {
+      setError('Kunde inte hämta företagstillhörighet: ' + loadError.message);
+      setMemberships([]); setCompany(null);
+    } else {
+      const rows = (data || []).map(row => ({
+        companyId: row.company_id,
+        role: row.role,
+        company: Array.isArray(row.company) ? row.company[0] : row.company,
+      })).filter(row => row.company?.id);
+      setMemberships(rows);
+      const selected = rows.find(row => row.companyId === keepCompanyId) || rows[0] || null;
+      setCompany(selected ? { ...selected.company, role: selected.role } : null);
+      setError('');
+    }
+    setCompanyLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); return; }
+    let mounted = true;
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!mounted) return;
+      if (sessionError) setError(sessionError.message);
+      setSession(data?.session || null);
+      setAuthLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return;
+      setSession(nextSession);
+      if (!nextSession) { setMemberships([]); setCompany(null); }
+    });
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
+  }, []);
+
+  useEffect(() => {
+    if (session?.user?.id) loadMemberships(session.user.id);
+    else { setMemberships([]); setCompany(null); }
+  }, [session?.user?.id, loadMemberships]);
+
+  const signIn = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    const { error: signInError } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
+    if (signInError) setError('Kunde inte logga in. Kontrollera e-post och lösenord.');
+    setBusy(false);
+  };
+
+  const signUp = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    const { data, error: signUpError } = await requireSupabase().auth.signUp({
+      email: email.trim(), password,
+      options: { data: { full_name: fullName.trim() } },
+    });
+    if (signUpError) setError(signUpError.message);
+    else if (data.session) setNotice('Kontot är skapat. Nu kan du skapa företagets arbetsyta.');
+    else setNotice('Kontot är registrerat. Kontrollera din e-post för att bekräfta adressen och logga sedan in.');
+    setBusy(false);
+  };
+
+  const createCompany = async event => {
+    event.preventDefault(); setBusy(true); setError('');
+    const { data, error: createError } = await requireSupabase().rpc('create_company', { p_name: companyName.trim() });
+    if (createError) setError('Kunde inte skapa företaget: ' + createError.message);
+    else {
+      await loadMemberships(session.user.id, data);
+      setCompanyName('');
+    }
+    setBusy(false);
+  };
+
+  const signOut = async () => { await requireSupabase().auth.signOut(); setCompany(null); setMemberships([]); };
+  const changeCompany = companyId => {
+    const selected = memberships.find(row => row.companyId === companyId);
+    if (selected) setCompany({ ...selected.company, role: selected.role });
+  };
+
+  if (!supabaseConfigured) return <div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><h1>Appen behöver konfigureras</h1><p>Lägg in Supabase-adressen och den publika nyckeln i filen <code>.env.local</code> innan appen startas.</p></section></div>;
+  if (authLoading) return <div className="auth-screen"><div className="auth-loading">Startar Byggkalk…</div></div>;
+
+  if (!session) return <div className="auth-screen"><section className="auth-card">
+    <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
+    <h1>{mode === 'login' ? 'Logga in' : 'Skapa konto'}</h1>
+    <p>{mode === 'login' ? 'Logga in för att komma åt företagets kalkyler och projekt.' : 'Skapa ett konto för att komma igång med Byggkalk.'}</p>
+    <form onSubmit={mode === 'login' ? signIn : signUp} className="auth-form">
+      {mode === 'signup' && <label>Namn<input value={fullName} onChange={e=>setFullName(e.target.value)} autoComplete="name" required /></label>}
+      <label>E-post<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required /></label>
+      <label>Lösenord<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required /></label>
+      <button className="auth-primary" disabled={busy}>{mode === 'login' ? <><LogIn size={17}/> {busy ? 'Loggar in…' : 'Logga in'}</> : <><UserPlus size={17}/> {busy ? 'Skapar konto…' : 'Skapa konto'}</>}</button>
+    </form>
+    {error && <p className="auth-error">{error}</p>}{notice && <p className="auth-notice">{notice}</p>}
+    <button className="auth-link" onClick={()=>{setMode(mode==='login'?'signup':'login');setError('');setNotice('');}}>{mode==='login'?'Behöver du ett konto? Skapa konto':'Har du redan ett konto? Logga in'}</button>
+  </section></div>;
+
+  if (companyLoading) return <div className="auth-screen"><div className="auth-loading">Hämtar företag…</div></div>;
+  if (memberships.length === 0) return <div className="auth-screen"><section className="auth-card">
+    <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
+    <div className="auth-icon"><Building2/></div><h1>Skapa företagets arbetsyta</h1>
+    <p>Projekt och kalkyler sparas i företagets gemensamma utrymme. Du blir företagets ägare och kan senare bjuda in medarbetare.</p>
+    <form onSubmit={createCompany} className="auth-form"><label>Företagsnamn<input value={companyName} onChange={e=>setCompanyName(e.target.value)} minLength="2" maxLength="120" placeholder="Ex. Byggföretaget AB" required /></label><button className="auth-primary" disabled={busy}><Building2 size={17}/> {busy?'Skapar…':'Skapa företag'}</button></form>
+    {error && <p className="auth-error">{error}</p>}<button className="auth-link" onClick={signOut}>Logga ut</button>
+  </section></div>;
+
+  return <>{children({ company, session, memberships, onCompanyChange: changeCompany, onSignOut: signOut })}</>;
+}
