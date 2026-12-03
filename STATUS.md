@@ -1324,3 +1324,13 @@ Senaste kod-/test-HEAD vid denna kontroll: `1d61af206ed0487ff4c1cb208274bb5e8b99
 - Performance Advisor visar 14 FK-indexvarningar och 6 oanvända index. Inga index har lagts till eller tagits bort utan analys av faktisk användning och beroenden.
 - Den befintliga live Storage-policyn är en bekräftad säkerhetsbrist som behöver åtgärdas genom den korrigerade migrationen. Applicera inte migrationen utan separat uttryckligt godkännande.
 - Live Edge Functions och migrationsstatus skiljer sig från arbetsgrenen. Före nästa Preview/acceptanstest måste rätt migrationer och Edge Function-versioner driftsättas i rätt ordning, efter separat godkännande.
+
+
+## Driftsättningsplan för Supabase – 2026-12-04
+
+- Ny samlad körordning finns i `SUPABASE-DEPLOYMENT-PLAN.md`.
+- Planen delar upp arbetet i förkontroll, mottagar-/Storage-migration, närvaromigration, Edge Function-deploy och verifiering efteråt.
+- Viktigaste säkerhetsspärren: den gamla permissiva Storage-policyn `Staff can view Interninfo attachment files` måste tas bort av mottagarmigreringen innan riktad Interninfo kan anses säker.
+- Push-funktionen ska inte driftsättas innan `recipient_user_ids` finns. `user-presence` ska inte driftsättas innan `user_presence_sessions` finns.
+- Ordningen och verifieringspunkterna är dokumenterade; ingenting har körts mot live i detta steg.
+- Kodtest på `ed030731fb48cfcbeb272287acc52115419bdc96` passerade push-CI inklusive `npm test` och `npm run build`. Senare dokumentationscommits har egna CI-jobb som ska inväntas.
