@@ -1,61 +1,43 @@
-# Byggkalk
+# Byggkalk 0.9.1
 
-Byggkalk är en mobilanpassad React/PWA för byggkalkyler och projektdokumentation. Den här versionen ersätter MÖRE Maskiner i det befintliga GitHub-repot och använder samma befintliga Supabase-projekt.
+Byggkalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasadbilder och sparade kalkyler.
 
-## Funktioner
+## Kalkylatorer
+1. Materialåtgång – 19 material- och blockgrupper från arbetsboken.
+2. Virkesåtgång – flera väggar/gavlar, fem virkesgrupper och separat regelberäkning.
+3. Takberäkning – takpannor, pallar, nock, ströläkt, bärläkt och råspont.
+4. Trall – fem brädlängder, bjälkar och tre skruvtyper.
+5. Smyg och foder – upp till 25 fönster-/dörrrader.
+6. Lpm till kubik.
+7. Procent och rabatt.
+8. Projekt- och leverantörsjämförelse inklusive frakt.
 
-- Inloggning via Supabase Auth.
-- Företagsyta med rollerna owner, admin och member.
-- Företagsspecifika projekt och sparade beräkningar.
-- Fasadbilder i privat Supabase Storage-bucket (`project-photos`).
-- Manuella markeringar av fönster och dörrar på fasadbilder, med modulmått i mm.
-- PDF-/utskriftsflöde för projektdokumentation.
-- Fem kalkylatorer: Materialåtgång, Virkesåtgång, Takberäkning, Trall samt Smyg och foder.
-- PWA-manifest och service worker.
+## Projekt
+- Skapa projekt med kund, adress och anteckningar.
+- Lägg till fasadfoton från mobil eller dator.
+- Sätt numrerade markeringar för fönster och dörrar direkt på fotot.
+- Registrera modulbredd och modulhöjd manuellt i millimeter.
+- Spara projektinformation i företagets gemensamma arbetsyta.
 
-## Supabase
+## Beräkningsprincip
+Originalarbetsboken `Hjälpmedel för uträkningar(1).xlsm` är källa för tabeller och formler. Beräkningsmotorn skiljer på Excelresultat och rekommenderad inköpsmängd. Källvärden och avrundningsordning ska inte ändras tyst. Se regressionstesterna i `src/calculationEngine.test.mjs`.
 
-Appen ska använda det befintliga Supabase-projektet `gjjtavsxpznxcuzfoqfq` (region `eu-central-2`). Skapa inte ett nytt projekt.
+## Teknik
+- React + Vite.
+- Supabase Auth, Postgres, Row Level Security och privat Storage-bucket.
+- Företagsmedlemskap med roller.
+- PWA-stöd för mobil.
+- Service role-nyckeln används endast på serversidan i Edge Function.
 
-Lägg in följande lokala miljövariabler i `.env.local`:
-
-```dotenv
-VITE_SUPABASE_URL=https://gjjtavsxpznxcuzfoqfq.supabase.co
-VITE_SUPABASE_PUBLISHABLE_KEY=DIN_PUBLISHABLE_KEY
-```
-
-Använd endast Supabase publishable key i klienten. Lägg aldrig in `service_role`-nyckeln i frontend eller i GitHub-repot.
-
-Den befintliga databasen innehåller Byggkalks tabeller, RLS-policyer, `create_company` RPC och privata `project-photos`-bucket. Edge Function `company-invite-member` är driftsatt med JWT-verifiering.
-
-## Kom igång
-
-Kräver Node.js 22.12 eller senare.
+## Lokal utveckling
+Skapa `.env.local` från `.env.example` och ange Supabase URL samt publishable key.
 
 ```bash
 npm install
 npm test
-npm run build
 npm run dev
+npm run build
 ```
 
-## Tester
-
-`npm test` kör automatiska tester för kalkylmotorn och projektvalideringen. Ändra inte Excelbaserade formler utan att uppdatera kontrollfallen och regressionstesterna.
-
-## GitHub Actions
-
-- `ci.yml` kör tester och produktionsbygge vid push och pull request.
-- `deploy-supabase.yml` kan driftsätta `company-invite-member` när dess källkod ändras. Den kräver GitHub Actions-secrets `SUPABASE_ACCESS_TOKEN` och `SUPABASE_PROJECT_REF`.
-
-## Viktigt om migrering från MÖRE
-
-MÖRE:s gamla publika databastabeller och profiler har tagits bort från det befintliga Supabase-projektet. Det finns nu endast ett Auth-konto kvar, som användaren själv har valt att behålla. Två gamla Storage-buckets (`interninfo-attachments` och `machine-photos`) samt flera äldre Edge Functions finns fortfarande kvar i Supabase och är inte en del av Byggkalk-appen. De ska inte återinföras i klientkoden.
-
-## Kvar att verifiera
-
-- Fullt produktionsbygge i miljö med npm-registry-åtkomst.
-- Inloggning och företagsskapande i riktig webbläsare.
-- Inbjudan av medarbetare.
-- Projekt, bilduppladdning, markeringar och PDF på iPhone.
-- Behörigheter mellan två separata testföretag.
+## Verifiering
+Senaste GitHub Actions-körningen: 31 tester godkända och Vite produktionsbygge godkänt. Detta verifierar tester och kompilering, inte ett fullständigt manuellt test av varje flöde på iPhone.
