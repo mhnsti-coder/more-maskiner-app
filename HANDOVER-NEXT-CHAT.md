@@ -1,0 +1,195 @@
+# ByggKalk – överlämning till nästa chat
+
+Senast sammanställd: 2026-12-03
+
+Det här dokumentet är startunderlaget för nästa chat. Läs det tillsammans med `STATUS.md` innan du gör ändringar. Fortsätt där arbetet slutade – börja inte om.
+
+## 1. Projektets mål
+
+ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Det ska vara enkelt, snyggt och fungera på mobil och dator. Det är inte ett fullskaligt ERP-system.
+
+ByggKalk ersätter den gamla MÖRE-appen. Den befintliga koden och infrastrukturen återanvänds och byggs om; MÖRE ska inte leva kvar som en separat parallell produkt.
+
+Appen ska på sikt stödja flera byggföretag från början, med tydlig företagsisolering och roller.
+
+## 2. Repo, branch och skyddsregler
+
+- GitHub-repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Pull request: #2 mot `main`, fortfarande OPEN och inte mergad.
+- Senaste verifierade funktionella kod-HEAD vid denna överlämning: `5849d3d95be4c211c195951bbb77c42605c58147`.
+- CI för den committen: push och PR SUCCESS; tester och build godkända.
+- En dokumentationsuppdatering av `STATUS.md` och denna överlämningsfil görs i anslutning till överlämningen. Kontrollera CI för den senaste dokumentations-HEAD innan du hävdar att precis den committen är grön.
+
+**Får inte göras utan uttryckligt godkännande:**
+- Ändra `main), mergea PR #2 eller publicera produktion.
+- Köra nya migrationer i den delade/live Supabase-databasen.
+- Deploya Edge Functions som innehåller de nya, ännu inte aktiverade ändringarna.
+- Göra breda/destruktiva databasstädningar.
+- Försöka kringgå Vercels kvotgräns eller skapa upprepade onödiga deployments.
+
+Arbeta bara på arbetsgrenen. Ändra inte fungerande kod i onödan. Användaren vill att arbetet fortsätter stegvis och att assistenten gör jobbet, inte ger onödiga instruktioner.
+
+## 3. ByggKalk – nuvarande produktinnehåll
+
+Aktiva kalkylfunktioner:
+1. Materialåtgång
+2. Virkesåtgång
+3. Takberäkning
+4. Trall
+5. Smyg & foder
+6. Staket & panel – stående staketbrädor och stående panel med lockläkt
+
+Separat dokumentationsfunktion:
+- Fönster & dörrar – fotografera fasad, markera öppningar och ange modulmått. Detta är inte en foderkalkyl.
+
+Produktprinciper:
+- Originalarbetsboken `Hjälpmedel för uträkningar(1).xlsm` är facit för överförda kalkyler.
+- Håll Excelresultat skilda från spill och inköpsförslag.
+- Ändra inte formler, avrundning eller resultatformat utan verifierade räkneexempel.
+- Kalkylatorn redovisar materialåtgång och ska inte föreskriva byggmetod.
+- Kubikberäkning, procent/rabatt och leverantörsjämförelse ingår inte i produktomfattningen, även om äldre prototypkod/tester kan finnas kvar.
+- Staket/panel är ny appberäkningslogik, inte Excel-formler. Automatiska tester finns, men manuell kontroll i Preview återstår.
+
+## 4. Genomfört i appen
+
+- ByggKalks grundläggande företagsinloggning, företagsmedlemskap och roller.
+- Projektarkiv med företagskopplade projekt, privata fasadbilder, öppningsmarkeringar och modulmått.
+- Sparade beräkningar i Supabase.
+- Privat bildbucket och RLS för projektdata.
+- PWA-stöd och responsivt gränssnitt.
+- Materialregler från Supabase kopplade via `src/materialRules.js` till Materialåtgång, Virkesåtgång och Trall. 60 aktiva databasregler har kontrollerats; saknade materialgrupper behåller Excelkontrollerade statiska tabeller. Beräkningsmotorn och dess formler har inte ändrats i denna integration.
+- Staket/panel med lockläkt: beräkningslogik, UI, navigation och automatiska tester.
+- Versionshistorik: Superuser kan publicera versionsnotiser via serverkontrollerat flöde. Adminmenyn kan läsa och visa versionsposter.
+- Lösenordsåterställning och flöde för inbjudna användare att välja lösenord är implementerat i klientkoden.
+- Medarbetarläge som UI-förhandsvisning finns. Det är inte ett riktigt RLS-test.
+- Interninfo med företagsisolering och grundläggande inlägg/läskvitton/bilagor är förberett och grundmigrationen finns redan live.
+- Mottagarval i Interninfo är implementerat i klientkod och migrationen är förberedd men ännu inte applicerad.
+- Superuser-panelen har en ny närvarosektion i klientkod; närvaromigration och Edge Function är förberedda men ännu inte aktiverade.
+
+## 5. Internfo – exakt status
+
+### Redan aktiverat tidigare i Supabase
+- Grundmigrationen `20261203050000_interninfo_company_isolation.sql` är applicerad.
+- Tabeller för Interninfo-inlägg, läskvitton, pushprenumerationer och bilagemetadata finns med RLS.
+- Privat Storage-bucket `interninfo-attachments` fanns och används av lagringspolicyn.
+- `interninfo-push` har tidigare deployats, men den aktiva versionen innehåller inte de senaste kodändringarna i arbetsgrenen.
+
+### Förberett i arbetsgrenen – inte aktiverat
+- `src/Interninfo.jsx`: författare kan välja alla medlemmar eller enskilda mottagare.
+- Migration `supabase/migrations/20261204010000_interninfo_recipients.sql`: lägger till `recipient_user_ids` och begränsar läsning av inlägg, bilagemetadata och privata Storage-objekt till författaren och avsedda mottagare. Tom mottagarlista betyder hela företaget.
+- `supabase/functions/interninfo-push/index.ts`: filtrerar pushnotiser till avsedda mottagare och låter endast inläggets författare starta pushutskicket. Avsändaren får inte sin egen push.
+- Regressionstest finns i `src/interninfoPushRecipients.test.mjs`.
+
+**Ordning:** mottagarmigrationen måste godkännas och appliceras innan uppdaterade `interninfo-push` deployas, eftersom funktionen läser `recipient_user_ids`.
+
+Viktig behörighetsdetalj: en admin/owner som inte är mottagare får inte automatiskt läsrätt till ett riktat inlägg (undantag: författaren behåller åtkomst). Verifiera med separata konton.
+
+## 6. Superuser – närvarolista
+
+Implementerat i arbetsgrenen:
+- `supabase/migrations/20261204020000_superuser_presence.sql`: privat sessionsbaserad närvarotabell, endast service role har direkt tabellåtkomst.
+- `supabase/functions/user-presence/index.ts`: heartbeat, explicit signout och listning endast för global Superuser via `is_superuser()`.
+- `src/AuthGate.jsx`: aktivitet skickas vid interaktion, max en ping per 15 sekunder. Även konton utan företag registreras; företags-ID valideras server-side om det anges.
+- `src/SuperuserPanel.jsx`: visar Aktiv/Nyligen aktiv, namn, e-post, företag och senaste aktivitet. Uppdateras var 15:e sekund.
+- Hanterar flera sessioner per användare och väljer senaste aktiviteten.
+- Efter utloggning/inaktivitet ligger användaren kvar i två minuter och försvinner därefter.
+- Test finns i `src/userPresence.test.mjs`.
+
+Inte aktiverat:
+- Migrationen är inte körd i Supabase.
+- Edge Function är inte deployad.
+- Praktiskt test i Preview saknas.
+- Kontrollera Deno-/Edge Function-kompatibilitet; vanlig `npm run build` kompilerar inte automatiskt Edge Functions.
+
+## 7. Supabase – miljö och vad som redan är live
+
+- Projekt: `More-maskiner`
+- Project ID: `gjjtavsxpznxcuzfoqfq`
+- Projektet delas med befintlig miljö. Var extra försiktig.
+- Företagets testpost: `Testbolag AB`, ID `32e77297-d681-478a-a170-ffe7e0474d6f`.
+- Global Superuser-ID: `a591e061-8db4-475a-b2a4-b228ab0bb326`.
+- Den globala Superuser-rollen är skild från företagets roll. Den enda medlemskopplingen för detta konto är owner; nedgradera eller ta inte bort den.
+
+Tidigare applicerade migrationer:
+- `20261203030000_global_superuser_foundation.sql`
+- `20261203040000_company_members_minimum_privileges.sql`
+- `20261203050000_interninfo_company_isolation.sql`
+- `20261203220000_superuser_admin_service_access.sql`
+- `20261203223000_superuser_release_publishing.sql`
+
+Tidigare deployade Edge Functions:
+- `superuser-admin` – ACTIVE version 4, JWT verification enabled.
+- `interninfo-push` – tidigare deployad; senaste ändringarna i repot väntar på godkännande och deploy.
+- Äldre MÖRE-funktioner och buckets finns kvar och ska inventeras före eventuell avveckling. Radera inget utan beroendekontroll.
+
+Förberedda men ej applicerade migrationer:
+- `20261204010000_interninfo_recipients.sql`
+- `20261204020000_superuser_presence.sql`
+
+Förberedda men ej deployade Edge Function-ändringar:
+- `company-invite-member`
+- `interninfo-push`
+- Ny `user-presence`
+
+## 8. Vercel – status
+
+- Projekt/repo: `more-maskiner-app` kopplat till Git.
+- Git-integration har tidigare skapat Preview automatiskt.
+- Tidigare har Vercel returnerat HTTP 402 / `api-deployments-free-per-day` på grund av Hobby-kvot. Kontrollera aktuell kvot innan nytt försök.
+- Det finns äldre READY-previewar för tidigare commits. Ingen verifierad Preview finns för aktuell kod-HEAD `5849d3d`.
+- Känd äldre previewadress: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+- Äldre hemskärms-PWA har använt `https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`.
+- Dessa adresser kan visa äldre kod. Byt inte adress och påstå inte att senaste kod finns där utan att kontrollera deploymentens commit.
+- Nästa Preview ska vara Preview, inte Production. Verifiera deploymentens SHA mot arbetsgrenens aktuella HEAD.
+
+## 9. Kvar att göra – prioriterad arbetsordning
+
+### A. När Vercel Preview kan skapas
+1. Kontrollera branch HEAD och senaste CI.
+2. Kontrollera kvot/deploymenthistorik och skapa en enda Preview för aktuell HEAD när det är möjligt.
+3. Verifiera att Preview visar rätt commit.
+4. Testa startsida, navigation och samtliga kalkylatorer.
+5. Jämför representativa beräkningsfall med originalarbetsboken.
+6. Testa materialregler i inloggad app och fallback.
+7. Testa staket/panel med lockläkt manuellt.
+8. Testa projekt, fasadfoto, öppningar, signerade länkar, borttagning och PDF/utskrift.
+9. Testa responsiv layout och fysisk iPhone/PWA, särskilt zoom och scroll. Stäng inte av zoom.
+
+### B. Efter uttryckligt godkännande för Supabase-aktivering
+1. Kontrollera Auth URL allowlist för invite/recovery redirects.
+2. Applicera `20261204010000_interninfo_recipients.sql`.
+3. Kontrollera policyerna efter migrationen.
+4. Deploya uppdaterad `company-invite-member` efter godkännande.
+5. Deploya uppdaterad `interninfo-push` först efter mottagarmigrationen.
+6. Applicera `20261204020000_superuser_presence.sql`.
+7. Deploya `user-presence`.
+8. Testa med två eller fler separata konton/enheter, riktade och allmänna Interninfo-inlägg, bilagor, push, utloggning och närvaro.
+
+### C. Kvarstående produkt-/kvalitetsarbete
+- Samla ny Fönster & dörrar-dokumentation i projektflödet. Målbilden är Projektarkiv/Supabase som gemensam datakälla. Den lokala IndexedDB-funktionen i `OpeningsSurvey.jsx` får inte tas bort innan export/överföring av befintliga lokala dokumentationer är säkrad.
+- Användarmanualen `ANVANDARMANUAL.md` är arbetsutkast; uppdatera efter verkligt Preview-test och ta skärmbilder från verifierad version.
+- Fortsätt testa RLS med två företag och roller owner/admin/member.
+- Verifiera PDF/utskrift, HEIC, projektbildsuppladdning och borttagning.
+- Hantera Supabase Auth-varningen om läckta lösenord före skarp användning.
+- Granska övriga Supabase Advisor-varningar var för sig; gör inte generella eller destruktiva ändringar.
+- Inventera äldre MÖRE Storage-buckets och Edge Functions innan avveckling.
+
+## 10. Filer att läsa först i nästa chat
+
+- `STATUS.md` – full historik och aktuell teknisk status.
+- `HANDOVER-NEXT-CHAT.md` – denna överlämning.
+- `TESTPLAN-VERCEL.md` – manuell testchecklista.
+- `ANVANDARMANUAL.md` – nuvarande arbetsutkast till manual.
+- `src/materialRules.js` och `src/materialRules.test.mjs` – materialregler från Supabase.
+- `src/Interninfo.jsx` – mottagarstyrd Interninfo.
+- `supabase/migrations/20261204010000_interninfo_recipients.sql` – ej applicerad mottagarmigration.
+- `supabase/functions/interninfo-push/index.ts` – ej deployad uppdatering.
+- `src/AuthGate.jsx`, `src/SuperuserPanel.jsx`, `supabase/functions/user-presence/index.ts` – närvarofunktionen.
+- `supabase/migrations/20261204020000_superuser_presence.sql` – ej applicerad närvaromigration.
+
+## 11. Startinstruktion till nästa chat
+
+Börja med att läsa `STATUS.md` och denna fil från Library/repo. Kontrollera sedan GitHub branch HEAD, PR #2 och CI samt Vercel deploymenthistorik. Bekräfta nuläget innan kod ändras.
+
+Fortsätt direkt där vi slutade. Börja inte om, rör inte `main), gör ingen merge, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan uttryckligt godkännande. Skapa inte Preview förrän kvoten tillåter det. Håll `STATUS.md` uppdaterad under arbetet.
