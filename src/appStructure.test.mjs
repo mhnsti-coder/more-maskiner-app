@@ -157,3 +157,15 @@ test('PWA service worker is registered globally and refreshed on app focus', () 
   assert.match(auth, /registration\.update\(\)/);
   assert.match(auth, /addEventListener\('focus', refresh\)/);
 });
+
+
+test('Signed-in users can change only their own password from the app header', () => {
+  assert.match(main, /onChangePassword/);
+  assert.match(main, /Byt lösenord/);
+  assert.match(auth, /changeOwnPassword/);
+  assert.match(auth, /auth\.updateUser\(\{ password: newPassword \}\)/);
+  assert.match(auth, /changePasswordError/);
+  assert.match(auth, /Lösenorden stämmer inte överens/);
+  assert.match(auth, /Lösenordet måste innehålla minst 8 tecken/);
+  assert.match(auth, /setShowPasswordChange\(true\)/);
+});
