@@ -512,3 +512,30 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 ### Efterföljande typkontroll i superuser-API – 2026-12-03
 - Justerat felhanteringen för okända undantag och typningen av validerat användar-ID i revisionslogganrop.
 - Ändringarna är incheckade i utvecklingsgrenen. CI-resultat för senaste commit inväntas fortfarande.
+
+
+## Företagsinbjudningar och medlemsbehörigheter – kodhärdning – 2026-12-03
+
+### Genomfört i utvecklingsgrenen
+- `company-invite-member` använder nu en uttrycklig CORS-allowlist i stället för wildcard.
+- Inbjudningsfunktionen validerar företags-ID, e-post, namn och roll innan kontosökning eller ändring.
+- Behörigheten kontrolleras mot inloggad användares faktiska medlemsrad i det angivna företaget. Endast owner/admin får bjuda in; endast owner får bjuda in admin.
+- Funktionen verifierar att företaget finns och kontrollerar fel vid medlemskapsuppslagning.
+- Auth-katalogen söks nu sidvis upp till 100 sidor med 1 000 konton per sida. Funktionen avbryter med ett tydligt fel om gränsen nås, i stället för att felaktigt anta att kontot saknas.
+- Befintliga konton kan läggas till utan att ett nytt Auth-konto skapas. Dubblettmedlemskap hanteras med tydliga svar.
+- Ny migration `20261203040000_company_members_minimum_privileges.sql` ger authenticated endast de saknade INSERT- och UPDATE-tabellprivilegierna. Befintliga RLS-policyer fortsätter att styra vilka rader som får ändras.
+- UPDATE-policyn har skärpts så att owner-rader inte kan ändras via den vanliga medlemsredigeringen. En företagsägare kan inte råka nedgradera eller skriva över ägarposten via klientens direkta UPDATE-anrop.
+
+### Verifierad databasstatus (read-only)
+- RLS är aktiverat på både `company_members` och `companies`.
+- `authenticated` hade SELECT och DELETE på `company_members`, men saknade INSERT och UPDATE. Detta förklarar varför direkt medlemsinbjudan/rolländring från klienten inte kunde fungera fullt ut.
+- `authenticated` hade SELECT på `companies`; ingen INSERT/UPDATE/DELETE där. Företagsändringar sker därför inte via breda klientprivilegier.
+- Befintliga RLS-regler begränsar medlemslistning till egna medlemsrader eller företagsadministratörer i respektive företag. INSERT kräver företagshanterarbehörighet, `invited_by = auth.uid()`, och begränsar adminrollen till ägare.
+- Ingen live-migration har applicerats. Databasens faktiska privilegier är därför oförändrade tills migrationen godkänts och körts.
+
+### Kvar att verifiera
+- Migrationens policyändring och grants måste testas efter applicering med separata owner-, admin- och member-konton i minst två företag.
+- Företagsinbjudningar måste testas både för befintligt konto och nytt konto, inklusive fel vid e-postleverans och dubblettförsök.
+- CORS-allowlisten behöver kompletteras med den slutliga produktionsdomänen innan Edge Function deployas.
+- Inbjudan av nytt Auth-konto och skapandet av medlemsrad är två separata operationer. Om medlemsraden misslyckas efter skickad inbjudan kan ett Auth-konto/inbjudningsmejl redan finnas; funktionen rapporterar detta tydligt men kan inte göra en atomär rollback över Auth och Postgres.
+- Ingen live-databas, Edge Function, main-branch eller produktionsmiljö har ändrats.
