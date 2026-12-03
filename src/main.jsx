@@ -177,7 +177,7 @@ function App({company,session,onSignOut}){
                   <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>updateAdditionalTimber(row.id,'count',v)}/><Select label="Längd per styck" value={String(row.lengthM)} onChange={v=>updateAdditionalTimber(row.id,'lengthM',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
                 </div>)}
                 <button className="secondary-btn full add-row-button" onClick={addAdditionalTimber}><Plus size={15}/> Lägg till kompletterande virke</button>
-              </div>
+              </div>}
               <div className="field-grid"><Select label="Virkeslängd" value={d.stock} onChange={v=>update('wall','stock',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Field label="Påslag" unit="%" value={d.waste} onChange={v=>update('wall','waste',v)}/></div>
               <div className="hint">Du kan lägga till flera väggar och gavlar. Beräkningen använder rätt åtgångstabell för vald virkesgrupp och bevarar Excels olika avrundningsregler.</div>
             </>}
