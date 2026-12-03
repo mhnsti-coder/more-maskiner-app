@@ -31,3 +31,37 @@ with check (
     )
   )
 );
+
+-- Attachment metadata must follow the same recipient restriction as its post.
+drop policy if exists "Interninfo members can read attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo recipients can read attachment metadata" on public.interninfo_attachments
+for select to authenticated
+using (
+  private.is_company_member(company_id)
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_attachments.post_id
+      and p.company_id = interninfo_attachments.company_id
+      and (cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
+  )
+);
+
+-- Private Storage objects are readable only by members addressed by the parent post.
+drop policy if exists "Interninfo members can read attachments" on storage.objects;
+create policy "Interninfo recipients can read attachments" on storage.objects
+for select to authenticated
+using (
+  bucket_id = 'interninfo-attachments'
+  and case
+    when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+     and split_part(name,'/',2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then exists (
+      select 1 from public.interninfo_posts p
+      where p.id = split_part(name,'/',2)::uuid
+        and p.company_id = split_part(name,'/',1)::uuid
+        and private.is_company_member(p.company_id)
+        and (cardinality(p.recipient_user_ids) = 0 or (select auth.uid()) = any(p.recipient_user_ids))
+    )
+    else false
+  end
+);
