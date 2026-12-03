@@ -115,3 +115,17 @@ body {
 @media (max-width: 760px) {
   input, select, textarea { font-size: 16px; }
 }
+
+
+/* Grouped home card for upcoming fence and cladding calculators */
+.home-card-group{min-height:178px;padding:20px;border:1px solid #303235;border-radius:14px;background:#191a1c}
+.home-card-group-heading{display:flex;align-items:center;gap:12px}
+.home-card-group-heading .home-card-icon{flex-shrink:0;margin:0}
+.home-card-group-heading>div{display:flex;flex-direction:column;gap:3px}
+.home-card-group-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.home-card-group-option{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #35373a;border-radius:9px;background:#202123}
+.home-card-group-option b{font-size:13px;color:#f4f4f4}
+.home-card-group-option span{font-size:11px;line-height:1.4;color:#aaa}
+.home-card-group-option small{font-size:10px;color:#ef7777;font-weight:700}
+@media(max-width:850px){.home-card-group{min-height:160px;padding:16px}}
+@media(max-width:520px){.home-card-group{min-height:0;padding:13px}.home-card-group-options{gap:7px;margin-top:12px}.home-card-group-option{padding:9px}.home-card-group-option b{font-size:12px}.home-card-group-option span{font-size:10px}}
