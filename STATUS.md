@@ -556,3 +556,20 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Behörighetstester behöver omfatta superuser som publicerar, företagsägare/admin som nekas samt oinloggad användare.
 - Versionsnumret är fritt textfält med dubblettkontroll i gränssnittet. Databasen har ännu ingen unik constraint för versionsnummer; parallella publiceringsförsök kan därför kräva senare databasförstärkning.
 - Ingen ändring i `main`, produktion, Vercel Preview eller live-databas har gjorts.
+
+
+## Interninfo – teknisk inventering inför implementation – 2026-12-03
+
+### Befintligt som verifierats
+- Det finns ännu ingen tabell i `public` för Interninfo, meddelanden, notiser eller push-prenumerationer.
+- Det finns en privat Storage-bucket `interninfo-attachments` i Supabase. Den är inte publik, har en filgräns på 15 MB och tillåter bland annat bilder, PDF, Office-dokument, text och CSV.
+- `public/sw.js` har redan en grundläggande `push`-lyssnare som visar systemnotiser och öppnar en angiven URL när användaren trycker på notisen.
+- Ingen klientkod för `PushManager`, prenumerationsregistrering eller begäran om notisbehörighet hittades i den undersökta koden.
+- Inga befintliga Edge Functions för publicering av Interninfo eller utskick av pushnotiser finns i den aktuella funktionskatalogen.
+
+### Slutsats och fortsatt upplägg
+- Interninfo behöver byggas som en ny, företagsisolerad funktion – inte kopplas mot en befintlig meddelandetabell.
+- Nästa tekniska del är att definiera tabeller för inlägg, läskvitton/olästa och push-prenumerationer, med RLS som binder varje rad till rätt företag.
+- Bilagor ska använda den befintliga privata bucketen. Läsning ska ske med behörighetskontrollerade/signerade länkar; inga publika filadresser.
+- Push behöver ett separat, säkert serverflöde för prenumerationer och utskick. Webbläsarens service worker finns, men det räcker inte för att registrera eller skicka push.
+- Ingen tabell, policy, bucket eller Edge Function har ändrats i denna inventering. Ingen live-databas eller driftsatt miljö har ändrats.
