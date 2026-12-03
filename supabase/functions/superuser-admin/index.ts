@@ -78,41 +78,41 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : {}, redirectTo: Deno.env.get("APP_URL") || undefined,
     });
-    if (error || !data.user) return reply({ error: error?.message || "Inbjudan kunde inte skickas." }, 400);
+    if (error || !data.user) return reply({ error: error?.message || "Inbjudan kunde inte skickas." }, 400, origin);
     const auditError = await audit("invite_user", data.user.id, { email });
     if (auditError) return reply({ error: "Kontot skapades men revisionsloggen kunde inte sparas. Kontakta systemansvarig." }, 500, origin);
-    return reply({ success: true, user: { id: data.user.id, email: data.user.email } });
+    return reply({ success: true, user: { id: data.user.id, email: data.user.email } }, 200, origin);
   }
 
   if (body.action === "update_user") {
     const userId = String(body.userId || ""), email = body.email === undefined ? undefined : String(body.email).trim().toLowerCase();
     const fullName = body.fullName === undefined ? undefined : String(body.fullName).trim();
-    if (!userId || (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || (fullName !== undefined && fullName.length > 120)) return reply({ error: "Ogiltiga kontouppgifter." }, 400);
+    if (!userId || (email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || (fullName !== undefined && fullName.length > 120)) return reply({ error: "Ogiltiga kontouppgifter." }, 400, origin);
     const attributes: Record<string, unknown> = {};
     if (email !== undefined) attributes.email = email;
     if (fullName !== undefined) attributes.user_metadata = { full_name: fullName };
     const { data, error } = await admin.auth.admin.updateUserById(userId, attributes);
-    if (error) return reply({ error: error.message }, 400);
+    if (error) return reply({ error: error.message }, 400, origin);
     const auditError = await audit("update_user", userId, { email_changed: email !== undefined, name_changed: fullName !== undefined });
-    if (auditError) return reply({ error: "Kontot ändrades men revisionsloggen kunde inte sparas." }, 500);
+    if (auditError) return reply({ error: "Kontot ändrades men revisionsloggen kunde inte sparas." }, 500, origin);
     return reply({ success: true, user: { id: data.user.id, email: data.user.email } });
   }
 
   if (body.action === "set_ban") {
     const userId = String(body.userId || "");
-    if (!userId || userId === caller.id) return reply({ error: "Du kan inte inaktivera ditt eget superuser-konto." }, 400);
+    if (!userId || userId === caller.id) return reply({ error: "Du kan inte inaktivera ditt eget superuser-konto." }, 400, origin);
     const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: body.ban === true ? "876000h" : "none" });
     if (error) return reply({ error: error.message }, 400);
     const auditError = await audit(body.ban ? "deactivate_user" : "reactivate_user", userId);
-    if (auditError) return reply({ error: "Kontostatus ändrades men revisionsloggen kunde inte sparas." }, 500);
-    return reply({ success: true });
+    if (auditError) return reply({ error: "Kontostatus ändrades men revisionsloggen kunde inte sparas." }, 500, origin);
+    return reply({ success: true }, 200, origin);
   }
 
   if (body.action === "delete_user") {
     const userId = String(body.userId || "");
-    if (!userId || userId === caller.id) return reply({ error: "Du kan inte ta bort ditt eget superuser-konto." }, 400);
+    if (!userId || userId === caller.id) return reply({ error: "Du kan inte ta bort ditt eget superuser-konto." }, 400, origin);
     const auditError = await audit("delete_user_requested", userId);
-    if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500);
+    if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.auth.admin.deleteUser(userId, false);
     if (error) return reply({ error: error.message }, 400);
     return reply({ success: true });
@@ -120,21 +120,21 @@ Deno.serve(async (req) => {
 
   if (body.action === "set_membership") {
     const userId = String(body.userId || ""), companyId = String(body.companyId || ""), role = body.role;
-    if (!userId || !companyId || !["owner", "admin", "member"].includes(String(role))) return reply({ error: "Ogiltig företagskoppling eller roll." }, 400);
+    if (!userId || !companyId || !["owner", "admin", "member"].includes(String(role))) return reply({ error: "Ogiltig företagskoppling eller roll." }, 400, origin);
     const { error } = await admin.from("company_members").upsert({ user_id: userId, company_id: companyId, role, invited_by: caller.id }, { onConflict: "company_id,user_id" });
     if (error) return reply({ error: error.message }, 400);
     const auditError = await audit("set_membership", userId, { company_id: companyId, role });
-    if (auditError) return reply({ error: "Företagskopplingen ändrades men revisionsloggen kunde inte sparas." }, 500);
+    if (auditError) return reply({ error: "Företagskopplingen ändrades men revisionsloggen kunde inte sparas." }, 500, origin);
     return reply({ success: true });
   }
 
   if (body.action === "remove_membership") {
     const userId = String(body.userId || ""), companyId = String(body.companyId || "");
-    if (!userId || !companyId) return reply({ error: "Ogiltig företagskoppling." }, 400);
+    if (!userId || !companyId) return reply({ error: "Ogiltig företagskoppling." }, 400, origin);
     const { error } = await admin.from("company_members").delete().eq("user_id", userId).eq("company_id", companyId);
     if (error) return reply({ error: error.message }, 400);
     const auditError = await audit("remove_membership", userId, { company_id: companyId });
-    if (auditError) return reply({ error: "Företagskopplingen togs bort men revisionsloggen kunde inte sparas." }, 500);
+    if (auditError) return reply({ error: "Företagskopplingen togs bort men revisionsloggen inte kunde sparas." }, 500, origin);
     return reply({ success: true });
   }
   return reply({ error: "Okänd åtgärd." }, 400, origin);
