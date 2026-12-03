@@ -10,12 +10,19 @@ const ALLOWED_TYPES=new Set([
  'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
  'text/plain','text/csv'
 ]);
+const VAPID_PUBLIC_KEY=import.meta.env.VITE_VAPID_PUBLIC_KEY;
+const vapidBytes=value=>{
+ const normalized=value.replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(normalized+'='.repeat((4-normalized.length%4)%4));
+ return Uint8Array.from(raw,char=>char.charCodeAt(0));
+};
 const safeName=name=>name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(-100)||'bilaga';
 
 export default function Interninfo({company,session,onBack}){
  const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[attachments,setAttachments]=useState({});
  const [loading,setLoading]=useState(true),[showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState('');
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [pushState,setPushState]=useState('checking');
  const canPublish=['owner','admin'].includes(company.role);
  const load=useCallback(async()=>{
   setLoading(true);setError('');
@@ -40,6 +47,14 @@ export default function Interninfo({company,session,onBack}){
   setLoading(false);
  },[company.id,session.user.id]);
  useEffect(()=>{load();},[load]);
+ useEffect(()=>{
+  let alive=true;
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){setPushState('unsupported');return()=>{alive=false};}
+  navigator.serviceWorker.register('/sw.js').then(reg=>reg.pushManager.getSubscription()).then(sub=>{
+   if(alive)setPushState(sub?'on':'off');
+  }).catch(()=>{if(alive)setPushState('off')});
+  return()=>{alive=false};
+ },[]);
  const markRead=async postId=>{
   if(reads.has(postId))return;
   const {error}=await supabase.from('interninfo_reads').upsert({post_id:postId,user_id:session.user.id},{onConflict:'post_id,user_id'});
@@ -73,6 +88,34 @@ export default function Interninfo({company,session,onBack}){
   }
   return failures;
  };
+ const togglePush=async()=>{
+  if(!VAPID_PUBLIC_KEY){setError('Pushnotiser är ännu inte konfigurerade för appen.');return;}
+  setBusy(true);setError('');setNotice('');
+  try{
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(subscription){
+    const endpoint=subscription.endpoint;
+    await subscription.unsubscribe();
+    const {error}=await supabase.from('interninfo_push_subscriptions').delete()
+      .eq('company_id',company.id).eq('user_id',session.user.id).eq('endpoint',endpoint);
+    if(error)throw error;
+    setPushState('off');setNotice('Pushnotiser har stängts av på den här enheten.');
+   }else{
+    const permission=await Notification.requestPermission();
+    if(permission!=='granted')throw new Error('Tillåt notiser i webbläsaren för att aktivera push.');
+    subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+    const json=subscription.toJSON();
+    if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Enheten lämnade ofullständiga pushuppgifter.');
+    const {error}=await supabase.from('interninfo_push_subscriptions').upsert({
+     company_id:company.id,user_id:session.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_secret:json.keys.auth
+    },{onConflict:'user_id,company_id,endpoint'});
+    if(error){await subscription.unsubscribe();throw error;}
+    setPushState('on');setNotice('Pushnotiser är aktiverade på den här enheten.');
+   }
+  }catch(e){setError(e.message||'Kunde inte ändra pushinställningen.');}
+  setBusy(false);
+ };
  const publish=async e=>{
   e.preventDefault();setBusy(true);setError('');setNotice('');
   const cleanTitle=title.trim(),cleanBody=body.trim();
@@ -82,8 +125,12 @@ export default function Interninfo({company,session,onBack}){
   }).select('id').single();
   if(error){setError('Kunde inte publicera informationen: '+error.message);setBusy(false);return;}
   const failures=files.length?await uploadAttachments(data.id):[];
+  let pushMessage='';
+  const {data:pushResult,error:pushError}=await supabase.functions.invoke('interninfo-push',{body:{companyId:company.id,postId:data.id}});
+  if(pushError||pushResult?.error)pushMessage=' Pushnotiser kunde inte skickas.';
+  else if(pushResult?.attempted>0)pushMessage=' Push skickades till '+pushResult.sent+' enheter.';
   setTitle('');setBody('');setFiles([]);setShowCompose(false);
-  setNotice(failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.');
+  setNotice((failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.')+pushMessage);
   await load();setBusy(false);
  };
  const openAttachment=async file=>{
@@ -113,6 +160,10 @@ export default function Interninfo({company,session,onBack}){
   </section>
   <button className="home-back" onClick={onBack}><ArrowLeft size={15}/> Till startsidan</button>
   <div className="interninfo-summary"><b>{posts.length} inlägg</b><span>{unread} olästa för dig</span></div>
+  <div className="interninfo-push-settings">
+   <div><b>Pushnotiser</b><small>{pushState==='on'?'Aktiverade på den här enheten':pushState==='unsupported'?'Den här webbläsaren stöder inte pushnotiser':!VAPID_PUBLIC_KEY?'Väntar på appens pushkonfiguration':'Få en notis när företaget publicerar information'}</small></div>
+   {pushState!=='unsupported'&&<button className="secondary-btn" disabled={busy||pushState==='checking'||!VAPID_PUBLIC_KEY} onClick={togglePush}>{pushState==='on'?'Stäng av':'Aktivera'}</button>}
+  </div>
   {notice&&<p className="auth-notice">{notice}</p>}{error&&<p className="auth-error">{error}</p>}
   {showCompose&&canPublish&&<form className="interninfo-compose" onSubmit={publish}>
    <h2>Publicera information</h2>
