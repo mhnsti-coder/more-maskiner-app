@@ -41,3 +41,12 @@ npm run build
 
 ## Verifiering
 Senaste GitHub Actions-körningen: 31 tester godkända och Vite produktionsbygge godkänt. Detta verifierar tester och kompilering, inte ett fullständigt manuellt test av varje flöde på iPhone.
+
+
+## Appskal och administration
+- Startsidan visar kalkylatorer, projektarkiv och sparade beräkningar. Medlemsadministration och utloggning ligger inte längre som startsideskort.
+- Företagets medlemmar hanteras via Adminmenyn och befintlig företags-/rollstyrning.
+- Installerad PWA identifierar sig som Byggkalk i webbmanifestet.
+
+## Funktioner under fortsatt utveckling
+Interninfo, privata meddelanden och pushflöden från den tidigare MÖRE-appen är ännu inte inkopplade i Byggkalk. Den aktiva Byggkalk-databasen innehåller inte de gamla kommunikationstabellerna. De behöver därför byggas om med företagsisolering och egna RLS-regler innan de kan aktiveras.
