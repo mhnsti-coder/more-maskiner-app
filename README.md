@@ -9,9 +9,15 @@ ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använde
 3. Takberäkning – takpannor, nock, läkt och råspont.
 4. Trall – brädor, bjälkar och skruv.
 5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar.
-6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.\n7. Staket – planerad beräkning av ribbor, avstånd och mellanrum.\n8. Panel med lockläkt – planerad beräkning av panelbrädor, lockläkt och mellanrum.
+6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.
+7. Staket – planerad beräkning av ribbor, avstånd och mellanrum.
+8. Panel med lockläkt – planerad beräkning av panelbrädor, lockläkt och mellanrum.
 
-## Beslutade kommande beräkningar\n\nStaket och panel med lockläkt ska läggas till som egna beräkningsalternativ. Dessa är beslutade men ännu inte implementerade. De ska beräkna materialåtgång efter användarens egna dimensioner och val av mellanrum.\n\n## Beräkningsprinciper
+## Beslutade kommande beräkningar
+
+Staket och panel med lockläkt ska läggas till som egna beräkningsalternativ. Dessa är beslutade men ännu inte implementerade. De ska beräkna materialåtgång efter användarens egna dimensioner och val av mellanrum.
+
+## Beräkningsprinciper
 
 - Originalarbetsboken är facit för de beräkningar som har förts över.
 - Excelresultat och separat inköpsförslag ska hållas isär.
@@ -26,6 +32,7 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i By
 ## Dokumentation
 
 - [Användarmanual](ANVANDARMANUAL.md)
-- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.\n- [Testplan för Vercel](TESTPLAN-VERCEL.md) – manuell checklista inför test i previewmiljö.
+- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.
+- [Testplan för Vercel](TESTPLAN-VERCEL.md) – manuell checklista inför test i previewmiljö.
 
 PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
