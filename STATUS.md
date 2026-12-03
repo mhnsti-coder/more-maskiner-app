@@ -642,3 +642,10 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Interninfo-migrationen har granskats och skrivits om i sin helhet efter att en automatisk policyändring gav felaktigt SQL-innehåll. Den nuvarande filen har kompletta fail-closed CASE-uttryck för Storage-sökvägar. Vanlig UPDATE-behörighet för inlägg har tagits bort eftersom redigeringsfunktion inte finns i gränssnittet ännu.
 - Strukturtester för bilagor och push har lagts till. De är inte körda lokalt eller i CI.
 - Senaste commit efter denna komplettering: `a704e2d`. Vercel-status rapporterar fortfarande build-rate-limit; GitHub Actions har inte rapporterat någon workflow-run för committen.
+
+
+### Realtidsuppdatering – 2026-12-03
+- Interninfo-klienten prenumererar nu på ändringar i inläggstabellen filtrerat på aktuellt företags-ID och laddar om flödet vid nya/ändrade/borttagna poster.
+- Migrationen lägger till `interninfo_posts` i `supabase_realtime` endast om standardpublikationen finns och tabellen inte redan ingår.
+- Realtime är kodmässigt inkopplat men inte verifierat förrän migrationen appliceras och två riktiga användarsessioner testas.
+- Senaste commit med tester: `24476de`. CI/build saknas fortfarande; Vercel rapporterar build-rate-limit.
