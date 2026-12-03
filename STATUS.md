@@ -1171,3 +1171,34 @@ Användaren har fattat ett uttryckligt produktbeslut:
 - Eventuella gratisnivåer får alltså inte finansieras med reklam. Prissättning, abonnemangsnivåer och eventuella provperioder är separata frågor och är ännu inte fastställda genom detta beslut.
 
 Ingen kod, databas, betalningsintegration eller abonnemangsfunktion har ändrats i samband med beslutet.
+
+
+## Grundkrav: en gemensam app och webbversion – 2026-12-03
+
+Detta är ett permanent produkt- och arkitekturbeslut som gäller all fortsatt utveckling:
+
+- ByggKalk ska vara **en produkt med en gemensam kodbas och en gemensam publicerad version**.
+- Installerad iPhone-app (PWA), Safari på iPhone och webb på dator ska alltid visa samma funktioner, design och versionsinnehåll när de öppnas mot samma ordinarie ByggKalk-adress.
+- Ingen separat appkod eller parallell funktionsutveckling för hemskärmsappen får införas.
+- Preview är en tillfällig testmiljö. Den får inte förväxlas med den ordinarie appadressen eller användas som en andra produktionsversion.
+- Skarp release ska ske via en gemensam, stabil HTTPS-adress. PWA-installationen måste använda samma origin som webbversionen; olika Vercel-previewadresser är olika origins och har separat webbläsarlagring, inloggningssession och PWA-installation.
+- Vid release ska befintlig stabil adress behållas så långt det är möjligt. Ändra inte PWA-startadress eller origin utan plan för användarnas befintliga hemskärmsikoner, sessioner och lokalt lagrad data.
+- Efter release ska versionsnummer/versionsnotis och en enkel versionskontroll användas för att upptäcka om installerad klient är inaktuell. Cache-/service-workerstrategi ska säkerställa att nya klientfiler hämtas utan att rensa Supabase-data eller användarens lokala IndexedDB-data.
+- Ingen användare ska behöva installera en separat app för varje release. Om iOS kräver en engångsåtgärd för att byta från en gammal origin ska det utredas och dokumenteras innan instruktion ges.
+
+### Teknisk nulägeskontroll – gemensam version
+- Arbetsgrenen använder Vite och har `public/manifest.webmanifest` med `id: "/"`, `start_url: "/"` och `scope: "/"`. Detta innebär att PWA-identiteten är knuten till den origin där den installeras.
+- `index.html` länkar manifestet och Apple touch icon.
+- `public/sw.js` innehåller push-notiser och aktiveringshantering. Vid kontroll av `src/main.jsx` hittades ingen explicit registrering av service workern. Detta måste verifieras och lösas innan cache-/uppdateringsbeteende kan betraktas som färdigt.
+- Den befintliga hemskärmsappen har tidigare använt `https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`, medan aktuell Preview är en annan Vercel-origin. Därför kan de inte förväntas dela webbläsarlagring eller uppdateras som samma installerade PWA.
+- En verifierad Preview för HEAD `d89ac437cfb9def0509b5367339b8b7b7bfba776` är READY på Vercel. GitHub push- och PR-CI för samma SHA är SUCCESS. Detta bekräftar byggbarhet, inte att ordinarie installerad app har uppdaterats.
+- Ingen produktionspublicering, Supabase-migration eller Edge Function-deploy har gjorts.
+
+### Nästa arbetssteg
+1. Kontrollera samtliga ställen där service worker registreras (inklusive eventuell HTML-/PWA-plugin-konfiguration) och kartlägg cachestrategin.
+2. Bestäm och verifiera vilken stabil origin som ska vara ByggKalks permanenta adress. Bevara den befintliga användarvägen om möjligt; kontrollera Vercel-domän/alias innan något ändras.
+3. Implementera versionsstyrd klientuppdatering och service-workerregistrering endast när push-/cacheberoenden är kartlagda. Rensa aldrig användardata som uppdateringsmetod.
+4. Lägg till test som säkerställer att installerad PWA och webbklient får samma bygg/version på samma origin.
+5. Testa på fysisk iPhone: uppdatering, inloggning, hemskärmsstart, zoom/scroll, kamera och lokala dokument. Behåll användarens möjlighet att zooma.
+6. Planera gemensam release till ordinarie adress först efter godkända tester och separat uttryckligt godkännande för produktionspublicering.
+
