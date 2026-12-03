@@ -26,6 +26,6 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i By
 ## Dokumentation
 
 - [Användarmanual](ANVANDARMANUAL.md)
-- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.
+- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.\n- [Testplan för Vercel](TESTPLAN-VERCEL.md) – manuell checklista inför test i previewmiljö.
 
 PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
