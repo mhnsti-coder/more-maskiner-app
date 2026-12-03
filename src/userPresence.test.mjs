@@ -28,7 +28,7 @@ test('client reports activity and explicit sign-out to the presence endpoint', (
   assert.match(auth, /user-presence/);
   assert.match(auth, /pointerdown/);
   assert.match(auth, /companyId: company\?\.id \|\| null/);
-  assert.match(auth, /action: 'signout'/);
+  assert.match(auth, /action: 'signout'/);\n  assert.match(auth, /setInterval\\(ping, 30000\\)/);\n  assert.match(auth, /clearInterval\\(heartbeatInterval\\)/);
 });
 
 test('Superuser panel distinguishes active and recently active users', () => {
