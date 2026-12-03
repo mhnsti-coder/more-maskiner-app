@@ -93,10 +93,9 @@ Deno.serve(async (req) => {
     const { data: memberships, error: memberError } = await admin.from("company_members")
       .select("user_id, company_id, role, full_name, companies(name)");
     if (memberError) return reply({ error: "Kunde inte hämta företagskopplingar." }, 500, origin);
-    const { data: superusers, error: superuserError } = await admin.schema("private").from("superuser_accounts")
-      .select("user_id").eq("active", true);
+    const { data: superusers, error: superuserError } = await admin.rpc("list_active_superuser_ids");
     if (superuserError) return reply({ error: "Kunde inte kontrollera systemadministratörer." }, 500, origin);
-    const superuserIds = new Set((superusers || []).map((row) => row.user_id));
+    const superuserIds = new Set((superusers || []).map((row: { user_id: string }) => row.user_id));
     return reply({ users: users.map((user) => ({
       id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
       created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
