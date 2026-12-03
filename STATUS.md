@@ -23,7 +23,8 @@
 
 ## Senast verifierat
 - GitHub Actions CI för 0.9.4, körning #127 på commit `a8c510ed8b21d45768b5cabc5635553825e98e57`: godkänd.
-- Vercel preview är fortfarande inte bekräftad för senaste testgrenscommit.
+- GitHub Actions CI körning #134: `npm install`, `npm test` och `npm run build` godkända för 0.9.5.
+- Vercel preview för den samlade 0.9.5-committen inväntas; den tidigare previewn innehöll endast första diagnostikfilen.
 - `npm test` och `npm run build`: båda godkända i samma CI-körning.
 - Vercel-preview för 0.9.4 har ännu inte bekräftats; därför är previewkontroll och manuell iPhone-verifiering kvar.
 
