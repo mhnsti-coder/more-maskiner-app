@@ -11,7 +11,7 @@
 - Responsivt gränssnitt och PWA-stöd.
 
 ## Senast verifierat i GitHub Actions
-- 31 automatiska tester godkända.
+- 35 automatiska tester godkända.
 - `npm run build` godkänt.
 - Produktionsfiler skapades i `dist/`.
 
