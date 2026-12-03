@@ -884,3 +884,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Interninfo: publicering och bilageuppladdning är begränsad till owner/admin; medlemsläsning är företagsavgränsad. Inlägg har avsiktligt ingen UPDATE-grant/policy, alltså går publicerade inlägg inte att redigera via denna migration.
 - Interninfo-bilagor laddas upp till Storage före metadata. Vid metadatafel försöker klienten ta bort Storage-objektet men kontrollerar inte resultatet av städningen; ett misslyckat borttagningsförsök kan därför lämna en föräldralös fil. Vid borttagning av inlägg tas Storage-filer bort före databasposten; om databasanropet sedan misslyckas kan metadata bli kvar utan fil. Detta bör få ett robust återförsöks-/städflöde innan Interninfo betraktas som helt färdig.
 - Ingen kodändring, live-migration, Edge Function-deployment, produktionsändring eller merge gjord i denna granskning.
+
+
+## Interninfo – robustare bilageuppladdning – 2026-12-03
+- Ny hjälpfunktion `src/interninfoAttachmentPersistence.js` inför metadata-raden innan Storage-uppladdning. Om uppladdningen misslyckas försöker flödet ta bort eventuellt delvis uppladdat objekt medan metadata fortfarande finns, och tar först därefter bort metadata.
+- Om Storage-städningen misslyckas behålls metadata för fortsatt felsökning; om metadataåterställningen misslyckas efter lyckad filstädning visas ett separat fel. Fel per fil visas i Interninfo i stället för att tyst ignorera städresultatet.
+- Fem automatiska tester täcker lyckad uppladdning, korrekt ordning vid fel, misslyckad filstädning, misslyckad metadataåterställning och metadatafel före uppladdning.
+- Implementation och tester är committade på utvecklingsgrenen. Aktuell kod-HEAD: ec27c19cb82736ba4b70905d22567a59c92745f6. GitHub Actions push-resultat vid statusnoteringen: ingen körning har ännu registrerats.
+- Detta löser inte hela transaktionsproblemet vid borttagning av redan publicerade inlägg. Om Storage-filer raderas men databasraderingen av inlägget misslyckas kan metadata fortfarande peka på saknade filer; detta kräver separat återställningsdesign. Ingen live-migration, Edge Function-deployment, produktionsändring eller merge har gjorts.
