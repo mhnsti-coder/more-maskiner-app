@@ -947,3 +947,30 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Motsvarande migration `20261203030000_global_superuser_foundation.sql` och Edge Function-koden finns i utvecklingsgrenen, men migrationen är **inte applicerad live** och Edge Function är **inte deployad**. Superuser-publicering kan därför inte betraktas som fungerande i den aktiva miljön.
 - Live-migration `create_app_release_notes` är registrerad. Ingen versionspost har skapats och inga live-data, policies, Edge Functions eller produktionsinställningar har ändrats.
 - Nästa steg: verifiera Adminmenyn i Preview, granska Superuser-funktionens fullständiga behörighets- och auditflöde, kontrollera CORS för den stabila testadressen, därefter invänta uttryckligt godkännande innan live-migration eller Edge Function-deploy.
+
+
+## Admin och Interninfo – åtgärder 2026-12-03
+
+### Genomfört i Supabase-projektet
+- Migrationen `global_superuser_foundation` är applicerad.
+- Migrationen `interninfo_company_isolation` är applicerad.
+- Global superuser-tabell och funktionerna `is_superuser()` samt `record_superuser_audit(...)` finns nu.
+- Inloggad roll `authenticated` har nu SELECT/INSERT på `app_release_notes`; publicerings-RLS begränsar INSERT till global superuser.
+- Interninfo-tabellerna för inlägg, läskvitton, bilagor och push-prenumerationer finns nu med RLS och företagsisolering.
+- Privat bucket `interninfo-attachments` fanns redan och används av migrationens lagringspolicyer.
+- Efterkontroll bekräftade grants, RLS-policyer och Superadmin-funktioner. Versionshistoriken innehåller fortfarande noll poster; en första versionspost behöver publiceras från Superadmin.
+
+### Edge Functions
+- `superuser-admin` är nu deployad och aktiv med JWT-verifiering.
+- `interninfo-push` är nu deployad och aktiv med JWT-verifiering.
+- Äldre funktionen `send-interninfo-push` finns kvar; den nya appkoden anropar `interninfo-push`.
+- Båda funktionerna tillåter nu den exakta ByggKalk Preview-branchadressen i CORS.
+- Pushutskick är inte verifierade. VAPID-konfiguration och test med två separata enheter återstår. Inga pushmeddelanden har skickats i samband med denna ändring.
+
+### Kod och Preview
+- Uppdaterade CORS-listorna i `supabase/functions/interninfo-push/index.ts` och `supabase/functions/superuser-admin/index.ts`.
+- GitHub CI run #538 för commit `196aac9541f36e326477e829c3c719746c61e7c5`: godkänd.
+- Vercel Preview för samma commit: READY.
+- Preview: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`
+- Praktiskt test i appen med användarkonton återstår. CI/READY är inte samma sak som verifierat användarflöde.
+- Ingen ändring i `main`, ingen PR-merge och ingen produktionsdeployment.
