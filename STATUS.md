@@ -1310,3 +1310,17 @@ Senaste kod-/test-HEAD vid denna kontroll: `1d61af206ed0487ff4c1cb208274bb5e8b99
 - En föregående testcommit `4e187fd` föll på ett felaktigt regex i det nya testet; detta korrigerades i `1d61af2`, där båda CI-körningarna nu är gröna.
 - Inbjudningsflödet och lösenordsbytet är kodgranskade på arbetsgrenen. Verklig e-postleverans, val av lösenord och byte i Supabase Preview återstår att verifiera manuellt när Vercel Preview åter är tillgänglig.
 - Vercel build-rate limit kvarstår. Ingen deployment, live-migration, Edge Function-deploy, PR-merge eller produktionspublicering har gjorts.
+
+
+## Fördjupad Supabase-granskning – 2026-12-04
+
+- Verifierat direkt mot aktiva Supabase-projektet `More-maskiner` (`gjjtavsxpznxcuzfoqfq`), som är `ACTIVE_HEALTHY`.
+- Aktiva migrationer slutar vid `20261203202927`. Mottagarstyrningen `20261204010000_interninfo_recipients` och närvarotabellen `20261204020000_superuser_presence` finns i arbetsgrenen men är **inte applicerade** i databasen.
+- Live Edge Function `company-invite-member` är version 3 och avviker från den säkrare arbetsgrenskoden: wildcard-CORS, endast första 1 000 Auth-användarna kontrolleras, och live-versionen har äldre hantering av roll/inbjudan. Arbetsgrensversionen har strikt originlista, UUID-/längdvalidering, paginerad kontosökning och ägarbegränsning för admininbjudan. **Ingen funktion har deployats i denna granskning.**
+- Live `interninfo-push` är version 2 och saknar arbetsgrensversionens kontroll att den som skickar push är inläggets författare samt mottagarfiltrering. Arbetsgrensversionen behöver migrationskolumnen `recipient_user_ids`; därför ska migrations- och funktionsuppdatering samordnas innan funktionen aktiveras.
+- Live Storage har en äldre permissiv policy `Staff can view Interninfo attachment files` som tillåter SELECT på hela `interninfo-attachments`-bucketen. Eftersom permissiva policies kombineras med OR räcker det inte att lägga till en striktare policy. Migreringen `20261204010000` är nu korrigerad för att först ta bort den gamla policyn och därefter lägga till mottagarstyrd läsning.
+- Ny regressionstestfil `src/interninfoRecipientsSecurity.test.mjs` täcker mottagarvalidering, post-RLS, bilagemetadata, Storage-policy och pushmottagare. Testerna körs i GitHub Actions för senaste HEAD `ed030731fb48cfcbeb272287acc52115419bdc96`; invänta slutresultat innan status sätts till godkänd.
+- Supabase Security Advisor visar fortsatt varning för lösenordsskydd mot läckta lösenord avstängt, samt två SECURITY DEFINER-RPC:er. Deras definitioner har lästs: `is_superuser()` returnerar endast om aktuell `auth.uid()` finns som aktiv superuser; `record_superuser_audit(...)` stoppar icke-superusers och skriver revisionslogg. Behörigheterna är avsiktliga i det nuvarande superuserflödet, men varningarna ska inte markeras som åtgärdade.
+- Performance Advisor visar 14 FK-indexvarningar och 6 oanvända index. Inga index har lagts till eller tagits bort utan analys av faktisk användning och beroenden.
+- Den befintliga live Storage-policyn är en bekräftad säkerhetsbrist som behöver åtgärdas genom den korrigerade migrationen. Applicera inte migrationen utan separat uttryckligt godkännande.
+- Live Edge Functions och migrationsstatus skiljer sig från arbetsgrenen. Före nästa Preview/acceptanstest måste rätt migrationer och Edge Function-versioner driftsättas i rätt ordning, efter separat godkännande.
