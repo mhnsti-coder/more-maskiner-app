@@ -28,7 +28,7 @@ create table if not exists public.interninfo_push_subscriptions (
   auth_secret text not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique(user_id,endpoint)
+  unique(user_id,company_id,endpoint)
 );
 create index if not exists interninfo_push_company_user_idx
   on public.interninfo_push_subscriptions(company_id,user_id);
