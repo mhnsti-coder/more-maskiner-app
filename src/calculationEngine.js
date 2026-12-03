@@ -1,52 +1,536 @@
-export const MATERIAL_TABLES={ohyvlat:[[50,20],[63,15.87],[75,13.33],[100,10],[115,8.7],[125,8],[150,6.67],[175,5.71],[200,5],[225,4.44]],hyvlat:[[45,22.22],[58,17.24],[70,14.29],[95,10.53],[110,9.09],[120,8.33],[145,6.9],[170,5.88],[195,5.13],[220,4.55]],spontat:[[60,16.67],[85,11.76],[110,9.09],[135,7.41],[160,6.25]],panel:[['43 mm',26.3],['65 mm',17.85],['69 mm',16.66],['95 mm',11.36],['120 mm',9.09],['128 mm',7.81],['145 mm',7.4]],reglarCc:[[200,5],[300,3.33],[400,2.5],[450,2.22],[500,2],[600,1.67],[800,1.25],[1000,1],[1200,.83]],massivtTragolv:[['15 x 112',8.93],['20 x 136',7.35],['20 x 130',7.7],['20 x 150',6.7],['20 x 160',6.3],['20 x 180',5.6],['25 x 175',5.8],['27 x 136',7.35],['27 x 158',6.33]],golvskruv:[['15 x 112 mm',15],['20 x 136 mm',13],['27 x 136 mm',13],['27 x 158 mm',11],['30 x 180 mm',10]],skruvPerM2:[['Trallskruv',35],['Gipsskruv',20]],markdistanser:[['Markdistans',4]],skivor:[['1200 x 2400',2.88],['900 x 2400',2.16],['600 x 2400',1.44]],puts:[['Putsbruk',1]],skalblock:[['Skalblock 200',8]],lattklinker:[['Lättklinkerblock',8]],isolerblock:[['Isolerblock',8]],ergotherm:[['Ergotherm',8]],lattbetong:[['Lättbetong',8]],betonghalsten:[['Betonghålsten',8]],tegel:[['Tegel',48]],glasbetong:[['Glasbetong',6]]};
-export const BLOCK_TABLES={}; export const ROOF_TYPES={Betong:{tilesPerM2:9,tilesPerPallet:240,ridgePerM:2.8},Tegel:{tilesPerM2:11,tilesPerPallet:288,ridgePerM:3.5},'1-kupigt':{tilesPerM2:13.3,tilesPerPallet:288,ridgePerM:3.5}}; export const TRALL_LENGTHS_M=[5.4,4.8,4.2,3.6,3]; export const TRALL_SCREW=[{dimension:'22x95',screwsPerM2:50,ccMm:400,packCount:6000},{dimension:'28x120',screwsPerM2:32,ccMm:600,packCount:3840},{dimension:'34x145',screwsPerM2:28,ccMm:600,packCount:3360}]; export const STANDARD_STOCK_LENGTHS_M=[3,3.6,4.2,4.8,5.4,6]; export const ROOF_STOCK_LENGTHS_M=STANDARD_STOCK_LENGTHS_M;
-const n=v=>{const x=Number(String(v??'').replace(',','.'));if(!Number.isFinite(x)||x<0)throw Error('Ange giltiga positiva mått.');return x;};
-export function calculateMaterialFromWorkbook({group,row,areaM2,boardLengthM=4.8,wastePercent=0}){
- if(!Array.isArray(row)||row.length<2)throw new Error('Välj en materialrad.');
- const area=n(areaM2),rate=n(row[1]),w=n(wastePercent),withWaste=v=>v*(1+w/100);
- const boardGroups=['ohyvlat','hyvlat','spontat','panel','reglarCc'];
- if(boardGroups.includes(group)){const len=n(boardLengthM),excelLpm=area*rate,excelBoards=Math.ceil(excelLpm/len),recommendedLpm=withWaste(excelLpm);return {kind:'boards',excelLpm,excelBoards,boardLengthM:len,recommendedLpm,recommendedBoards:Math.ceil(recommendedLpm/len),wastePercent:w};}
- if(group==='massivtTragolv'){const excelLpm=area*rate;return {kind:'linear',excelLpm,recommendedLpm:withWaste(excelLpm),wastePercent:w};}
- if(group==='skivor'){const coverageM2=rate,excelSheets=Math.ceil(area/coverageM2);return {kind:'sheets',coverageM2,excelSheets,recommendedSheets:Math.ceil(withWaste(area)/coverageM2),wastePercent:w};}
- if(group==='skalblock'){const excelBlocks=area*rate;return {kind:'skalblock',excelBlocks,recommendedBlocks:Math.ceil(withWaste(excelBlocks)),concreteLitres:area*Number(row[2]||0),verticalRebarLpm:area*Number(row[3]||0),horizontalRebarLpm:area*Number(row[4]||0),wastePercent:w};}
- if(BLOCK_TABLES[group]){const excelBlocks=area*rate;return {kind:'blocks',excelBlocks,recommendedBlocks:Math.ceil(withWaste(excelBlocks)),mortarKg:area*Number(row[2]||0),jointType:row[3],wastePercent:w};}
- if(group==='puts'){const excelKg=area*rate;return {kind:'weight',excelKg,recommendedKg:withWaste(excelKg),wastePercent:w};}
- const excelQuantity=area*rate;
- return {kind:'count',excelQuantity,recommendedCount:Math.ceil(withWaste(excelQuantity)),wastePercent:w};
+/**
+ * Beräkningsmotor för byggkalkylatorn.
+ *
+ * Princip:
+ * - excel: återger arbetsbokens nuvarande beräkningsordning/avrundning.
+ * - recommended: separerar teoretisk mängd, spill och faktiskt inköpsantal.
+ *
+ * Ändra inte källvärden utan att uppdatera källhänvisning och regressionstester.
+ */
+
+export const SOURCE_VERSION = 'Hjälpmedel för uträkningar(1).xlsm';
+
+export const MATERIAL_TABLES = {
+  ohyvlat: [
+    [50, 20], [63, 15.87], [75, 13.33], [100, 10], [115, 8.7],
+    [125, 8], [150, 6.67], [175, 5.71], [200, 5], [225, 4.44],
+  ],
+  hyvlat: [
+    [45, 22.22], [58, 17.24], [70, 14.29], [95, 10.53], [110, 9.09],
+    [120, 8.33], [145, 6.9], [170, 5.88], [195, 5.13], [220, 4.55],
+  ],
+  spontat: [
+    [60, 16.67], [85, 11.76], [110, 9.09], [135, 7.41], [160, 6.25],
+  ],
+  panel: [
+    ['43 mm', 26.3], ['65 mm', 17.85], ['69 mm', 16.66], ['95 mm', 11.36],
+    ['120 mm', 9.09], ['128 mm', 7.81], ['145 mm', 7.4],
+  ],
+  reglarCc: [
+    [200, 5], [300, 3.33], [400, 2.5], [450, 2.22], [500, 2],
+    [600, 1.67], [800, 1.25], [1000, 1], [1200, 0.83],
+  ],
+  massivtTragolv: [
+    ['15 x 112', 8.93], ['20 x 136', 7.35], ['20 x 130', 7.7],
+    ['20 x 150', 6.7], ['20 x 160', 6.3], ['20 x 180', 5.6],
+    ['25 x 175', 5.8], ['27 x 136', 7.35], ['27 x 158', 6.33],
+  ],
+  golvskruv: [
+    ['15 x 112 mm', 15], ['20 x 136 mm', 13], ['27 x 136 mm', 13],
+    ['27 x 158 mm', 11], ['30 x 180 mm', 10],
+  ],
+  skruvPerM2: [
+    ['Gips inomhus', 20], ['Hårdgips inomhus', 20], ['Golvgips inomhus', 20],
+    ['Minerit inomhus', 20], ['Spån, trä, plyfa inomhus', 20],
+    ['Massiva golv inomhus', 16], ['Tak, panel inomhus', 20],
+    ['Trall, staket', 30], ['Bryggor, staket mmm', 30],
+    ['Gips utvändigt - 20', 20], ['Ytterpanel', 12],
+  ],
+  markdistanser: [['Speedies', 1.5], ['Markdistans 40/50', 4]],
+  skivor: [
+    ['900x2400', 2.16], ['900x2500', 2.25], ['900x2700', 2.43],
+    ['900x3000', 2.7], ['1200x2400', 2.88], ['1200x2500', 3],
+    ['1200x2700', 3.24], ['1200x3000', 3.6],
+  ],
+  puts: [
+    ['Stänkputs', 4], ['Spritputs KKh', 12], ['Spritputs KC', 12],
+    ['Sockelstänkputs', 4], ['Sockelspritputs', 12], ['Härdstänkputs', 4], ['Rivputs', 25],
+  ],
+  skalblock: [
+    ['500x150x200', 10, 110, 12, 10], ['500x190x200', 10, 110, 12, 10],
+    ['500x250x200', 10, 110, 12, 10], ['500x250x200', 10, 110, 12, 10],
+  ],
+};
+
+export const BLOCK_TABLES = {
+  lattklinker: [
+    ['70 x 190 x 590', 8.3, 15, 'Fullfog'], ['90 x 190 x 590', 8.3, 20, 'Fullfog'],
+    ['120 x 190 x 590', 8.3, 25, 'Fullfog'], ['150 x 190 x 590', 8.3, 30, 'Fullfog'],
+    ['190 x 190 x 590', 8.3, 40, 'Fullfog'], ['190 x 190 x 590', 8.3, 25, 'Sträng'],
+    ['250 x 190 x 590', 8.3, 50, 'Fullfog'], ['250 x 190 x 590', 8.3, 30, 'Sträng'],
+    ['290 x 190 x 590', 8.3, 60, 'Fullfog'], ['290 x 190 x 590', 8.3, 35, 'Sträng'],
+    ['350 x 190 x 590', 8.3, 70, 'Fullfog'], ['350 x 190 x 590', 8.3, 40, 'Sträng'],
+  ],
+  isolerblock: [
+    ['250 x 190 x 600', 8.3, 30, 'Sträng'], ['290 x 190 x 600', 8.3, 35, 'Sträng'],
+    ['350 x 190 x 600', 8.3, 40, 'Sträng'], ['400 x 190 x 590', 8.3, 45, 'Sträng'],
+  ],
+  ergotherm: [
+    ['290 x 195 x 600', 8.3, 35, 'Sträng'], ['290 x 190 x 600', 8.3, 40, 'Sträng'],
+  ],
+  lattbetong: [
+    ['50 x 200 x 600', 8, 7, 'Fullfog'], ['100 x 200 x 600', 8, 14, 'Fullfog'],
+    ['200 x 200 x 600', 8, 28, 'Fullfog'], ['300 x 200 x 600', 8, 42, 'Fullfog'],
+  ],
+  betonghalsten: [
+    ['100 x 190 x 400', 12.5, 25, 'Fullfog'], ['125 x 190 x 400', 12.5, 30, 'Fullfog'],
+    ['150 x 190 x 400', 12.5, 35, 'Fullfog'], ['200 x 190 x 400', 12.5, 50, 'Fullfog'],
+    ['250 x 190 x 400', 12.5, 60, 'Fullfog'],
+  ],
+  tegel: [
+    ['120 x 62 x 250 hålsten', 55, 70, 'Fullfog'], ['120 x 62 x 250 massiv', 55, 65, 'Fullfog'],
+    ['60 x 62 x 250', 55, 40, 'Fullfog'], ['108 x 54 x 228 dansk', 66, 65, 'Fullfog'],
+    ['108 x 54 x 228 dansk massiv', 66, 60, 'Fullfog'],
+  ],
+  glasbetong: [
+    ['80 x 190 x 190', 25, 25, 'Fullfog'], ['120 x 190 x 190', 25, 40, 'Fullfog'],
+  ],
+};
+
+export const ROOF_TYPES = {
+  Betong: { tilesPerM2: 9, tilesPerPallet: 240, ridgePerM: 2.8 },
+  Tegel: { tilesPerM2: 11, tilesPerPallet: 288, ridgePerM: 3.5 },
+  // Excel jämför text utan skiftlägeskänslighet; rullistans '1-kupigt' matchar formelns '1-Kupigt'.
+  '1-kupigt': { tilesPerM2: 13.3, tilesPerPallet: 288, ridgePerM: 3.5 },
+};
+
+export const TRALL_LENGTHS_M = [5.4, 4.8, 4.2, 3.6, 3.0];
+// Valideringslistor avlästa ur originalarbetsboken.
+export const STANDARD_STOCK_LENGTHS_M = [2.5, 3.0, 3.6, 4.2, 4.8, 5.4];
+export const ROOF_STOCK_LENGTHS_M = [3.6, 4.2, 4.8, 5.4];
+export const TRALL_SCREW = [
+  { dimension: '22x95', screwsPerM2: 50, ccMm: 400, packCount: 6000 },
+  { dimension: '28x120', screwsPerM2: 32, ccMm: 600, packCount: 3840 },
+  { dimension: '34x145', screwsPerM2: 28, ccMm: 600, packCount: 3360 },
+];
+
+export function numberValue(value, field = 'värde') {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const normalized = String(value ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  if (!normalized) throw new Error(`Ange ${field}.`);
+  const result = Number(normalized);
+  if (!Number.isFinite(result)) throw new Error(`${field} måste vara ett giltigt tal.`);
+  return result;
 }
-export function calculateVirkesSurfaces({group,surfaces,stockLengthM=3,wastePercent=0}){const stock=n(stockLengthM),w=n(wastePercent),rows=surfaces.map(s=>{const l=n(s.lengthM),h=n(s.heightM),area=l*h*(s.isGable?.5:1),rate=Number((MATERIAL_TABLES[group]||[]).find(r=>String(r[0])===String(s.selection))?.[1]||0),excelLpm=area*rate,pieces=excelLpm/stock;return {...s,areaM2:area,ratePerM2:rate,excelLpm,excelPieces:pieces,excelWithWaste:pieces*(1+w/100),standingStudCount:group==='reglarCc'?Math.ceil(l/(n(s.selection)/1000)-1e-9)+1:0};});const totalAreaM2=rows.reduce((a,r)=>a+r.areaM2,0),totalExcelLpm=rows.reduce((a,r)=>a+r.excelLpm,0),totalExcelPieces=totalExcelLpm/stock;return {group,rows,totalAreaM2,totalExcelLpm,totalExcelPieces,totalExcelWithWaste:totalExcelPieces*(1+w/100),recommendedPurchaseCount:Math.ceil(totalExcelPieces*(1+w/100)),stockLengthM:stock,wastePercent:w,totalStandingStuds:rows.reduce((a,r)=>a+r.standingStudCount,0),sourceRule:'Yta × åtgång per m²'};}
-export function calculateRoof({roofType='Betong',ridgeLengthM,eaveToRidgeM,knownAreaM2,battenLengthM=4.8,strappingLengthM=3.6,looseRoofingLengthM=4.8,roofBoardLengthM=3.6}){
- const type=ROOF_TYPES[roofType];if(!type)throw new Error('Välj en giltig takpannetyp.');
- const hasArea=knownAreaM2!==undefined&&knownAreaM2!==null&&knownAreaM2!=='';
- const area=hasArea?n(knownAreaM2):n(ridgeLengthM)*n(eaveToRidgeM)*2;
- const ridge=ridgeLengthM!==undefined&&ridgeLengthM!==null&&ridgeLengthM!==''?n(ridgeLengthM):null;
- const tileCount=Math.ceil(area*type.tilesPerM2),palletExact=tileCount/type.tilesPerPallet,ridgeCount=ridge===null?null:Math.ceil(ridge*type.ridgePerM);
- const strappingLpm=area*1.67,battenLpm=area*3,looseLpm=Math.ceil(area*11.7);
- const coverageMap={3.6:1.944,4.2:2.268,4.8:2.592,5.4:2.916},coverage=coverageMap[n(roofBoardLengthM)];
- if(!coverage)throw new Error('Råspontlucka ska vara 3,6, 4,2, 4,8 eller 5,4 m.');
- const pieces=(total,length)=>Math.ceil(total/n(length));
- return {areaM2:area,tilesPerM2:type.tilesPerM2,tileCount,palletsExact:palletExact,excelPalletsRounded1:Math.ceil(palletExact*10-1e-9)/10,purchasePallets:Math.ceil(palletExact),ridgeCount,strapping:{totalLpm:strappingLpm,pieces:pieces(strappingLpm,strappingLengthM),pieceLengthM:strappingLengthM},batten:{totalLpm:battenLpm,pieces:pieces(battenLpm,battenLengthM),pieceLengthM:battenLengthM},looseRoofing:{totalLpm:looseLpm,pieces:pieces(looseLpm,looseRoofingLengthM),pieceLengthM:looseRoofingLengthM},roofingBoards:{pieceLengthM:roofBoardLengthM,pieces:Math.ceil(area/coverage),coverageM2PerPiece:coverage}};
+
+export function excelRoundUp(value, digits = 0) {
+  const factor = 10 ** digits;
+  return Math.sign(value) * Math.ceil(Math.abs(value) * factor - Number.EPSILON) / factor;
 }
-export function calculateTrall({widthMm,longSideM,shortSideM,areaM2,ccM=.6,screwDimension='28x120'}){
- const width=n(widthMm),long=n(longSideM),short=n(shortSideM),area=areaM2===undefined||areaM2===null||areaM2===''?long*short:n(areaM2);
- const boardsPerM=Math.ceil((1000/width)*100-1e-9)/100;
- const rowsByLength=TRALL_LENGTHS_M.map(length=>{const runs=Math.ceil((long/length)*10-1e-9)/10,perCover=Math.ceil(runs*boardsPerM),boardCount=Math.ceil(perCover*short),totalLpm=Math.ceil(boardCount*length);return {boardLengthM:length,runs,boardsPerCoveringMeter:perCover,boardCount,totalLpm};});
- const cc=n(ccM);if(cc<=0)throw new Error('c/c-avstånd måste vara större än noll.');
- const joists=Math.ceil(long/cc+1),screw=TRALL_SCREW.find(x=>x.dimension===screwDimension);if(!screw)throw new Error('Välj en giltig trallskruvsdimension.');
- return {areaM2:area,areaFromDimensionsM2:long*short,areaMismatch:Math.abs(area-long*short)>.01,boardsPerM,rowsByLength,joists,excelScrews:area*screw.screwsPerM2,recommendedScrews:Math.ceil(area*screw.screwsPerM2),screwDimension,screwsPerM2:screw.screwsPerM2};
+
+export function ceilToWhole(value) {
+  return Math.ceil(value - Number.EPSILON);
 }
-export function calculateRevealAndTrim({widthDm,heightDm,count,trimWidthMm=95,kind='window'}){
- const width=n(widthDm),height=n(heightDm),quantity=n(count),trimWidth=n(trimWidthMm);
- if(![95,120].includes(trimWidth))throw new Error('Foderbredd ska vara 95 eller 120 mm.');
- let totalDm,allowance;
- if(kind==='window'){totalDm=(2*width+2*height)*quantity;allowance=trimWidth===95?.46:.54;}
- else if(kind==='door'){totalDm=(width+2*height)*quantity;allowance=trimWidth===95?.23:.27;}
- else throw new Error('Typ ska vara window eller door.');
- const revealLpm=totalDm/10;
- return {totalDm,revealLpm,excelTrimLpm:revealLpm+allowance,recommendedTrimLpm:revealLpm+allowance*quantity,trimAllowanceMPerUnit:allowance};
+
+function positive(value, name) {
+  const n = numberValue(value, name);
+  if (n < 0) throw new Error(`${name} kan inte vara negativt.`);
+  return n;
 }
-export function calculateRevealAndTrimRows({rows}){
- if(!Array.isArray(rows)||rows.length===0)throw new Error('Lägg till minst en fönster- eller dörrrad.');
- const mapped=rows.map(row=>({...row,...calculateRevealAndTrim({widthDm:row.widthDm,heightDm:row.heightDm,count:row.count,trimWidthMm:row.trimWidthMm||95,kind:row.kind})}));
- return {rows:mapped,revealLpm:mapped.reduce((sum,row)=>sum+row.revealLpm,0),excelTrimLpm:mapped.reduce((sum,row)=>sum+row.excelTrimLpm,0),recommendedTrimLpm:mapped.reduce((sum,row)=>sum+row.recommendedTrimLpm,0)};
+
+function requirePositive(value, name) {
+  const n = positive(value, name);
+  if (n === 0) throw new Error(`${name} måste vara större än noll.`);
+  return n;
+}
+
+/** Materialåtgång-bladets rad: total lpm och antal brädor avrundat uppåt. */
+export function calculateMaterialLinear({ areaM2, lpmPerM2, boardLengthM }) {
+  const area = positive(areaM2, 'area');
+  const rate = requirePositive(lpmPerM2, 'åtgång per m²');
+  const length = requirePositive(boardLengthM, 'brädlängd');
+  const theoreticalLpm = area * rate;
+  return {
+    theoreticalLpm,
+    boardLengthM: length,
+    boards: ceilToWhole(theoreticalLpm / length),
+    purchasedLpm: ceilToWhole(theoreticalLpm / length) * length,
+  };
+}
+
+/**
+ * Virkesåtgång-bladets radlogik, återgiven som Excel gör:
+ * - area × lpm/m²
+ * - antal längder avrundas uppåt till EN decimal
+ * - spill läggs därefter på och avrundas inte till helt stycke
+ */
+export function calculateVirkesatgangLegacy({ areaM2, lpmPerM2, boardLengthM, wastePercent = 10 }) {
+  const area = positive(areaM2, 'area');
+  const rate = requirePositive(lpmPerM2, 'åtgång per m²');
+  const length = requirePositive(boardLengthM, 'virkeslängd');
+  const waste = positive(wastePercent, 'spill');
+  const theoreticalLpm = area * rate;
+  const baseBoards = excelRoundUp(theoreticalLpm / length, 1);
+  return {
+    theoreticalLpm,
+    baseBoards,
+    wastePercent: waste,
+    excelResult: baseBoards * (1 + waste / 100),
+    recommendedPurchaseCount: ceilToWhole(baseBoards * (1 + waste / 100)),
+  };
+}
+
+/**
+ * Virkesåtgång-bladets regelberäkning (dolda bladet):
+ * H = ROUNDUP(G * E + F, 1), I = ROUNDUP(H / F, 0), J = I * (1 + påslag).
+ * OBS: Detta skiljer sig från Materialåtgång-bladets enklare c/c-tabell,
+ * där ingen extra regellängd läggs till. Appen behåller båda beräkningssätten.
+ */
+export function calculateWallStudsLegacy({ lengthM, heightM, ccM, studLengthM, isGable = false, wastePercent = 10 }) {
+  const wallLength = positive(lengthM, 'vägglängd');
+  const wallHeight = positive(heightM, 'vägghöjd');
+  const cc = requirePositive(ccM, 'c/c-avstånd');
+  const stockLength = requirePositive(studLengthM, 'regellängd');
+  const waste = positive(wastePercent, 'spill');
+  const areaM2 = wallLength * wallHeight * (isGable ? 0.5 : 1);
+  // Praktiskt regelantal: ett c/c-intervall mellan varje regel samt regel i båda ändar.
+  // Avrunda antalet intervall uppåt så att slutregeln alltid täcks även vid restmått.
+  const standingStudCount = Math.ceil(wallLength / cc - 1e-10) + 1;
+  const ccRate = MATERIAL_TABLES.reglarCc.find(([distance]) => Math.abs(distance / 1000 - cc) < 1e-9);
+  if (!ccRate) throw new Error('Det valda c/c-avståndet saknas i Excels åtgångstabell.');
+  const lpmPerM2 = ccRate[1];
+  const theoreticalLpm = areaM2 * lpmPerM2;
+  // Källformeln i Virkesåtgång!H4:H13 lägger till en regellängd per ifylld vägg/gavelrad.
+  const excelLpm = excelRoundUp(theoreticalLpm + stockLength, 1);
+  const baseStudCount = ceilToWhole(excelLpm / stockLength);
+  const excelResultWithWaste = baseStudCount * (1 + waste / 100);
+  return {
+    areaM2, lpmPerM2, theoreticalLpm, excelLpm, baseStudCount,
+    standingStudCount,
+    excelResultWithWaste,
+    recommendedPurchaseCount: ceilToWhole(excelResultWithWaste),
+    sourceFormula: 'ROUNDUP(area × lpm/m² + regellängd, 1)',
+  };
+}
+
+
+
+/**
+ * Fleryteberäkning från det dolda bladet Virkesåtgång.
+ * Stödjer reglar/c-c, spontat, panel, ohyvlat och hyvlat virke.
+ * Reglar har ett extra stycklängdspåslag per vägg/gavelrad; övriga grupper har det inte.
+ */
+export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePercent = 10 }) {
+  const allowedGroups = ['reglarCc', 'spontat', 'panel', 'ohyvlat', 'hyvlat'];
+  if (!allowedGroups.includes(group)) throw new Error('Välj en giltig virkesgrupp.');
+  if (!Array.isArray(surfaces) || surfaces.length === 0) throw new Error('Lägg till minst en vägg eller gavel.');
+  const configuredSurfaces = surfaces.filter(surface => String(surface.lengthM ?? '').trim() !== '' || String(surface.heightM ?? '').trim() !== '');
+  if (configuredSurfaces.length === 0) throw new Error('Fyll i måtten för minst en vägg eller gavel.');
+  const stockLength = requirePositive(stockLengthM, 'virkeslängd');
+  const waste = positive(wastePercent, 'spill');
+  const table = MATERIAL_TABLES[group];
+  const rows = configuredSurfaces.map((surface, index) => {
+    const length = requirePositive(surface.lengthM, `längd på yta ${index + 1}`);
+    const height = requirePositive(surface.heightM, `höjd på yta ${index + 1}`);
+    const selection = surface.selection;
+    const normalizeChoice = value => String(value).trim().replace(/\s*mm$/i, '');
+    const tableRow = table.find(([key]) => normalizeChoice(key) === normalizeChoice(selection));
+    if (!tableRow) throw new Error(`Välj en giltig dimension eller ett c/c-avstånd för ${surface.label || `yta ${index + 1}`}.`);
+    const areaM2 = length * height * (surface.isGable ? 0.5 : 1);
+    const standingStudCount = group === 'reglarCc'
+      ? Math.ceil(length / (Number(tableRow[0]) / 1000) - 1e-10) + 1
+      : null;
+    const rate = requirePositive(tableRow[1], 'åtgång per m²');
+    const theoreticalLpm = areaM2 * rate;
+    const excelLpm = group === 'reglarCc'
+      ? excelRoundUp(theoreticalLpm + stockLength, 1)
+      : theoreticalLpm;
+    const excelPieces = group === 'reglarCc'
+      ? ceilToWhole(excelLpm / stockLength)
+      : excelRoundUp(excelLpm / stockLength, 1);
+    const excelWithWaste = excelPieces * (1 + waste / 100);
+    return {
+      id: surface.id,
+      label: surface.label || `Yta ${index + 1}`,
+      isGable: Boolean(surface.isGable),
+      areaM2,
+      selection,
+      ratePerM2: rate,
+      theoreticalLpm,
+      excelLpm,
+      excelPieces,
+      excelWithWaste,
+      standingStudCount,
+      recommendedPieces: ceilToWhole(excelWithWaste),
+    };
+  });
+  const totalAreaM2 = rows.reduce((sum, row) => sum + row.areaM2, 0);
+  const totalTheoreticalLpm = rows.reduce((sum, row) => sum + row.theoreticalLpm, 0);
+  const totalExcelLpm = rows.reduce((sum, row) => sum + row.excelLpm, 0);
+  const totalExcelPieces = rows.reduce((sum, row) => sum + row.excelPieces, 0);
+  const totalExcelWithWaste = rows.reduce((sum, row) => sum + row.excelWithWaste, 0);
+  const totalStandingStuds = group === 'reglarCc'
+    ? rows.reduce((sum, row) => sum + row.standingStudCount, 0)
+    : null;
+  return {
+    group,
+    stockLengthM: stockLength,
+    wastePercent: waste,
+    rows,
+    totalAreaM2,
+    totalTheoreticalLpm,
+    totalExcelLpm,
+    totalExcelPieces,
+    totalExcelWithWaste,
+    totalStandingStuds,
+    recommendedPurchaseCount: ceilToWhole(totalExcelWithWaste),
+    sourceRule: group === 'reglarCc'
+      ? 'ROUNDUP(area × lpm/m² + virkeslängd, 1) → ROUNDUP(/ virkeslängd, 0)'
+      : 'ROUNDUP((area × lpm/m²) / virkeslängd, 1)',
+  };
+}
+
+export function calculateAreaMaterial({ areaM2, ratePerM2, wastePercent = 0, purchaseUnit = 'st' }) {
+  const area = positive(areaM2, 'area');
+  const rate = requirePositive(ratePerM2, 'åtgång per m²');
+  const waste = positive(wastePercent, 'spill');
+  const theoretical = area * rate;
+  const withWaste = theoretical * (1 + waste / 100);
+  return { theoretical, wasteAmount: withWaste - theoretical, withWaste, purchaseCount: ceilToWhole(withWaste), purchaseUnit };
+}
+
+/**
+ * Materialåtgång-bladet: exakt Excel-utdata plus ett separat inköpsförslag.
+ * Excelvärdena behåller källans avrundning (eller avsaknad av avrundning).
+ * Spill används endast i rekommendationen och ändrar aldrig facitvärdet.
+ */
+export function calculateMaterialFromWorkbook({ group, row, areaM2, boardLengthM, wastePercent = 0 }) {
+  if (!Array.isArray(row) || row.length < 2) throw new Error('Välj en materialrad.');
+  const area = positive(areaM2, 'yta');
+  const waste = positive(wastePercent, 'spill');
+  const rate = requirePositive(row[1], 'åtgång per m²');
+  const withWaste = value => value * (1 + waste / 100);
+
+  const boardGroups = ['ohyvlat', 'hyvlat', 'spontat', 'panel', 'reglarCc'];
+  if (boardGroups.includes(group)) {
+    const length = requirePositive(boardLengthM, 'brädlängd');
+    const excelLpm = area * rate;
+    const excelBoards = ceilToWhole(excelLpm / length);
+    const recommendedLpm = withWaste(excelLpm);
+    return {
+      kind: 'boards', excelLpm, excelBoards, boardLengthM: length,
+      recommendedLpm, recommendedBoards: ceilToWhole(recommendedLpm / length),
+      wastePercent: waste,
+    };
+  }
+
+  if (group === 'massivtTragolv') {
+    const excelLpm = area * rate;
+    return { kind: 'linear', excelLpm, recommendedLpm: withWaste(excelLpm), wastePercent: waste };
+  }
+
+  if (group === 'skivor') {
+    const coverageM2 = rate;
+    const excelSheets = ceilToWhole(area / coverageM2);
+    return { kind: 'sheets', coverageM2, excelSheets, recommendedSheets: ceilToWhole(withWaste(area) / coverageM2), wastePercent: waste };
+  }
+
+  if (group === 'skalblock') {
+    const excelBlocks = area * rate;
+    return {
+      kind: 'skalblock', excelBlocks, recommendedBlocks: ceilToWhole(withWaste(excelBlocks)),
+      concreteLitres: area * Number(row[2] || 0),
+      verticalRebarLpm: area * Number(row[3] || 0),
+      horizontalRebarLpm: area * Number(row[4] || 0),
+      wastePercent: waste,
+    };
+  }
+
+  if (BLOCK_TABLES[group]) {
+    const excelBlocks = area * rate;
+    return {
+      kind: 'blocks', excelBlocks, recommendedBlocks: ceilToWhole(withWaste(excelBlocks)),
+      mortarKg: area * Number(row[2] || 0), jointType: row[3], wastePercent: waste,
+    };
+  }
+
+  if (group === 'puts') {
+    const excelKg = area * rate;
+    return { kind: 'weight', excelKg, recommendedKg: withWaste(excelKg), wastePercent: waste };
+  }
+
+  // Skruv och markdistanser: Excel multiplicerar area × åtgång utan avrundning.
+  const excelQuantity = area * rate;
+  return {
+    kind: 'count', excelQuantity, recommendedCount: ceilToWhole(withWaste(excelQuantity)),
+    wastePercent: waste,
+  };
+}
+
+export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM, knownAreaM2, battenLengthM = 4.8, strappingLengthM = 3.6, looseRoofingLengthM = 4.8, roofBoardLengthM = 3.6 }) {
+  const type = ROOF_TYPES[roofType];
+  if (!type) throw new Error('Välj en giltig takpannetyp.');
+  const hasKnownArea = knownAreaM2 !== undefined && knownAreaM2 !== null && knownAreaM2 !== '';
+  const areaM2 = hasKnownArea
+    ? positive(knownAreaM2, 'takarea')
+    : positive(ridgeLengthM, 'nocklängd') * positive(eaveToRidgeM, 'takfot till nock') * 2;
+  const ridge = ridgeLengthM !== undefined && ridgeLengthM !== null && ridgeLengthM !== ''
+    ? positive(ridgeLengthM, 'nocklängd')
+    : null;
+  const tileCount = ceilToWhole(areaM2 * type.tilesPerM2);
+  const palletExact = tileCount / type.tilesPerPallet;
+  const ridgeCount = ridge === null ? null : ceilToWhole(ridge * type.ridgePerM);
+  const strappingLpm = areaM2 * 1.67;
+  const battenLpm = areaM2 * 3;
+  const looseRoofingLpm = ceilToWhole(areaM2 * 11.7);
+  const roofBoardCoverage = { 3.6: 1.944, 4.2: 2.268, 4.8: 2.592, 5.4: 2.916 };
+  const coverage = roofBoardCoverage[roofBoardLengthM];
+  if (!coverage) throw new Error('Råspontlucka ska vara 3,6, 4,2, 4,8 eller 5,4 m.');
+  return {
+    areaM2,
+    tilesPerM2: type.tilesPerM2,
+    tileCount,
+    palletsExact: palletExact,
+    excelPalletsRounded1: excelRoundUp(palletExact, 1),
+    purchasePallets: ceilToWhole(palletExact),
+    ridgeCount,
+    strapping: { totalLpm: strappingLpm, pieces: ceilToWhole(strappingLpm / positive(strappingLengthM, 'ströläktlängd')), pieceLengthM: strappingLengthM },
+    batten: { totalLpm: battenLpm, pieces: ceilToWhole(battenLpm / positive(battenLengthM, 'bärläktlängd')), pieceLengthM: battenLengthM },
+    looseRoofing: { totalLpm: looseRoofingLpm, pieces: ceilToWhole(looseRoofingLpm / positive(looseRoofingLengthM, 'råspontlängd')), pieceLengthM: looseRoofingLengthM },
+    roofingBoards: { pieceLengthM: roofBoardLengthM, pieces: ceilToWhole(areaM2 / coverage), coverageM2PerPiece: coverage },
+  };
+}
+
+export function calculateTrall({ widthMm, longSideM, shortSideM, areaM2, ccM = 0.6, screwDimension = '28x120' }) {
+  const width = requirePositive(widthMm, 'trallbredd');
+  const longSide = requirePositive(longSideM, 'långsida');
+  const shortSide = requirePositive(shortSideM, 'kortsida');
+  const area = areaM2 === undefined || areaM2 === null || areaM2 === '' ? longSide * shortSide : positive(areaM2, 'area');
+  const boardsPerM = excelRoundUp(1000 / width, 2);
+  const rowsByLength = TRALL_LENGTHS_M.map((length) => {
+    const runs = excelRoundUp(longSide / length, 1);
+    const boardsPerCoveringMeter = ceilToWhole(runs * boardsPerM);
+    const boardCount = ceilToWhole(boardsPerCoveringMeter * shortSide);
+    const totalLpm = ceilToWhole(boardCount * length);
+    return { boardLengthM: length, runs, boardsPerCoveringMeter, boardCount, totalLpm };
+  });
+  const cc = requirePositive(ccM, 'c/c-avstånd');
+  const joists = ceilToWhole(longSide / cc + 1);
+  const screw = TRALL_SCREW.find((item) => item.dimension === screwDimension);
+  if (!screw) throw new Error('Välj en giltig trallskruvsdimension.');
+  return {
+    areaM2: area,
+    areaFromDimensionsM2: longSide * shortSide,
+    areaMismatch: Math.abs(area - longSide * shortSide) > 0.01,
+    boardsPerM,
+    rowsByLength,
+    joists,
+    // Excel: D19:D21 = SUM(B6 * B19:B21), utan avrundning.
+    excelScrews: area * screw.screwsPerM2,
+    recommendedScrews: ceilToWhole(area * screw.screwsPerM2),
+    screwDimension,
+    screwsPerM2: screw.screwsPerM2,
+  };
+}
+
+export function calculateRevealAndTrim({ widthDm, heightDm, count, trimWidthMm = 95, kind = 'window' }) {
+  const width = positive(widthDm, 'bredd');
+  const height = positive(heightDm, 'höjd');
+  const quantity = positive(count, 'antal');
+  const trimWidth = positive(trimWidthMm, 'foderbredd');
+  if (![95, 120].includes(trimWidth)) throw new Error('Foderbredd ska vara 95 eller 120 mm.');
+  let totalDm;
+  let trimAllowanceM;
+  if (kind === 'window') {
+    totalDm = (2 * width + 2 * height) * quantity;
+    trimAllowanceM = trimWidth === 95 ? 0.46 : 0.54;
+  } else if (kind === 'door') {
+    totalDm = (width + 2 * height) * quantity;
+    trimAllowanceM = trimWidth === 95 ? 0.23 : 0.27;
+  } else {
+    throw new Error('Typ ska vara window eller door.');
+  }
+  const revealLpm = totalDm / 10;
+  // Excel lägger på tillägget en gång per ifylld rad, inte per fönster/dörr.
+  // Vi visar både exakt Excel-resultat och ett sannolikt inköpsförslag per enhet.
+  return {
+    totalDm, revealLpm,
+    excelTrimLpm: revealLpm + trimAllowanceM,
+    recommendedTrimLpm: revealLpm + trimAllowanceM * quantity,
+    trimAllowanceMPerUnit: trimAllowanceM,
+  };
+}
+
+/**
+ * Flera fönster-/dörrrader enligt Excelbladets rader 5–29.
+ * Excel lägger på foderpåslaget en gång per ifylld rad; inköpsförslaget
+ * visar även ett alternativ där tillägget räknas per enhet.
+ */
+export function calculateRevealAndTrimRows({ rows }) {
+  if (!Array.isArray(rows) || rows.length === 0) throw new Error('Lägg till minst en fönster- eller dörrrad.');
+  if (rows.length > 25) throw new Error('Excelunderlaget har plats för högst 25 rader.');
+  const configured = rows.filter((row) => [row.widthDm, row.heightDm, row.count].some((value) => String(value ?? '').trim() !== ''));
+  if (configured.length === 0) throw new Error('Fyll i mått och antal på minst en rad.');
+  const results = configured.map((row, index) => {
+    if ([row.widthDm, row.heightDm, row.count].some((value) => String(value ?? '').trim() === '')) {
+      throw new Error(`Fyll i bredd, höjd och antal på rad ${index + 1}.`);
+    }
+    return {
+      id: row.id ?? `trim-${index + 1}`,
+      label: row.label || `${row.kind === 'door' ? 'Dörr' : 'Fönster'} ${index + 1}`,
+      kind: row.kind || 'window',
+      ...calculateRevealAndTrim({
+        widthDm: row.widthDm,
+        heightDm: row.heightDm,
+        count: row.count,
+        trimWidthMm: row.trimWidthMm,
+        kind: row.kind || 'window',
+      }),
+    };
+  });
+  return {
+    rows: results,
+    revealLpm: results.reduce((sum, row) => sum + row.revealLpm, 0),
+    excelTrimLpm: results.reduce((sum, row) => sum + row.excelTrimLpm, 0),
+    recommendedTrimLpm: results.reduce((sum, row) => sum + row.recommendedTrimLpm, 0),
+    windowRows: results.filter((row) => row.kind === 'window').length,
+    doorRows: results.filter((row) => row.kind === 'door').length,
+  };
+}
+
+export function calculateCubicConversion({ thicknessMm, widthMm, pieceLengthM, volumeM3 = 1 }) {
+  const thicknessM = requirePositive(thicknessMm, 'tjocklek') / 1000;
+  const widthM = requirePositive(widthMm, 'bredd') / 1000;
+  const length = requirePositive(pieceLengthM, 'stycklängd');
+  const volume = positive(volumeM3, 'kubikmeter');
+  const m3PerLpm = thicknessM * widthM;
+  const lpmPerM3 = 1 / m3PerLpm;
+  const piecesPerM3 = lpmPerM3 / length;
+  return { thicknessM, widthM, m3PerLpm, lpmPerM3, piecesPerM3, totalLpm: lpmPerM3 * volume, totalPieces: piecesPerM3 * volume };
+}
+
+export function calculatePercent({ amount, percent, mode = 'decrease' }) {
+  const base = positive(amount, 'belopp');
+  const pct = positive(percent, 'procent');
+  if (mode !== 'decrease' && mode !== 'increase') throw new Error('Välj minskning eller ökning.');
+  const finalAmount = base * (mode === 'decrease' ? 1 - pct / 100 : 1 + pct / 100);
+  return { amount: base, percent: pct, finalAmount, difference: Math.abs(finalAmount - base), mode };
+}
+
+export function calculateSupplierComparison(suppliers) {
+  if (!Array.isArray(suppliers) || suppliers.length === 0) throw new Error('Lägg till minst en leverantör.');
+  const results = suppliers.map((supplier) => {
+    const rows = (supplier.rows || []).map((row) => {
+      const quantity = positive(row.quantity ?? 0, 'mängd');
+      const unitPrice = positive(row.unitPrice ?? 0, 'á-pris');
+      const rowFreight = positive(row.freight ?? 0, 'frakt');
+      return { ...row, rowFreight, lineTotal: quantity * unitPrice };
+    });
+    const materialTotal = rows.reduce((sum, row) => sum + row.lineTotal, 0);
+    // Excel summerar fraktkolumnen rad för rad (D7:D14 + E7:E14 osv.).
+    const freight = rows.reduce((sum, row) => sum + row.rowFreight, 0) + positive(supplier.freight ?? 0, 'frakt');
+    return { name: supplier.name, rows, materialTotal, freight, total: materialTotal + freight };
+  });
+  const lowest = Math.min(...results.map((supplier) => supplier.total));
+  return results.map((supplier) => ({ ...supplier, differenceFromLowest: supplier.total - lowest, isLowest: supplier.total === lowest }));
 }
