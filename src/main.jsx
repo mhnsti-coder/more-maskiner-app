@@ -151,7 +151,12 @@ function App({company,session,onSignOut}){
     <aside className={`sidebar ${mobileMenu?'open':''}`}>
       <div className="brand"><div className="brand-icon">BK</div><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div><button className="close-menu" onClick={()=>setMobileMenu(false)}><X/></button></div>
       <div className="company-side">{company.name}</div><button className="nav-item" onClick={()=>setProjectView(v=>!v)}><FolderOpen/><span>{projectView?"Till kalkylator":"Projektarkiv"}</span><ChevronRight className="nav-arrow" size={16}/></button><button className="nav-item" onClick={onSignOut}><LogOut/><span>Logga ut</span></button><div className="side-label">BERÄKNINGAR</div>
-      <nav>{tools.map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}</nav>
+      <nav>
+        <div className="side-label">MATERIAL &amp; VIRKE</div>
+        {tools.filter(t=>['material','wall'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
+        <div className="side-label">ÖVRIGA BERÄKNINGAR</div>
+        {tools.filter(t=>!['material','wall'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
+      </nav>
       <div className="sidebar-bottom"><button className="nav-item" onClick={()=>setShowSaved(true)}><Save/><span>Sparade beräkningar</span><span className="count">{saved.length}</span></button><div className="source-note"><span className="green-dot"/> Företagets arbetsverktyg<br/><small>Excelmodellen är beräkningskälla</small></div></div>
     </aside>
     {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Stäng meny"/>}
