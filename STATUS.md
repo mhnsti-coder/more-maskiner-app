@@ -1,4 +1,4 @@
-# Byggkalk 0.9.3 – status
+# Byggkalk 0.9.4 – status
 
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
@@ -10,18 +10,16 @@
 - Privat bildlagring och RLS för företagets projekt.
 - Responsivt gränssnitt och PWA-stöd.
 
-## Senaste ändringar i 0.9.3
-- Justerat iOS PWA: tagit bort viewportbaserade höjdkrav på dokumentets huvudskal för att undvika att viewportförändringar återställer scrollposition.
-- Återställt Apple touch icon till PNG-format som stöds av iOS.
-- Zoom-/scrollbeteendet är fortfarande inte verifierat på fysisk iPhone och markeras inte som löst.
-- Bytt appikonen till en sammanhållen byggkalkylsymbol i svart, rött och metalliskt guld: hus/byggnad, ritning och miniräknare.
-- Uppdaterat PWA-manifestets ikonreferens och färgtema.
-- Dokumenterat att iOS-hemskärmsappens zoom-/scrollåterställning fortfarande är ett öppet fel; ingen lösning markeras som verifierad.
+## Senaste ändringar i 0.9.4
+- Publicerat `icon.svg`, `apple-touch-icon.png` och `manifest.webmanifest` i Vites `public/`-katalog. Tidigare låg originalen i projektroten och kopierades därför inte automatiskt till byggresultatet.
+- Skapat Apple touch icon som 180 × 180 PNG från samma SVG-symbol som används av appen.
+- Uppdaterat versionshistorik, README och paketversion till 0.9.4.
+- iOS zoom-/scrollproblemet är fortfarande öppet och inte verifierat på fysisk iPhone.
 
 ## Senast verifierat
-- Senaste bekräftade automatiska testkörning: 35 tester godkända.
-- Senaste bekräftade `npm run build`: godkänd.
-- Ikon- och manifeständringarna i denna version måste byggas och kontrolleras i preview innan de betraktas som verifierade.
+- Senaste bekräftade automatiska testkörning före 0.9.4: 35 tester godkända.
+- Senaste bekräftade `npm run build` före 0.9.4: godkänd.
+- 0.9.4 måste genomgå ny CI och preview-kontroll innan dess byggresultat betraktas som verifierat.
 
 ## Kvar före skarp användning
 - Undersök och verifiera iPhone PWA:s zoom-/scrollproblem på fysisk enhet.
