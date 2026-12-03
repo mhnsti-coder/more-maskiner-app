@@ -148,3 +148,12 @@ test('Interninfo device push settings are isolated by company', () => {
   assert.match(interninfo, /otherRows/);
   assert.match(interninfo, /window\.location\.assign\(data\.signedUrl\)/);
 });
+
+
+test('PWA service worker is registered globally and refreshed on app focus', () => {
+  const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
+  assert.match(auth, /navigator\.serviceWorker\.register\('\/sw\.js'/);
+  assert.match(auth, /updateViaCache: 'none'/);
+  assert.match(auth, /registration\.update\(\)/);
+  assert.match(auth, /addEventListener\('focus', refresh\)/);
+});
