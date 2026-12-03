@@ -28,7 +28,7 @@ test('opening validation rejects missing dimensions, invalid number and out-of-i
 
 test('saveFacade returns the ID produced by the persistence workflow', async () => {
   const source = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
-  assert.match(source, /const photoId = await persistFacadeObject\\(/);
+  assert.match(source, /const photoId = await persistFacadeObject\(/);
   assert.match(source, /return photoId;/);
-  assert.doesNotMatch(source, /return data\\.id;/);
+  assert.doesNotMatch(source, /return data\.id;/);
 });
