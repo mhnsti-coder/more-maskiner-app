@@ -165,3 +165,17 @@ Ingen databasdata har ändrats. Ingen produktion eller main har ändrats. Vercel
 - Adaptertester täcker dimensionstolkning, sortering, inaktiva rader, trallskruv och bibehållna arbetsbokstabeller för kategorier som saknas i databasen.
 - Senaste GitHub Actions-körning för arbetsgrenen: tester och produktionsbuild godkända (run 47102809546, commit 1a3fd4f5c1baab7b8ecc9e2ae8177b3bfa414020).
 - Kvar före Vercel: manuell kontroll i riktig inloggad app, inklusive att materialgrupper och beräkningsresultat visas korrekt. Ingen deployment eller ändring i produktion har gjorts.
+
+
+## Aktuell avstämning efter materialintegrationen – 2026-12-03
+
+Den här avstämningen ersätter äldre formuleringar ovan där materialreglerna beskrivs som ännu inte inkopplade eller där den parallella lokala dokumentationsfunktionen endast beskrivs som ett framtida beslut. Äldre avsnitt behålls som historik över hur arbetet utvecklats.
+
+- Materialreglerna från Supabase är nu inkopplade via `src/materialRules.js` i Materialåtgång, Virkesåtgång och Trall. Senaste CI-körningen på arbetsgrenen godkände både `npm test` och `npm run build` (run 47102809546, commit `1a3fd4f5c1baab7b8ecc9e2ae8177b3bfa414020`).
+- Databasens 60 aktiva regler har lästs och adaptertesterna täcker mappning, dimensioner, sortering, inaktiva rader, trallskruv och reservtabeller. Manuell kontroll i appen återstår.
+- Fönster & dörrar använder fortfarande den lokala IndexedDB-funktionen i `OpeningsSurvey.jsx`. Projektarkivet använder separat Supabase-lagring i `ProjectsWorkspace.jsx`. De är alltså fortfarande två skilda flöden i den aktuella koden.
+- Beslutad målbild är att samla ny fasaddokumentation i projektflödet, men detta är inte färdigimplementerat. Befintliga lokala dokumentationer ska bevaras och kunna exporteras innan den lokala funktionen fasas ut.
+- Användarmanualen har granskats mot den nuvarande koden. Den beskriver det nuvarande lokala dokumentationsflödet och behöver uppdateras när integrationen med projektarkivet genomförs. Skärmbilder väntar tills rätt version finns i Vercel-preview.
+- Ny checklista finns i `TESTPLAN-VERCEL.md` och är länkad från README. Den omfattar företagsisolering, materialregler, beräkningar mot Excel, projekt/bilder, lokala dokument, utskrift och fysisk iPhone/PWA.
+- Kvarstående tekniska risker inför skarp användning: testa RLS med separata företag/konton, verifiera uppladdning och borttagning av foton, kontrollera PDF/bildformat inklusive HEIC och hantera Supabase Auth-varningen om läckta lösenord. Inga av dessa manuella kontroller är godkända ännu.
+- Ingen Vercel-deployment, produktionspublicering, ändring i `main` eller databasändring har gjorts i denna avstämning.
