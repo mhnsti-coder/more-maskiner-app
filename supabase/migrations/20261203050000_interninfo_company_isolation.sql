@@ -122,3 +122,35 @@ create policy "Interninfo managers can delete attachments"
 on storage.objects for delete to authenticated
 using (bucket_id = 'interninfo-attachments'
   and private.can_manage_company(split_part(name,'/',1)::uuid));
+
+create table if not exists public.interninfo_attachments (
+  id uuid primary key default gen_random_uuid(),
+  post_id uuid not null references public.interninfo_posts(id) on delete cascade,
+  company_id uuid not null references public.companies(id) on delete cascade,
+  object_path text not null unique,
+  file_name text not null,
+  mime_type text not null,
+  file_size bigint not null check (file_size > 0 and file_size <= 15728640),
+  created_at timestamptz not null default now()
+);
+create index if not exists interninfo_attachments_post_idx on public.interninfo_attachments(post_id);
+alter table public.interninfo_attachments enable row level security;
+revoke all on public.interninfo_attachments from anon, public;
+grant select,insert,delete on public.interninfo_attachments to authenticated;
+
+drop policy if exists "Interninfo members can read attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo members can read attachment metadata"
+on public.interninfo_attachments for select to authenticated
+using (private.is_company_member(company_id) and exists (
+  select 1 from public.interninfo_posts p where p.id = post_id and p.company_id = company_id
+));
+drop policy if exists "Interninfo managers can add attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo managers can add attachment metadata"
+on public.interninfo_attachments for insert to authenticated
+with check (private.can_manage_company(company_id) and exists (
+  select 1 from public.interninfo_posts p where p.id = post_id and p.company_id = company_id
+));
+drop policy if exists "Interninfo managers can delete attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo managers can delete attachment metadata"
+on public.interninfo_attachments for delete to authenticated
+using (private.can_manage_company(company_id));
