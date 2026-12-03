@@ -33,6 +33,72 @@ with check (
   )
 );
 
+-- Read receipts must not reveal or mutate receipt state for posts the caller
+-- is not allowed to read. Apply the same rule to INSERT, UPDATE and DELETE.
+drop policy if exists "Users can mark own Interninfo reads" on public.interninfo_reads;
+create policy "Users can mark own addressed Interninfo reads" on public.interninfo_reads
+for insert to authenticated
+with check (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = post_id
+      and private.is_company_member(p.company_id)
+      and (
+        p.author_id = (select auth.uid())
+        or cardinality(p.recipient_user_ids) = 0
+        or (select auth.uid()) = any(p.recipient_user_ids)
+      )
+  )
+);
+
+drop policy if exists "Users can update own Interninfo receipts" on public.interninfo_reads;
+create policy "Users can update own addressed Interninfo receipts" on public.interninfo_reads
+for update to authenticated
+using (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = post_id
+      and private.is_company_member(p.company_id)
+      and (
+        p.author_id = (select auth.uid())
+        or cardinality(p.recipient_user_ids) = 0
+        or (select auth.uid()) = any(p.recipient_user_ids)
+      )
+  )
+)
+with check (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = post_id
+      and private.is_company_member(p.company_id)
+      and (
+        p.author_id = (select auth.uid())
+        or cardinality(p.recipient_user_ids) = 0
+        or (select auth.uid()) = any(p.recipient_user_ids)
+      )
+  )
+);
+
+drop policy if exists "Users can remove own Interninfo receipts" on public.interninfo_reads;
+create policy "Users can remove own addressed Interninfo receipts" on public.interninfo_reads
+for delete to authenticated
+using (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = post_id
+      and private.is_company_member(p.company_id)
+      and (
+        p.author_id = (select auth.uid())
+        or cardinality(p.recipient_user_ids) = 0
+        or (select auth.uid()) = any(p.recipient_user_ids)
+      )
+  )
+);
+
 -- Attachment metadata must follow the same recipient restriction as its post.
 drop policy if exists "Interninfo members can read attachment metadata" on public.interninfo_attachments;
 create policy "Interninfo recipients can read attachment metadata" on public.interninfo_attachments
