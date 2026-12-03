@@ -186,6 +186,17 @@ function App({company,session,onSignOut}){
               <button className="secondary-btn full add-row-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:[...x.openings.rows,{id:'opening-'+Date.now(),kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}))}><Plus size={15}/> Lägg till fönster eller dörr</button>
               <div className="hint">Funktionen är fristående. Projektnamn är frivilligt – du kan spara utan att skapa ett projekt.</div>
             </>}
+            {active==='openings'&&<>
+              <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
+              {d.rows.map((row,index)=><div className="surface-edit" key={row.id}>
+                <div className="surface-title"><b>{row.kind==='door'?'Dörr':'Fönster'} {index+1}</b>{d.rows.length>1&&<button className="text-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.filter(r=>r.id!==row.id)}}))}><Trash2 size={14}/> Ta bort</button>}</div>
+                <Select label="Typ" value={row.kind} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,kind:v}:r)}}))} options={ [['window','Fönster'],['door','Dörr']]}/>
+                <div className="field-grid"><Field label="Bredd" unit="dm" value={row.width} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,width:v}:r)}}))}/><Field label="Höjd" unit="dm" value={row.height} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,height:v}:r)}}))}/></div>
+                <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,count:v}:r)}}))}/><Select label="Foderbredd" value={row.trimWidth} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,trimWidth:v}:r)}}))} options={[[95,'95 mm'],[120,'120 mm']]}/></div>
+              </div>)}
+              <button className="secondary-btn full add-row-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:[...x.openings.rows,{id:'opening-'+Date.now(),kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}))}><Plus size={15}/> Lägg till fönster eller dörr</button>
+              <div className="hint">Funktionen är fristående. Projektnamn är frivilligt – du kan spara utan att skapa ett projekt.</div>
+            </>}
             {active==='trim'&&<>
               {d.rows.map((row,index)=><div className="surface-edit" key={row.id}>
                 <div className="surface-title"><b>Fönster/dörr {index+1}</b>{d.rows.length>1&&<button className="text-button" onClick={()=>removeTrimRow(row.id)}><Trash2 size={14}/> Ta bort</button>}</div>
