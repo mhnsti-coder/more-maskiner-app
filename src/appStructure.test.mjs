@@ -9,6 +9,9 @@ const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const icon = readFileSync(new URL('../icon.svg', import.meta.url), 'utf8');
+const publicIcon = readFileSync(new URL('../public/icon.svg', import.meta.url), 'utf8');
+const publicManifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
+const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.meta.url));
 
 test('Home screen keeps member management and sign-out out of the quick cards', () => {
   assert.doesNotMatch(home, /onMembers|onSignOut|Medlemmar|Logga ut/);
