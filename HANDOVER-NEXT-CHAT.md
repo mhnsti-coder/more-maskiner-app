@@ -246,3 +246,16 @@ Se även senaste tillägget i `STATUS.md`. Aktuell kod-/manual-HEAD vid denna no
 - Testplan och README är uppdaterade; redan manuellt godkända kalkylfall ska inte göras om i onödan.
 - CI PR-körningen för `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73` är godkänd. Push-körningen var fortfarande aktiv vid senaste kontroll.
 - Vercel Hobby-kvotspärren gäller fortfarande som beskrivet i STATUS.md. Fortsätt samla arbete utan att skapa deployment.
+
+
+## Senaste fortsättning – lösenordshantering 2026-12-04
+
+Senaste arbetsgrens-HEAD efter statusuppdateringen: `0a8b10bf3838b7d274a7365712d894e3127048fc`. Läs senaste tillägget i `STATUS.md` för auktoritativ status.
+
+- Inloggad användare kan nu välja **Byt lösenord** i appens övre meny.
+- Nytt lösenord anges två gånger, minst 8 tecken, och sparas via Supabase Auth för den egna användaren.
+- Bekräftelse efter lyckat byte visas i dialogen.
+- Regressionstest finns i `src/appStructure.test.mjs`; testplanen omfattar även manuell verifiering av inbjudan, lösenordsval och återställning.
+- GitHub Actions har ännu inte returnerat någon workflow-run för lösenordsändringens commit-SHA:er. CI är alltså inte bekräftad för denna ändring.
+- Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Ingen deployment har startats.
+- Fortsätt på samma branch. Ändra inte main, mergea inte PR #2, deploya inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
