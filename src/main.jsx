@@ -31,7 +31,7 @@ const toNum = v => v === '' ? '' : Number(String(v).replace(',','.'));
 const initial = {
   openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
-  wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false}], additionalTimber:[], structureLpm:{syll:'',hammarband:'',barlina:''} },
+  wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
   roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6' },
   trall: { dimension:'28x120', long:'', short:'', area:'' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
@@ -105,7 +105,7 @@ function App({company,session,onSignOut}){
   const [mobileMenu,setMobileMenu]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
-  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
+  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}]}}));};
   const removeWallSurface=id=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.filter(row=>row.id!==id)}}));};
   const updateAdditionalTimber=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:(x.wall.additionalTimber||[]).map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addAdditionalTimber=()=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:[...(x.wall.additionalTimber||[]),{id:`extra-${Date.now()}`,label:'',count:'',lengthM:x.wall.stock||'3'}]}}));};
@@ -121,7 +121,7 @@ function App({company,session,onSignOut}){
         const rows=tableFor(d.group,materialRules.materialTables); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
         return {result:{...calculateMaterialFromWorkbook({group:d.group,row,areaM2:d.area,boardLengthM:d.length,wastePercent:d.waste||0}),type:'material'}};
       }
-      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map((row,index)=>({id:row.id,label:`Vägg ${index+1}`,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null,structureLpm:d.group==='reglarCc'?{syll:Number(d.structureLpm?.syll||0),hammarband:Number(d.structureLpm?.hammarband||0),barlina:Number(d.structureLpm?.barlina||0)}:null}}; }
+      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map((row,index)=>({id:row.id,label:`Vägg ${index+1}`,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); const structureLpm=d.group==='reglarCc'?d.surfaces.reduce((tot,row)=>{const length=Number(String(row.length||'').replace(',','.'))||0;if(row.hasSyll!==false)tot.syll+=length;if(row.hasHammarband)tot.hammarband+=length;if(row.hasBarlina)tot.barlina+=length;return tot;},{syll:0,hammarband:0,barlina:0}):null; return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null,structureLpm}}; }
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
@@ -202,13 +202,10 @@ function App({company,session,onSignOut}){
                 <div className="field-grid"><Field label="Längd" unit="m" value={surface.length} onChange={v=>updateWallSurface(surface.id,'length',v)}/><Field label="Höjd" unit="m" value={surface.height} onChange={v=>updateWallSurface(surface.id,'height',v)}/></div>
                 <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group,materialRules.materialTables).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
                 <label className="check-field"><input type="checkbox" checked={surface.gable} onChange={e=>updateWallSurface(surface.id,'gable',e.target.checked)}/> Gavelspets (halv väggyta)</label>
+                {d.group==='reglarCc'&&<div className="surface-edit"><b>Stomdelar för denna vägg</b><label className="check-field"><input type="checkbox" checked={surface.hasSyll!==false} onChange={e=>updateWallSurface(surface.id,'hasSyll',e.target.checked)}/> Syll ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label><label className="check-field"><input type="checkbox" checked={!!surface.hasHammarband} onChange={e=>updateWallSurface(surface.id,'hasHammarband',e.target.checked)}/> Ska väggen ha hammarband? ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label><label className="check-field"><input type="checkbox" checked={!!surface.hasBarlina} onChange={e=>updateWallSurface(surface.id,'hasBarlina',e.target.checked)}/> Ska väggen ha bärlina? ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label></div>}
               </div>)}
               <button className="secondary-btn full add-row-button" onClick={addWallSurface}><Plus size={15}/> Lägg till vägg eller gavel</button>
               {d.group==='reglarCc'&&<div className="surface-edit">
-                <div className="surface-title"><b>Syll, hammarband och bärlina</b></div>
-                <p className="hint">Ange total löpmeter för respektive del. Syll runt hela byggnaden; hammarband och bärlina längs långsidorna. Mängderna redovisas separat från stående reglar.</p>
-                <div className="field-grid"><Field label="Syll" unit="lpm" value={d.structureLpm?.syll??''} onChange={v=>update('wall','structureLpm',{...d.structureLpm,syll:v})}/><Field label="Hammarband" unit="lpm" value={d.structureLpm?.hammarband??''} onChange={v=>update('wall','structureLpm',{...d.structureLpm,hammarband:v})}/></div>
-                <Field label="Bärlina" unit="lpm" value={d.structureLpm?.barlina??''} onChange={v=>update('wall','structureLpm',{...d.structureLpm,barlina:v})}/>
                 <div className="surface-title"><b>Övrigt kompletterande virke</b></div>
                 {(d.additionalTimber||[]).map((row,index)=><div className="surface-edit" key={row.id}>
                   <div className="surface-title"><b>Komplettering {index+1}</b><button className="text-button" onClick={()=>removeAdditionalTimber(row.id)}><Trash2 size={14}/> Ta bort</button></div>
