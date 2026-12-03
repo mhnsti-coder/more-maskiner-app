@@ -80,6 +80,28 @@ test('Interninfo database policies isolate company posts and personal read state
   assert.match(interninfoMigration, /file_size <= 15728640/);
 });
 
+test('Interninfo supports all-company and selected-user recipients with RLS-backed filtering', () => {
+  assert.match(interninfo, /recipient_user_ids:recipientMode==='selected'\?selectedRecipients:\[\]/);
+  assert.match(interninfo, /Välj en eller flera medlemmar/);
+  const recipientMigration = readFileSync(new URL('../supabase/migrations/20261204010000_interninfo_recipients.sql', import.meta.url), 'utf8');
+  assert.match(recipientMigration, /recipient_user_ids uuid\[\]/);
+  assert.match(recipientMigration, /auth\.uid\(\).*any\(recipient_user_ids\)/);
+  assert.match(recipientMigration, /Interninfo recipients can read attachments/);
+});
+
+test('Auth supports invite password setup and password recovery', () => {
+  assert.match(auth, /auth\.updateUser\(\{ password: newPassword \}\)/);
+  assert.match(auth, /resetPasswordForEmail/);
+  assert.match(auth, /Välj lösenord/);
+  assert.match(auth, /Glömt lösenord/);
+});
+
+test('Admin can preview the member interface without exposing admin panels', () => {
+  assert.match(main, /Testa medarbetarläge/);
+  assert.match(main, /effectiveCompany = memberPreview \? \{ \.\.\.company, role: 'member' \}/);
+  assert.match(main, /!memberPreview&&isSuperuser/);
+});
+
 test('Interninfo attachments are uploaded into company-scoped private storage and opened with signed URLs', () => {
   assert.match(interninfo, /interninfo-attachments/);
   assert.match(interninfo, /MAX_FILE_SIZE=15\*1024\*1024/);
