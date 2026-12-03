@@ -50,8 +50,11 @@ export default function Interninfo({company,session,onBack}){
  useEffect(()=>{
   let alive=true;
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){setPushState('unsupported');return()=>{alive=false};}
-  navigator.serviceWorker.register('/sw.js').then(reg=>reg.pushManager.getSubscription()).then(sub=>{
-   if(alive)setPushState(sub?'on':'off');
+  navigator.serviceWorker.register('/sw.js').then(reg=>reg.pushManager.getSubscription()).then(async sub=>{
+   if(!sub){if(alive)setPushState('off');return;}
+   const {data,error}=await supabase.from('interninfo_push_subscriptions').select('id')
+    .eq('company_id',company.id).eq('user_id',session.user.id).eq('endpoint',sub.endpoint).maybeSingle();
+   if(alive)setPushState(!error&&data?'on':'off');
   }).catch(()=>{if(alive)setPushState('off')});
   return()=>{alive=false};
  },[]);
@@ -98,7 +101,7 @@ export default function Interninfo({company,session,onBack}){
     const endpoint=subscription.endpoint;
     await subscription.unsubscribe();
     const {error}=await supabase.from('interninfo_push_subscriptions').delete()
-      .eq('company_id',company.id).eq('user_id',session.user.id).eq('endpoint',endpoint);
+      .eq('user_id',session.user.id).eq('endpoint',endpoint);
     if(error)throw error;
     setPushState('off');setNotice('Pushnotiser har stängts av på den här enheten.');
    }else{
