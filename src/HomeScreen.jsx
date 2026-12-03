@@ -5,8 +5,8 @@ const cards = [
   ['wall','Virkesåtgång','Reglar, panel och virke',Ruler],
   ['roof','Takberäkning','Takpannor, läkt och råspont',Triangle],
   ['trall','Trall','Brädor, bjälkar och skruv',Hammer],
-  ['openings','Fönster & dörrar','Mått, antal och foder – fristående',Ruler],
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
+  ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar',Ruler],
 ];
 export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onSaved}) {
  return <div className="home-screen">
