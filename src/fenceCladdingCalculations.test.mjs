@@ -4,12 +4,12 @@ import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculat
 
 test('Staket: 10 m with 95 mm boards and 20 mm gaps', () => {
   const r = calculateFence({ lengthM: 10, heightM: 1.8, boardWidthMm: 95, gapMm: 20, stockLengthM: 4.8, wastePercent: 10 });
-  assert.equal(r.boardCount, 87);
-  assert.equal(r.coveredWidthMm, 9985);
-  assert.equal(r.endAdjustmentMm, -15);
-  assert.equal(r.boards.theoreticalLpm, 156.6);
-  assert.equal(r.boards.wasteLpm, 15.66);
-  assert.equal(r.boards.recommendedStockLengths, 36);
+  assert.equal(r.boardCount, 88);
+  assert.equal(r.coveredWidthMm, 10100);
+  assert.equal(r.endAdjustmentMm, 100);
+  assert.equal(r.boards.theoreticalLpm, 158.4);
+  assert.equal(r.boards.wasteLpm, 15.84);
+  assert.equal(r.boards.recommendedStockLengths, 37);
 });
 
 test('Panel med lockläkt: panel boards and joint battens are separate', () => {
