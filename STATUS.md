@@ -677,3 +677,15 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Detta är ett skyddssteg inför molnimporten, inte en färdig migrering till Projektarkivet.
 - Nästa steg är att bygga en kontrollerad import till valt molnprojekt, konvertera lokala modulmått från dm till mm, och behålla lokala original tills användaren har verifierat resultatet.
 - CI för den nya exportfunktionen körs; slutlig status ska kontrolleras innan ändringen betraktas som verifierad.
+
+## Fönster & dörrar – import till Projektarkivet, 2026-12-03
+
+- Den lokala dokumentationsvyn får nu företagets projektlista och kan välja ett befintligt projekt som importmål.
+- Importfunktionen läser lokal dokumentation och laddar upp fasadbilder till företagets befintliga privata projektbildslagring.
+- Öppningsmarkeringar konverteras från decimeter till millimeter (dm × 100) och sparas med befintliga projektöppningsfunktioner.
+- Importen använder ett stabilt käll-ID i fasadbildens namn och kontrollerar befintliga fasadbilder/markeringar för att kunna återuppta en avbruten import utan att skapa samma poster igen.
+- Originaldokumentationen och IndexedDB-data lämnas kvar lokalt efter import.
+- Öppningar med saknade/ogiltiga mått kan inte sparas i nuvarande projektmodell; de hoppas över och redovisas tydligt så de kan kompletteras. Fasader utan bild redovisas också om de innehåller markeringar.
+- Ren mappningslogik och dm→mm-konvertering har automatiska tester.
+- CI för importlogik/projectStore passerade (push 422 och PR 423). UI-anslutning körs i push 424 / PR 425 och ska verifieras separat.
+- Kvar före betraktande som färdig: verifiera UI-CI, testa med en verklig inloggad användare och riktiga lokala bilder, kontrollera privata Storage/RLS-policyer i testmiljö samt hantera stora data-URL-bilder/minnesbelastning. Ingen live-migration eller deployment är gjord.
