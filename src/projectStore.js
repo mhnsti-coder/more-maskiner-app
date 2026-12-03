@@ -1,5 +1,6 @@
 import { requireSupabase } from './supabase.js';
 import { persistFacadeObject } from './facadePersistence.js';
+import { removeStorageObjectsSafely } from './storageObjectCleanup.js';
 import { validateOpening } from './projectValidation.js';
 import { legacySurveyImportPlan, legacyPhotoDataUrlInfo } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
@@ -169,8 +170,19 @@ export async function deleteProject(projectId, companyId) {
   fail(photoError, 'Kunde inte hämta projektbilderna');
   const paths = (photos || []).map(row => row.storage_path);
   if (paths.length) {
-    const { error } = await client.storage.from('project-photos').remove(paths);
-    fail(error, 'Kunde inte ta bort projektbilderna');
+    const cleanup = await removeStorageObjectsSafely({
+      paths,
+      removeObjects: objectPaths => client.storage.from('project-photos').remove(objectPaths),
+      objectExists: async objectPath => {
+        const separator = objectPath.lastIndexOf('/');
+        const folder = objectPath.slice(0, separator);
+        const fileName = objectPath.slice(separator + 1);
+        const { data, error } = await client.storage.from('project-photos').list(folder, { search: fileName, limit: 100 });
+        if (error) return { error };
+        return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+      },
+    });
+    fail(cleanup.error, 'Kunde inte ta bort projektbilderna');
   }
   const { error } = await client.from('projects').delete().eq('id', projectId).eq('company_id', companyId);
   fail(error, 'Kunde inte ta bort projektet');
@@ -181,8 +193,19 @@ export async function deleteFacade(facadeId, companyId) {
   const { data: photo, error: readError } = await client.from('project_photos').select('storage_path')
     .eq('id', facadeId).eq('company_id', companyId).single();
   fail(readError, 'Kunde inte hitta fasadbilden');
-  const { error: storageError } = await client.storage.from('project-photos').remove([photo.storage_path]);
-  fail(storageError, 'Kunde inte ta bort bildfilen');
+  const cleanup = await removeStorageObjectsSafely({
+    paths: [photo.storage_path],
+    removeObjects: paths => client.storage.from('project-photos').remove(paths),
+    objectExists: async objectPath => {
+      const separator = objectPath.lastIndexOf('/');
+      const folder = objectPath.slice(0, separator);
+      const fileName = objectPath.slice(separator + 1);
+      const { data, error } = await client.storage.from('project-photos').list(folder, { search: fileName, limit: 100 });
+      if (error) return { error };
+      return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+    },
+  });
+  fail(cleanup.error, 'Kunde inte ta bort bildfilen');
   const { error } = await client.from('project_photos').delete().eq('id', facadeId).eq('company_id', companyId);
   fail(error, 'Kunde inte ta bort fasadbilden');
 }
