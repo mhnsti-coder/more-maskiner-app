@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Building2, LogIn, UserPlus } from 'lucide-react';
 import { requireSupabase, supabase, supabaseConfigured } from './supabase.js';
+import ViewportDiagnostics from './ViewportDiagnostics.jsx';
 
 export default function AuthGate({ children }) {
   const [session, setSession] = useState(null);
@@ -100,10 +101,10 @@ export default function AuthGate({ children }) {
     if (selected) setCompany({ ...selected.company, role: selected.role });
   };
 
-  if (!supabaseConfigured) return <div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><h1>Appen behöver konfigureras</h1><p>Lägg in Supabase-adressen och den publika nyckeln i filen <code>.env.local</code> innan appen startas.</p></section></div>;
-  if (authLoading) return <div className="auth-screen"><div className="auth-loading">Startar Byggkalk…</div></div>;
+  if (!supabaseConfigured) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><h1>Appen behöver konfigureras</h1><p>Lägg in Supabase-adressen och den publika nyckeln i filen <code>.env.local</code> innan appen startas.</p></section></div></>;
+  if (authLoading) return <><ViewportDiagnostics/><div className="auth-screen"><div className="auth-loading">Startar Byggkalk…</div></div></>;
 
-  if (!session) return <div className="auth-screen"><section className="auth-card">
+  if (!session) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card">
     <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
     <h1>{mode === 'login' ? 'Logga in' : 'Skapa konto'}</h1>
     <p>{mode === 'login' ? 'Logga in för att komma åt företagets kalkyler och projekt.' : 'Skapa ett konto för att komma igång med Byggkalk.'}</p>
@@ -115,16 +116,16 @@ export default function AuthGate({ children }) {
     </form>
     {error && <p className="auth-error">{error}</p>}{notice && <p className="auth-notice">{notice}</p>}
     <button className="auth-link" onClick={()=>{setMode(mode==='login'?'signup':'login');setError('');setNotice('');}}>{mode==='login'?'Behöver du ett konto? Skapa konto':'Har du redan ett konto? Logga in'}</button>
-  </section></div>;
+  </section></div></>;
 
-  if (companyLoading) return <div className="auth-screen"><div className="auth-loading">Hämtar företag…</div></div>;
-  if (memberships.length === 0) return <div className="auth-screen"><section className="auth-card">
+  if (companyLoading) return <><ViewportDiagnostics/><div className="auth-screen"><div className="auth-loading">Hämtar företag…</div></div></>;
+  if (memberships.length === 0) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card">
     <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
     <div className="auth-icon"><Building2/></div><h1>Skapa företagets arbetsyta</h1>
     <p>Projekt och kalkyler sparas i företagets gemensamma utrymme. Du blir företagets ägare och kan senare bjuda in medarbetare.</p>
     <form onSubmit={createCompany} className="auth-form"><label>Företagsnamn<input value={companyName} onChange={e=>setCompanyName(e.target.value)} minLength="2" maxLength="120" placeholder="Ex. Byggföretaget AB" required /></label><button className="auth-primary" disabled={busy}><Building2 size={17}/> {busy?'Skapar…':'Skapa företag'}</button></form>
     {error && <p className="auth-error">{error}</p>}<button className="auth-link" onClick={signOut}>Logga ut</button>
-  </section></div>;
+  </section></div></>;
 
-  return <>{children({ company, session, memberships, onCompanyChange: changeCompany, onSignOut: signOut })}</>;
+  return <><ViewportDiagnostics/>{children({ company, session, memberships, onCompanyChange: changeCompany, onSignOut: signOut })}</>;
 }
