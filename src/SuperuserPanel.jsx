@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send} from 'lucide-react';
+import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const roleLabel={owner:'Företagsägare',admin:'Administratör',member:'Medarbetare'};
@@ -10,6 +10,7 @@ export default function SuperuserPanel({onClose}){
  const [companyChoice,setCompanyChoice]=useState(''),[roleChoice,setRoleChoice]=useState('member');
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
+ const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
@@ -23,7 +24,7 @@ export default function SuperuserPanel({onClose}){
   else setReleaseRows(data||[]);
   setReleaseLoading(false);
  };
- const load=async()=>{
+ const loadPresence=async()=>{\n  setPresenceLoading(true);setPresenceError('');\n  try{const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');setPresence(data.users||[]);}\n  catch(e){setPresenceError(e.message);setPresence([]);}\n  setPresenceLoading(false);\n };\n useEffect(()=>{loadPresence();const timer=setInterval(loadPresence,15000);return()=>clearInterval(timer);},[]);\n const load=async()=>{
   setLoading(true);setError('');
   try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(data.users||[]);setCompanies(companyData.companies||[]);}
   catch(e){setError(e.message);}
@@ -55,6 +56,11 @@ export default function SuperuserPanel({onClose}){
  };
  return <div className="modal-backdrop" onClick={onClose}><section className="admin-modal superuser-modal" onClick={e=>e.stopPropagation()}>
   <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2><Shield size={20}/> Superuser</h2><p>Hantera konton, företagskopplingar och ByggKalks globala versionshistorik.</p></div><button className="icon-button" onClick={onClose}><X/></button></header>
+  <section className="admin-status presence-section"><div className="admin-section-title"><Activity size={18}/><b>Inloggade användare</b><button className="icon-button" onClick={loadPresence} disabled={presenceLoading} title="Uppdatera närvaro"><RefreshCw size={16}/></button></div>
+   <p className="members-note">Aktivitet uppdateras när användaren arbetar i appen. Efter utloggning eller två minuters inaktivitet visas personen inte längre.</p>
+   {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senast aktiv: {new Date(user.last_activity_at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></article>)}
+   {presenceError&&<p className="auth-error">Närvarolistan kunde inte hämtas: {presenceError}</p>}
+  </section>
   <section className="admin-status"><div className="admin-section-title"><UserPlus size={18}/><b>Bjud in nytt konto</b></div><form className="member-invite-form" onSubmit={invite}><label>Namn<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength="120" placeholder="För- och efternamn"/></label><label>E-post<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="namn@foretag.se"/></label><button className="auth-primary" disabled={busy||!email.trim()}><UserPlus size={16}/> Skicka inbjudan</button></form></section>
   <section className="admin-history"><div className="admin-section-title"><History size={18}/><b>Publicera versionshistorik</b></div>
    <form className="member-invite-form" onSubmit={publishRelease}>
