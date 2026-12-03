@@ -846,3 +846,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Tidigare borttagningsordning för befintliga fasadbilder/projekt behålls: Storage först, databaspost därefter. Den är återförsökbar eftersom metadata finns kvar om Storage-raderingen misslyckas; om databasraderingen misslyckas efter Storage-radering kan samma Storage-borttagning köras igen.
 - GitHub Actions #462 passerade för föregående HEAD `7df8c05`; CI för den nya uppladdningsändringen behöver inväntas.
 - Vercel Preview är fortfarande rate-limit-blockerad. Ingen live-Supabase, produktion eller main har ändrats.
+
+
+## Interninfo – rättad policyreferens – 2026-12-03
+- Granskning av `20261203050000_interninfo_company_isolation.sql` hittade att DELETE-policyn för `interninfo_posts` felaktigt refererade till `interninfo_attachments.company_id`.
+- Policyn använder nu `interninfo_posts.company_id`, alltså företagstillhörigheten på raden som faktiskt raderas.
+- Nytt automatiskt test kontrollerar att policyn använder rätt tabell och inte längre refererar till bilagetabellen.
+- Ändringen är endast gjord i utvecklingsgrenen. Migrationen har INTE körts i Supabase; ingen live-databas eller produktionsdata har ändrats.
+- GitHub Actions för test och build inväntas. Vercel Preview är inte verifierad för denna ändring.
