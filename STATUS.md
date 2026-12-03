@@ -1283,3 +1283,18 @@ Efter commit `2401d324` har följande ändringar lagts till på samma arbetsgren
 - README, STATUS, HANDOVER, TESTPLAN och ANVANDARMANUAL har uppdaterats.
 - Korrigerad CI för commit `cf3b8370c42d0fd9daa5215ef9070ac25c2bcf12`: push-test/build godkänd. CI för den efterföljande dokumentations-/manualuppdateringen `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`: PR-körning godkänd; push-körning var fortfarande i arbete vid senaste kontroll.
 - Aktuell arbetsgren-HEAD vid denna notering: `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`. Ingen Vercel-deployment, live-migration, Edge Function-deploy, merge eller produktionspublicering har gjorts.
+
+
+## Fortsättning – lösenordshantering 2026-12-04
+
+Senaste arbetsgrens-HEAD efter lösenordsarbetet: `8892b2fc032ff449b0a537fc94c03be8cb37c9dc`.
+
+- Inloggad användare har nu knappen **Byt lösenord** i appens övre meny.
+- Dialogen låter användaren ange nytt lösenord två gånger; minst 8 tecken krävs och lösenorden måste stämma.
+- Uppdatering sker med Supabase Auth `auth.updateUser({ password })` för den inloggade användaren. Administratören får aldrig tillgång till användarens lösenord.
+- Bekräftelsen visas kvar i dialogen efter lyckat byte.
+- Regressionstest har lagts till i `src/appStructure.test.mjs` för kopplingen från appmenyn, validering och Auth-uppdatering.
+- `TESTPLAN-VERCEL.md` innehåller nu manuella acceptanstester för ny inbjudan, val av lösenord, återställning och byte av lösenord.
+- GitHub Actions har ännu inte returnerat någon workflow-run för de nya commit-SHA:na. Det finns därför **inget bekräftat CI-resultat för lösenordsändringen ännu**.
+- Vercel status är fortsatt `Deployment rate limited — retry in 24 hours`. Ingen deployment har startats.
+- Ändringarna är endast på arbetsgrenen. PR #2 är inte mergad; ingen live-Supabase-ändring eller produktionspublicering har gjorts.
