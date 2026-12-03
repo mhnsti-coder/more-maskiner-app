@@ -2,7 +2,6 @@ import React from 'react';
 import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, Save } from 'lucide-react';
 const cards = [
   ['roof','Takberäkning','Takpannor, läkt och råspont',Triangle],
-  ['roof','Takberäkning','Takpannor, läkt och råspont',Triangle],
   ['trall','Trall','Brädor, bjälkar och skruv',Hammer],
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
   ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar',Ruler],
