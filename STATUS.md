@@ -279,3 +279,17 @@ Detta avsnitt kompletterar den tidigare statusen. Punkterna nedan är beslutade 
 - Den godkända logotypen har identifierats och PNG-storlekar har förberetts lokalt, men ikonfilerna är ännu inte incheckade i repot eller verifierade i en Preview.
 
 Ingen merge till main, produktionsdeployment eller databasändring har gjorts.
+
+
+## Ny samlad startsida och förenklat arbetsflöde – 2026-12-03
+
+Beslutad ändring:
+- Startsidan ska visa samtliga beräkningar direkt som mindre, separata val. Ingen separat mellansida för Material & virke.
+- Interninfo placeras överst som en separat genväg. Själva meddelandefunktionen är fortfarande inte aktiverad.
+- Beräkningen `wall` visas som **Reglar, stomme & panel** med beskrivningen: ”Reglar, stomme och panel för flera väggar och gavlar – inklusive kompletterande virke.”
+- Materialåtgång, Reglar/stomme/panel, Staket och Fasad & panel är separata direktval. Övriga befintliga funktioner, Projektarkiv och Sparade beräkningar finns kvar.
+- Staket och Fasad & panel öppnar samma befintliga beräkningskomponent i respektive läge. Befintliga beräknings-ID:n och formler ändras inte av navigeringen.
+- Synliga UI-texter som hänvisar till Excel eller arbetsboken har ersatts med neutrala benämningar för grundberäkning och materialtabeller. Beräkningsresultatens interna datafält och beräkningslogik har inte döpts om.
+- Startsidan använder den framtagna ByggKalk-logotypen som varumärkesbild. Den faktiska iOS/PWA-ikonen behöver fortfarande kontrolleras mot originalbilden i den publicerade Previewn; icon assets måste verifieras separat innan ikonfrågan markeras klar.
+
+Denna ändring ska testas med CI och manuell kontroll av alla direktval, sparade beräkningar och iPhone-layout. Ingen ändring i `main`, produktion eller databas.
