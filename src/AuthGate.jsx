@@ -17,6 +17,9 @@ export default function AuthGate({ children }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [authFlow, setAuthFlow] = useState(() => { const p = new URLSearchParams(window.location.hash.slice(1)); return ['invite','recovery'].includes(p.get('type')) ? 'set-password' : 'login'; });
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const loadMemberships = useCallback(async (userId, keepCompanyId = null) => {
     if (!userId) { setMemberships([]); setCompany(null); return; }
@@ -65,6 +68,24 @@ export default function AuthGate({ children }) {
     else { setMemberships([]); setCompany(null); }
   }, [session?.user?.id, loadMemberships]);
 
+  const requestPasswordReset = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    if (resetError) setError('Kunde inte skicka återställningslänken: ' + resetError.message);
+    else setNotice('Vi har skickat en länk för att välja ett nytt lösenord. Kontrollera din e-post.');
+    setBusy(false);
+  };
+
+  const saveNewPassword = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    if (newPassword.length < 8) { setError('Lösenordet måste innehålla minst 8 tecken.'); setBusy(false); return; }
+    if (newPassword !== confirmPassword) { setError('Lösenorden stämmer inte överens.'); setBusy(false); return; }
+    const { error: updateError } = await requireSupabase().auth.updateUser({ password: newPassword });
+    if (updateError) setError('Lösenordet kunde inte sparas: ' + updateError.message);
+    else { window.history.replaceState({}, document.title, window.location.pathname + window.location.search); setAuthFlow('login'); setNewPassword(''); setConfirmPassword(''); setNotice('Lösenordet är sparat. Du kan nu använda det för att logga in.'); }
+    setBusy(false);
+  };
+
   const signIn = async event => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
     const { error: signInError } = await requireSupabase().auth.signInWithPassword({ email: email.trim(), password });
@@ -104,6 +125,8 @@ export default function AuthGate({ children }) {
   if (!supabaseConfigured) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><h1>Appen behöver konfigureras</h1><p>Lägg in Supabase-adressen och den publika nyckeln i filen <code>.env.local</code> innan appen startas.</p></section></div></>;
   if (authLoading) return <><ViewportDiagnostics/><div className="auth-screen"><div className="auth-loading">Startar Byggkalk…</div></div></>;
 
+  if (session && authFlow === 'set-password') return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><h1>Välj lösenord</h1><p>Välj ett personligt lösenord för ditt ByggKalk-konto innan du börjar använda appen.</p><form className="auth-form" onSubmit={saveNewPassword}><label>Nytt lösenord<input type="password" autoComplete="new-password" minLength="8" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required /></label><label>Upprepa lösenord<input type="password" autoComplete="new-password" minLength="8" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} required /></label><button className="auth-primary" disabled={busy}>{busy?'Sparar…':'Spara lösenord'}</button></form>{error&&<p className="auth-error">{error}</p>}</section></div></>;
+
   if (!session) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card">
     <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
     <h1>{mode === 'login' ? 'Logga in' : 'Skapa konto'}</h1>
@@ -115,6 +138,7 @@ export default function AuthGate({ children }) {
       <button className="auth-primary" disabled={busy}>{mode === 'login' ? <><LogIn size={17}/> {busy ? 'Loggar in…' : 'Logga in'}</> : <><UserPlus size={17}/> {busy ? 'Skapar konto…' : 'Skapa konto'}</>}</button>
     </form>
     {error && <p className="auth-error">{error}</p>}{notice && <p className="auth-notice">{notice}</p>}
+    {mode==='login'&&<button className="auth-link" onClick={requestPasswordReset} disabled={busy||!email.trim()}>Glömt lösenord? Skicka återställningslänk</button>}
     <button className="auth-link" onClick={()=>{setMode(mode==='login'?'signup':'login');setError('');setNotice('');}}>{mode==='login'?'Behöver du ett konto? Skapa konto':'Har du redan ett konto? Logga in'}</button>
   </section></div></>;
 
