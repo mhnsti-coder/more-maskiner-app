@@ -1,6 +1,7 @@
 import React,{useCallback,useEffect,useState} from 'react';
 import {ArrowLeft,MessageSquare,Plus,RefreshCw,Send,Check,Trash2,Clock,Paperclip,Download,FileText,X} from 'lucide-react';
 import {supabase} from './supabase.js';
+import {persistInterninfoAttachment} from './interninfoAttachmentPersistence.js';
 
 const BUCKET='interninfo-attachments';
 const MAX_FILE_SIZE=15*1024*1024;
@@ -85,15 +86,16 @@ export default function Interninfo({company,session,onBack}){
   const failures=[];
   for(const file of files){
    const objectPath=company.id+'/'+postId+'/'+crypto.randomUUID()+'-'+safeName(file.name);
-   const {error:uploadError}=await supabase.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
-   if(uploadError){failures.push(file.name+': '+uploadError.message);continue;}
-   const {error:metadataError}=await supabase.from('interninfo_attachments').insert({
-    post_id:postId,company_id:company.id,object_path:objectPath,file_name:file.name,mime_type:file.type,file_size:file.size
-   });
-   if(metadataError){
-    await supabase.storage.from(BUCKET).remove([objectPath]);
-    failures.push(file.name+': kunde inte spara filinformationen.');
-   }
+   try{
+    await persistInterninfoAttachment({
+     createMetadata:()=>supabase.from('interninfo_attachments').insert({
+      post_id:postId,company_id:company.id,object_path:objectPath,file_name:file.name,mime_type:file.type,file_size:file.size
+     }).select('id').single(),
+     uploadObject:()=>supabase.storage.from(BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false}),
+     removeObject:()=>supabase.storage.from(BUCKET).remove([objectPath]),
+     deleteMetadata:id=>supabase.from('interninfo_attachments').delete().eq('id',id).eq('company_id',company.id),
+    });
+   }catch(error){failures.push(file.name+': '+(error.message||'kunde inte laddas upp.'));}
   }
   return failures;
  };
