@@ -974,3 +974,7 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Preview: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`
 - Praktiskt test i appen med användarkonton återstår. CI/READY är inte samma sak som verifierat användarflöde.
 - Ingen ändring i `main`, ingen PR-merge och ingen produktionsdeployment.
+
+
+## Versionshistorik – löpande rutin
+Från och med 2026-12-03 ska versionshistoriken uppdateras löpande när en funktion eller viktig förbättring färdigställs. Varje post ska innehålla versionsnummer, datum, tydlig rubrik, vad som ändrats och vad det innebär för användaren. Skriv kort och begripligt på svenska. Gamla saknade poster återskapas inte. Publicering sker via ByggKalks globala Superadmin och ska kontrolleras i Adminmenyn efteråt.
