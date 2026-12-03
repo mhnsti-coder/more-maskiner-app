@@ -828,3 +828,10 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Strukturellt automatiskt test tillagt i `src/projectOpeningPolicy.test.mjs`, som kontrollerar att samtliga behörighetsvillkor finns i både USING och WITH CHECK.
 - Migrationen är endast committad i utvecklingsgrenen och är INTE applicerad i Supabase. Live-databasen är oförändrad.
 - GitHub Actions push #458 körs för commit `8ce1e1a`; slutligt test/build-resultat inväntas. Vercel Preview är fortsatt blockerad av build-rate-limit.
+
+
+### CI-resultat för behörighetsrättningen
+- GitHub Actions push #458 för implementationens commit `8ce1e1af88fa8e64cc870300f519bdceaab4b844` är SUCCESS: `npm install`, `npm test` och `npm run build` passerade.
+- Därefter gjordes endast en dokumentationsuppdatering i `STATUS.md`; aktuell branch head är `e4dbe7ff6e332a9a2dfb2eb34e1df08acf41f74d`.
+- Vercel Preview-checken är fortsatt blockerad av build-rate-limit. Ingen Preview för denna ändring är bekräftad.
+- Migrationen är inte applicerad i live-Supabase; ingen live-data eller produktionsinställning har ändrats.
