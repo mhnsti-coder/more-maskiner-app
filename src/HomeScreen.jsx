@@ -20,7 +20,6 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
       <span className="home-interninfo-action">Öppna →</span>
     </button>
     <header className="home-heading">
-      <img className="home-logo" src="/apple-touch-icon.png" alt="ByggKalk"/>
       <div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div>
     </header>
     <div className="home-grid">

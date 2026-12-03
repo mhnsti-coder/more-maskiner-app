@@ -16,8 +16,9 @@ export default function FenceCladdingCalculator({initialMode='fence'}) {
   const result=useMemo(()=>{try{return mode==='fence'?calculateFence(fence):calculateBoardAndBatten(wall)}catch(e){return {error:e.message}}},[mode,fence,wall]);
   const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
   const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
+  const pageTitle=mode==='fence'?'Staket':'Fasad & panel';
   return <div className="tool-content">
-    <section className="page-heading"><div><div className="eyebrow">BYGGKALK / STAKET &amp; PANEL</div><h1>Staket &amp; panel</h1><p>Beräkna stående ribbor eller stående panel med lockläkt. Mellanrum och dimensioner väljs av dig.</p></div></section>
+    <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
     <div className="workspace">
       <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Välj beräkning</h2><p>Välj konstruktion och fyll i måtten</p></div></div></div>
         <div className="field-grid"><button className={mode==='fence'?'primary-btn':'secondary-btn'} onClick={()=>setMode('fence')}>Staket</button><button className={mode==='cladding'?'primary-btn':'secondary-btn'} onClick={()=>setMode('cladding')}>Panel med lockläkt</button></div>

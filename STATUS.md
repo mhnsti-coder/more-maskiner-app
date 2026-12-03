@@ -293,3 +293,9 @@ Beslutad ändring:
 - Startsidan använder den framtagna ByggKalk-logotypen som varumärkesbild. Den faktiska iOS/PWA-ikonen behöver fortfarande kontrolleras mot originalbilden i den publicerade Previewn; icon assets måste verifieras separat innan ikonfrågan markeras klar.
 
 Denna ändring ska testas med CI och manuell kontroll av alla direktval, sparade beräkningar och iPhone-layout. Ingen ändring i `main`, produktion eller databas.
+
+
+## Förtydligande efter kodgranskning – 2026-12-03
+- De fyra materialrelaterade beräkningarna öppnas nu direkt från startsidan. Den separata Material & virke-vyn är bortkopplad från navigeringen.
+- Staket och Fasad & panel öppnar rätt läge i samma befintliga kalkylator, och kalkylatorns rubrik följer valt läge.
+- Appens startsida använder inte längre den felaktiga förenklade BK-symbolen. Godkänd originalbild ska användas när rätt ikonfiler har lagts in; ikonfrågan är fortfarande öppen och får inte markeras klar.

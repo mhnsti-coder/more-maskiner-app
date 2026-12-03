@@ -193,7 +193,7 @@ function App({company,session,onSignOut}){
               <button className="secondary-btn full add-row-button" onClick={addWallSurface}><Plus size={15}/> Lägg till vägg eller gavel</button>
               {d.group==='reglarCc'&&<div className="surface-edit">
                 <div className="surface-title"><b>Kompletterande virke</b></div>
-                <p className="hint">Syll, hammarband och bärlina ingår inte automatiskt i regelberäkningen. Lägg till dem här med egna antal och längder. De redovisas separat och redovisas separat från grundberäkningen.</p>
+                <p className="hint">Syll, hammarband och bärlina ingår inte automatiskt i regelberäkningen. Lägg till dem här med egna antal och längder. De redovisas separat från grundberäkningen.</p>
                 {(d.additionalTimber||[]).map((row,index)=><div className="surface-edit" key={row.id}>
                   <div className="surface-title"><b>Komplettering {index+1}</b><button className="text-button" onClick={()=>removeAdditionalTimber(row.id)}><Trash2 size={14}/> Ta bort</button></div>
                   <Field label="Benämning" type="text" value={row.label} onChange={v=>updateAdditionalTimber(row.id,'label',v)} placeholder="Exempel: Syll"/>
