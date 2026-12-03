@@ -689,3 +689,15 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Ren mappningslogik och dm→mm-konvertering har automatiska tester.
 - CI för importlogik/projectStore passerade (push 422 och PR 423). UI-anslutning körs i push 424 / PR 425 och ska verifieras separat.
 - Kvar före betraktande som färdig: verifiera UI-CI, testa med en verklig inloggad användare och riktiga lokala bilder, kontrollera privata Storage/RLS-policyer i testmiljö samt hantera stora data-URL-bilder/minnesbelastning. Ingen live-migration eller deployment är gjord.
+
+
+## Projektarkiv – importskydd och redigering – 2026-12-03
+
+- Importvalideringen kontrollerar nu lokala fasadbilder innan base64 avkodas: endast JPEG, PNG, WebP, HEIC och HEIF godtas, och bilder över 20 MB avvisas med ett begripligt fel. Detta minskar risken för onödig minnesbelastning och avvisade Storage-uppladdningar.
+- Öppningsmappningen avvisar okända markeringstyper i stället för att tyst omvandla dem till fönster.
+- Projektarbetsytan visar nu projektanteckningar och stöder redigering av befintliga öppningsmarkeringar: typ, modulmått och anteckning kan ändras utan att skapa en ny markering.
+- Borttagning av fasadbild kräver nu bekräftelse och fel visas i arbetsytan.
+- Read-only-kontroll av live-schemat bekräftade att `project_openings` redan har unik constraint på `(photo_id, marker_number)`, vilket skyddar mot dubbla markeringar på samma fasad. Ingen databasändring behövs för detta.
+- Read-only-kontroll hittade inga befintliga dubbletter av projektbilder med samma projekt/företag/namn. Importens fasadidentifiering använder fortsatt stabilt käll-ID i namnet; samtidig import på flera enheter är inte helt atomiskt skyddad och bör hanteras med en separat unik databasregel innan funktionen används brett.
+- Automatiska tester har utökats för bildformat, storleksgräns och markeringstyper. Den första CI-körningen hittade en felaktigt escapad regex; detta har korrigerats. CI för den korrigerade senaste committen inväntas.
+- Inga live-migrationer, databasändringar eller driftsättningar har gjorts.
