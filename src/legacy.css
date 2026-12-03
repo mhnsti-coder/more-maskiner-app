@@ -69,3 +69,12 @@ body{overflow-y:auto;-webkit-overflow-scrolling:touch}
 @media(max-width:850px){.main{padding:0 14px}.workspace{grid-template-columns:1fr}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-card{min-height:138px}}
 @media(max-width:520px){.main{padding:0 12px}.topbar{gap:6px}.top-actions{gap:5px}.icon-action{width:34px;height:34px}.outline-btn{padding:8px 10px}.home-screen{padding:18px 0 28px}.home-heading h1{font-size:22px}.home-grid{gap:9px}.home-card{min-height:132px;padding:13px}.home-card-title{font-size:13px}.home-card-desc{font-size:10px}.home-card-arrow{font-size:10px}.field-grid{gap:7px}.input-panel,.result-panel,.empty-result{padding:13px}.page-heading h1{font-size:21px}}
 @media(max-width:360px){.home-grid{grid-template-columns:1fr}.home-card{min-height:120px}.topbar .crumb{display:none}}
+
+
+/* iOS scrolling and zoom: keep the document in normal page flow */
+html,body,#root{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+html{ -webkit-text-size-adjust:100%; touch-action:pan-y pinch-zoom; }
+body{position:relative!important;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y pinch-zoom}
+#root,.app-shell,.main,.content{height:auto!important;min-height:100dvh;overflow:visible!important}
+.topbar{position:relative!important;top:auto!important}
+input,select,textarea,button{touch-action:manipulation}
