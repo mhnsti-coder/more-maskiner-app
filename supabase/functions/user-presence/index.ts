@@ -74,6 +74,11 @@ Deno.serve(async (req) => {
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
     return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
+  if (body.action === "heartbeat" && body.companyId) {
+    const { data: membership, error: membershipError } = await callerClient.from("company_members")
+      .select("user_id").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle();
+    if (membershipError || !membership) return reply({ error: "Du tillhör inte det valda företaget." }, 403, origin);
+  }
   const { error } = body.action === "heartbeat"
     ? await admin.from("user_presence_sessions").upsert({
         user_id: authData.user.id, session_key: body.sessionKey, company_id: body.companyId || null,
