@@ -75,3 +75,34 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i pr
 - Interninfo och privata meddelanden är inte portade. De gamla MÖRE-tabellerna finns inte längre i Byggkalk-databasen.
 - Pushfunktionerna i Supabase finns kvar som Edge Functions, men måste granskas och anpassas till Byggkalks företagsisolering innan de används.
 - Bilagor för kommunikation kräver separat företagsäker lagringsstruktur och RLS.
+
+
+## Databas- och integrationsgranskning – 2026-12-03
+
+Read-only-granskning av Supabase-projektet `More-maskiner` och appkoden på arbetsgrenen. Inga databas- eller kodändringar gjordes i samband med granskningen.
+
+### Bekräftat i Supabase
+- Projektet är aktivt och databasen svarar.
+- ByggKalk-tabellerna finns: `companies`, `company_members`, `projects`, `project_photos`, `project_openings`, `build_saved_calculations`, `build_material_rules` och `app_release_notes`.
+- RLS är aktiverat på samtliga granskade ByggKalk-tabeller.
+- ByggKalk-migrationerna till och med `create_app_release_notes` är registrerade.
+- Privat Storage-bucket `project-photos` finns med 20 MB filgräns och tillåtna bildformat JPEG, PNG, WebP, HEIC och HEIF.
+- `build_material_rules` innehåller 60 aktiva rader för åtta kategorier.
+- Företagsfunktionerna `create_company`, `private.is_company_member`, `private.can_manage_company` och `private.is_company_owner` finns.
+- RLS-policyer finns för företagsmedlemskap, projekt, projektbilder, öppningsmarkeringar, sparade beräkningar och Storage-objekt.
+
+### Integrationsfynd som behöver åtgärdas eller verifieras
+1. **Materialreglerna hämtas inte från databasen i den nuvarande kalkylvyn.** `src/main.jsx` importerar `MATERIAL_TABLES` och `BLOCK_TABLES` från `calculationEngine.js`, där tabellerna är hårdkodade. Databasens 60 rader finns alltså på plats men är ännu inte appens aktiva datakälla. Innan de kopplas in måste schema och samtliga materialvärden jämföras mot Excel och befintlig beräkningsmotor.
+2. **Två visuella flöden för fönster och dörrar finns parallellt.** Startsidesverktyget `Fönster & dörrar` öppnar `OpeningsSurvey.jsx`, som sparar foton och mått lokalt i IndexedDB och inte synkar till molnet. Separata `Projektarkiv` använder `ProjectsWorkspace.jsx` och `projectStore.js` för molnlagring i Supabase. Båda kan dokumentera fasader och öppningar. Produktflödet behöver beslutas innan någon av dem tas bort eller byggs om.
+3. **Projektfoto är en tvåstegsoperation.** `saveFacade` laddar först upp filen till Storage och skapar sedan raden i `project_photos`. Koden försöker ta bort Storage-filen om databasinsättningen misslyckas. Detta behöver testas med riktiga testkonton och bilder, inklusive borttagning och signerad läs-URL.
+4. **RLS är granskad på policynivå men inte verifierad med separata användarsessioner.** Testa två företag och användare med rollerna owner, admin och member. Kontrollera att ett företag aldrig kan läsa, ändra eller ta bort ett annat företags data eller bilder.
+5. **Supabase Advisors visar kvarstående varningar:** läckta lösenord är inte blockerade i Auth; en RLS-policy för `app_release_notes` kan optimeras; `pg_net` ligger i `public`; tio främmande nycklar saknar täckande index. Tre index rapporteras som oanvända. Dessa ska bedömas var för sig innan ändringar görs.
+6. **Äldre MÖRE Storage-buckets och Edge Functions finns fortfarande.** `machine-photos` är publik och flera gamla maskin-/reservationsfunktioner finns kvar. De ska inventeras och bedömas för avveckling eller fortsatt behov, inte raderas utan beroendekontroll.
+
+### Nästa säkra arbetssteg
+- Bestäm ett enda avsett arbetsflöde för fasadbilder och öppningsmarkeringar.
+- Jämför databasens 60 materialregler mot källarbetsboken och bestäm därefter om appen ska läsa dem dynamiskt.
+- Genomför behörighetstester med två separata testföretag och konton.
+- Testa uppladdning, visning och borttagning av foton.
+- Prioritera Auth-varningen om läckta lösenord före skarp användning.
+- Gör ingen destruktiv databasstädning innan beroenden för gamla funktioner och buckets är kartlagda.
