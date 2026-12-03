@@ -49,7 +49,7 @@ alter table public.interninfo_push_subscriptions enable row level security;
 alter table public.interninfo_attachments enable row level security;
 
 revoke all on public.interninfo_posts, public.interninfo_reads, public.interninfo_push_subscriptions, public.interninfo_attachments from anon, public;
-grant select,insert,update,delete on public.interninfo_posts to authenticated;
+grant select,insert,delete on public.interninfo_posts to authenticated;
 grant select,insert,update,delete on public.interninfo_reads to authenticated;
 grant select,insert,update,delete on public.interninfo_push_subscriptions to authenticated;
 grant select,insert,delete on public.interninfo_attachments to authenticated;
@@ -63,9 +63,6 @@ create policy "Interninfo managers can publish posts" on public.interninfo_posts
 for insert to authenticated with check (private.can_manage_company(company_id) and author_id = (select auth.uid()));
 
 drop policy if exists "Interninfo managers can edit posts" on public.interninfo_posts;
-create policy "Interninfo managers can edit posts" on public.interninfo_posts
-for update to authenticated using (private.can_manage_company(company_id))
-with check (private.can_manage_company(company_id));
 
 drop policy if exists "Interninfo managers can delete posts" on public.interninfo_posts;
 create policy "Interninfo managers can delete posts" on public.interninfo_posts
