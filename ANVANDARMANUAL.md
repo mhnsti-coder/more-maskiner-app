@@ -37,7 +37,9 @@ Resultatet visar olika uppgifter beroende på materialtyp. Där det är tillämp
 
 För reglar visas stående regelpositioner separat från löpmeterberäkningen. Antalet regelpositioner längs väggen räknar med start- och ändregel. Det är inte en komplett stomlista.
 
-Syll, hammarband och bärlina ingår inte automatiskt i regelberäkningen. Lägg i så fall in dem under **Kompletterande virke** med egen benämning, antal och längd. De redovisas separat.
+För varje vägg kan du välja om den ska ha **syll**, **hammarband** och/eller **bärlina**. Syll är förvalt, medan hammarband och bärlina väljs separat per vägg. Kalkylatorn räknar löpmeter utifrån den aktuella väggens längd och summerar varje material separat. Resultatet visar även inköpslängder, spill och antal längder enligt valt standardmått. Du kan alltså välja hammarband och bärlina på exempelvis långsidorna men inte på kortsidorna.
+
+**Kompletterande virke** finns kvar för material som inte täcks av dessa val. Det redovisas separat.
 
 ## 3. Takberäkning
 
@@ -117,18 +119,6 @@ Skärmbilder ska tas från den aktuella arbetsgrensversionen efter att den har b
 - Smyg och foder: flera rader och resultatskillnaden
 - Fönster och dörrar: fasadbild med markeringar samt PDF-sammanställning
 - Spara och hitta en sparad beräkning
-
-## Kommande beräkningar – ännu inte tillgängliga
-
-Följande funktioner är beslutade för kommande utveckling men finns ännu inte i appen:
-
-### Staket
-Beräkningen ska kunna utgå från staketets längd och höjd, ribbornas/brädornas dimension samt valt mellanrum. Resultatet ska visa antal och materialåtgång. Exakta indata och beräkningsregler fastställs innan funktionen byggs.
-
-### Husvägg med panel och lockläkt
-Beräkningen ska redovisa panelbrädor och lockläkt separat. Användaren ska kunna ange dimensioner och önskat mellanrum. Exakta indata och beräkningsregler fastställs innan funktionen byggs.
-
-Dessa avsnitt är planerad funktionalitet, inte instruktioner för funktioner som redan går att använda.
 
 ## 7. Staket & panel
 
