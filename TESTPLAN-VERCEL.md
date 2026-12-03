@@ -1,105 +1,103 @@
-# Testplan – ByggKalk på Vercel
+# Samlad testplan – ByggKalk 0.9.5
 
-Det här är checklistan för den första manuella genomgången av den aktuella arbetsgrensversionen när den finns i en Vercel-preview. Testa först i preview med testföretag och testkonton. Ingen produktionspublicering ingår.
+Denna plan gäller arbetsgrenen för ByggKalk och den samlade Vercel Preview som skapas när Hobby-kvotens spärr har släppt. Den ersätter äldre checklistor som felaktigt markerade redan byggda funktioner som ej implementerade eller bad om att upprepa manuellt godkända kalkyltester.
 
-## 1. Rätt version och grundfunktion
-- [ ] Kontrollera att previewn visar aktuell arbetsgrensversion/commit – inte en äldre preview.
-- [ ] Öppna appen på desktop och iPhone.
+## 1. Vad som redan är manuellt kontrollerat – upprepa inte utan konkret skäl
+
+- **Takberäkning:** båda inmatningssätten och samtliga tre takpannetyper har jämförts med Excel i dokumenterade testfall.
+- **Trall:** samtliga tre dimensioner, fem alternativa brädlängder och separat angiven area har kontrollerats mot Excel.
+- **Smyg & foder:** flera fönsterrader med olika foderdimensioner samt dörrrad har kontrollerats mot Excel.
+- **Materialåtgång:** ohyvlat virke, skivmaterial, puts och skalblock har kontrollerats mot Excel.
+- **Staket & panel:** användaren har uttryckligen bekräftat att funktionen redan är testad.
+- **Reglar/stomme:** väggetiketter, c/c-arv, regelpositioner och Excelberäkning har tidigare kontrollerats. Den senare ändringen för syll/hammarband/bärlina har automatiska regressionstester men väntar på visuell Preview-kontroll.
+
+## 2. Preview-identitet och grundfunktion
+
+- [ ] Bekräfta att Preview visar den samlade senaste arbetsgrens-HEAD och inte en äldre deployment.
+- [ ] Kontrollera att URL är användarens redan valda stabila Preview-origin.
 - [ ] Kontrollera startsida, navigering, sidomeny och att kubik, procent och leverantörsjämförelse inte visas som aktiva verktyg.
-- [ ] Kontrollera att inga fel visas i appen när den startar.
+- [ ] Öppna på desktop och iPhone; kontrollera att appen startar utan blockerande fel.
+- [ ] Kontrollera att versionsinformationen visar rätt produktversion.
 
-## 2. Inloggning och företag
+## 3. Reglar, stomme och panel – nya ändringar
+
+- [ ] Lägg till flera väggar och kontrollera att väggnumreringen är Vägg 1, Vägg 2 osv.
+- [ ] Kontrollera att ny vägg ärver föregående c/c-val.
+- [ ] Kontrollera syll per vägg: vald/avvald och löpmeter från väggens längd.
+- [ ] Kontrollera hammarband per vägg: ja/nej och löpmeter från respektive vägglängd.
+- [ ] Kontrollera bärlina per vägg: ja/nej och löpmeter från respektive vägglängd.
+- [ ] Kontrollera summering av syll, hammarband och bärlina var för sig.
+- [ ] Kontrollera inköpslängder, spill, antal per material och totalsumman.
+- [ ] Kontrollera att resultatet sparas, öppnas igen och kommer med i utskrift/PDF.
+- [ ] Kontrollera att kompletterande virke fortfarande fungerar separat.
+
+## 4. Inloggning, företag och roller
+
 - [ ] Logga in med ett testkonto och öppna rätt företag.
-- [ ] Skapa ett separat testföretag med ett andra testkonto.
-- [ ] Kontrollera medlemsrollerna owner, admin och member.
-- [ ] Kontrollera att medlem kan se avsett företagsinnehåll men inte hantera roller om rollen saknar behörighet.
-- [ ] Kontrollera att företag A inte kan läsa, ändra eller ta bort företag B:s projekt, bilder eller sparade beräkningar.
-- [ ] Testa utloggning och ny inloggning.
+- [ ] Testa glömt lösenord och återställningslänk.
+- [ ] Testa inbjudan till ny e-postadress och flödet där mottagaren väljer lösenord.
+- [ ] Testa att bjuda in en befintlig användare till ytterligare företag.
+- [ ] Kontrollera rollerna owner, admin och member samt vem som får bjuda in administratörer.
+- [ ] Kontrollera att företag A inte kan läsa, ändra eller ta bort företag B:s projekt, bilder, kalkyler eller Interninfo.
+- [ ] Testa utloggning, inloggning igen och byte mellan företag.
 
-## 3. Materialregler från Supabase
-- [ ] Kontrollera att gränssnittet visar att 60 aktiva materialregler har laddats.
-- [ ] Kontrollera materialgrupperna ohyvlat, hyvlat, spontat, panel, reglar c/c, golvskruv och skruv.
-- [ ] Kontrollera trallens tre dimensioner och att c/c samt skruvåtgång följer vald dimension.
-- [ ] Kontrollera att materialgrupper som saknas i databasen fortfarande finns kvar från arbetsbokens tabeller, bland annat massivt trägolv, skivmaterial, puts och block.
-- [ ] Jämför representativa värden mot originalarbetsboken.
-- [ ] Kontrollera reservvägen om databasläsningen misslyckas: tydligt felmeddelande och arbetsbokens tabeller används, utan att appen påstår att databasregler har laddats.
+## 5. Interninfo och push
 
-## 4. Beräkningar – jämför med original-Excel
-- [ ] Materialåtgång: minst ett fall för ohyvlat, hyvlat, panel, skivmaterial och skruv.
-- [ ] Virkesåtgång: en rak vägg, flera väggar, en gavelspets och c/c-val.
-- [ ] Reglar: kontrollera separat antal stående regelpositioner, löpmeter, spill och kompletterande virke.
-- [ ] Tak: kontrollera takpannor, nock, läkt och råspont för minst en taktyp.
-- [ ] Trall: kontrollera kant-i-kant utan springa, alla fem brädlängdsalternativ, bjälkar och skruv. Kontrollera även varningen när angiven area skiljer sig från måtten.
-- [ ] Smyg och foder: testa fönster, dörr, flera rader och skillnaden mellan Excelresultat och inköpsalternativ.
-- [ ] Kontrollera tomma fält, nollvärden, decimaler med komma, orimliga mått och avrundning.
-- [ ] Kontrollera att inköpsförslag/spill inte ändrar Excelresultatet.
+- [ ] Kontrollera att företagsmedlemmar kan läsa företagsgemensamma inlägg.
+- [ ] Kontrollera att owner/admin kan publicera och att member inte kan publicera.
+- [ ] Testa riktat inlägg till utvalda medlemmar: bara författaren och avsedda mottagare ska kunna läsa inlägget och dess bilagor.
+- [ ] Kontrollera att mottagare som inte valts inte kan läsa via direkt URL eller Storage-objekt.
+- [ ] Kontrollera läskvitton.
+- [ ] Testa bilagor: PDF, bild, Office-fil och textfil; kontrollera gränsen 15 MB och max 8 bilagor.
+- [ ] Kontrollera att push bara går till medlemmar som får läsa det aktuella inlägget och att avsändaren inte får sin egen notis.
+- [ ] Kontrollera att borttagning av inlägg städar bilagemetadata och objekt utan att lämna kvar filer.
 
-## 5. Projektarkiv och bilder
-- [ ] Skapa projekt med namn, kund, adress och anteckning.
-- [ ] Ladda upp fasadbild från kamera och från bildbibliotek.
-- [ ] Kontrollera att bilden visas via signerad URL efter omladdning och när projektet öppnas igen.
-- [ ] Skapa fönster- och dörrmarkeringar med modulmått i mm.
+## 6. Superuser och närvaro
+
+- [ ] Kontrollera att endast global Superuser ser superuser-panelen.
+- [ ] Kontrollera användar-/företagsadministration och revisionslogg.
+- [ ] Kontrollera att närvarolistan visar aktiva sessioner med korrekt företag och senaste aktivitet.
+- [ ] Kontrollera heartbeat, flera sessioner för samma användare och explicit utloggning.
+- [ ] Kontrollera att vanliga företagsroller inte kan läsa eller manipulera närvarodata.
+
+## 7. Projektarkiv och fasaddokumentation
+
+- [ ] Skapa ett projekt med namn, kund, adress och anteckning.
+- [ ] Ladda upp fasadbild från kamera och bildbibliotek.
+- [ ] Kontrollera signerad bildvisning efter omladdning och när projektet öppnas igen.
+- [ ] Skapa fönster-/dörrmarkeringar med modulmått i mm.
 - [ ] Kontrollera markeringarnas position, numrering, anteckningar och sammanställning.
-- [ ] Testa bildformat JPEG, PNG och WebP. Testa HEIC separat på iPhone.
-- [ ] Ta bort en markering, en fasadbild och ett testprojekt; kontrollera både databaspost och lagrad fil.
-- [ ] Kontrollera utskrift/PDF från desktop och iPhone.
+- [ ] Testa JPEG, PNG, WebP och HEIC på fysisk iPhone.
+- [ ] Ta bort markering, fasadbild och testprojekt; kontrollera både databaspost och Storage-fil.
+- [ ] Kontrollera utskrift/PDF på desktop och iPhone.
+- [ ] Säkerställ att äldre lokala IndexedDB-dokumentationer fortfarande kan öppnas/exporteras; radera inte gammal lokal data.
 
-## 6. Lokal dokumentation – övergången
-- [ ] Bekräfta att den nuvarande Fönster & dörrar-vyn fortfarande sparar lokalt i IndexedDB och inte automatiskt i molnet.
-- [ ] Kontrollera att befintlig lokal dokumentation kan öppnas och exporteras till PDF.
-- [ ] Radera eller koppla inte bort det lokala arkivet innan en verifierad export-/migreringsväg finns.
-- [ ] Testa det gemensamma projektflödet separat. Det är den beslutade långsiktiga lösningen, men ska inte beskrivas som integrerat förrän det faktiskt är genomfört.
+## 8. PWA, service worker och iPhone
 
-## 7. Sparade beräkningar och utskrift
-- [ ] Spara en beräkning med ett tydligt namn.
-- [ ] Öppna den från Sparade beräkningar.
-- [ ] Kontrollera att rätt indata och resultat visas.
-- [ ] Skriv ut/spara PDF på desktop och iPhone.
-
-## 8. iPhone/PWA
-- [ ] Lägg till appen på hemskärmen och starta i fristående läge.
+- [ ] Installera/öppna ByggKalk som PWA på fysisk iPhone.
+- [ ] Kontrollera att en ny appversion kan hämtas utan att byta origin eller radera lokal data.
+- [ ] Kontrollera uppdateringsflödet för service worker och cache.
 - [ ] Kontrollera zoom, scrollning, tangentbord och att knappar inte hamnar bakom skärmens nederkant.
 - [ ] Använd `?bkdiag=1` vid behov för lokal viewportdiagnostik.
-- [ ] Kontrollera att fototagning, bildval, markeringar och PDF fungerar på fysisk iPhone.
+- [ ] Kontrollera foto, filval, markeringar, sparade beräkningar och PDF i fristående läge.
 
-## 9. Godkännandekriterier
-- Inga företagsdata kan läsas mellan testföretag.
-- Alla kritiska beräkningsfall stämmer med originalarbetsboken eller har dokumenterad och godkänd avvikelse.
-- Databasregler visas som laddade endast när läsningen lyckats.
-- Bilduppladdning, visning och borttagning fungerar utan kvarlämnade filer.
-- Inga blockerande fel i desktop eller iPhone.
-- Kända begränsningar och kvarvarande fel dokumenteras innan beslut om nästa steg.
+## 9. Säkerhets- och driftskontroller
 
-**Viktigt:** Godkänd CI och lyckad Vercel-build är inte samma sak som godkänt manuellt test eller klar för produktionsdrift.
+- [ ] Kontrollera Auth-inställning för skydd mot läckta lösenord.
+- [ ] Granska EXECUTE-behörighet för SECURITY DEFINER-funktionerna `is_superuser()` och `record_superuser_audit(...)`.
+- [ ] Bekräfta att privata superuser-tabeller endast är åtkomliga via avsedd serverroll.
+- [ ] Granska `pg_net` i public schema.
+- [ ] Bedöm saknade FK-index utifrån verkliga frågor och queryplaner.
+- [ ] Radera inte rapporterat oanvända index utan beroende- och prestandakontroll.
+- [ ] Inventera äldre MÖRE Storage-buckets och Edge Functions innan eventuell avveckling.
 
-## 10. Nya beräkningar – staket och panel med lockläkt
+## 10. Godkännandekriterier
 
-Dessa funktioner är beslutade men ännu inte implementerade. Lägg till testerna nedan när utvecklingen är klar; markera dem inte som godkända innan manuella och automatiska kontroller har genomförts.
+- Preview motsvarar aktuell arbetsgrens-HEAD.
+- Nya väggval, Interninfo, superuser och inbjudningsflöde fungerar i Preview.
+- Företagsisolering och roller fungerar med separata konton.
+- PWA uppdateras utan att förlora användarens lokala data eller session.
+- Inga blockerande fel på desktop eller fysisk iPhone.
+- CI, Vercel-build och manuell funktionstest redovisas som tre separata verifieringsnivåer.
 
-### Staket
-- [ ] Ange staketets totala längd och höjd.
-- [ ] Ange ribb-/bräddimension och önskat fritt mellanrum.
-- [ ] Kontrollera antal ribbor, kantavslut och faktisk täckning.
-- [ ] Kontrollera löpmeter, spill och inköpsavrundning separat.
-- [ ] Testa flera dimensioner, mellanrum, korta sträckor och gränsfall.
-- [ ] Jämför mot oberoende handräknade exempel.
-
-### Husvägg med panel och lockläkt
-- [ ] Ange vägglängd och vägghöjd samt panelbrädornas dimension och mellanrum.
-- [ ] Ange lockläktens dimension och kontrollera att panelbrädor och lockläkt redovisas separat.
-- [ ] Kontrollera antal och löpmeter för respektive material samt avslut vid väggkanter.
-- [ ] Testa olika panelbredder, lockläktsbredder och mellanrum.
-- [ ] Kontrollera spill och inköpsförslag separat från grundåtgången.
-- [ ] Jämför mot oberoende handräknade exempel.
-
-För båda funktionerna ska användarens val styra beräkningen. Ingen dold standard för mellanrum eller dimension får användas utan att den visas och kan ändras.
-
-## 8. Staket & panel – nya beräkningar
-- [ ] Öppna Staket & panel från startsidan och sidomenyn.
-- [ ] Växla mellan Staket och Panel med lockläkt.
-- [ ] Staket: kontrollera inmatning av längd, höjd, brädbredd, mellanrum, inköpslängd och spill.
-- [ ] Staket: kontrollera kontrollfallet 10 m längd, 1,8 m höjd, 95 mm bräda, 20 mm mellanrum, 4,8 m inköpslängd och 10 % spill: 88 brädor, 158,4 lpm före spill, 15,84 lpm spill och 37 inköpslängder enligt appens löpmeterregel.
-- [ ] Panel: kontrollera att panelbrädor och lockläkt redovisas separat.
-- [ ] Panel: kontrollera kontrollfallet 8 m vägg, 2,4 m höjd, 95 mm panel, 25 mm mellanrum, 45 mm lockläkt och 5 % spill: 67 panelbrädor, 66 lockläkter, 160,8 lpm panel och 158,4 lpm lockläkt före spill.
-- [ ] Kontrollera att noll/negativa mått, negativt mellanrum och spill över 100 % ger begripligt felmeddelande.
-- [ ] Kontrollera att användaren förstår att kantavslut, infästning och kapoptimering inte ingår.
+**Viktigt:** Godkänd GitHub Actions CI är inte samma sak som godkänd Vercel-build, och inget av dem ersätter manuell kontroll. Ingen produktionspublicering ingår i denna testplan.
