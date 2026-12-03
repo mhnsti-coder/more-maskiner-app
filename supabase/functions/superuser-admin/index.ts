@@ -15,6 +15,7 @@ const corsHeaders = (origin: string | null) => ({
 const reply = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(origin), "Content-Type": "application/json" } });
 const validUuid = (value: unknown): value is string => typeof value === "string" && UUID_RE.test(value);
+const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Ett oväntat fel uppstod.";
 
 Deno.serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -145,7 +146,7 @@ Deno.serve(async (req) => {
     if (userId === caller.id) return reply({ error: "Du kan inte inaktivera ditt eget superuser-konto." }, 400, origin);
     try {
       if (await isGlobalSuperuser(userId as string)) return reply({ error: "Ett globalt superuser-konto kan inte inaktiveras här." }, 409, origin);
-    } catch (error) { return reply({ error: error.message }, 500, origin); }
+    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     if (typeof body.ban !== "boolean") return reply({ error: "Ange om kontot ska aktiveras eller inaktiveras." }, 400, origin);
     const auditError = await audit(body.ban ? "deactivate_user_requested" : "reactivate_user_requested", userId as string);
     if (auditError) return reply({ error: "Åtgärden stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
