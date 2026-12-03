@@ -7,33 +7,33 @@ const push = readFileSync(new URL('../supabase/functions/interninfo-push/index.t
 const ui = readFileSync(new URL('./Interninfo.jsx', import.meta.url), 'utf8');
 
 test('Recipient selection is persisted and limited to members of the same company', () => {
-  assert.match(migration, /recipient_user_ids uuid\[\] not null default '\{\}'::uuid\[\]/);
-  assert.match(migration, /private\.can_manage_company\(company_id\)/);
-  assert.match(migration, /cm\.company_id = interninfo_posts\.company_id/);
-  assert.match(migration, /cm\.user_id = recipient\.user_id/);
-  assert.match(ui, /recipient_user_ids:recipientMode==='selected'\?selectedRecipients:\[\]/);
-  assert.match(ui, /selectedRecipients\.length===0/);
+  assert.ok(migration.includes("recipient_user_ids uuid[] not null default '{}'::uuid[]"));
+  assert.ok(migration.includes('private.can_manage_company(company_id)'));
+  assert.ok(migration.includes('cm.company_id = interninfo_posts.company_id'));
+  assert.ok(migration.includes('cm.user_id = recipient.user_id'));
+  assert.ok(ui.includes("recipient_user_ids:recipientMode==='selected'?selectedRecipients:[]"));
+  assert.ok(ui.includes('selectedRecipients.length===0'));
 });
 
 test('Post reads are restricted to addressed company members and the author', () => {
-  assert.match(migration, /private\.is_company_member\(company_id\)/);
-  assert.match(migration, /author_id = \(select auth\.uid\(\)\)/);
-  assert.match(migration, /\(select auth\.uid\(\)\) = any\(recipient_user_ids\)/);
+  assert.ok(migration.includes('private.is_company_member(company_id)'));
+  assert.ok(migration.includes('author_id = (select auth.uid())'));
+  assert.ok(migration.includes('(select auth.uid()) = any(recipient_user_ids)'));
 });
 
 test('Attachment metadata and private Storage reads inherit the parent post recipient rules', () => {
-  assert.match(migration, /from public\\.interninfo_posts p/);
-  assert.match(migration, /p\.company_id = interninfo_attachments\.company_id/);
-  assert.match(migration, /p\.recipient_user_ids/);
-  assert.match(migration, /drop policy if exists "Staff can view Interninfo attachment files" on storage\\.objects/i);
-  assert.match(migration, /bucket_id = 'interninfo-attachments'/);
-  assert.match(migration, /split_part\(name,'\/',2\)::uuid/);
+  assert.ok(migration.includes('from public.interninfo_posts p'));
+  assert.ok(migration.includes('p.company_id = interninfo_attachments.company_id'));
+  assert.ok(migration.includes('p.recipient_user_ids'));
+  assert.ok(migration.includes('drop policy if exists "Staff can view Interninfo attachment files" on storage.objects'));
+  assert.ok(migration.includes("bucket_id = 'interninfo-attachments'"));
+  assert.ok(migration.includes("split_part(name,'/',2)::uuid"));
 });
 
 test('Push requires a company manager, the post author, and only eligible recipients', () => {
-  assert.match(push, /\["owner", "admin"\]\.includes\(membership\.role\)/);
-  assert.match(push, /post\.author_id !== authData\.user\.id/);
-  assert.match(push, /post\.recipient_user_ids/);
-  assert.match(push, /addressedIds\.includes\(userId\)/);
-  assert.match(push, /\.in\("user_id", recipientIds\)/);
+  assert.ok(push.includes('["owner", "admin"].includes(membership.role)'));
+  assert.ok(push.includes('post.author_id !== authData.user.id'));
+  assert.ok(push.includes('post.recipient_user_ids'));
+  assert.ok(push.includes('addressedIds.includes(userId)'));
+  assert.ok(push.includes('.in("user_id", recipientIds)'));
 });
