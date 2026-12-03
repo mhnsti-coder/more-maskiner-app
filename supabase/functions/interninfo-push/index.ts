@@ -3,6 +3,7 @@ import webpush from "npm:web-push@3.6.7";
 
 const allowedOrigins = new Set([
   "https://byggkalk-test.vercel.app",
+  "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
