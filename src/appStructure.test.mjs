@@ -27,7 +27,7 @@ test('Installed app manifest uses the Byggkalk identity', () => {
   assert.equal(manifest.name, 'Byggkalk');
   assert.equal(manifest.short_name, 'Byggkalk');
   assert.match(manifest.description, /byggföretag/i);
-  assert.match(html, /apple-touch-icon[^>]+icon\.svg/);
+  assert.match(html, /apple-touch-icon[^>]+apple-touch-icon\.png/);
   assert.match(manifest.icons[0].src, /icon\.svg/);
   assert.match(icon, /linearGradient id="gold"/);
   assert.match(icon, /linearGradient id="red"/);
