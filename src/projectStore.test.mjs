@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createProjectDraft, validateOpening } from './projectValidation.js';
 
 test('project draft trims text before cloud save', () => {
@@ -23,4 +24,11 @@ test('opening validation rejects missing dimensions, invalid number and out-of-i
   const result = validateOpening({ type: 'door', number: 0, widthMm: '', heightMm: -10, x: 120, y: -2 });
   assert.equal(result.valid, false);
   assert.equal(result.errors.length, 5);
+});
+
+test('saveFacade returns the ID produced by the persistence workflow', async () => {
+  const source = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
+  assert.match(source, /const photoId = await persistFacadeObject\\(/);
+  assert.match(source, /return photoId;/);
+  assert.doesNotMatch(source, /return data\\.id;/);
 });
