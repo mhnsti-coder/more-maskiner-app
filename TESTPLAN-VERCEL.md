@@ -81,6 +81,16 @@ Denna plan gäller arbetsgrenen för ByggKalk och den samlade Vercel Preview som
 - [ ] Använd `?bkdiag=1` vid behov för lokal viewportdiagnostik.
 - [ ] Kontrollera foto, filval, markeringar, sparade beräkningar och PDF i fristående läge.
 
+## 8A. Konto och lösenord
+
+- [ ] Bjud in en helt ny e-postadress och kontrollera att inbjudningsmailet kommer fram.
+- [ ] Öppna inbjudningslänken på samma Preview-origin och välj lösenord två gånger.
+- [ ] Kontrollera att felaktig lösenordsbekräftelse och lösenord under 8 tecken stoppas.
+- [ ] Logga in med det valda lösenordet.
+- [ ] Använd ”Glömt lösenord?” och kontrollera återställningslänken.
+- [ ] Som inloggad användare öppna ”Byt lösenord”, spara ett nytt lösenord och verifiera att det nya fungerar.
+- [ ] Kontrollera att lösenordsbyte inte loggar ut användaren oväntat och att felmeddelanden visas begripligt.
+
 ## 9. Säkerhets- och driftskontroller
 
 - [ ] Kontrollera Auth-inställning för skydd mot läckta lösenord.
