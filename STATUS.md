@@ -854,3 +854,5 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Nytt automatiskt test kontrollerar att policyn använder rätt tabell och inte längre refererar till bilagetabellen.
 - Ändringen är endast gjord i utvecklingsgrenen. Migrationen har INTE körts i Supabase; ingen live-databas eller produktionsdata har ändrats.
 - GitHub Actions för test och build inväntas. Vercel Preview är inte verifierad för denna ändring.
+
+- Första CI-försöket (#472) hittade ett fel i själva testets regex (73/74 tester passerade); SQL-rättningen var inte orsaken. Testuttrycket har korrigerats och körs om.
