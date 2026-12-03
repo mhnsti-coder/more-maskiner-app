@@ -95,14 +95,14 @@ Deno.serve(async (req) => {
     if (error) return reply({ error: error.message }, 400, origin);
     const auditError = await audit("update_user", userId, { email_changed: email !== undefined, name_changed: fullName !== undefined });
     if (auditError) return reply({ error: "Kontot ändrades men revisionsloggen kunde inte sparas." }, 500, origin);
-    return reply({ success: true, user: { id: data.user.id, email: data.user.email } });
+    return reply({ success: true, user: { id: data.user.id, email: data.user.email } }, 200, origin);
   }
 
   if (body.action === "set_ban") {
     const userId = String(body.userId || "");
     if (!userId || userId === caller.id) return reply({ error: "Du kan inte inaktivera ditt eget superuser-konto." }, 400, origin);
     const { error } = await admin.auth.admin.updateUserById(userId, { ban_duration: body.ban === true ? "876000h" : "none" });
-    if (error) return reply({ error: error.message }, 400);
+    if (error) return reply({ error: error.message }, 400, origin);
     const auditError = await audit(body.ban ? "deactivate_user" : "reactivate_user", userId);
     if (auditError) return reply({ error: "Kontostatus ändrades men revisionsloggen kunde inte sparas." }, 500, origin);
     return reply({ success: true }, 200, origin);
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.auth.admin.deleteUser(userId, false);
     if (error) return reply({ error: error.message }, 400);
-    return reply({ success: true });
+    return reply({ success: true }, 200, origin);
   }
 
   if (body.action === "set_membership") {
