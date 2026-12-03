@@ -1,5 +1,20 @@
 # Byggkalk 0.9.5 – status
 
+## Aktuell produktomfattning
+
+Aktiva kalkylfunktioner:
+- Materialåtgång
+- Virkesåtgång
+- Takberäkning
+- Trall
+- Smyg och foder
+
+Övrig aktiv funktion:
+- Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått. Denna funktion är skild från smyg- och foderberäkningen.
+
+Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i produktomfattningen. Äldre prototypkod och tester för dessa områden kan finnas kvar i repot, men de ska inte tas med i produktens navigering, användarmanual eller fortsatta kvalitetssäkring. Kodstädning av dessa delar kräver separat kontroll av beroenden.
+
+
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
 - Återställt material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
