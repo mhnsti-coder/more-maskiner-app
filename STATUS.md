@@ -709,3 +709,66 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Ny utvecklingsmigration `20261203060000_legacy_project_photo_identity.sql` lägger till ett unikt index för stabilt taggade legacy-fasadbilder per projekt/företag. Migrationen är endast committad i utvecklingsgrenen och är INTE applicerad i Supabase.
 - Importfunktionen hanterar nu en samtidig fasadimport: om den unika regeln rapporterar konflikt läser den in den fasadbild som det andra försöket hann skapa och fortsätter med den.
 - CI för committen med bildvalidering, projektredigering och STATUS-dokumentation: GitHub Actions push #440 och PR #441 godkända. CI för den efterföljande samtidighets-/databasändringen inväntas.
+
+
+# Aktuell överlämning – 2026-12-03 kl. 17:00
+
+> Detta avsnitt är den aktuella sammanfattningen och har företräde framför äldre historiska statusnoteringar ovan. Äldre noteringar beskriver läget vid respektive tidpunkt.
+
+## Repository och verifierad kodstatus
+- Repository: `mhnsti-coder/more-maskiner-app`.
+- Aktiv utvecklingsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste branch head: `690be85e11d221cb6828a4001dfb20f602890e79`.
+- Pull request #2 mot `main` är öppen och mergeable. Den får inte mergas utan uttryckligt beslut.
+- GitHub Actions push #445 och PR #446 för senaste commit är båda SUCCESS. Teststeget `npm test` och byggsteget `npm run build` är godkända.
+- Tidigare felaktiga CI-körningar 430–437 berodde på en felaktigt escapad regex i bildvalideringen; korrigeringen ingår i senare commit och senaste CI är grön.
+- Senaste relevanta commits: `759233a` (återhämtning vid samtidig import), `89ef090` (unik identitet för legacy-fasadbild), `690be85` (denna statusuppdatering).
+- Inga ändringar har gjorts i `main`.
+
+## Senaste färdiga utvecklingsarbete
+### Fönster & dörrar / Projektarkiv
+- Lokal IndexedDB-dokumentation kan exporteras som versionsmärkt JSON-säkerhetskopia; originalen lämnas kvar.
+- Import till valt molnprojekt finns i utvecklingsgrenen. Fasadbilder och giltiga öppningsmarkeringar importeras, lokala mått konverteras från dm till mm och befintliga poster kontrolleras för att importen ska kunna återupptas.
+- Ogiltiga/uteblivna mått och fasader utan foto hoppas över och redovisas.
+- Bildvalidering före avkodning tillåter JPEG, PNG, WebP, HEIC och HEIF, med max 20 MB.
+- Okända öppningstyper avvisas.
+- Importen hanterar unikhetskonflikt vid samtidig fasadimport genom att återanvända den redan skapade fasadbilden.
+- Ny migration `20261203060000_legacy_project_photo_identity.sql` lägger till unikt index för legacy-fasadidentitet per projekt/företag. Endast committad i branch; INTE applicerad live.
+- Live-schemakontroll har bekräftat unik constraint på `project_openings(photo_id, marker_number)`. Read-only-kontroll hittade inga befintliga dubbletter bland projektbilder med samma projekt/företag/namn.
+- Projektarbetsytan visar projektanteckningar och stöder redigering/borttagning av öppningsmarkeringar, uppladdning/borttagning av fasadbilder samt utskrift/PDF via webbläsaren.
+- Senaste tester/build passerar. Ingen test med verklig användarsession eller riktiga lokala IndexedDB-bilder är ännu dokumenterad som genomförd.
+
+## Övriga funktioner som finns i utvecklingsgrenen men inte är driftsatta
+- Interninfo med företagsisolering, RLS-migrationsfil, inlägg, läskvitton, bilagor i privat bucket, signerade länkar och realtime-klient.
+- Push-klient och Edge Function finns i kod, men VAPID-nycklar och deploy saknas. Push är inte aktivt/verifierat.
+- Superuser-grund: privat superuser-tabell, RPC, auditlogg, Edge Function för global kontohantering och UI-panel finns i branch. Migration och Edge Function är inte driftsatta; superuser är därför inte aktiverad i live.
+- Företagsinbjudningar och medlemsadministration finns i branch. Migration för medlemsrättigheter och Edge Function behöver fortfarande testas/driftsättas.
+- Versionshistorikens UI läser publicerade rader från databasen och superuserpanelen har formulär för publicering. Livepolicyn/migrationen är inte applicerad och flödet är inte end-to-end-verifierat.
+- Materialregler-adaptern och befintliga beräkningsmotorer finns i branch. Äldre beräkningsmotorer ska bevaras tills ny ersättning är verifierad.
+- Exakt godkänd ByggKalk-logotyp finns som lokal godkänd ikonfil men är ännu inte verifierat incheckad och visuellt kontrollerad i Preview.
+
+## Drift, miljö och säkerhetsgränser
+- Vercel-projekt: `more-maskiner-app`; preview-alias `https://byggkalk-test.vercel.app`.
+- Tidigare Vercel Preview-deployments stoppades av Free-planens API-deployment-rate-limit (HTTP 402). Aliaset kan därför peka på en äldre deployment. Ingen ny READY deployment och ingen aktuell visuell Preview-verifiering är bekräftad.
+- Aktiv Supabase-ref: `gjjtavsxpznxcuzfoqfq`.
+- Det andra projektet `iddgzjgsaafrwzjujyxj` är inte aktivt för appen.
+- Följande får inte göras utan uttryckligt godkännande: merge till main, produktionsdeployment, applicera migrationsfiler i live-Supabase, deploya Edge Functions eller ändra produktionsinställningar/data.
+- Read-only SQL-inspektion har gjorts; ingen live-databas har ändrats.
+
+## Nästa arbetsordning
+1. Kontrollera branch head och CI innan nya ändringar.
+2. Gör en kodgranskning av `ProjectsWorkspace.jsx`, `projectStore.js`, importmappningen och migrationen för unik legacy-identitet. Kontrollera särskilt behörighetsregler vid redigering/borttagning, storage cleanup och samtidighet.
+3. Bygg ut projektarbetsytan som den gemensamma arbetsytan: valda projektets fasader/öppningar, komplettering av saknade mått, projektdokumentation och robust export/utskrift. Fönster & dörrar ska inte leva som separat parallell källa.
+4. Genomför säkert praktiskt test med en testanvändare och testprojekt när Preview-miljön åter är tillgänglig. Verifiera företagsisolering, Storage och återupptagning av import. Behåll lokala IndexedDB-original tills användaren uttryckligen verifierat importresultatet.
+5. Lös Vercel Preview-rate-limit och verifiera en ny READY deployment innan användaren ombeds testa länken.
+6. Granska Interninfo, superuser, medlemsadministration och push i testmiljö. Applicera inga live-migrationer och deploya inga Edge Functions utan separat godkännande.
+7. Lägg in den godkända originalikonen i `public` och verifiera visuellt i Preview.
+8. Uppdatera denna fil efter varje större delmoment.
+
+## Produkt- och arbetssättsbeslut som gäller
+- ByggKalk ersätter MÖRE; MÖRE ska inte fortsätta som parallell produkt.
+- Produkten ska vara ett enkelt praktiskt verktyg för mindre byggföretag, inte ett fullskaligt ERP.
+- Enkelheten ska vara vårt syfte.
+- Multi-tenant från början.
+- Endast utvecklingsgrenen används för implementation.
+- Beskriv alltid status separat som implementerad, automatiskt verifierad, praktiskt verifierad och driftsatt.
