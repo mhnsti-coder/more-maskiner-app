@@ -1,8 +1,8 @@
-# Byggkalk 0.9.1 – status
+# Byggkalk 0.9.2 – status
 
 ## Genomfört
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
-- Återställt samtliga material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
+- Återställt material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
 - Återställt åtta kalkylområden: materialåtgång, virkesåtgång, tak, trall, smyg/foder, löpmeter till kubik, procent/rabatt och leverantörsjämförelse.
 - Behållit skillnaden mellan Excelresultat och inköpsförslag.
 - Projektarkiv med fasadbilder, numrerade öppningsmarkeringar och manuella modulmått.
@@ -10,18 +10,24 @@
 - Privat bildlagring och RLS för företagets projekt.
 - Responsivt gränssnitt och PWA-stöd.
 
-## Senast verifierat i GitHub Actions
-- 35 automatiska tester godkända.
-- `npm run build` godkänt.
-- Produktionsfiler skapades i `dist/`.
+## Senaste ändringar i 0.9.2
+- Bytt appikonen till en sammanhållen byggkalkylsymbol i svart, rött och metalliskt guld: hus/byggnad, ritning och miniräknare.
+- Uppdaterat PWA-manifestets ikonreferens och färgtema.
+- Dokumenterat att iOS-hemskärmsappens zoom-/scrollåterställning fortfarande är ett öppet fel; ingen lösning markeras som verifierad.
+
+## Senast verifierat
+- Senaste bekräftade automatiska testkörning: 35 tester godkända.
+- Senaste bekräftade `npm run build`: godkänd.
+- Ikon- och manifeständringarna i denna version måste byggas och kontrolleras i preview innan de betraktas som verifierade.
 
 ## Kvar före skarp användning
+- Undersök och verifiera iPhone PWA:s zoom-/scrollproblem på fysisk enhet.
 - Manuellt test av registrering/inloggning och företag på iPhone.
 - Testa inbjudan och roller med minst två separata testkonton.
 - Testa uppladdning av fasadfoto, signerad visning och borttagning.
 - Kontrollera utskrift/PDF från iPhone och desktop.
 - Gå igenom representativa kalkylfall sida vid sida med originalarbetsboken.
-- Konfigurera och verifiera faktisk webbpublicering/domän om den ska användas externt.
+- Granska kritisk npm-sårbarhet innan produktionsrelease.
 
 ## Viktiga begränsningar
 - Resultaten är mängdberäkningar, inte ersättning för projektets handlingar eller yrkesmässig kontroll.
@@ -33,15 +39,6 @@
 - Endast publishable/anon-nyckel i klienten.
 - Service role-nyckel endast som Edge Function-secret.
 - Bilder ligger i privat bucket.
-
-
-## Senaste arbete på testgrenen
-- Flyttat medlemsadministrationen från startsidans genvägar till Adminmenyn.
-- Kompletterat medlemslistan med rolländring för ägare samt borttagning enligt befintliga RLS-behörigheter.
-- Rensat startsidan från medlems- och utloggningskort; utloggning finns kvar i navigeringen.
-- Uppdaterat webbmanifestets namn och beskrivning till Byggkalk.
-- Uppdaterat navigeringens produktnamn till Byggkalk.
-- Lagt till strukturtester för dessa ändringar.
 
 ## Kvar att bygga om
 - Interninfo och privata meddelanden är inte portade. De gamla MÖRE-tabellerna finns inte längre i Byggkalk-databasen.
