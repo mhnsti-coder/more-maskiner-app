@@ -1,16 +1,35 @@
 import React,{useEffect,useState} from 'react';
-import {History,Activity,Plus,X,RefreshCw} from 'lucide-react';
+import {History,Activity,X} from 'lucide-react';
 import {supabase} from './supabase.js';
-export default function AdminMenu({userId,company,onClose,onOpenMembers}){
- const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[version,setVersion]=useState(''),[title,setTitle]=useState(''),[description,setDescription]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const load=async()=>{setLoading(true);const {data,error}=await supabase.from('app_release_notes').select('*').order('created_at',{ascending:false}).limit(50);if(error)setError(error.message);else setRows(data||[]);setLoading(false)};
- useEffect(()=>{load()},[]);
- const add=async e=>{e.preventDefault();setBusy(true);setError('');setNotice('');const {error}=await supabase.from('app_release_notes').insert({version:version.trim(),title:title.trim(),description:description.trim(),created_by:userId});if(error)setError(error.message);else{setVersion('');setTitle('');setDescription('');setNotice('Uppdateringen har lagts till.');await load()}setBusy(false)};
+
+const CURRENT_RELEASE = {
+ version: '0.9.2',
+ date: '2026-12-03',
+ title: 'Uppdaterad appikon och PWA-identitet',
+ description: 'Byggkalk har fått en ny bygginriktad ikon i svart, rött och metalliskt guld. PWA-manifestet använder den nya symbolen. iPhone-appens zoom- och scrollproblem är fortfarande under utredning och är inte markerat som löst.'
+};
+
+export default function AdminMenu({company,onClose,onOpenMembers}){
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ useEffect(()=>{
+  let active=true;
+  const load=async()=>{
+   setLoading(true);
+   const {data,error}=await supabase.from('app_release_notes').select('*').order('created_at',{ascending:false}).limit(50);
+   if(!active)return;
+   if(error)setError(error.message);else setRows((data||[]).filter(row=>row.version!==CURRENT_RELEASE.version));
+   setLoading(false);
+  };
+  load();
+  return()=>{active=false};
+ },[]);
  return <div className="modal-backdrop" onClick={onClose}><section className="admin-modal" onClick={e=>e.stopPropagation()}>
   <header className="modal-head"><div><span className="eyebrow">ADMINISTRATION</span><h2>Adminmeny</h2></div><button className="icon-button" onClick={onClose}><X/></button></header>
   <section className="admin-status"><div className="admin-section-title"><Activity size={18}/><b>Företag och administration</b></div><p><strong>{company?.name || 'Företagets arbetsyta'}</strong></p><p>Hantera företagets användare och följ utvecklingen av Byggkalk.</p><button type="button" className="secondary-btn" onClick={onOpenMembers}>Hantera medlemmar</button></section>
-  <section className="admin-history"><div className="admin-section-title"><History size={18}/><b>Versionshistorik</b></div>{loading?<p>Hämtar historik…</p>:rows.length===0?<p>Inga uppdateringar registrerade ännu.</p>:rows.map(row=><article className="release-row" key={row.id}><div><b>Version {row.version} · {row.title}</b><small>{new Date(row.created_at).toLocaleDateString('sv-SE')}</small></div><p>{row.description}</p></article>)}</section>
-  <form className="release-form" onSubmit={add}><h3><Plus size={17}/> Lägg till uppdatering</h3><div className="field-grid"><label>Version<input required value={version} onChange={e=>setVersion(e.target.value)} placeholder="Ex. 1.1.0"/></label><label>Rubrik<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="Vad har ändrats?"/></label></div><label>Beskrivning<textarea value={description} onChange={e=>setDescription(e.target.value)} placeholder="Nya funktioner, förbättringar eller rättningar…"/></label><button className="primary-btn" disabled={busy}>{busy?'Sparar…':'Spara i versionshistoriken'}</button></form>
-  {error&&<p className="auth-error">{error}</p>}{notice&&<p className="auth-notice">{notice}</p>}
+  <section className="admin-history"><div className="admin-section-title"><History size={18}/><b>Versionshistorik</b></div>
+   <article className="release-row"><div><b>Version {CURRENT_RELEASE.version} · {CURRENT_RELEASE.title}</b><small>{new Date(CURRENT_RELEASE.date+'T12:00:00').toLocaleDateString('sv-SE')}</small></div><p>{CURRENT_RELEASE.description}</p></article>
+   {loading?<p>Hämtar tidigare historik…</p>:rows.map(row=><article className="release-row" key={row.id}><div><b>Version {row.version} · {row.title}</b><small>{new Date(row.created_at).toLocaleDateString('sv-SE')}</small></div><p>{row.description}</p></article>)}
+  </section>
+  {error&&<p className="auth-error">Kunde inte hämta äldre versionshistorik: {error}</p>}
  </section></div>
 }
