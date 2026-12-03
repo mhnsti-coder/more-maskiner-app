@@ -140,3 +140,18 @@ Read-only-granskning av Supabase-projektet `More-maskiner` och appkoden på arbe
 5. Testa allt med separata testföretag och användare innan funktionen används skarpt.
 
 Ingen kod, databasregel eller användardata ändrades när denna riktning dokumenterades.
+
+
+## Databasanslutning för materialregler – 2026-12-03
+
+- Ny adapter i `src/materialRules.js` översätter `build_material_rules` till kalkylatorns befintliga tabellformat.
+- Materialåtgång, Virkesåtgång och Trall hämtar nu aktiva regler från Supabase vid appstart.
+- Databaskategorier som finns används för ohyvlat, hyvlat, spontat, panel, reglar c/c, golvskruv, skruv per m² och trallskruv.
+- Materialgrupper som saknas i databasen fortsätter använda de befintliga Excelkontrollerade tabellerna. Inga valbara materialgrupper tas bort.
+- Trallskruvens c/c och åtgång per m² läses från databasregeln. Dimension och förpackningsuppgift behålls från befintlig tabell.
+- Beräkningsmotorn har endast fått möjlighet att ta emot tabeller utifrån. Formler, avrundning och resultatformat är oförändrade.
+- UI visar hur många databasregler som laddats och visar ett tydligt meddelande om läsningen misslyckas; då används de inbyggda arbetsbokstabellerna tills vidare.
+- Regressionstester finns i `src/materialRules.test.mjs` för kategorimappning, trallregler, sortering, inaktiva rader och fallback för grupper som saknas.
+- CI har körts på arbetsgrenen. Ett första test avslöjade att c/c-prefixet i databasdimensionen behövde normaliseras; korrigeringen är incheckad och slutlig CI-status ska verifieras innan arbetet betraktas som godkänt.
+
+Ingen databasdata har ändrats. Ingen produktion eller main har ändrats. Vercel har inte använts.
