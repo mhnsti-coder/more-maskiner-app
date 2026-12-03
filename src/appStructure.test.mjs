@@ -15,10 +15,10 @@ test('Home screen keeps member management and sign-out out of the quick cards', 
 });
 
 test('Admin menu exposes company member management through the existing company panel', () => {
-  assert.match(admin, /CompanyMembersPanel/);
+  assert.match(admin, /onOpenMembers/);
   assert.match(admin, /Hantera medlemmar/);
   assert.match(main, /<AdminMenu[^>]+company=\{company\}/);
-  assert.doesNotMatch(main, /<CompanyMembersPanel/);
+  assert.match(main, /<CompanyMembersPanel company=\{company\}/);
 });
 
 test('Installed app manifest uses the Byggkalk identity', () => {
