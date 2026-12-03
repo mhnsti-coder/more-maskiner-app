@@ -67,7 +67,7 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
     mime_type: mimeType || imageBlob.type || 'image/jpeg', file_size: imageBlob.size,
     created_by: userId,
   };
-  await persistFacadeObject({
+  const photoId = await persistFacadeObject({
     createMetadata: () => client.from('project_photos').insert(photoValues).select('id').single(),
     uploadObject: () => client.storage.from('project-photos').upload(storagePath, imageBlob, {
       contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
@@ -75,8 +75,10 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
     removeObject: () => client.storage.from('project-photos').remove([storagePath]),
     deleteMetadata: photoId => client.from('project_photos').delete().eq('id', photoId).eq('company_id', companyId),
   });
-  await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
-  return data.id;
+  const { error: projectUpdateError } = await client.from('projects')
+    .update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
+  fail(projectUpdateError, 'Bilden sparades, men projektets ändringstid kunde inte uppdateras');
+  return photoId;
 }
 
 function legacyPhotoBlob(dataUrl) {
