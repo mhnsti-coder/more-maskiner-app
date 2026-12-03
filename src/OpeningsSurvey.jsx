@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Plus, Trash2, X, Save, Printer, Check } from 'lucide
 import './openings-survey.css';
 import { jsPDF } from 'jspdf';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
+import { listProjects, importLegacySurveyToProject } from './projectStore.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
 const SIDES=[['front','Framsida'],['back','Baksida'],['gable1','Gavel 1'],['gable2','Gavel 2']];
@@ -13,14 +14,15 @@ async function dbPut(item){const d=await dbOpen();return new Promise((ok,no)=>{c
 async function dbDelete(id){const d=await dbOpen();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=()=>{d.close();ok();};t.onerror=()=>{d.close();no(t.error);};});}
 const fileData=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(file);});
 
-export default function OpeningsSurvey(){
- const [surveys,setSurveys]=useState([]),[survey,setSurvey]=useState(null),[selected,setSelected]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+export default function OpeningsSurvey({company,session}){
+ const [surveys,setSurveys]=useState([]),[survey,setSurvey]=useState(null),[selected,setSelected]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[projects,setProjects]=useState([]),[targetProject,setTargetProject]=useState('');
  const camera=useRef({}),library=useRef({});
  const facade=survey&&survey.facades.find(f=>f.id===selected?.facadeId);
  const object=facade&&facade.objects.find(o=>o.id===selected?.objectId);
  const rows=useMemo(()=>survey?survey.facades.flatMap(f=>f.objects.map(o=>({...o,facadeLabel:f.label}))):[],[survey]);
  const total=rows.length;
  useEffect(()=>{dbAll().then(x=>setSurveys(x.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)))).catch(()=>setMessage('Det lokala bildarkivet kunde inte öppnas.'));},[]);
+ useEffect(()=>{if(!company?.id)return;listProjects(company.id).then(items=>{setProjects(items);if(items.length)setTargetProject(items[0].id);}).catch(e=>setMessage(e.message));},[company?.id]);
  const change=fn=>setSurvey(s=>s?({...fn(s),updatedAt:new Date().toISOString()}):s);
 
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
@@ -42,8 +44,23 @@ export default function OpeningsSurvey(){
  const delObject=(fid,oid)=>{change(s=>({...s,facades:s.facades.map(f=>f.id===fid?({...f,objects:f.objects.filter(o=>o.id!==oid)}):f)}));setSelected({facadeId:fid,objectId:null});};
  const labelFor=o=>(o.kind==='door'?'D':'F')+(rows.filter(x=>x.kind===o.kind).findIndex(x=>x.id===o.id)+1);
  const exportBackup=()=>{try{const payload=serializeLegacySurveyBackup(surveys);const blob=new Blob([payload],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='byggkalk-fonster-dorrar-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);setMessage('Säkerhetskopian har exporterats. Originalen finns kvar på den här enheten.');}catch(e){setMessage(e.message||'Kunde inte exportera dokumentationen.');}};
+ const importSurvey=async item=>{
+  if(!targetProject){setMessage('Skapa eller välj ett projekt i Projektarkivet först.');return;}
+  setBusy(true);setMessage('Importerar dokumentation till projektet…');
+  try{
+   const result=await importLegacySurveyToProject({survey:item,projectId:targetProject,companyId:company.id,userId:session.user.id});
+   setMessage(`Import klar: ${result.importedFacades} nya fasadbilder, ${result.importedOpenings} öppningar. ${result.skippedOpenings} öppningar saknade giltiga mått och behöver kompletteras. ${result.skippedFacades} fasader saknade foto. Originalet ligger kvar lokalt.`);
+  }catch(e){setMessage(e.message||'Importen kunde inte slutföras.');}finally{setBusy(false);}
+ };
  const delSurvey=async item=>{if(!window.confirm('Ta bort dokumentationen från den här enheten?'))return;await dbDelete(item.id);setSurveys(a=>a.filter(x=>x.id!==item.id));if(survey?.id===item.id){setSurvey(null);setSelected(null);}};
- if(!survey)return <div className="opening-tool"><div className="opening-intro"><div className="opening-eyebrow">VISUELL DOKUMENTATION</div><h1>Fönster & dörrar</h1><p>Fotografera husets fasader, markera varje öppning direkt på bilden och registrera modulmåtten.</p></div><button className="opening-primary" onClick={()=>{setSurvey(blank());setSelected(null);setMessage('');}}><Plus size={18}/> Ny dokumentation</button><div className="opening-local-note"><Check size={16}/> Sparas lokalt på den här enheten – ingen molnsynkning.</div>{surveys.length>0&&<section className="opening-archive"><div className="opening-archive-head"><h2>Sparad dokumentation</h2><button className="opening-secondary" onClick={exportBackup}><Save size={15}/> Exportera säkerhetskopia</button></div>{surveys.map(item=><div className="opening-archive-row" key={item.id}><button className="opening-archive-open" onClick={()=>{setSurvey(item);setSelected(null);setMessage('');}}><b>{item.name||'Dokumentation utan namn'}</b><small>{new Date(item.updatedAt).toLocaleDateString('sv-SE')} · {item.facades.reduce((n,f)=>n+f.objects.length,0)} markerade öppningar</small></button><button className="opening-icon-btn" onClick={()=>delSurvey(item)} aria-label="Ta bort"><Trash2 size={17}/></button></div>)}</section>}{message&&<p className="opening-message">{message}</p>}</div>;
+ if(!survey)return <div className="opening-tool"><div className="opening-intro"><div className="opening-eyebrow">VISUELL DOKUMENTATION</div><h1>Fönster & dörrar</h1><p>Fotografera husets fasader, markera varje öppning direkt på bilden och registrera modulmåtten.</p></div><button className="opening-primary" onClick={()=>{setSurvey(blank());setSelected(null);setMessage('');}}><Plus size={18}/> Ny dokumentation</button><div className="opening-local-note"><Check size={16}/> Sparas lokalt på den här enheten – ingen molnsynkning.</div>{surveys.length>0&&<section className="opening-archive">
+ <div className="opening-archive-head"><h2>Sparad dokumentation</h2><button className="opening-secondary" onClick={exportBackup}><Save size={15}/> Exportera säkerhetskopia</button></div>
+ {projects.length>0&&<label className="opening-name">Importera till projekt<select value={targetProject} onChange={e=>setTargetProject(e.target.value)}><option value="">Välj projekt</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+ {surveys.map(item=><div className="opening-archive-row" key={item.id}>
+  <div className="opening-archive-open"><button onClick={()=>{setSurvey(item);setSelected(null);setMessage('');}}><b>{item.name||'Dokumentation utan namn'}</b><small>{new Date(item.updatedAt).toLocaleDateString('sv-SE')} · {item.facades.reduce((n,f)=>n+f.objects.length,0)} markerade öppningar</small></button><button className="opening-secondary" disabled={busy||!targetProject} onClick={()=>importSurvey(item)}>Importera till projekt</button></div>
+  <button className="opening-icon-btn" onClick={()=>delSurvey(item)} aria-label="Ta bort"><Trash2 size={17}/></button>
+ </div>)}
+</section>}{message&&<p className="opening-message">{message}</p>}</div>;
  return <div className="opening-tool">
   <div className="opening-intro no-print"><div className="opening-eyebrow">VISUELL DOKUMENTATION</div><h1>Fönster & dörrar</h1><p>Fotografera fasaderna och tryck på bilden för att placera markeringar.</p></div>
   <div className="opening-toolbar no-print"><button className="opening-back" onClick={()=>{setSurvey(null);setSelected(null);setMessage('');}}>← Dokumentationsarkiv</button><button className="opening-primary" onClick={save} disabled={busy}><Save size={16}/>{busy?'Sparar…':'Spara'}</button><button className="opening-secondary" onClick={createPdf} disabled={busy}><Printer size={16}/> Spara PDF</button></div>
