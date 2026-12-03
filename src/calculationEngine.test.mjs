@@ -293,3 +293,50 @@ test('Supplementary timber rejects incomplete rows and fractional piece counts',
   assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 2, lengthM: '' }]), /längd på kompletteringsrad 1/);
   assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 1.5, lengthM: 4.8 }]), /hela stycken/);
 });
+
+test('Roof calculation reproduces all dimension-based material quantities from the original workbook', () => {
+  const result = calculateRoof({
+    roofType: 'Betong',
+    ridgeLengthM: 16,
+    eaveToRidgeM: 4.4,
+    strappingLengthM: 3.6,
+    battenLengthM: 4.8,
+    looseRoofingLengthM: 4.8,
+    roofBoardLengthM: 3.6,
+  });
+  assert.equal(result.areaM2, 140.8);
+  assert.equal(result.tileCount, 1268);
+  assert.equal(result.excelPalletsRounded1, 5.3);
+  assert.equal(result.ridgeCount, 45);
+  assert.equal(result.strapping.totalLpm, 235.136);
+  assert.equal(result.strapping.pieces, 66);
+  assert.equal(result.batten.totalLpm, 422.40000000000003);
+  assert.equal(result.batten.pieces, 88);
+  assert.equal(result.looseRoofing.totalLpm, 1648);
+  assert.equal(result.looseRoofing.pieces, 344);
+  assert.equal(result.roofingBoards.pieces, 73);
+});
+
+test('Roof calculation reproduces the area-only workbook example including manually supplied ridge length', () => {
+  const result = calculateRoof({
+    roofType: 'Betong',
+    knownAreaM2: 120,
+    ridgeLengthM: 15,
+    strappingLengthM: 4.8,
+    battenLengthM: 4.8,
+    looseRoofingLengthM: 4.8,
+    roofBoardLengthM: 3.6,
+  });
+  assert.equal(result.areaM2, 120);
+  assert.equal(result.tileCount, 1080);
+  assert.equal(result.excelPalletsRounded1, 4.5);
+  assert.equal(result.ridgeCount, 42);
+  assert.equal(result.strapping.totalLpm, 200.39999999999998);
+  assert.equal(result.strapping.pieces, 42);
+  assert.equal(result.batten.totalLpm, 360);
+  assert.equal(result.batten.pieces, 75);
+  assert.equal(result.looseRoofing.totalLpm, 1404);
+  assert.equal(result.looseRoofing.pieces, 293);
+  assert.equal(result.roofingBoards.pieces, 62);
+});
+
