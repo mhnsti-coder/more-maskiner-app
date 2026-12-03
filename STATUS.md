@@ -649,3 +649,14 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Migrationen lägger till `interninfo_posts` i `supabase_realtime` endast om standardpublikationen finns och tabellen inte redan ingår.
 - Realtime är kodmässigt inkopplat men inte verifierat förrän migrationen appliceras och två riktiga användarsessioner testas.
 - Senaste commit med tester: `24476de`. CI/build saknas fortfarande; Vercel rapporterar build-rate-limit.
+
+
+## Interninfo – fördjupad säkerhetshärdning – 2026-12-03
+
+- Rättat RLS för bilagemetadata så att jämförelsen uttryckligen använder yttertabellens `company_id` och `post_id`. Bilagans objektväg måste nu innehålla både rätt företags-ID och rätt inläggs-ID.
+- Lässtatusens UPDATE-policy kräver fortsatt att användaren själv äger läsraden och fortfarande är medlem i företaget bakom inlägget.
+- Pushutskick hämtar nu aktuella medlems-ID:n från `company_members` och begränsar mottagarna till dessa användare. Gamla push-prenumerationer från tidigare medlemmar ska inte längre kunna få utskick.
+- Pushkontrollen i klienten är justerad för användare som använder samma webbläsare/enhet i flera företag. Avstängning tar bort prenumerationen för aktuellt företag och avregistrerar den fysiska enheten först när inga andra företagskopplingar finns kvar.
+- Bilagor öppnas genom navigering till signerad URL, vilket undviker att mobilens popup-blockerare stoppar öppningen.
+- Strukturtesterna uppdaterades efter att CI hittade en föråldrad kontrollsträng i bilagepolicyn. Den tidigare CI-körningen hade 57 av 58 tester godkända; det enda felet var den föråldrade testassertionen, inte ett fel i beräkningsmotorn.
+- Senaste kodändring: `abec02c`. CI för den nya testjusteringen är under körning; build är inte godkänd ännu. Ingen migration eller Edge Function är driftsatt och ingen live-databas har ändrats.
