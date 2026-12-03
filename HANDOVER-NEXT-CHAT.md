@@ -234,3 +234,15 @@ Läs den senaste auktoritativa sammanställningen i `STATUS.md`, rubriken **Saml
 - Interninfo-mottagarmigration och superuser-närvaromigration är ännu inte applicerade i live-databasen. `user-presence` är inte deployad. Uppdaterade Edge Functions får inte deployas utan separat godkännande.
 - Supabase Advisor-fynden och säkerhetsriskerna är dokumenterade i STATUS.md.
 - Fortsätt på samma arbetsgren. Ändra inte main, mergea inte PR, publicera inte produktion, kör inga live-migrationer och deploya inga Edge Functions utan separat godkännande.
+
+
+## Senaste fortsättning efter föregående överlämning – 2026-12-04
+
+Se även senaste tillägget i `STATUS.md`. Aktuell kod-/manual-HEAD vid denna notering är `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`.
+
+- Service worker registreras nu globalt i AuthGate och kontrolleras för uppdatering vid fokus/återkomst.
+- Närvaropuls skickas var 30:e sekund medan appen är öppen; test täcker heartbeat och cleanup.
+- Manualen är uppdaterad för syll/hammarband/bärlina per vägg.
+- Testplan och README är uppdaterade; redan manuellt godkända kalkylfall ska inte göras om i onödan.
+- CI PR-körningen för `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73` är godkänd. Push-körningen var fortfarande aktiv vid senaste kontroll.
+- Vercel Hobby-kvotspärren gäller fortfarande som beskrivet i STATUS.md. Fortsätt samla arbete utan att skapa deployment.
