@@ -1024,3 +1024,13 @@ Förberedande kodarbete på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-
 3. Driftsätt den uppdaterade inbjudningsfunktionen efter godkännande.
 4. När Vercel-kvoten tillåter Preview: testa inbjudan, välj lösenord, återställ lösenord, medarbetarläge och Interninfo med både alla mottagare och utvalda mottagare.
 5. Logga in med ett separat medlemskonto för att verifiera faktisk åtkomst och RLS. Förhandsvisningen i admin-kontot ersätter inte detta test.
+
+
+## Fortsatt granskning – mottagarstyrda Interninfo-notiser – 2026-12-04
+- GitHub Actions för kodcommitten `18341d254bc166be5b97acbe42cb530c0d3e1be3`: både push- och PR-körning är SUCCESS.
+- Granskning av `Interninfo.jsx` bekräftade att företagsmedlemslistan använder samma fält (`user_id`, `full_name`, `role`, `created_at`) som den befintliga medlemsvyn.
+- Hittade en integritetslucka: den befintliga pushfunktionen skickade notiser till alla företagets medlemmar även när ett inlägg hade valda mottagare. Ändrat `supabase/functions/interninfo-push/index.ts` så att den läser `recipient_user_ids` och endast skickar till aktiva medlemmar som finns i mottagarlistan. Tom lista betyder fortsatt alla medlemmar. Avsändaren får ingen egen push.
+- Lagt till regressionstest `src/interninfoPushRecipients.test.mjs` som kontrollerar att pushfunktionen filtrerar mot inläggets mottagarlista.
+- Ändringen är committad i arbetsgrenen. Push- och PR-CI för commit `d0e90ea941904141ff0ef81aa16d973ee404232c` och testcommit `82be634f7732c5b389537693348ce346d8949dd5` startade och inväntar resultat vid statusnoteringen.
+- Viktig kvarstående kontroll: migrationen `20261204010000_interninfo_recipients.sql` är fortfarande inte applicerad. Den nya pushkoden förutsätter att kolumnen `recipient_user_ids` finns i databasen; den får därför inte driftsättas innan migrationen är godkänd och applicerad.
+- Ingen Supabase-migration har körts, ingen Edge Function har deployats, ingen Vercel Preview har skapats, ingen merge till `main` och ingen produktionsdeployment har gjorts.
