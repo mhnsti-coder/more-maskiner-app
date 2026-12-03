@@ -24,6 +24,7 @@ export default function Interninfo({company,session,onBack}){
  const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[attachments,setAttachments]=useState({});
  const [loading,setLoading]=useState(true),[showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState('');
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [members,setMembers]=useState([]),[recipientMode,setRecipientMode]=useState('all'),[selectedRecipients,setSelectedRecipients]=useState([]);
  const [pushState,setPushState]=useState('checking');
  const canPublish=['owner','admin'].includes(company.role);
  const load=useCallback(async()=>{
@@ -33,6 +34,11 @@ export default function Interninfo({company,session,onBack}){
    .eq('company_id',company.id).order('created_at',{ascending:false}).limit(100);
   if(postError){setError('Kunde inte hämta Interninfo. Kontrollera att databasmigreringen är installerad. '+postError.message);setPosts([]);setLoading(false);return;}
   const rows=postRows||[];setPosts(rows);
+  if(canPublish){
+   const {data:memberRows,error:memberError}=await supabase.from('company_members').select('user_id,full_name,role').eq('company_id',company.id).order('created_at',{ascending:true});
+   if(memberError)setError('Kunde inte hämta mottagarlistan: '+memberError.message);
+   else setMembers((memberRows||[]).map(m=>({id:m.user_id,name:m.full_name?.trim()||'Medarbetare',role:m.role})));
+  }else setMembers([]);
   const ids=rows.map(p=>p.id);
   if(ids.length){
    const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
@@ -47,7 +53,7 @@ export default function Interninfo({company,session,onBack}){
    setAttachments(grouped);
   }else{setReads(new Set());setAttachments({});}
   setLoading(false);
- },[company.id,session.user.id]);
+ },[company.id,session.user.id,canPublish]);
  useEffect(()=>{load();},[load]);
  useEffect(()=>{
   const channel=supabase.channel('interninfo-company-'+company.id)
@@ -138,7 +144,8 @@ export default function Interninfo({company,session,onBack}){
   const cleanTitle=title.trim(),cleanBody=body.trim();
   if(!cleanTitle){setError('Skriv en rubrik.');setBusy(false);return;}
   const {data,error}=await supabase.from('interninfo_posts').insert({
-   company_id:company.id,author_id:session.user.id,title:cleanTitle,body:cleanBody
+   company_id:company.id,author_id:session.user.id,title:cleanTitle,body:cleanBody,
+   recipient_user_ids:recipientMode==='selected'?selectedRecipients:[]
   }).select('id').single();
   if(error){setError('Kunde inte publicera informationen: '+error.message);setBusy(false);return;}
   const failures=files.length?await uploadAttachments(data.id):[];
@@ -148,7 +155,7 @@ export default function Interninfo({company,session,onBack}){
    if(pushError||pushResult?.error)pushMessage=' Pushnotiser kunde inte skickas.';
    else if(pushResult?.attempted>0)pushMessage=' Push skickades till '+pushResult.sent+' enheter.';
   }
-  setTitle('');setBody('');setFiles([]);setShowCompose(false);
+  setTitle('');setBody('');setFiles([]);setRecipientMode('all');setSelectedRecipients([]);setShowCompose(false);
   setNotice((failures.length?'Inlägget publicerades, men vissa bilagor kunde inte laddas upp: '+failures.join(' '):'Informationen har publicerats för företagets medlemmar.')+pushMessage);
   await load();setBusy(false);
  };
@@ -199,11 +206,13 @@ export default function Interninfo({company,session,onBack}){
    <h2>Publicera information</h2>
    <label>Rubrik<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Vad behöver medarbetarna veta?"/></label>
    <label>Meddelande<textarea rows="6" maxLength="12000" value={body} onChange={e=>setBody(e.target.value)} placeholder="Skriv informationen här…"/></label>
+   <label>Mottagare<select value={recipientMode} onChange={e=>{setRecipientMode(e.target.value);setSelectedRecipients([]);}}><option value="all">Alla medlemmar i företaget</option><option value="selected">Välj en eller flera medlemmar</option></select></label>
+   {recipientMode==='selected'&&<div className="interninfo-recipient-list">{members.length?members.filter(m=>m.id!==session.user.id).map(member=><label key={member.id}><input type="checkbox" checked={selectedRecipients.includes(member.id)} onChange={e=>setSelectedRecipients(old=>e.target.checked?[...old,member.id]:old.filter(id=>id!==member.id))}/><span>{member.name}</span><small>{member.role==='admin'?'Administratör':member.role==='owner'?'Ägare':'Medarbetare'}</small></label>):<small>Det finns inga andra medlemmar att välja.</small>}</div>}
    <label className="interninfo-file-picker"><Paperclip size={16}/> Lägg till bilagor<input type="file" multiple onChange={chooseFiles} accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"/></label>
    <small>Max 8 filer, 15 MB per fil. Bilder, PDF, Office, text och CSV.</small>
    {files.length>0&&<div className="interninfo-selected-files">{files.map((f,i)=><div key={i}><FileText size={14}/><span>{f.name}</span><button type="button" className="icon-button" onClick={()=>setFiles(old=>old.filter((_,n)=>n!==i))} aria-label="Ta bort vald fil"><X size={14}/></button></div>)}</div>}
-   <div className="interninfo-compose-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowCompose(false);setFiles([])}} disabled={busy}>Avbryt</button><button className="primary-btn" disabled={busy||!title.trim()}><Send size={15}/>{busy?'Publicerar…':'Publicera'}</button></div>
-   <small>Publiceras endast till medlemmar i {company.name}.</small>
+   <div className="interninfo-compose-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowCompose(false);setFiles([])}} disabled={busy}>Avbryt</button><button className="primary-btn" disabled={busy||!title.trim()||(recipientMode==='selected'&&selectedRecipients.length===0)}><Send size={15}/>{busy?'Publicerar…':'Publicera'}</button></div>
+   <small>{recipientMode==='all'?'Publiceras till alla medlemmar i '+company.name+'.':'Visas endast för de valda mottagarna.'}</small>
   </form>}
   {loading?<div className="interninfo-empty">Hämtar företagets information…</div>:posts.length===0?<div className="interninfo-empty"><MessageSquare size={30}/><b>Ingen information publicerad ännu</b><span>{canPublish?'Publicera det första meddelandet till företagets medlemmar.':'Här visas information från företagets administratörer.'}</span></div>:<div className="interninfo-list">{posts.map(post=><article className={'interninfo-post '+(!reads.has(post.id)?'is-unread':'')} key={post.id} onClick={()=>markRead(post.id)}>
    <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{canPublish&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
