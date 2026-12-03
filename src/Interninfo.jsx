@@ -63,7 +63,7 @@ export default function Interninfo({company,session,onBack}){
    if(alive)setPushState(!error&&data?'on':'off');
   }).catch(()=>{if(alive)setPushState('off')});
   return()=>{alive=false};
- },[]);
+ },[company.id,session.user.id]);
  const markRead=async postId=>{
   if(reads.has(postId))return;
   const {error}=await supabase.from('interninfo_reads').upsert({post_id:postId,user_id:session.user.id},{onConflict:'post_id,user_id'});
@@ -103,24 +103,29 @@ export default function Interninfo({company,session,onBack}){
   try{
    const registration=await navigator.serviceWorker.ready;
    let subscription=await registration.pushManager.getSubscription();
-   if(subscription){
+   if(subscription&&pushState==='on'){
     const endpoint=subscription.endpoint;
-    await subscription.unsubscribe();
-    const {error}=await supabase.from('interninfo_push_subscriptions').delete()
+    const {error:deleteError}=await supabase.from('interninfo_push_subscriptions').delete()
+      .eq('company_id',company.id).eq('user_id',session.user.id).eq('endpoint',endpoint);
+    if(deleteError)throw deleteError;
+    const {data:otherRows,error:lookupError}=await supabase.from('interninfo_push_subscriptions').select('id')
       .eq('user_id',session.user.id).eq('endpoint',endpoint);
-    if(error)throw error;
-    setPushState('off');setNotice('Pushnotiser har stängts av på den här enheten.');
+    if(lookupError)throw lookupError;
+    if(!otherRows?.length)await subscription.unsubscribe();
+    setPushState('off');setNotice('Pushnotiser har stängts av för det här företaget.');
    }else{
-    const permission=await Notification.requestPermission();
-    if(permission!=='granted')throw new Error('Tillåt notiser i webbläsaren för att aktivera push.');
-    subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+    if(!subscription){
+     const permission=await Notification.requestPermission();
+     if(permission!=='granted')throw new Error('Tillåt notiser i webbläsaren för att aktivera push.');
+     subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidBytes(VAPID_PUBLIC_KEY)});
+    }
     const json=subscription.toJSON();
     if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Enheten lämnade ofullständiga pushuppgifter.');
-    const {error}=await supabase.from('interninfo_push_subscriptions').upsert({
+    const {error:saveError}=await supabase.from('interninfo_push_subscriptions').upsert({
      company_id:company.id,user_id:session.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_secret:json.keys.auth
     },{onConflict:'user_id,company_id,endpoint'});
-    if(error){await subscription.unsubscribe();throw error;}
-    setPushState('on');setNotice('Pushnotiser är aktiverade på den här enheten.');
+    if(saveError)throw saveError;
+    setPushState('on');setNotice('Pushnotiser är aktiverade för det här företaget.');
    }
   }catch(e){setError(e.message||'Kunde inte ändra pushinställningen.');}
   setBusy(false);
