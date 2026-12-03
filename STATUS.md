@@ -322,3 +322,27 @@ Ingen ändring i `main`, produktion eller databas.
 - Den godkända originalikonen finns nu tillgänglig som en färdig 180 × 180 PNG i arbetsmiljön. Den ska fortfarande läggas in i repot och kontrolleras i en Preview innan ikonfrågan kan markeras klar.
 
 Ingen merge till main, produktionsdeployment eller databasändring.
+
+
+## Admin, användarhantering och versionshistorik – öppet före lansering – 2026-12-03
+
+Följande punkter är tillagda i lanseringens att-göra-lista. De är inte färdigimplementerade eller verifierade.
+
+### Admin och företag
+- Granska den befintliga adminmenyn och knappen **Hantera medlemmar**. Fastställ vad som redan fungerar innan något byggs om.
+- Säkerställ att företagsadministratör kan bjuda in/lägga till användare och hantera medlemskap.
+- Bygg och verifiera hantering av användare: visa medlemmar, roller, aktivera/inaktivera och ta bort medlemskap på ett säkert sätt.
+- Fastställ och genomför rollmodellen för systemadministratör, företagsägare/företagsadministratör och medarbetare.
+- Säkerställ att företagsadministratörer endast kan hantera användare och data inom det egna företaget.
+- Testa inbjudan, rolländringar och åtkomst med separata konton i minst två testföretag.
+
+### Versionshistorik
+- Assistenten ansvarar för att uppdatera versionshistoriken när utvecklingsändringar görs: versionsnummer, datum och en begriplig beskrivning av ändringarna.
+- Kontrollera hur versionsposter skapas och visas i den befintliga adminmenyn; undvik dubbla eller manuella arbetsflöden för användaren.
+- Felsök felet som visades i adminmenyn: `permission denied for table app_release_notes`.
+- Granska tabellens GRANT, RLS-policyer och hur klienten läser versionshistoriken. Åtgärda med minsta nödvändiga behörighet; öppna inte historiken för obehöriga.
+- Verifiera att historiken kan läsas av avsedda användare och att nya versionsposter visas korrekt efter en ändring.
+
+### Lanseringsspärr
+- ByggKalk får inte markeras lanseringsklar förrän admin-/medlemshantering, rollbehörigheter, företagsisolering och versionshistorik är implementerade och testade.
+- Ingen produktions- eller databasändring görs utan separat granskning och uttryckligt godkännande där det krävs.
