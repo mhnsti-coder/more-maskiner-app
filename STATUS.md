@@ -422,3 +422,31 @@ Detta förtydligande är ett fastställt produktkrav. Det är ännu inte impleme
 - Superuser-auktorisering kontrolleras mot privat databaslista via autentiserad RPC. Klientens metadata och vanliga företagsroller används inte som behörighetskälla.
 - **Inte driftsatt:** migrationen och Edge Function ligger endast i utvecklingsgrenen. Ingen databas, Auth-inställning eller aktiv Edge Function har ändrats. UI och integrationstester återstår.
 - Säkerhetsnotering: innan driftsättning ska Edge Function kompletteras med validering av företagstillhörighet, robust hantering av ägaröverlåtelser och test av Auth-ban/deletion. CORS ska begränsas till appens faktiska domäner. Auditfel stoppas eller rapporteras, men transaktionell återställning över Auth och Postgres finns inte.
+
+
+## Aktuell teknisk avstämning – global administration – 2026-12-03
+
+### Genomfört i utvecklingsgrenen
+- Den globala superuser-grunden finns i migrationen `20261203030000_global_superuser_foundation.sql`: separat privat superuser-register, databasfunktion för behörighetskontroll och separat revisionslogg.
+- Migrationen provisionerar det verifierade ägarkontot som första superuser när migrationen väl appliceras. Detta är ännu inte aktiverat i databasen.
+- Edge Function `superuser-admin` har en första serverbaserad kontroll via Auth och `is_superuser()`. Den innehåller grundåtgärder för kontolista, inbjudan, kontouppdatering, av-/påaktivering, borttagning och företagsmedlemskap.
+- Global publicering av versionshistorik är i migrationsförslaget begränsad till superuser; den gamla policyn som gav company owner/admin global publiceringsrätt tas bort.
+- CI för commit `115ad04d1fa5fd9d60305cdffc09c5b0782edb9e` är nu verifierad: GitHub Actions körning #290 avslutades med success.
+
+### Fortfarande inte implementerat eller verifierat
+- Det finns ännu ingen superuser-panel i appens gränssnitt. Den globala Edge Function är därför inte en färdig användarfunktion.
+- Migrationen är inte applicerad. Superuser är alltså inte aktiverad i live-databasen.
+- Edge Function är inte deployad. CORS är ännu `*` och måste begränsas till godkända app-origin innan deployment.
+- Edge Function behöver ytterligare säkerhetsgranskning av indata, skydd mot oavsiktlig borttagning/överlåtelse av ägarkonton, revisionsloggens felhantering och konsekvens vid delvis genomförda operationer.
+- Företagsägarens medlemsflöde är ännu inte verifierat. `company-invite-member` söker i nuläget bara första sidan av Auth-användare (1 000 konton), vilket behöver rättas innan det betraktas som robust.
+- Företagsmedlemmars UPDATE-/INSERT-privilegier och befintliga RLS-regler behöver lösas och testas tillsammans med UI:t. Ingen sådan databasändring är utförd.
+- Adminmenyn visar fortfarande en hårdkodad aktuell versionspost (0.9.5) och hämtar äldre poster separat. En sammanhållen publiceringsfunktion och korrekt databasbaserad versionshistorik återstår.
+
+### Nästa implementation i prioriterad ordning
+1. Bygg en separat global superuser-panel och koppla den till Edge Function; håll den tydligt åtskild från företagets medlemsadmin.
+2. Gör versionshistoriken databasdriven och skapa ett kontrollerat publiceringsflöde för superuser.
+3. Rätta och säkra företagets inbjudningsflöde, inklusive fullständig kontosökning och företagsbegränsning.
+4. Lägg till migration för nödvändiga minsta tabellprivilegier/RLS först efter granskning och därefter testa med två företag och tre roller.
+5. Deploya inte migration eller Edge Functions till live förrän separat godkännande och testplan finns.
+
+Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering och funktioner som ännu inte finns i live-systemet. Ingen ändring i `main`, produktion eller live-databas har gjorts.
