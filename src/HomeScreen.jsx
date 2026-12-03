@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, Users, Save, LogOut } from 'lucide-react';
+import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, Save } from 'lucide-react';
 const cards = [
   ['material','Materialåtgång','Beräkna material till jobbet',Layers],
   ['wall','Virkesåtgång','Reglar, panel och virke',Ruler],
@@ -8,15 +8,15 @@ const cards = [
   ['openings','Fönster & dörrar','Mått, antal och foder – fristående',Ruler],
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
 ];
-export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onMembers,onSaved,onSignOut}) {
+export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onSaved}) {
  return <div className="home-screen">
-  <header className="home-heading"><div className="brand-mark">BK</div><div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>Välj en funktion för att komma igång.</p></div></header>
+  <header className="home-heading"><div className="brand-mark">BK</div><div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div></header>
   <div className="home-grid">
    {cards.map(([id,title,desc,Icon])=><button className="home-card" key={id} onClick={()=>onOpen(id)}><span className="home-card-icon"><Icon/></span><b className="home-card-title">{title}</b><span className="home-card-desc">{desc}</span><span className="home-card-arrow">Öppna →</span></button>)}
    <button className="home-card" onClick={onProjects}><span className="home-card-icon"><FolderOpen/></span><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla beräkningar när du själv vill.</span><span className="home-card-arrow">Öppna →</span></button>
-   <button className="home-card" onClick={onMembers}><span className="home-card-icon"><Users/></span><b className="home-card-title">Medlemmar</b><span className="home-card-desc">Hantera företagets användare.</span><span className="home-card-arrow">Öppna →</span></button>
+
    <button className="home-card" onClick={onSaved}><span className="home-card-icon"><Save/></span><b className="home-card-title">Sparade beräkningar</b><span className="home-card-desc">{savedCount} sparade beräkningar.</span><span className="home-card-arrow">Öppna →</span></button>
-   <button className="home-card home-card-quiet" onClick={onSignOut}><span className="home-card-icon"><LogOut/></span><b className="home-card-title">Logga ut</b><span className="home-card-desc">{companyName}</span><span className="home-card-arrow">Logga ut →</span></button>
+
   </div>
  </div>;
 }
