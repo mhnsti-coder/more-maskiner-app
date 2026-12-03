@@ -46,13 +46,7 @@ export default function SuperuserPanel({onClose}){
   try{
    const cleanVersion=version.trim(),cleanTitle=releaseTitle.trim(),cleanDescription=description.trim();
    if(!cleanVersion||!cleanTitle)throw new Error('Fyll i både versionsnummer och rubrik.');
-   const {data:userData,error:userError}=await supabase.auth.getUser();
-   if(userError||!userData?.user)throw new Error('Kunde inte verifiera inloggad användare.');
-   const {data:existing,error:checkError}=await supabase.from('app_release_notes').select('id').eq('version',cleanVersion).limit(1);
-   if(checkError)throw checkError;
-   if(existing?.length)throw new Error('Det finns redan en publicerad post med det versionsnumret.');
-   const {error:insertError}=await supabase.from('app_release_notes').insert({version:cleanVersion,title:cleanTitle,description:cleanDescription,created_by:userData.user.id});
-   if(insertError)throw insertError;
+   await invoke('publish_release',{version:cleanVersion,title:cleanTitle,description:cleanDescription});
    setNotice('Versionsposten har publicerats.');
    setVersion('');setReleaseTitle('');setDescription('');
    await loadReleases();
