@@ -1,0 +1,4 @@
+project_id = "gjjtavsxpznxcuzfoqfq"
+
+[functions.company-invite-member]
+verify_jwt = true
