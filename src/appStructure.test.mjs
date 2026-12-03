@@ -59,3 +59,23 @@ test('iOS viewport diagnostics are opt-in, local-only and mounted across auth st
   assert.match(diagnostics, /display-mode: standalone/);
   assert.doesNotMatch(diagnostics, /fetch\(|supabase|sendBeacon/);
 });
+
+const interninfo = readFileSync(new URL('./Interninfo.jsx', import.meta.url), 'utf8');
+const interninfoMigration = readFileSync(new URL('../supabase/migrations/20261203050000_interninfo_company_isolation.sql', import.meta.url), 'utf8');
+
+test('Interninfo is connected and uses company-scoped posts and personal read receipts', () => {
+  assert.match(main, /<Interninfo company=\{company\} session=\{session\}/);
+  assert.match(interninfo, /\.eq\('company_id',company\.id\)/);
+  assert.match(interninfo, /interninfo_reads/);
+  assert.match(interninfo, /Markera som läst/);
+  assert.match(interninfo, /canPublish=\['owner','admin'\]/);
+});
+
+test('Interninfo database policies isolate company posts and personal read state', () => {
+  assert.match(interninfoMigration, /enable row level security/i);
+  assert.match(interninfoMigration, /private\.is_company_member\(company_id\)/);
+  assert.match(interninfoMigration, /private\.can_manage_company\(company_id\)/);
+  assert.match(interninfoMigration, /user_id = \(select auth\.uid\(\)\)/);
+  assert.match(interninfoMigration, /interninfo-attachments/);
+  assert.match(interninfoMigration, /file_size <= 15728640/);
+});
