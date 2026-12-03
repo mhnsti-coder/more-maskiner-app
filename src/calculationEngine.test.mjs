@@ -48,7 +48,7 @@ test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () =
     ],
     stockLengthM: '2.5',
     wastePercent: '10',
-    materialTables: workbookTables,
+    materialTables: MATERIAL_TABLES,
   });
   assert.equal(result.totalAreaM2, 25);
   assert.equal(result.rows[0].theoreticalLpm, 20.875);
