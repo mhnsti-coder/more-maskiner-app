@@ -46,15 +46,16 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: post, error: postError } = await admin.from("interninfo_posts")
-    .select("id,company_id,title").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
+    .select("id,company_id,title,recipient_user_ids").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
   if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
 
-  // Only notify accounts that are still active members of this company.
+  // Only notify active company members who are allowed to read this specific post.
   const { data: members, error: membersError } = await admin.from("company_members")
     .select("user_id").eq("company_id", body.companyId);
   if (membersError) return reply({ error: "Kunde inte kontrollera företagets medlemmar." }, 500, origin);
+  const addressedIds = Array.isArray(post.recipient_user_ids) ? post.recipient_user_ids : [];
   const recipientIds = (members || []).map((member) => member.user_id)
-    .filter((userId) => userId !== authData.user.id);
+    .filter((userId) => userId !== authData.user.id && (addressedIds.length === 0 || addressedIds.includes(userId)));
   if (recipientIds.length === 0) return reply({ success: true, attempted: 0, sent: 0, failed: 0, removed: 0 }, 200, origin);
 
   const { data: subscriptions, error: subscriptionsError } = await admin.from("interninfo_push_subscriptions")
