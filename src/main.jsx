@@ -121,7 +121,7 @@ function App({company,session,onSignOut}){
         const rows=tableFor(d.group,materialRules.materialTables); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
         return {result:{...calculateMaterialFromWorkbook({group:d.group,row,areaM2:d.area,boardLengthM:d.length,wastePercent:d.waste||0}),type:'material'}};
       }
-      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map(row=>({id:row.id,label:row.label,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null}}; }
+      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map((row,index)=>({id:row.id,label:`Vägg ${index+1}`,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null}}; }
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
@@ -198,7 +198,7 @@ function App({company,session,onSignOut}){
                 ['reglarCc','Reglar / ströläkt / bärläkt'],['spontat','Spontat virke'],['panel','Panel'],['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke']
               ]}/>
               {d.surfaces.map((surface,index)=><div className="surface-edit" key={surface.id}>
-                <div className="surface-title"><b>{surface.label}</b>{d.surfaces.length>1&&<button className="text-button" onClick={()=>removeWallSurface(surface.id)}><Trash2 size={14}/> Ta bort</button>}</div>
+                <div className="surface-title"><b>{`Vägg ${index+1}`}</b>{d.surfaces.length>1&&<button className="text-button" onClick={()=>removeWallSurface(surface.id)}><Trash2 size={14}/> Ta bort</button>}</div>
                 <div className="field-grid"><Field label="Längd" unit="m" value={surface.length} onChange={v=>updateWallSurface(surface.id,'length',v)}/><Field label="Höjd" unit="m" value={surface.height} onChange={v=>updateWallSurface(surface.id,'height',v)}/></div>
                 <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group,materialRules.materialTables).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
                 <label className="check-field"><input type="checkbox" checked={surface.gable} onChange={e=>updateWallSurface(surface.id,'gable',e.target.checked)}/> Gavelspets (halv väggyta)</label>
