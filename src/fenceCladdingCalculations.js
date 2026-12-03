@@ -14,14 +14,15 @@ const nonNegative = (value, name) => {
   return n;
 };
 const wholePurchase = value => Math.ceil(value - 1e-10);
+const round2 = value => Math.round((value + Number.EPSILON) * 100) / 100;
 const layoutCount = (runMm, boardMm, gapMm) => {
   if (gapMm >= runMm && runMm > 0) throw new Error('Mellanrummet är orimligt stort i förhållande till sträckan.');
   return Math.max(1, Math.ceil((runMm + gapMm) / (boardMm + gapMm) - 1e-10));
 };
 const materialLine = (pieces, pieceLengthM, wastePercent, stockLengthM) => {
-  const theoreticalLpm = pieces * pieceLengthM;
-  const wasteLpm = theoreticalLpm * wastePercent / 100;
-  const totalWithWasteLpm = theoreticalLpm + wasteLpm;
+  const theoreticalLpm = round2(pieces * pieceLengthM);
+  const wasteLpm = round2(theoreticalLpm * wastePercent / 100);
+  const totalWithWasteLpm = round2(theoreticalLpm + wasteLpm);
   return {
     pieces,
     pieceLengthM,
