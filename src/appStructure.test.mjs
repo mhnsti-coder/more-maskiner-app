@@ -107,3 +107,22 @@ test('Interninfo feed subscribes to company-filtered realtime post changes', () 
   assert.match(interninfo, /removeChannel/);
   assert.match(interninfoMigration, /alter publication supabase_realtime add table public\.interninfo_posts/);
 });
+
+test('Interninfo attachment metadata is bound to the exact post and company', () => {
+  assert.match(interninfoMigration, /interninfo_attachments\.company_id/);
+  assert.match(interninfoMigration, /interninfo_attachments\.post_id/);
+  assert.match(interninfoMigration, /object_path like interninfo_attachments\.company_id::text \|\| '\/' \|\| interninfo_attachments\.post_id::text/);
+  assert.match(interninfoMigration, /private\.is_company_member\(p\.company_id\)/);
+});
+
+test('Interninfo push recipients must still be active members of the company', () => {
+  assert.match(interninfoPush, /from\("company_members"\)/);
+  assert.match(interninfoPush, /recipientIds/);
+  assert.match(interninfoPush, /\.in\("user_id", recipientIds\)/);
+});
+
+test('Interninfo device push settings are isolated by company', () => {
+  assert.match(interninfo, /\.eq\('company_id',company\.id\).*\.eq\('user_id',session\.user\.id\)/s);
+  assert.match(interninfo, /otherRows/);
+  assert.match(interninfo, /window\.location\.assign\(data\.signedUrl\)/);
+});
