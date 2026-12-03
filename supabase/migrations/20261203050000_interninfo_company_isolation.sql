@@ -162,3 +162,18 @@ for delete to authenticated using (
     else false
   end
 );
+
+-- Enable company-filtered realtime updates when the standard Supabase publication exists.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'interninfo_posts'
+     ) then
+    alter publication supabase_realtime add table public.interninfo_posts;
+  end if;
+end
+$$;
