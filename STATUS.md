@@ -1004,3 +1004,23 @@ Från och med 2026-12-03 ska versionshistoriken uppdateras löpande när en funk
 - GitHub CI run #558 för frontendcommit `56426b74971c915138d740a70d1f4787eeccd712`: test och build godkända.
 - Vercel Preview kunde inte uppdateras: Vercel returnerade HTTP 402 och kvotgränsen `api-deployments-free-per-day` (retry efter 24 timmar). Ingen alternativ deploymentväg användes.
 - Därför återstår praktiskt test av nya publiceringsknappen i Preview. Den befintliga hemskärmsappen har ännu inte fått den nya frontendkoden. Inga versionsposter har publicerats manuellt.
+
+
+## Förberedelser inför nästa Vercel Preview – 2026-12-04
+
+Förberedande kodarbete på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`:
+
+- Inloggning: lagt till lösenordsåterställning via e-post och ett formulär där inbjudna användare kan välja och bekräfta sitt eget lösenord efter att de öppnat inbjudningslänken.
+- Medlemsinbjudan: Edge Function-koden tillåter nu de aktuella ByggKalk Preview-adresserna som godkända ursprung och använder den aktuella appadressen som återgångsmål när den är konfigurerad.
+- Rolltest: lagt till ett tydligt **Testa medarbetarläge** i appen. Det visar medarbetargränssnittet genom att dölja Admin och Superuser och använda medarbetarrollen i Interninfo-vyn. Detta är en gränssnittsförhandsvisning, inte ett verkligt RLS-/databastest. Riktiga behörighetstester kräver ett separat konto med rollen Medarbetare.
+- Interninfo: publiceraren kan nu välja alla företagsmedlemmar eller en eller flera namngivna mottagare. Databasändringen finns som migration `20261204010000_interninfo_recipients.sql`. Läsbehörigheten för inlägg, bilagemetadata och privata Storage-filer begränsas till valda mottagare när en mottagarlista finns.
+- Databasmigrationen är endast förberedd i repot. Den har **inte** körts mot den aktiva Supabase-databasen.
+- Edge Function-ändringen för inbjudningar är endast förberedd i repot. Den har **inte** driftsatts.
+- Ingen Vercel Preview har skapats och ingen produktionsdeployment eller merge till `main` har gjorts.
+
+### Kvar före praktiskt test
+1. Kontrollera GitHub Actions för den senaste committen och åtgärda eventuella test-/byggfel.
+2. Granska mottagar-RLS och kör migrationen först efter separat tydlig bekräftelse, eftersom den ändrar aktiv databasåtkomst.
+3. Driftsätt den uppdaterade inbjudningsfunktionen efter godkännande.
+4. När Vercel-kvoten tillåter Preview: testa inbjudan, välj lösenord, återställ lösenord, medarbetarläge och Interninfo med både alla mottagare och utvalda mottagare.
+5. Logga in med ett separat medlemskonto för att verifiera faktisk åtkomst och RLS. Förhandsvisningen i admin-kontot ersätter inte detta test.
