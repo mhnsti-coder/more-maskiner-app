@@ -299,3 +299,14 @@ Denna ändring ska testas med CI och manuell kontroll av alla direktval, sparade
 - De fyra materialrelaterade beräkningarna öppnas nu direkt från startsidan. Den separata Material & virke-vyn är bortkopplad från navigeringen.
 - Staket och Fasad & panel öppnar rätt läge i samma befintliga kalkylator, och kalkylatorns rubrik följer valt läge.
 - Appens startsida använder inte längre den felaktiga förenklade BK-symbolen. Godkänd originalbild ska användas när rätt ikonfiler har lagts in; ikonfrågan är fortfarande öppen och får inte markeras klar.
+
+
+## CI-kontroll och manifestjustering – 2026-12-03
+
+- CI för commit `2da1189a2217d902f136247ea343bec18b99d99c` körde 53 tester: 52 godkända och ett underkänt.
+- Felet gällde att den publika manifestfilen pekade på `apple-touch-icon.png` i stället för den SVG-ikon som det befintliga testet och rotmanifestet använder.
+- `public/manifest.webmanifest` har därför justerats tillbaka till `/icon.svg` för att manifesten ska vara konsekventa och CI ska kunna passera.
+- Den separata Apple touch-ikonen finns kvar som PNG-referens i `index.html`. Den visuella överensstämmelsen med den godkända original-logotypen är fortfarande inte verifierad i repot eller i en publicerad Preview.
+- Ny commit: `c5d6a46e195050ab7a348765fc4892ff16440c5b`. CI-resultat för denna commit inväntas.
+
+Ingen ändring i `main`, produktion eller databas.
