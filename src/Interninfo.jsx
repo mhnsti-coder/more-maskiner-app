@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useState} from 'react';
 import {ArrowLeft,MessageSquare,Plus,RefreshCw,Send,Check,Trash2,Clock,Paperclip,Download,FileText,X} from 'lucide-react';
 import {supabase} from './supabase.js';
 import {persistInterninfoAttachment} from './interninfoAttachmentPersistence.js';
+import {deleteInterninfoPost} from './interninfoPostDeletion.js';
 
 const BUCKET='interninfo-attachments';
 const MAX_FILE_SIZE=15*1024*1024;
@@ -159,15 +160,26 @@ export default function Interninfo({company,session,onBack}){
  };
  const remove=async post=>{
   if(!window.confirm('Vill du ta bort det här inlägget och dess bilagor?'))return;
-  setBusy(true);setError('');
+  setBusy(true);setError('');setNotice('');
   const postFiles=attachments[post.id]||[];
-  if(postFiles.length){
-   const {error:storageError}=await supabase.storage.from(BUCKET).remove(postFiles.map(f=>f.object_path));
-   if(storageError){setError('Bilagorna kunde inte tas bort. Inlägget har lämnats kvar. '+storageError.message);setBusy(false);return;}
+  const result=await deleteInterninfoPost({
+   removeObjects:()=>postFiles.length
+    ?supabase.storage.from(BUCKET).remove(postFiles.map(file=>file.object_path))
+    :Promise.resolve({error:null}),
+   deleteAttachmentMetadata:()=>supabase.from('interninfo_attachments').delete().eq('post_id',post.id).eq('company_id',company.id),
+   deletePost:()=>supabase.from('interninfo_posts').delete().eq('id',post.id).eq('company_id',company.id),
+  });
+  if(result.phase==='storage')setError('Bilagorna kunde inte tas bort. Inlägget och filinformationen har lämnats kvar. '+result.error.message);
+  else if(result.phase==='metadata')setError('Filerna togs bort, men filinformationen kunde inte rensas. Inlägget har lämnats kvar. '+result.error.message);
+  else if(result.phase==='post'){
+   setError('Bilagorna och filinformationen togs bort, men själva inlägget kunde inte tas bort. Försök igen. '+result.error.message);
+   setAttachments(old=>({...old,[post.id]:[]}));
+  }else{
+   setPosts(old=>old.filter(item=>item.id!==post.id));
+   setAttachments(old=>{const next={...old};delete next[post.id];return next;});
+   setReads(old=>{const next=new Set(old);next.delete(post.id);return next;});
+   setNotice('Inlägget och dess bilagor har tagits bort.');
   }
-  const {error}=await supabase.from('interninfo_posts').delete().eq('id',post.id);
-  if(error)setError('Filerna togs bort men inlägget kunde inte tas bort: '+error.message);
-  else{setPosts(old=>old.filter(p=>p.id!==post.id));setNotice('Inlägget och dess bilagor har tagits bort.');}
   setBusy(false);
  };
  const unread=posts.filter(p=>!reads.has(p.id)).length;
