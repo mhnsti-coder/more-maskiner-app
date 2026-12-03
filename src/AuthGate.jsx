@@ -71,14 +71,14 @@ export default function AuthGate({ children }) {
   }, [session?.user?.id, loadMemberships]);
 
   useEffect(() => {
-    if (!session?.user?.id || !company?.id || !presenceSessionKey.current) return undefined;
+    if (!session?.user?.id || !presenceSessionKey.current) return undefined;
     let lastSent = 0;
     const ping = async () => {
       const now = Date.now();
       if (now - lastSent < 15000) return;
       lastSent = now;
       await supabase.functions.invoke('user-presence', {
-        body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company.id },
+        body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company?.id || null },
       });
     };
     ping();
