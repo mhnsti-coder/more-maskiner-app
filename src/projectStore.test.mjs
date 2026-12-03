@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createProjectDraft, validateOpening } from './projectValidation.js';
+
+test('project draft trims text before cloud save', () => {
+  const project = createProjectDraft({ name: '  Villa Andersson  ', customer: ' Kund ', notes: ' Anteckning ' });
+  assert.equal(project.name, 'Villa Andersson');
+  assert.equal(project.customer, 'Kund');
+  assert.equal(project.notes, 'Anteckning');
+  assert.equal('id' in project, false);
+});
+
+test('opening validation accepts manually entered module dimensions and image position', () => {
+  const result = validateOpening({ type: 'window', number: 2, widthMm: '1180', heightMm: '1480', x: '35.5', y: '62', notes: 'Sovrum' });
+  assert.equal(result.valid, true);
+  assert.equal(result.value.widthMm, 1180);
+  assert.equal(result.value.heightMm, 1480);
+  assert.equal(result.value.number, 2);
+  assert.equal(result.value.x, 35.5);
+});
+
+test('opening validation rejects missing dimensions, invalid number and out-of-image marker', () => {
+  const result = validateOpening({ type: 'door', number: 0, widthMm: '', heightMm: -10, x: 120, y: -2 });
+  assert.equal(result.valid, false);
+  assert.equal(result.errors.length, 5);
+});
