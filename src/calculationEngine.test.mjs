@@ -67,10 +67,12 @@ test('Trall calculation exposes area mismatch instead of hiding it', () => {
 test('Window and door reveal formulas and trim allowances', () => {
   const window = calculateRevealAndTrim({ widthDm: 12, heightDm: 13, count: 2, trimWidthMm: 95, kind: 'window' });
   assert.equal(window.revealLpm, 10);
+  assert.equal(window.trimWidthMm, 95);
   assert.equal(window.excelTrimLpm, 10.46);
   assert.equal(window.recommendedTrimLpm, 10.92);
   const door = calculateRevealAndTrim({ widthDm: 9, heightDm: 21, count: 1, trimWidthMm: 120, kind: 'door' });
   assert.equal(door.revealLpm, 5.1);
+  assert.equal(door.trimWidthMm, 120);
   assert.ok(Math.abs(door.excelTrimLpm - 5.37) < 1e-10);
   assert.ok(Math.abs(door.recommendedTrimLpm - 5.37) < 1e-10);
 });
@@ -270,6 +272,7 @@ test('Smyg/foder supports multiple Excel rows and keeps Excel allowance separate
   ] });
   assert.equal(result.rows.length, 2);
   assert.equal(result.revealLpm, 15.1);
+  assert.deepEqual(result.rows.map(row => row.trimWidthMm), [95, 120]);
   assert.ok(Math.abs(result.excelTrimLpm - 15.83) < 1e-10);
   assert.ok(Math.abs(result.recommendedTrimLpm - 16.29) < 1e-10);
 });
