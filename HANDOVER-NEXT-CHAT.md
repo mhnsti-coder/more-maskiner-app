@@ -259,3 +259,14 @@ Senaste arbetsgrens-HEAD efter statusuppdateringen: `0a8b10bf3838b7d274a7365712d
 - GitHub Actions har ännu inte returnerat någon workflow-run för lösenordsändringens commit-SHA:er. CI är alltså inte bekräftad för denna ändring.
 - Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Ingen deployment har startats.
 - Fortsätt på samma branch. Ändra inte main, mergea inte PR #2, deploya inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+
+## CI-resultat och inbjudningsgranskning – 2026-12-04
+
+Senaste dokumentations-HEAD: `ee31d96009f54c81ad745ad2db4b3d3ea10ece1a`. Läs senaste tillägget i `STATUS.md` för auktoritativ status.
+
+- Inbjudningssäkerhetstester finns i `src/companyInviteSecurity.test.mjs`.
+- CI för kod-/test-HEAD `1d61af206ed0487ff4c1cb208274bb5e8b992f95` är godkänd både för push (run 47229719437) och PR (run 47229727187). Båda körde npm install, npm test och npm run build med success.
+- Nästa steg är fortsatt read-only-granskning och förberedelse inför en samlad Preview. Verkliga e-post-/lösenordsflöden kräver Preview och testkonton.
+- Vercel Hobby-kvot stoppar fortfarande nya builds. Ingen Preview har skapats för den senaste HEAD.
+- Ändra inte main, mergea inte PR #2, publicera inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
