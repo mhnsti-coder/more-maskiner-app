@@ -810,3 +810,12 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Vercel commit status för denna commit är SUCCESS. Tidigare rate-limit-fel avser tidigare deployment-försök och blockerar inte längre just denna Preview.
 - GitHub Actions push #449 och PR #450 är båda SUCCESS för commit `2da7e7c`; `npm install`, `npm test` och `npm run build` är godkända.
 - Previewn är skapad från utvecklingsgrenen. Ingen produktionsdriftsättning eller Supabase-ändring har gjorts.
+
+
+## Ikonrättning – 2026-12-03
+- Användarens iPhone-skärmbild visade att ByggKalks hemskärmsikon hade en korrekt övre symbol men en stor tom vit nedre del.
+- Orsaken lokaliserades till den separata iOS-filen `public/apple-touch-icon.png`; appens HTML pekar direkt på denna fil för Apple touch icon.
+- Ersatt PNG-filen med en ny 180 × 180-bild renderad från den godkända svart/röd/guldiga `public/icon.svg`-symbolen. Bilden har kontrollerats visuellt före incheckning.
+- Ändringen är committad endast på utvecklingsgrenen i commit `cc6da1e5c353e7d0c9f99c57c48093976932cb8b`. Ingen merge eller produktionspublicering har gjorts.
+- GitHub Actions för den nya committen har ännu inte startat/rapporterat resultat vid statusnoteringen. iPhone-installation och faktisk hemskärmsvisning återstår att verifiera.
+- Android använder fortsatt SVG-ikonen från PWA-manifestet; kontroll på fysisk Android-enhet återstår.
