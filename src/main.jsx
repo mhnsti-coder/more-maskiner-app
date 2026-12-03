@@ -41,7 +41,7 @@ const tools = [
   ['roof','Takberäkning','Takpannor, nock, läkt och råspont','triangle'],
   ['trall','Trall','Trallbrädor, bjälkar och skruv','hammer'],
   ['trim','Smyg & foder','Beräkna smyg och foder','clipboard'],
-  ['openings','Fönster & dörrar','Mått, antal och foder – fristående','ruler']
+  ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar','ruler']
 ];
 const tableGroups = [
   ['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke'],['spontat','Spontat virke'],['panel','Panel'],
