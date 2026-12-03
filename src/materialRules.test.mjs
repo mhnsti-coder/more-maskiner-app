@@ -23,7 +23,7 @@ test('Database rules map to the existing calculation table format', () => {
   assert.deepEqual(result.materialTables.spontat, [[60, 16.67]]);
   assert.deepEqual(result.materialTables.panel, [['43 mm', 26.3]]);
   assert.deepEqual(result.materialTables.reglarCc, [[200, 5]]);
-  assert.deepEqual(result.materialTables.golvskruv, [['Golvskruv', 15]]);
+  assert.deepEqual(result.materialTables.golvskruv, [['15 x 112 mm', 15]]);
   assert.deepEqual(result.materialTables.skruvPerM2, [['Bryggor, staket mmm', 30]]);
 });
 
