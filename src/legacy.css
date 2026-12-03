@@ -96,3 +96,12 @@ body {
 .topbar {
   position: static;
 }
+
+/* Prevent iOS Safari and Home Screen apps from auto-zooming small form controls on focus. */
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
