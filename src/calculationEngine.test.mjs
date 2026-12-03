@@ -160,6 +160,33 @@ test('Supplier comparison sums freight from each article row, as the workbook to
 });
 
 
+test('Trall board lengths and joist count reproduce the original workbook example', () => {
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 46.5, areaM2: 120 });
+  assert.equal(result.boardsPerM, 8.34);
+  assert.deepEqual(result.rowsByLength.map(row => [row.boardCount, row.totalLpm]), [
+    [372, 2009], [419, 2012], [465, 1953], [512, 1844], [605, 1815],
+  ]);
+  assert.equal(result.joists, 9);
+  assert.equal(result.ccMm, 600);
+  assert.equal(result.screwsPerM2, 32);
+  assert.equal(result.areaMismatch, true);
+});
+
+test('Trall dimension selection keeps the workbook screw and c/c table linked', () => {
+  const expected = [
+    ['22x95', 400, 50],
+    ['28x120', 600, 32],
+    ['34x145', 600, 28],
+  ];
+  for (const [dimension, ccMm, screwsPerM2] of expected) {
+    const result = calculateTrall({ dimension, longSideM: 4, shortSideM: 3 });
+    assert.equal(result.ccMm, ccMm);
+    assert.equal(result.screwsPerM2, screwsPerM2);
+    assert.equal(result.joists, Math.ceil(4 / (ccMm / 1000) + 1));
+    assert.equal(result.excelScrews, 12 * screwsPerM2);
+  }
+});
+
 test('Trall screws preserve the exact Excel quantity and separate whole-unit purchase', () => {
   const result = calculateTrall({ dimension: '28x120', longSideM: 4, shortSideM: 3, areaM2: 10.01 });
   assert.equal(result.excelScrews, 320.32);
