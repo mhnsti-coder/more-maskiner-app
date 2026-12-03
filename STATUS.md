@@ -155,3 +155,13 @@ Ingen kod, databasregel eller användardata ändrades när denna riktning dokume
 - CI har körts på arbetsgrenen. Ett första test avslöjade att c/c-prefixet i databasdimensionen behövde normaliseras; korrigeringen är incheckad och slutlig CI-status ska verifieras innan arbetet betraktas som godkänt.
 
 Ingen databasdata har ändrats. Ingen produktion eller main har ändrats. Vercel har inte använts.
+
+## Materialregler från Supabase – teknisk kontroll
+- En separat adapter i `src/materialRules.js` översätter databasens materialregler till kalkylatorns befintliga tabellformat.
+- Endast kategorier som faktiskt finns i `build_material_rules` kopplas till databasen. Saknade kategorier behåller arbetsbokens statiska tabeller.
+- Trallskruvens databasvärden kopplas till befintliga dimensioner och förpackningsuppgifter; c/c och skruvåtgång läses från databasen.
+- Beräkningsmotorns formler och avrundningsregler har inte ändrats i denna integration.
+- Databasens 60 aktiva rader i åtta kategorier har lästs och kontrollerats. Kategorierna omfattar hyvlat/ohyvlat virke, spont, panel, reglar c/c, golvskruv, skruv och trallskruv.
+- Adaptertester täcker dimensionstolkning, sortering, inaktiva rader, trallskruv och bibehållna arbetsbokstabeller för kategorier som saknas i databasen.
+- Senaste GitHub Actions-körning för arbetsgrenen: tester och produktionsbuild godkända (run 47102809546, commit 1a3fd4f5c1baab7b8ecc9e2ae8177b3bfa414020).
+- Kvar före Vercel: manuell kontroll i riktig inloggad app, inklusive att materialgrupper och beräkningsresultat visas korrekt. Ingen deployment eller ändring i produktion har gjorts.
