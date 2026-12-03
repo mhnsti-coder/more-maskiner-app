@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
+import HomeScreen from './HomeScreen.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import { supabase } from './supabase.js';
@@ -22,6 +23,7 @@ const fmt = (n, d=2) => Number.isFinite(Number(n)) ? new Intl.NumberFormat('sv-S
 const money = n => `${fmt(n,2)} kr`;
 const toNum = v => v === '' ? '' : Number(String(v).replace(',','.'));
 const initial = {
+  openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false}] },
   roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6' },
@@ -36,10 +38,8 @@ const tools = [
   ['wall','Virkesåtgång','Väggar, gavelspetsar, reglar, panel och spont','ruler'],
   ['roof','Takberäkning','Takpannor, nock, läkt och råspont','triangle'],
   ['trall','Trall','Trallbrädor, bjälkar och skruv','hammer'],
-  ['trim','Smyg & foder','Fönster och dörrar','ruler'],
-  ['cubic','Lpm till kubik','Omvandla dimensioner och volym','calculator'],
-  ['percent','Procent & rabatt','Minskning, påslag och skillnad','wallet'],
-  ['project','Projekt & priser','Jämför leverantörer inklusive frakt','clipboard']
+  ['trim','Smyg & foder','Beräkna smyg och foder','clipboard'],
+  ['openings','Fönster & dörrar','Mått, antal och foder – fristående','ruler']
 ];
 const tableGroups = [
   ['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke'],['spontat','Spontat virke'],['panel','Panel'],
@@ -59,7 +59,7 @@ function Metric({label,value,sub}) { return <div className="metric"><span>{label
 function ResultPanel({title,children,actions}) { return <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{title}</h2></div>{actions}</div>{children}</section>; }
 
 function App({company,session,onSignOut}){
-  const [active,setActive]=useState('material');
+  const [active,setActive]=useState('home');
   const [projectView,setProjectView]=useState(false);
   const [members,setMembers]=useState(false);
   const [data,setData]=useState(initial);
@@ -77,9 +77,10 @@ function App({company,session,onSignOut}){
   const updateTrimRow=(id,key,value)=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:x.trim.rows.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addTrimRow=()=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:[...x.trim.rows,{id:`trim-${Date.now()}`,kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}));};
   const removeTrimRow=id=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:x.trim.rows.filter(row=>row.id!==id)}}));};
-  const d=data[active];
+  const d=data[active] || {};
   const calculation=useMemo(()=>{
     try{
+      if(active==='openings'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='material'){
         const rows=tableFor(d.group); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
         return {result:{...calculateMaterialFromWorkbook({group:d.group,row,areaM2:d.area,boardLengthM:d.length,wastePercent:d.waste||0}),type:'material'}};
