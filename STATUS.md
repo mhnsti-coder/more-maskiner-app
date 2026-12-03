@@ -8,6 +8,7 @@ Aktiva kalkylfunktioner:
 - Takberäkning
 - Trall
 - Smyg och foder
+- Staket & panel – stående staketbrädor samt stående panel med lockläkt (ny beräkningslogik; manuell preview-verifiering återstår)
 
 Övrig aktiv funktion:
 - Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått. Denna funktion är skild från smyg- och foderberäkningen.
@@ -16,6 +17,8 @@ Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i pr
 
 
 ## Genomfört
+- Implementerat separata beräkningsfunktioner för staket och stående panel med lockläkt, med automatiska tester för mängd, spill, inköpslängder och ogiltiga indata.
+- Lagt till gränssnitt, val mellan staket/panel och navigering från startsida och sidomeny.
 - Återställt den ursprungliga beräkningsmotorn från Byggkalkyl-prototypen som dokumenterats mot `Hjälpmedel för uträkningar(1).xlsm`.
 - Återställt material- och blocktabeller via `sourceWorkbookTables.json` och automatiska jämförelsetester.
 - Historiskt återställd prototypkod innehåller även kubik, procent/rabatt och leverantörsjämförelse. Dessa tre delar är uttryckligen exkluderade från ByggKalks aktuella produktomfattning och ska inte presenteras eller kvalitetssäkras som aktiva funktioner.
@@ -196,3 +199,10 @@ Gemensamma principer:
 - Lägg in funktionerna i produktens navigering först när de är byggda och testade.
 
 Nästa steg vid återupptaget utvecklingsarbete: ta fram exakta indata och beräkningsregler för respektive funktion, kontrollera om originalarbetsboken innehåller relevant stöd och bygg därefter separata funktioner med tester. Ingen kod eller databas har ändrats för dessa nya beräkningar i samband med beslutet.
+
+## Staket & panel – beräkningsantaganden och begränsningar
+- Dessa formler är nyutvecklade appregler och ska inte beskrivas som Excel-formler från originalarbetsboken.
+- Antalet stående brädor beräknas så att vald brädbredd och mellanrum täcker sträckan; eventuell överbredd hanteras genom kapning/justering vid änden.
+- Panel med lockläkt räknar en lockläkt per skarv mellan två panelbrädor. Kantbrädor, hörn, syll, infästning och underkonstruktion ingår inte.
+- Spill läggs på teoretisk löpmeter. Inköpsförslag avrundas uppåt till hela valda inköpslängder; detta är inte en kapoptimering och kan behöva kompletteras med en faktisk kapplan.
+- Exempeltesterna är handräknade kontrollfall. Verklig byggpraxis och användarens tänkta utförande behöver verifieras i manuell test innan funktionen används som inköpsunderlag.
