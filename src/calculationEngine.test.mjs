@@ -56,7 +56,7 @@ test('Roof accepts known area without ridge length', () => {
 });
 
 test('Trall calculation exposes area mismatch instead of hiding it', () => {
-  const result = calculateTrall({ widthMm: 120, longSideM: 4.35, shortSideM: 46.5, areaM2: 120, ccM: 0.6 });
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 46.5, areaM2: 120 });
   assert.ok(Math.abs(result.areaFromDimensionsM2 - 202.275) < 1e-10);
   assert.equal(result.areaMismatch, true);
   assert.equal(result.joists, 9);
@@ -161,7 +161,7 @@ test('Supplier comparison sums freight from each article row, as the workbook to
 
 
 test('Trall screws preserve the exact Excel quantity and separate whole-unit purchase', () => {
-  const result = calculateTrall({ widthMm: 120, longSideM: 4, shortSideM: 3, areaM2: 10.01, ccM: 0.6 });
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4, shortSideM: 3, areaM2: 10.01 });
   assert.equal(result.excelScrews, 320.32);
   assert.equal(result.recommendedScrews, 321);
 });
