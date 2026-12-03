@@ -398,3 +398,18 @@ Användaren har beslutat följande målmodell för administrationen:
 - Testa superuser, VD/owner och member med minst två separata testföretag, inklusive negativa tester där VD försöker komma åt ett annat företag och medlem försöker administrera användare.
 
 Detta är ett användarbeslut om målbehörigheter, inte en uppgift om att funktionerna redan är implementerade. Ingen databas- eller kodändring av behörigheter har gjorts i samband med beslutet.
+
+
+## Förtydligande: superuser har global företrädesrätt och kontoadministration – 2026-12-03
+
+Användaren har uttryckligen bekräftat att superuser är överordnad samtliga roller och företag i ByggKalk.
+
+- Superuser har global och överordnad behörighet i hela systemet.
+- Superuser ska kunna hantera **alla konton**, inte bara företagsmedlemskap: hitta och administrera samtliga användarkonton i ByggKalk, oavsett vilket företag de tillhör.
+- Superuser ska kunna skapa/inbjuda, ändra, aktivera/inaktivera och vid behov ta bort konton enligt en säker och spårbar process, samt hantera kopplingar mellan konton och företag och tilldela roller.
+- Superuser kan administrera samtliga företag och deras data/inställningar samt produktens globala versionshistorik.
+- Ingen företagsägare, VD, administratör eller medlem kan ändra, kringgå eller tilldela superuser-behörighet.
+- Superuser-kontrollen ska verifieras server-/databassidebaserat och skyddas mot klientmanipulation. Administrativa åtgärder ska loggas där det är lämpligt.
+- Företagsägare/VD behåller endast behörighet inom sitt eget företag och kan bjuda in/administrera dess medlemmar.
+
+Detta förtydligande är ett fastställt produktkrav. Det är ännu inte implementerat. Ingen kod- eller databasbehörighet har ändrats.
