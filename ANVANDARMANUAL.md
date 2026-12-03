@@ -79,12 +79,15 @@ Resultatet redovisar smyg, foder enligt Excel och ett separat alternativ där fo
 Den här funktionen är fristående från smyg- och foderberäkningen. Den används för att dokumentera fasader med bilder, markeringar och modulmått.
 
 1. Välj **Ny dokumentation**.
-2. Ange ett valfritt projektnamn.
-3. Lägg till foto för respektive fasad: framsida, baksida och gavlar.
-4. Tryck på bilden för att markera varje fönster eller dörr.
-5. Välj typ och fyll i modulmått samt anteckningar för markeringen.
-6. Spara dokumentationen på enheten.
-7. Skapa PDF när du vill få ut dokumentationen och sammanställningen.
+2. Ange valfritt **Namn på hus / kund**.
+3. Lägg till en bild för varje fasad: framsida, baksida, gavel 1 och gavel 2. Du kan ta ett foto direkt eller välja en bild från enheten.
+4. Tryck på bilden där ett fönster eller en dörr sitter. En ny markering skapas.
+5. I rutan som öppnas väljer du **Fönster** eller **Dörr**, fyller i modulbredd och modulhöjd i dm och lägger vid behov till en anteckning.
+6. Välj **Spara markering**. Upprepa för övriga öppningar.
+7. Välj **Spara dokumentation** för att spara arbetet i enhetens lokala arkiv.
+8. Välj **Spara PDF** för att skapa en PDF med fasadbilder, markeringar och sammanställning.
+
+Du kan öppna en tidigare dokumentation från listan **Sparad dokumentation**. Där kan du också ta bort en sparad dokumentation från enheten.
 
 Dokumentationen sparas lokalt på den enhet där den skapas. Den synkas inte automatiskt till företagets molnarkiv.
 
