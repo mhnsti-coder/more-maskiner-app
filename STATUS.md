@@ -918,3 +918,11 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Nytt automatiskt CSS-regressionstest kontrollerar att bildens naturliga proportion behålls.
 - Kodcommits: `5c38d16` (CSS) och `67cc134` (test). HEAD: `67cc134888b4452f74f7d191df8a029fdf58b186`. GitHub Actions push-körning hade ännu inte registrerats vid kontrollen.
 - Praktisk testning på mobil och med stående/höga fasadbilder återstår. Ingen live-databas, produktion eller main har ändrats.
+
+
+### CI-resultat – fasadbildens markeringar – 2026-12-03
+- GitHub Actions push #47162650484 för CSS-rättningen och testet `projectsFacadeImage.test.mjs` är SUCCESS. Test/build passerade för implementationen i utvecklingsgrenen.
+- Rättningen är automatiskt verifierad men ännu inte praktiskt verifierad med en fysisk mobil, en hög fasadbild eller PDF-utskrift.
+- Övrig granskning av Projektarkivet: öppningsmått valideras som positiva heltalsmillimeter och positioner inom 0–100 %. Importen konverterar decimeter till millimeter, bevarar okända/omätta markeringar som överhoppade poster i rapporteringen och lämnar originalen lokalt.
+- Kvarstående risk i projekt-/fasadborttagning: Storage-radering sker före databasradering eftersom policyn kräver kvarvarande metadata. Om Storage-raderingen delvis lyckas och returnerar fel lämnas alla metadata kvar. Om DB-raderingen misslyckas efter lyckad Storage-radering kan metadata peka på saknade filer. Supabase Storage-borttagning av saknade objekt har inte verifierats som idempotent; därför ändras inte ordningen utan test.
+- Ingen live-migration, produktion eller main har ändrats.
