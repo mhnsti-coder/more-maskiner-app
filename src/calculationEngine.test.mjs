@@ -340,3 +340,27 @@ test('Roof calculation reproduces the area-only workbook example including manua
   assert.equal(result.roofingBoards.pieces, 62);
 });
 
+test('Material sheet: putty preserves Excel kilograms and calculates a separate purchase suggestion', () => {
+  const row = MATERIAL_TABLES.puts.find(([name]) => name === 'Stänkputs');
+  const result = calculateMaterialFromWorkbook({ group: 'puts', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelKg, 40);
+  assert.equal(result.recommendedKg, 44);
+});
+
+test('Material sheet: ground spacers preserve the workbook quantity and round the purchase suggestion up', () => {
+  const row = MATERIAL_TABLES.markdistanser.find(([name]) => name === 'Speedies');
+  const result = calculateMaterialFromWorkbook({ group: 'markdistanser', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelQuantity, 15);
+  assert.equal(result.recommendedCount, 17);
+});
+
+test('Material sheet: Skalblock reproduces concrete and reinforcement quantities from workbook rates', () => {
+  const row = MATERIAL_TABLES.skalblock[0];
+  const result = calculateMaterialFromWorkbook({ group: 'skalblock', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelBlocks, 100);
+  assert.equal(result.recommendedBlocks, 110);
+  assert.equal(result.concreteLitres, 1100);
+  assert.equal(result.verticalRebarLpm, 120);
+  assert.equal(result.horizontalRebarLpm, 100);
+});
+
