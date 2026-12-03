@@ -667,3 +667,13 @@ Denna avstämning skiljer uttryckligen mellan kod i arbetsgrenen, CI-verifiering
 - Den första misslyckade körningen berodde på en gammal testassertion som letade efter tidigare policytext. Den andra rättningen av regexen gav en tillfällig SyntaxError; detta korrigerades.
 - Efterföljande kodändring `07656e4` gör att Interninfo inte anropar pushfunktionen alls när klientens VAPID-nyckel saknas, så vanliga inlägg kan publiceras utan ett onödigt pushfel.
 - CI för `07656e4` pågår fortfarande. Den senaste verifierade gröna körningen av tester och build gäller alltså `93d3dff`, inte den nyaste committen.
+
+## Lokal säkerhetskopia för Fönster & dörrar – 2026-12-03
+
+- Den lokala IndexedDB-dokumentationen har fortfarande inte kopplats bort eller raderats.
+- Ny exportfunktion skapar en versionsmärkt JSON-säkerhetskopia med samtliga lokala dokumentationer, fasadbilder (data-URL), öppningsmarkeringar, modulmått och anteckningar.
+- Exporten lämnar originaldata oförändrade på enheten.
+- Format och serialisering har automatiska tester i `src/legacySurveyBackup.test.mjs`.
+- Detta är ett skyddssteg inför molnimporten, inte en färdig migrering till Projektarkivet.
+- Nästa steg är att bygga en kontrollerad import till valt molnprojekt, konvertera lokala modulmått från dm till mm, och behålla lokala original tills användaren har verifierat resultatet.
+- CI för den nya exportfunktionen körs; slutlig status ska kontrolleras innan ändringen betraktas som verifierad.
