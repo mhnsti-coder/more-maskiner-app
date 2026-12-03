@@ -835,3 +835,14 @@ Inga kodändringar utöver denna statusnotering, inga live-migrationer, inga Edg
 - Därefter gjordes endast en dokumentationsuppdatering i `STATUS.md`; aktuell branch head är `e4dbe7ff6e332a9a2dfb2eb34e1df08acf41f74d`.
 - Vercel Preview-checken är fortsatt blockerad av build-rate-limit. Ingen Preview för denna ändring är bekräftad.
 - Migrationen är inte applicerad i live-Supabase; ingen live-data eller produktionsinställning har ändrats.
+
+
+## Fasadbilder – säkrare uppladdning och återställning – 2026-12-03
+- Genomgång visade att tidigare flöde laddade upp Storage-objektet innan metadata skapades. Om metadata-insättningen misslyckades kunde efterföljande Storage-borttagning nekas av den befintliga DELETE-policyn, eftersom den policyn kräver en metadata-rad.
+- Ny hjälpfunktion `src/facadePersistence.js` skapar nu metadata först, laddar därefter upp objektet och använder kompenserande återställning vid uppladdningsfel.
+- Vid uppladdningsfel försöker flödet först ta bort Storage-objektet medan metadata-raden fortfarande finns. Först när Storage-städningen lyckats tas metadata-raden bort. Om städning eller återställning misslyckas behålls metadata-raden och ett tydligt fel lämnas, så att borttagningen kan försökas igen.
+- `src/projectStore.js` använder nu denna sekvens för nya fasadbilder. Ingen policyändring eller live-databasändring behövs för detta kodsteg.
+- Automatiska tester har lagts till för lyckad uppladdning, fel med lyckad städning, misslyckad städning och fel vid skapande av metadata.
+- Tidigare borttagningsordning för befintliga fasadbilder/projekt behålls: Storage först, databaspost därefter. Den är återförsökbar eftersom metadata finns kvar om Storage-raderingen misslyckas; om databasraderingen misslyckas efter Storage-radering kan samma Storage-borttagning köras igen.
+- GitHub Actions #462 passerade för föregående HEAD `7df8c05`; CI för den nya uppladdningsändringen behöver inväntas.
+- Vercel Preview är fortfarande rate-limit-blockerad. Ingen live-Supabase, produktion eller main har ändrats.
