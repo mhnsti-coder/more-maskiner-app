@@ -218,3 +218,19 @@ Användarens uttryckliga krav: installerad app på iPhone, Safari på iPhone och
 - Kravet får inte kringgås genom att utveckla en separat native-app eller separat PWA-variant.
 - Fortsätt följa befintliga skyddsregler: ändra inte main, mergea inte PR #2, publicera inte produktion, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan separat uttryckligt godkännande.
 
+
+
+
+## Aktuell överlämning – 2026-12-04
+
+Läs den senaste auktoritativa sammanställningen i `STATUS.md`, rubriken **Samlad aktuell status – 2026-12-04**. Den uppdateringen gäller före äldre historiska formuleringar i denna fil.
+
+- Aktuell arbets-HEAD vid uppdateringen: `2401d324aa05de786807db89cb029fef99a23ad4`; PR #2 öppen, inte mergad.
+- CI för HEAD godkänd: workflow 47225989938 (test och build).
+- Vercel Hobby-kvot stoppar nya builds: GitHub rapporterar `Deployment rate limited — retry in 24 hours`. Samla mer arbete; trigga inte extra builds.
+- Behåll användarens valda Preview-URL och samma PWA-origin.
+- Kalkylfallen för Tak, Trall, Smyg & foder, Materialåtgång samt Staket & panel är redan manuellt kontrollerade enligt STATUS.md. Begär inte omtest av dessa utan en konkret kodrelaterad anledning.
+- Nya syll-/hammarband-/bärlinaval per vägg är implementerade och automatiskt testade; visuell kontroll återstår i samlad Preview.
+- Interninfo-mottagarmigration och superuser-närvaromigration är ännu inte applicerade i live-databasen. `user-presence` är inte deployad. Uppdaterade Edge Functions får inte deployas utan separat godkännande.
+- Supabase Advisor-fynden och säkerhetsriskerna är dokumenterade i STATUS.md.
+- Fortsätt på samma arbetsgren. Ändra inte main, mergea inte PR, publicera inte produktion, kör inga live-migrationer och deploya inga Edge Functions utan separat godkännande.
