@@ -32,7 +32,7 @@ function rowForMaterialRule(rule) {
     const width = Number.parseFloat(String(rule.dimension || '').replace(',', '.'));
     return Number.isFinite(width) ? [width, Number(rule.rate)] : null;
   }
-  if (key === 'panel') {
+  if (key === 'panel' || key === 'golvskruv') {
     return [rule.dimension, Number(rule.rate)];
   }
   const label = DISPLAY_ALIASES[rule.item_name] || rule.item_name;
