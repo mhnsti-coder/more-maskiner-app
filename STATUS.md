@@ -417,8 +417,8 @@ Detta förtydligande är ett fastställt produktkrav. Det är ännu inte impleme
 ## Global superuser – första implementationen förberedd
 
 - Verifierat att kontot `mhnsti@gmail.com` finns i Supabase Auth och att det har ett aktivt företagsmedlemskap med rollen `owner`. Det verifierade Auth-ID:t används för en explicit, separat superuser-provisionering.
-- Förberett migrationen `20261203030000_global_superuser_foundation.sql`: privat allow-list för superuser, separat revisionslogg, en begränsad `public.is_superuser()`-kontroll samt global versionshistorik där publicering kräver superuser.
-- Förberett Edge Function `superuser-admin` för serverkontrollerad kontosökning, inbjudan, kontouppdatering, av-/återaktivering, borttagning och hantering av företagskopplingar. Konton hämtas sidvis, inte enbart från första 1 000 användarna.
+- Förberett migrationen `20261203030000_global_superuser_foundation.sql`: privat allow-list för superuser, separat revisionslogg, begränsade RPC-kontroller samt global versionshistorik där publicering kräver superuser. Den tidigare INSERT-policyn för företagsägare/admin tas uttryckligen bort.
+- Förberett Edge Function `superuser-admin` för serverkontrollerad kontosökning, inbjudan, kontouppdatering, av-/återaktivering, borttagning och hantering av företagskopplingar. Konton hämtas sidvis, inte enbart från första 1 000 användarna. Revisionsloggen skrivs via en separat autentiserad RPC.
 - Superuser-auktorisering kontrolleras mot privat databaslista via autentiserad RPC. Klientens metadata och vanliga företagsroller används inte som behörighetskälla.
 - **Inte driftsatt:** migrationen och Edge Function ligger endast i utvecklingsgrenen. Ingen databas, Auth-inställning eller aktiv Edge Function har ändrats. UI och integrationstester återstår.
-- Säkerhetsnotering: innan driftsättning ska Edge Function kompletteras med validering av företagstillhörighet, robust hantering av ägaröverlåtelser och test av Auth-ban/deletion samt auditfel. CORS ska begränsas till appens faktiska domäner.
+- Säkerhetsnotering: innan driftsättning ska Edge Function kompletteras med validering av företagstillhörighet, robust hantering av ägaröverlåtelser och test av Auth-ban/deletion. CORS ska begränsas till appens faktiska domäner. Auditfel stoppas eller rapporteras, men transaktionell återställning över Auth och Postgres finns inte.
