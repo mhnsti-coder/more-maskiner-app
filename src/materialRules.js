@@ -25,7 +25,7 @@ function rowForMaterialRule(rule) {
   const key = CATEGORY_TO_TABLE[rule.category];
   if (!key) return null;
   if (key === 'ohyvlat' || key === 'hyvlat' || key === 'reglarCc') {
-    const dimension = Number.parseFloat(String(rule.dimension || '').replace(/^c\\/c\\s*/i, '').replace(',', '.'));
+    const dimension = Number.parseFloat(String(rule.dimension || '').replace(/^c\/c\s*/i, '').replace(',', '.'));
     return Number.isFinite(dimension) ? [dimension, Number(rule.rate)] : null;
   }
   if (key === 'spontat' || key === 'panel') {
