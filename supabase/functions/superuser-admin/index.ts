@@ -77,14 +77,6 @@ Deno.serve(async (req) => {
     if (error) throw new Error("Kunde inte kontrollera superuser-skyddet.");
     return !!data;
   };
-  const hasOtherOwner = async (companyId: string, userId: string) => {
-    const { count, error } = await admin.from("company_members")
-      .select("user_id", { count: "exact", head: true })
-      .eq("company_id", companyId).eq("role", "owner").neq("user_id", userId);
-    if (error) throw new Error("Kunde inte kontrollera företagets ägaransvar.");
-    return (count || 0) > 0;
-  };
-
   if (body.action === "publish_release") {
     const version = String((body as Record<string, unknown>).version || "").trim();
     const title = String((body as Record<string, unknown>).title || "").trim();
@@ -245,10 +237,6 @@ Deno.serve(async (req) => {
     const { data: existing, error: existingError } = await admin.from("company_members")
       .select("role").eq("company_id", companyId).eq("user_id", userId).maybeSingle();
     if (existingError) return reply({ error: "Kunde inte kontrollera befintligt medlemskap." }, 500, origin);
-    try {
-      if (existing?.role === "owner" && role !== "owner" && !(await hasOtherOwner(companyId, userId)))
-        return reply({ error: "Företaget måste ha minst en ägare. Tilldela en annan ägare först." }, 409, origin);
-    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("set_membership_requested", userId, { company_id: companyId, role, previous_role: existing?.role || null });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.from("company_members").upsert(
@@ -268,10 +256,6 @@ Deno.serve(async (req) => {
       .select("role").eq("company_id", companyId).eq("user_id", userId).maybeSingle();
     if (existingError) return reply({ error: "Kunde inte kontrollera medlemskapet." }, 500, origin);
     if (!existing) return reply({ error: "Användaren är inte medlem i företaget." }, 404, origin);
-    try {
-      if (existing.role === "owner" && !(await hasOtherOwner(companyId, userId)))
-        return reply({ error: "Företaget måste ha minst en ägare. Tilldela en annan ägare först." }, 409, origin);
-    } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("remove_membership_requested", userId, { company_id: companyId, previous_role: existing.role });
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.from("company_members").delete().eq("user_id", userId).eq("company_id", companyId);
