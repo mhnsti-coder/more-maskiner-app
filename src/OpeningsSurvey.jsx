@@ -4,6 +4,7 @@ import './openings-survey.css';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
 import { listProjects, importLegacySurveyToProject } from './projectStore.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
+import { supabase } from './supabase.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
 const SIDES=[['front','Framsida'],['back','Baksida'],['gable1','Gavel 1'],['gable2','Gavel 2']];
@@ -15,7 +16,8 @@ async function dbDelete(id){const d=await dbOpen();return new Promise((ok,no)=>{
 const fileData=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(file);});
 
 export default function OpeningsSurvey({company,session}){
- const [surveys,setSurveys]=useState([]),[survey,setSurvey]=useState(null),[selected,setSelected]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[projects,setProjects]=useState([]),[targetProject,setTargetProject]=useState('');
+ const [surveys,setSurveys]=useState([]),[survey,setSurvey]=useState(null),[selected,setSelected]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[projects,setProjects]=useState([]),[targetProject,setTargetProject]=useState(''),[companyDetails,setCompanyDetails]=useState(company||{});
+ useEffect(()=>{let active=true;if(company?.id){supabase.from('companies').select('name,organization_number,street_address,postal_code,city,phone,email').eq('id',company.id).maybeSingle().then(({data})=>{if(active&&data)setCompanyDetails(data);});}return()=>{active=false};},[company?.id]);
  const camera=useRef({}),library=useRef({});
  const facade=survey&&survey.facades.find(f=>f.id===selected?.facadeId);
  const object=facade&&facade.objects.find(o=>o.id===selected?.objectId);
@@ -30,7 +32,9 @@ export default function OpeningsSurvey({company,session}){
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
  pdf.addImage(BYGGKALK_PDF_MARK,'PNG',183,8,12,12);
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
- pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=9;
+ pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=5;
+ const companyLines=[companyDetails.name,companyDetails.organization_number?'Org.nr: '+companyDetails.organization_number:'',companyDetails.street_address,[companyDetails.postal_code,companyDetails.city].filter(Boolean).join(' '),companyDetails.phone?'Tel: '+companyDetails.phone:'',companyDetails.email].filter(Boolean);
+ if(companyLines.length){pdf.setFontSize(8);pdf.setTextColor(85,85,85);companyLines.forEach(line=>{pdf.text(String(line),m,y);y+=3.5;});y+=3;}
  for(const f of survey.facades){if(!f.photo)continue;const img=new Image();img.src=f.photo;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});const scale=Math.min(cw/img.naturalWidth,145/img.naturalHeight),w=img.naturalWidth*scale,h=img.naturalHeight*scale;if(y+9+h>ph-m){pdf.addPage();y=m;}pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(35,35,35);pdf.text(f.label,m,y);y+=4;const x=m+(cw-w)/2,top=y;pdf.addImage(f.photo,'JPEG',x,top,w,h,undefined,'FAST');
  f.objects.forEach(o=>{const px=x+w*o.x/100,py=top+h*o.y/100,label=(o.kind==='door'?'D':'F')+(rows.filter(q=>q.kind===o.kind).findIndex(q=>q.id===o.id)+1);pdf.setFillColor(o.kind==='door'?23:217,o.kind==='door'?107:39,o.kind==='door'?155:48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(label,px,py+1,{align:'center'});});y=top+h+12;}
  if(y+30>ph-m){pdf.addPage();y=m;}else y+=2;pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(25,25,25);pdf.text('Sammanställning – alla fönster och dörrar',m,y);y+=8;
