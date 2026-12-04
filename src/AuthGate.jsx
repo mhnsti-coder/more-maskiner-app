@@ -17,7 +17,7 @@ export default function AuthGate({ children }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [authFlow, setAuthFlow] = useState(() => { const p = new URLSearchParams(window.location.hash.slice(1)); return ['invite','recovery'].includes(p.get('type')) ? 'set-password' : 'login'; });
+  const [authFlow, setAuthFlow] = useState(() => { const hash = new URLSearchParams(window.location.hash.slice(1)); const query = new URLSearchParams(window.location.search); return ['invite','recovery'].includes(hash.get('type')) || query.has('code') ? 'set-password' : 'login'; });
   const [authLinkError] = useState(() => {
     const params = new URLSearchParams(window.location.hash.slice(1));
     if (!params.get('error')) return '';
@@ -92,8 +92,9 @@ export default function AuthGate({ children }) {
       setSession(data?.session || null);
       setAuthLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') setAuthFlow('set-password');
       setSession(nextSession);
       if (!nextSession) { setMemberships([]); setCompany(null); }
     });
