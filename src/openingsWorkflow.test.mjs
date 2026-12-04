@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const component = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
+const store = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
+
+test('new documentation starts with project choice and can create a project in the same step', () => {
+  assert.match(component, /<h2>Välj projekt<\/h2>/);
+  assert.match(component, /Börja dokumentera/);
+  assert.match(component, /Skapa projekt och börja/);
+  assert.doesNotMatch(component, /Ny dokumentation/);
+});
+
+test('documentation automatically syncs to its selected project and keeps a local recovery copy', () => {
+  assert.match(component, /setTimeout\(\(\)=>\{queueSync\(snapshot\)/);
+  assert.match(component, /importLegacySurveyToProject\(\{survey:item,projectId:item\.projectId/);
+  assert.match(component, /cloudSynced:true/);
+  assert.match(component, /Synkningen misslyckades/);
+  assert.doesNotMatch(component, /onClick=\{save\}/);
+});
+
+test('legacy local drafts are separated from the normal project-first workflow', () => {
+  assert.match(component, /<details className="opening-archive">/);
+  assert.match(component, /surveys\.filter\(item=>!item\.cloudSynced\)/);
+  assert.match(component, /Äldre dokumentation på den här enheten/);
+});
+
+test('autosave does not re-upload an unchanged existing facade photo on every measurement edit', () => {
+  assert.match(store, /replaceExistingPhotos = true/);
+  assert.match(store, /if \(replaceExistingPhotos\)/);
+  assert.match(component, /replaceExistingPhotos:replacePhotos/);
+});

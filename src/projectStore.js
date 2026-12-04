@@ -112,7 +112,7 @@ function legacyPhotoBlob(dataUrl) {
   return new Blob([bytes], { type: info.mimeType });
 }
 
-export async function importLegacySurveyToProject({ survey, projectId, companyId, userId }) {
+export async function importLegacySurveyToProject({ survey, projectId, companyId, userId, replaceExistingPhotos = true }) {
   if (!projectId || !companyId || !userId) throw new Error('Välj ett projekt och kontrollera inloggningen.');
   const plan = legacySurveyImportPlan(survey);
   const client = requireSupabase();
@@ -130,9 +130,11 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
     let facadeId = existing?.id;
     if (facadeId) {
       summary.reusedFacades += 1;
-      const imageBlob = legacyPhotoBlob(facade.photo);
-      await replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType: imageBlob.type });
-      summary.replacedFacades = (summary.replacedFacades || 0) + 1;
+      if (replaceExistingPhotos) {
+        const imageBlob = legacyPhotoBlob(facade.photo);
+        await replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType: imageBlob.type });
+        summary.replacedFacades = (summary.replacedFacades || 0) + 1;
+      }
     } else {
       const imageBlob = legacyPhotoBlob(facade.photo);
       try {

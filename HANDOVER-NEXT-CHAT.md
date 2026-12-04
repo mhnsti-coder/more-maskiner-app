@@ -647,3 +647,33 @@ Läs `HANDOVER-NEXT-CHAT.md` och senaste avsnittet i `STATUS.md` på arbetsgrene
 - Senaste dokumentationskontroll före denna notering: branch tip `1c4202eb06e08e95ec07a8d5c60049a28ca9e3d2`. Push CI #934 / run `47411467741` och PR CI #935 / run `47411477422` passerade båda npm install, npm test, npm run build och Deno-check med SUCCESS.
 - PR #2 är fortsatt OPEN och ej mergad. Vercel-check är fortsatt FAILURE på grund av `api-deployments-free-per-day`; ingen Preview finns för aktuell dokumentationstopp och ingen ny build ska triggas medan spärren gäller.
 - Aktuell branch HEAD är denna dokumentationsuppdatering. Applikationskodens bas-SHA ovan är oförändrad.
+
+
+## Förenklat Fönster & dörrar – projekt först och automatisk synkning (2026-12-04)
+
+### Genomfört i arbetsgrenen
+- Ny dokumentation börjar med att användaren väljer ett befintligt projekt eller skapar ett nytt projekt och börjar direkt.
+- Projektet är fast under dokumentationen. Den tidigare projektväljaren i redigeringsvyn och de manuella Spara-knapparna har tagits bort.
+- Bilder, ändringar och färdigmåttsatta öppningar autosynkas till valt projekts Projektarkiv efter kort debounce. En synlig status visar när synkning pågår, är klar eller har misslyckats. Vid fel kan användaren försöka igen; redigeringsvyn behålls och lokal återställningskopia sparas.
+- Tillbaka till projektlistan inväntar en sista synkning.
+- Äldre lokala utkast ligger i en hopfälld sektion och påverkar inte det normala flödet. Efter lyckad import markeras de som synkade.
+- Befintliga fasadbilder laddas inte upp på nytt vid varje måttändring. Bildersättning sker när användaren faktiskt väljer en ny bild; äldre importflöde behåller sitt befintliga ersättningsbeteende.
+- Nya regressionstester täcker projekt-först, autosynkning, hantering av äldre utkast och undvikande av onödiga bilduppladdningar.
+
+### Verifiering
+- `npm test`: 138 tester godkända, 0 fel.
+- `npm run build`: godkänd.
+- `git diff --check`: godkänd.
+- Ingen Supabase-migration, SQL-skrivning eller Edge Function-deploy har utförts.
+- Ingen Production-publicering eller merge har utförts.
+- Funktionellt test mot Preview återstår. Den senast kända READY Preview är äldre än dessa ändringar; kontrollera att ny Preview byggs från rätt SHA innan användartest.
+
+### Kvar
+1. Skicka ändringarna till befintlig arbetsgren/PR #2 och invänta GitHub Actions.
+2. Skapa/avvakta Preview för exakt ny SHA och kontrollera Vercel-status.
+3. Testa med befintliga testföretaget Bolaget Test: välj projekt, ta bilder, markera öppningar, ange mått, lämna vyn, öppna Projektarkivet och kontrollera att allt finns kvar.
+4. Testa fel-/offlinefall och att en ny fasadbild ersätter den gamla utan dubbletter.
+5. Kontrollera mobil/iPhone och desktop. Fråga användaren om arbetsflödet känns självklart innan vi kallar det färdigt.
+
+### Skyddsregler gäller oförändrat
+Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering utan separat godkännande. Inga nya live-migrationer, Edge Function-deploys, testföretag eller riktiga inbjudningar utan uttryckligt godkännande.
