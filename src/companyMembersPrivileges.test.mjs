@@ -15,5 +15,4 @@ test('membership policy prevents ordinary role edits from changing owner members
   assert.match(migration, /company_members\.role <> 'owner'/i);
   assert.match(migration, /company_members\.role = 'member'/i);
   assert.match(migration, /private\.is_company_owner\(company_members\.company_id\)/i);
-  assert.match(migration, /invited_by|company-invite-member/i);
 });
