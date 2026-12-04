@@ -3,7 +3,7 @@ import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Ac
 import {supabase} from './supabase.js';
 
 const roleLabel={owner:'Företagsägare',admin:'Administratör',member:'Medarbetare'};
-export default function SuperuserPanel({onClose}){
+function SuperuserPanelContent({onClose}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState('');
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -92,3 +92,36 @@ export default function SuperuserPanel({onClose}){
   <p className="members-note">Publicering kräver global superuser-behörighet i databasen. Företagsroller kan inte ge eller ta bort superuser-status. Kontoborttagning är avsiktligt inte aktiverad i denna första panel.</p>
  </section></div>;
 }
+
+
+// Isolera renderingsfel i den globala administrationspanelen så att ett fel
+// i en del av panelen inte släcker hela ByggKalk-gränssnittet.
+class SuperuserPanel extends React.Component {
+  state = { hasError: false, errorMessage: '' };
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || 'Okänt renderingsfel.' };
+  }
+
+  componentDidCatch(error) {
+    console.error('Superuser-panelen kunde inte visas:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <div className="modal-backdrop" role="presentation">
+        <section className="admin-modal superuser-modal" role="alert">
+          <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2>Superuser kunde inte visas</h2></div>
+            <button className="icon-button" onClick={this.props.onClose}>Stäng</button>
+          </header>
+          <p className="auth-error">Ett fel uppstod när panelen skulle ritas upp.</p>
+          <pre className="superuser-error-detail">{this.state.errorMessage}</pre>
+          <button className="secondary-btn" onClick={() => this.setState({hasError:false,errorMessage:''})}>Försök igen</button>
+        </section>
+      </div>;
+    }
+    return <SuperuserPanelContent {...this.props} />;
+  }
+}
+
+export default SuperuserPanel;
