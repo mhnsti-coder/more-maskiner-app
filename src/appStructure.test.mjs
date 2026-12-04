@@ -193,3 +193,11 @@ test('Home cards follow the approved two-column order and keep archive actions l
   assert.ok(home.indexOf('Projektarkiv') > positions.at(-1));
   assert.ok(home.indexOf('Sparade beräkningar') > home.indexOf('Projektarkiv'));
 });
+
+ 
+test('Expired or rejected invite and recovery links show a clear recovery message', () => {
+  assert.match(auth, /error_code.*otp_expired/);
+  assert.match(auth, /Länken har gått ut eller redan använts/);
+  assert.match(auth, /Länken kunde inte verifieras/);
+  assert.match(auth, /authLinkError && <p className="auth-error" role="alert">/);
+});

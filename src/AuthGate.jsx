@@ -18,6 +18,12 @@ export default function AuthGate({ children }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [authFlow, setAuthFlow] = useState(() => { const p = new URLSearchParams(window.location.hash.slice(1)); return ['invite','recovery'].includes(p.get('type')) ? 'set-password' : 'login'; });
+  const [authLinkError] = useState(() => {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    if (!params.get('error')) return '';
+    if (params.get('error_code') === 'otp_expired') return 'Länken har gått ut eller redan använts. Be om en ny inbjudan eller återställningslänk.';
+    return 'Länken kunde inte verifieras. Be om en ny inbjudan eller återställningslänk.';
+  });
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPasswordChange, setShowPasswordChange] = useState(false);
@@ -220,7 +226,7 @@ export default function AuthGate({ children }) {
       <label>Lösenord<input type="password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required /></label>
       <button className="auth-primary" disabled={busy}>{mode === 'login' ? <><LogIn size={17}/> {busy ? 'Loggar in…' : 'Logga in'}</> : <><UserPlus size={17}/> {busy ? 'Skapar konto…' : 'Skapa konto'}</>}</button>
     </form>
-    {error && <p className="auth-error">{error}</p>}{notice && <p className="auth-notice">{notice}</p>}
+    {authLinkError && <p className="auth-error" role="alert">{authLinkError}</p>}{error && <p className="auth-error">{error}</p>}{notice && <p className="auth-notice">{notice}</p>}
     {mode==='login'&&<button className="auth-link" onClick={requestPasswordReset} disabled={busy||!email.trim()}>Glömt lösenord? Skicka återställningslänk</button>}
     <button className="auth-link" onClick={()=>{setMode(mode==='login'?'signup':'login');setError('');setNotice('');}}>{mode==='login'?'Behöver du ett konto? Skapa konto':'Har du redan ett konto? Logga in'}</button>
   </section></div></>;
