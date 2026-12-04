@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     const { data: existing, error: existingError } = await admin.from("company_members")
       .select("user_id").eq("company_id", companyId).eq("user_id", target.id).maybeSingle();
     if (existingError) return reply({ error: "Kunde inte kontrollera befintligt medlemskap." }, 500, origin);
-    if (existing) return reply({ error: "Användaren tillhör redan företaget." }, 409, origin);
+    if (existing) return reply({ success: true, invited: false, alreadyMember: true, email, role }, 200, origin);
   } else {
     const appUrl = Deno.env.get("APP_URL");
     const redirectTo = appUrl && /^https:\/\//.test(appUrl) ? appUrl : (isAllowedOrigin(origin) ? origin! : "https://byggkalk-test.vercel.app");
