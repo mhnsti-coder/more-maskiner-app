@@ -21,19 +21,19 @@ function SuperuserPanelContent({onClose}){
   setReleaseLoading(true);setReleaseError('');
   const {data,error}=await supabase.from('app_release_notes').select('id,version,title,description,created_at').order('created_at',{ascending:false}).limit(50);
   if(error){setReleaseError(error.message);setReleaseRows([]);}
-  else setReleaseRows(data||[]);
+  else setReleaseRows(Array.isArray(data)?data:[]);
   setReleaseLoading(false);
  };
  const loadPresence=async()=>{
   setPresenceLoading(true);setPresenceError('');
-  try{const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');setPresence(data.users||[]);}
+  try{const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');setPresence(Array.isArray(data.users)?data.users:[]);}
   catch(e){setPresenceError(e.message);setPresence([]);}
   setPresenceLoading(false);
  };
  useEffect(()=>{loadPresence();const timer=setInterval(loadPresence,15000);return()=>clearInterval(timer);},[]);
  const load=async()=>{
   setLoading(true);setError('');
-  try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(data.users||[]);setCompanies(companyData.companies||[]);}
+  try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(Array.isArray(data.users)?data.users:[]);setCompanies(Array.isArray(companyData.companies)?companyData.companies:[]);}
   catch(e){setError(e.message);}
   setLoading(false);
   await Promise.all([loadReleases(),loadPresence()]);
