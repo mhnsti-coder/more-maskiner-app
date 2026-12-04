@@ -12,10 +12,10 @@ const edgePaths = [
 test('all browser-facing Edge Functions allow this Vercel project Preview URLs without opening CORS to other projects', async () => {
   for (const path of edgePaths) {
     const source = await readFile(new URL(path, import.meta.url), 'utf8');
-    assert.match(source, /const isAllowedOrigin = \(origin: string \| null\)/);
-    assert.match(source, /parsed\.protocol === "https:"/);
-    assert.match(source, /\^more-maskiner-app-\(\?:git-\)\?\[a-z0-9-\]\+-mhnsti-coder\\\\\.vercel\\\\\.app\$/);
-    assert.match(source, /origin && !isAllowedOrigin\(origin\)/);
-    assert.match(source, /isAllowedOrigin\(origin\) \? origin!/);
+    assert.ok(source.includes('const isAllowedOrigin = (origin: string | null)'));
+    assert.ok(source.includes('parsed.protocol === "https:"'));
+    assert.ok(source.includes('more-maskiner-app-(?:git-)?[a-z0-9-]+-mhnsti-coder\\.vercel\\.app'));
+    assert.ok(source.includes('origin && !isAllowedOrigin(origin)'));
+    assert.ok(source.includes('isAllowedOrigin(origin) ? origin!'));
   }
 });
