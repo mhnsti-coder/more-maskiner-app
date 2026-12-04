@@ -17,7 +17,9 @@ test('presence storage is inaccessible to browser roles and indexed by activity'
 test('presence endpoint authenticates users and restricts listing to global superusers', () => {
   assert.match(edge, /auth\.getUser\(\)/);
   assert.match(edge, /rpc\("is_superuser"\)/);
-  assert.match(edge, /2 \* 60 \* 1000/);
+  assert.match(edge, /2 \* 60 \* 1000/, 'recent sessions remain visible for two minutes');
+  assert.match(edge, /< 45_000 \? \"active\" : \"recent\"/, 'active status uses a 45-second heartbeat threshold');
+  assert.match(edge, /last_activity_at\.gte\.\$\{cutoff\},signed_out_at\.gte\.\$\{cutoff\}/, 'recently signed-out sessions remain visible only inside the cutoff');
   assert.match(edge, /signed_out_at/);
   assert.match(edge, /sort\(\(a, b\) => new Date\(b\.last_activity_at\)/);
   assert.match(edge, /last_activity_at.*signed_out_at/);
@@ -32,6 +34,7 @@ test('client reports activity and explicit sign-out to the presence endpoint', (
   assert.match(auth, /action: 'signout'/);
   assert.match(auth, /setInterval\(ping, 30000\)/);
   assert.match(auth, /clearInterval\(heartbeatInterval\)/);
+  assert.match(auth, /Närvaron kunde inte uppdateras/ , 'heartbeat failures are reported without breaking the app');
 });
 
 test('Superuser panel distinguishes active and recently active users', () => {
@@ -39,4 +42,7 @@ test('Superuser panel distinguishes active and recently active users', () => {
   assert.match(panel, /Nyligen aktiv/);
   assert.match(panel, /Array\.isArray\(data\.users\)\?data\.users:\[\]/, 'panel must guard unexpected presence payloads');
   assert.match(panel, /setInterval\(loadPresence,15000\)/);
+  assert.match(panel, /presenceRequestInFlight\.current/ , 'polling does not start overlapping list requests');
+  assert.match(panel, /finally\{presenceRequestInFlight\.current=false;setPresenceLoading\(false\);\}/);
+  assert.match(panel, /Nyligen utloggade kan visas/ , 'the UI explains the recent sign-out window');
 });
