@@ -112,3 +112,43 @@ Dokumentera faktiska resultat. Markera inte funktioner som verifierade enbart f�
 - Vercel Hobby build-rate limit har tidigare blockerat Preview-deploy. Supabase-ändringarna skapar inte en ny Vercel Preview.
 - PR #2 ska inte mergas och `main` ska inte ändras utan separat godkännande.
 - Inga manuella kalkyltester ska göras om; de är redan utförda och dokumenterade i `TESTPLAN-VERCEL.md`.
+
+
+## Aktuell korrigering och verifierad status – 2026-12-04
+
+Detta avsnitt har företräde framför äldre statusrader ovan. Äldre text beskriver tidigare läge och ska inte användas som aktuell driftsättningsstatus.
+
+### Live Supabase – redan genomfört
+
+Projektet `More-maskiner` (`gjjtavsxpznxcuzfoqfq`) är `ACTIVE_HEALTHY`. Följande är redan applicerat/deployat och ska **inte köras om**:
+
+- Migration `interninfo_recipients` registrerad live som `20261203234939`.
+- Migration `superuser_presence` registrerad live som `20261203234945`.
+- Edge Function `company-invite-member` version 4, ACTIVE.
+- Edge Function `interninfo-push` version 3, ACTIVE.
+- Edge Function `user-presence` version 1, ACTIVE.
+- Verifierade policykontroller: mottagarkolumn finns; gamla breda Storage SELECT-policyn saknas; mottagarstyrda post- och Storage-policies finns; närvarotabellen har RLS; anon/authenticated saknar SELECT och service_role har åtkomst.
+
+### Ändringar som fortfarande bara finns i arbetsgrenen
+
+- Förfinade INSERT/UPDATE/DELETE-policies för `interninfo_reads` finns i migrationen `20261204010000_interninfo_recipients.sql` och är ännu inte applicerade live. CI för testcommit `793e3ac80d81bcdd9356c1585755048d19495582` passerade (run `47231519745`). Applicera inte utan separat uttryckligt godkännande.
+- Superuser-panelen har fått en Error Boundary som visar ett återhämtningsbart fel i stället för att låta ett renderingsfel slå ut hela vyn. Regressionstest finns. Ändringen är kod på arbetsgrenen; CI-resultat för den senaste testcommitten har inte kunnat bekräftas i denna kontroll.
+
+### Kvarvarande verifieringsluckor
+
+- VAPID-secretvärden har inte lästs eller verifierats. Kontrollera endast att `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` och `VAPID_SUBJECT` är konfigurerade i Supabase Dashboard; exponera aldrig värdena. Faktisk pushleverans är ännu inte bekräftad.
+- De tre live Edge Functions är bekräftat deployade, men fullständiga rollbaserade runtime-acceptanstester med separata konton har inte genomförts i denna kontroll.
+- Ingen ny migration eller Edge Function-deploy ska göras som del av vanlig fortsättning utan separat uttryckligt godkännande.
+
+### Repo och Vercel
+
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- PR #2 ska hållas öppen; ingen merge, ingen ändring av `main` och ingen produktionspublicering utan separat godkännande.
+- Vercel Hobby build-rate limit har blockerat nya Preview-builds. Ingen build ska tvingas fram eller kvoten kringgås.
+- Användarens valda Preview-adress ska behållas: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`. Den får inte beskrivas som uppdaterad till aktuell kod förrän deploymentens commit-SHA har verifierats.
+
+### Senaste fortsättning
+
+- Sparade beräkningar har förtydligats i UI som lagrade i företagets gemensamma arbetsyta och tillgängliga för behöriga medlemmar på flera enheter (commit `299e3a977abeeabb34616f61cd7a27ebd07726b0`).
+- Felisolering för Superuser finns i arbetsgrenen (commits `b06b1112cdd25e14ec5fb53c76685a5654513328` och `0daef42bb207d16f413860602d53782fe88b0e67`).
+- Kontrollera alltid aktuell branch HEAD och CI på exakt SHA innan ny release- eller Preview-status anges.
