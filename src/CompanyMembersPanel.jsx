@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Mail, UserPlus, Users, X, Trash2 } from 'lucide-react';
+import { Mail, UserPlus, Users, X, Trash2, KeyRound } from 'lucide-react';
 import { supabase } from './supabase.js';
 
 const roleLabel = role => ({ owner: 'Ägare', admin: 'Administratör', member: 'Medarbetare' }[role] || 'Medarbetare');
@@ -42,6 +42,21 @@ export default function CompanyMembersPanel({ company, onClose }) {
     setActionBusy('');
   };
 
+  const sendPasswordReset = async member => {
+    if (!['owner', 'admin'].includes(company.role) || actionBusy) return;
+    if (!window.confirm('Skicka en lösenordsåterställningslänk till ' + member.fullName + '?')) return;
+    setActionBusy(member.user_id); setError(''); setMessage('');
+    const { data, error: resetError } = await supabase.functions.invoke('company-member-password-reset', {
+      body: { companyId: company.id, userId: member.user_id },
+    });
+    if (resetError || data?.error || !data?.success) {
+      setError(data?.error || resetError?.message || 'Återställningsmejlet kunde inte skickas.');
+    } else {
+      setMessage('Återställningslänk har skickats till ' + member.fullName + '.');
+    }
+    setActionBusy('');
+  };
+
   const removeMember = async member => {
     const canRemove = member.role !== 'owner' && (company.role === 'owner' || member.role === 'member');
     if (!canRemove || !window.confirm('Vill du ta bort ' + member.fullName + ' från företaget?')) return;
@@ -70,7 +85,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
     <section className="members-modal" onClick={event => event.stopPropagation()}>
       <div className="modal-head"><div><span className="eyebrow">FÖRETAG</span><h2><Users size={20}/> Medlemmar</h2><p>{company.name}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>
       <section className="members-list"><h3>Företagets användare</h3>
-        {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => <div className="member-row" key={member.user_id}><span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span><div className="member-row-info"><b>{member.fullName}</b><small>{roleLabel(member.role)}</small></div><div className="member-row-actions">{company.role === 'owner' && member.role !== 'owner' && <select aria-label={'Behörighet för ' + member.fullName} value={member.role} disabled={actionBusy === member.user_id} onChange={event => updateRole(member,event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select>}{member.role !== 'owner' && (company.role === 'owner' || member.role === 'member') && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={actionBusy === member.user_id} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}</div></div>)}
+        {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => <div className="member-row" key={member.user_id}><span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span><div className="member-row-info"><b>{member.fullName}</b><small>{roleLabel(member.role)}</small></div><div className="member-row-actions">{['owner','admin'].includes(company.role) && <button type="button" className="member-reset-button" title={'Skicka lösenordsåterställning till ' + member.fullName} aria-label={'Skicka lösenordsåterställning till ' + member.fullName} disabled={!!actionBusy} onClick={() => sendPasswordReset(member)}><KeyRound size={15}/><span>{actionBusy === member.user_id ? 'Skickar…' : 'Återställ lösenord'}</span></button>}{company.role === 'owner' && member.role !== 'owner' && <select aria-label={'Behörighet för ' + member.fullName} value={member.role} disabled={!!actionBusy} onChange={event => updateRole(member,event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select>}{member.role !== 'owner' && (company.role === 'owner' || member.role === 'member') && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={!!actionBusy} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}</div></div>)}
       </section>
       {['owner','admin'].includes(company.role)&&<><form className="member-invite-form" onSubmit={invite}>
         <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
