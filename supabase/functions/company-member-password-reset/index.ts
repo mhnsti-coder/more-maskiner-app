@@ -77,7 +77,8 @@ Deno.serve(async (req) => {
   const targetEmail = targetData?.user?.email;
   if (targetError || !targetEmail) return reply({ error: "Användarens e-postadress kunde inte hämtas." }, 404, origin);
 
-  const redirectTo = origin && isAllowedOrigin(origin) ? origin : "https://byggkalk-test.vercel.app";
+  // Always return password recovery to the active ByggKalk Preview, never the legacy MÖRE Site URL.
+  const redirectTo = "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app";
   const mailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error: resetError } = await mailClient.auth.resetPasswordForEmail(targetEmail, { redirectTo });
   if (resetError) return reply({ error: "Återställningsmejlet kunde inte skickas. Kontrollera e-postinställningarna och försök igen." }, 502, origin);
