@@ -201,3 +201,11 @@ test('Expired or rejected invite and recovery links show a clear recovery messag
   assert.match(auth, /Länken kunde inte verifieras/);
   assert.match(auth, /authLinkError && <p className="auth-error" role="alert">/);
 });
+
+
+test('Company membership role management cannot rewrite membership identity or company ownership', () => {
+  const rolePrivileges = readFileSync(new URL('../supabase/migrations/20261204030000_company_members_role_column_only.sql', import.meta.url), 'utf8');
+  assert.match(rolePrivileges, /revoke update on table public\.company_members from authenticated/i);
+  assert.match(rolePrivileges, /grant update \(role\) on table public\.company_members to authenticated/i);
+  assert.doesNotMatch(rolePrivileges, /grant update on table public\.company_members to authenticated/i);
+});
