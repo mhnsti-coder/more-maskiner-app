@@ -226,3 +226,19 @@ test('Company membership creation remains server-side', () => {
   const rolePrivileges = readFileSync(new URL('../supabase/migrations/20261203040000_company_members_minimum_privileges.sql', import.meta.url), 'utf8');
   assert.doesNotMatch(rolePrivileges, /grant insert on table public\\.company_members to authenticated/i);
 });
+
+ 
+test('Interninfo unread count is visible on the home screen and refreshed for the signed-in member', () => {
+  assert.match(home, /unreadCount=0/);
+  assert.match(home, /home-interninfo-badge/);
+  assert.match(main, /refreshUnreadInterninfo/);
+  assert.match(main, /interninfo-home-/);
+  assert.match(main, /author_id!==session\.user\.id/);
+});
+
+test('Interninfo admin can inspect recipient read receipts while members only read their own', () => {
+  assert.match(interninfo, /readReceipts/);
+  assert.match(interninfo, /Läst av/);
+  assert.match(interninfo, /if\(!canPublish\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
+  assert.match(interninfo, /post\.author_id===session\.user\.id/);
+});
