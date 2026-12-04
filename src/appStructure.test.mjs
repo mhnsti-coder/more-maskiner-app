@@ -169,3 +169,14 @@ test('Signed-in users can change only their own password from the app header', (
   assert.match(auth, /Lösenordet måste innehålla minst 8 tecken/);
   assert.match(auth, /setShowPasswordChange\(true\)/);
 });
+
+
+test('Superuser panel isolates render failures and keeps a visible recovery path', () => {
+  const panel = readFileSync(new URL('./SuperuserPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /class SuperuserPanel extends React\.Component/);
+  assert.match(panel, /static getDerivedStateFromError/);
+  assert.match(panel, /componentDidCatch/);
+  assert.match(panel, /Superuser kunde inte visas/);
+  assert.match(panel, /Försök igen/);
+  assert.match(panel, /SuperuserPanelContent/);
+});
