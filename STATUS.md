@@ -1349,3 +1349,43 @@ Detta avsnitt ersätter äldre motstridiga statusnoteringar ovan om live-Supabas
 - VAPID-hemligheternas närvaro kunde inte verifieras med de tillgängliga Supabase-anslutningsfunktionerna. Pushens faktiska leverans är därför fortfarande inte bekräftad; kontrollera hemligheternas status säkert i Supabase Dashboard och testa med mottagarkonton.
 - Vercel Preview är fortsatt blockerad av Hobby build-rate limit. Ingen ny Vercel-build startad.
 - PR #2 ska fortsatt hållas öppen; ingen merge, ingen ändring av `main`, ingen produktionspublicering.
+
+
+## Aktuell avstämning och överlämning – 2026-12-04 (senaste)
+
+Detta avsnitt är den aktuella källan för status efter närvaroförbättringarna. Äldre statusnoteringar ovan är historik och kan innehålla äldre HEAD-, CI-, Vercel- eller funktionsversioner.
+
+### Repo och CI
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste verifierade HEAD: `91c40bc989eb815bcf876f3a58ecff1bd5433218` (”Testa närvarons statusgränser och polling”).
+- GitHub Actions push-run **47234215083 (#770)**: success. `npm install`, `npm test` och `npm run build` godkända.
+- GitHub Actions PR-run **47234222870 (#771)**: success. Samma tre steg godkända.
+- PR #2 är fortsatt öppen mot `main`. Ingen merge eller ändring av `main` har gjorts.
+
+### Superuser och närvarofunktion
+- Användaren har bekräftat att Superuser-panelen fungerar igen.
+- `src/SuperuserPanel.jsx`: felisolering med Error Boundary finns; närvarolistan hämtas med 15 sekunders intervall. Överlappande listanrop blockeras med `useRef`. Texten skiljer nu mellan aktiv, nyligen aktiv och borttagen efter två minuter.
+- `src/AuthGate.jsx`: heartbeat skickas direkt vid sessionstart, vid aktivitet med throttling samt automatiskt var 30:e sekund medan appen är öppen. Fel i heartbeat loggas med `console.warn` och ska inte störa appens övriga funktioner.
+- `supabase/functions/user-presence/index.ts`: heartbeat/signout/list; superuser-kontroll för listning; aktiv status under 45 sekunder; poster tas bort efter två minuter; flera sessioner för samma användare dedupliceras med senaste aktiviteten först.
+- Senaste kodändringar: `4f52e526550bd192133c34e87a6c477a055ceb15` (pollskydd och UI-text), `512e1b84667eed2494e0c1cfd81562336f01bf32` (heartbeat-felhantering), `91c40bc989eb815bcf876f3a58ecff1bd5433218` (tester för tidsgränser och polling).
+- Live Edge Function `user-presence` är version **2**, ACTIVE, `verify_jwt=true`. Loggar visar lyckade HTTP 200-anrop till version 2 från appen. Det bekräftar att funktionen svarar, men ersätter inte ett praktiskt acceptanstest där en aktiv användare syns korrekt i Superuser-listan och uppdateras över tid.
+- Nästa praktiska kontroll: öppna appen med ett vanligt testkonto och Superuser-panelen med superuser-kontot samtidigt. Bekräfta att användaren visas som **Inloggad**, att statusen hålls aktuell medan appen är öppen, att utloggning ger **Nyligen aktiv** och att raden försvinner efter två minuter. Testa gärna två samtidiga sessioner för samma användare.
+
+### Vercel och Preview
+- Vercel-teamet är på Hobby-plan. GitHub-status för senaste HEAD visar fortfarande Vercel **failure** med `Deployment rate limited — retry in 24 hours` / build-rate limit.
+- Ingen ny Preview har byggts för HEAD `91c40bc`; ingen deployment har tvingats fram och kvoten ska inte kringgås.
+- Behåll användarens valda Preview-adress: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`. Kontrollera deploymentens SHA innan den beskrivs som uppdaterad.
+
+### Nästa arbetsordning
+1. Genomför det praktiska närvarotestet med två separata inloggningar enligt ovan; dokumentera exakt vad som syns och när.
+2. Fortsätt read-only-granskning av Superuser och närvaro vid behov. Åtgärda endast konkreta fynd med regressionstest.
+3. Avvakta att Vercel build-rate limit släpper; kontrollera sedan automatisk Preview på den valda adressen och verifiera att deploymenten motsvarar aktuell branch-HEAD.
+4. När Preview är tillgänglig: följ befintlig `TESTPLAN-VERCEL.md` och verifiera endast ännu ej genomförda punkter. Upprepa inte redan godkända kalkylfall utan konkret kodrelaterad anledning.
+5. Fortsätt uppdatera denna status och överlämning efter större ändringar.
+
+### Oförändrade skyddsregler
+- Ändra inte `main`; mergea inte PR #2 utan separat uttryckligt godkännande.
+- Ingen produktionspublicering utan separat uttryckligt godkännande.
+- Inga nya live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande. Migreringarna som redan finns live ska inte köras om.
+- Inga försök att forcera eller kringgå Vercels buildkvot.
+- Inga manuella omtester av redan godkända kalkylfunktioner utan konkret anledning.
