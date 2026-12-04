@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
   if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
 
-  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; role?: string; ban?: boolean };
+  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; email?: string; role?: string; ban?: boolean };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Ogiltig begäran." }, 400, origin);
@@ -103,9 +103,23 @@ Deno.serve(async (req) => {
       return reply({ error: "Ange ett företagsnamn på högst 160 tecken." }, 400, origin);
     const auditError = await audit("create_company_requested", null, { company_name: companyName });
     if (auditError) return reply({ error: "Företaget kunde inte skapas eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    const details = {
+      organization_number: String(body.organization_number || "").trim(),
+      street_address: String(body.street_address || "").trim(),
+      postal_code: String(body.postal_code || "").trim(),
+      city: String(body.city || "").trim(),
+      phone: String(body.phone || "").trim(),
+      email: String(body.email || "").trim(),
+    };
+    if (details.organization_number.length > 32 || details.street_address.length > 200 ||
+        details.postal_code.length > 20 || details.city.length > 100 ||
+        details.phone.length > 40 || details.email.length > 254 ||
+        (details.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(details.email))) {
+      return reply({ error: "Kontrollera företagsuppgifterna och e-postadressen." }, 400, origin);
+    }
     const { data, error } = await admin.from("companies")
-      .insert({ name: companyName, created_by: caller.id })
-      .select("id,name").single();
+      .insert({ name: companyName, created_by: caller.id, ...details })
+      .select("id,name,organization_number,street_address,postal_code,city,phone,email").single();
     if (error) return reply({ error: error.message }, 400, origin);
     return reply({ success: true, company: data }, 200, origin);
   }
