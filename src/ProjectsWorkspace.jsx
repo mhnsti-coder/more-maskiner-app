@@ -16,7 +16,7 @@ export default function ProjectsWorkspace({company,session}){
  const cancelOpening=()=>{setPending(null);setEditingOpeningId(null);setOpening(emptyOpening)};
  const addOpening=async e=>{e.preventDefault();setBusy(true);setError('');try{await saveOpening({...pending,...opening,id:editingOpeningId||undefined,projectId:bundle.project.id,companyId:company.id,userId:session.user.id});cancelOpening();await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}};
  const removeProject=async()=>{if(!window.confirm('Ta bort projektet och dess bilder?'))return;setBusy(true);try{await deleteProject(bundle.project.id,company.id);setBundle(null);await refresh()}catch(e){setError(e.message)}finally{setBusy(false)}};
- const canManage=['owner','admin'].includes(company.role)||bundle?.project.created_by===session.user.id;
+ const canManage=company.role==='admin'||bundle?.project.created_by===session.user.id;
  const canEditOpening=o=>canManage||o.created_by===session.user.id;
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
