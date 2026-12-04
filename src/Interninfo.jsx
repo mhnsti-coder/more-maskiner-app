@@ -49,7 +49,7 @@ export default function Interninfo({company,session,onBack}){
    ]);
    if(readError)setError('Inläggen kunde hämtas, men lässtatus kunde inte hämtas.');
    if(fileError)setError('Bilagor kunde inte hämtas: '+fileError.message);
-   setReads(new Set((readRows||[]).map(r=>r.post_id)));
+   setReads(new Set((readRows||[]).filter(r=>r.user_id===session.user.id).map(r=>r.post_id)));\n   const receipts={};\n   for(const receipt of readRows||[])(receipts[receipt.post_id]??=[]).push(receipt);\n   setReadReceipts(receipts);
    const grouped={};
    for(const file of fileRows||[])(grouped[file.post_id]??=[]).push(file);
    setAttachments(grouped);
