@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Plus, Trash2, X, Save, Printer, Check } from 'lucide
 import './openings-survey.css';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
 import { listProjects, importLegacySurveyToProject } from './projectStore.js';
+import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
 const SIDES=[['front','Framsida'],['back','Baksida'],['gable1','Gavel 1'],['gable2','Gavel 2']];
@@ -27,6 +28,7 @@ export default function OpeningsSurvey({company,session}){
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
  const { jsPDF } = await import('jspdf');
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
+ pdf.addImage(BYGGKALK_PDF_MARK,'PNG',183,8,12,12);
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=9;
  for(const f of survey.facades){if(!f.photo)continue;const img=new Image();img.src=f.photo;await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;});const scale=Math.min(cw/img.naturalWidth,145/img.naturalHeight),w=img.naturalWidth*scale,h=img.naturalHeight*scale;if(y+9+h>ph-m){pdf.addPage();y=m;}pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(35,35,35);pdf.text(f.label,m,y);y+=4;const x=m+(cw-w)/2,top=y;pdf.addImage(f.photo,'JPEG',x,top,w,h,undefined,'FAST');
