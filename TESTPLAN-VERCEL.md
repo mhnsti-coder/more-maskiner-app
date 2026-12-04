@@ -149,3 +149,8 @@ Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och ro
 - Arbetsgrensmigrationen är nu korrigerad i källan: klienten får endast uppdatera `role`. Medlemskap skapas via den autentiserade Edge Functionen med serverroll. RLS-policyn fortsätter skydda ägarrollen och admin-gränserna.
 - Testfilerna innehåller statiska regressionstester för rollkolumn, frånvaro av klient-INSERT och startsidans mobil-CSS. Testerna är ännu inte körda via CI på de fristående förberedda commitsen.
 - Senaste förberedda commitkedja slutar på `bd10d2e57cbc8d8444c42a64dc144b137370e671`. Arbetsgrensrefen är fortfarande `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`.
+
+
+## Migration history – release blockering
+
+Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase remote migration history visar att flera logiska migrationer har olika versions-ID i filnamn respektive remote history. Exempel: global superuser foundation, Interninfo company isolation, superuser service access, Interninfo recipients och superuser presence. Därför får inga väntande migrationsfiler köras via CLI eller appliceras manuellt innan varje fil har mappats mot remote-versionen och SQL-innehållet jämförts. Kontrollera särskilt om en redan applicerad migration skulle köras en gång till under nytt versions-ID. Inga migrationer har applicerats i denna kontroll.
