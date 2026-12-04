@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), authorization = req.headers.get("Authorization");
   if (!url || !anon || !service || !authorization) return reply({ error: "Server configuration or authorization is missing." }, 500, origin);
   const callerClient = createClient(url, anon, { global: { headers: { Authorization: authorization } }, auth: { persistSession: false, autoRefreshToken: false } });
-  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  const token = authorization.replace(/^Bearer\s+/i, "").trim();
   if (!token) return reply({ error: "Du måste vara inloggad." }, 401, origin);
   const { data: authData, error: authError } = await callerClient.auth.getUser(token);
   if (authError || !authData.user) return reply({ error: "Du måste vara inloggad." }, 401, origin);
