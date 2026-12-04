@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+export { jsPDF };
 
 const fmt = value => {
   if (value === null || value === undefined || value === '') return '–';
