@@ -9,7 +9,7 @@
 .home-interninfo-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
 .home-interninfo-copy b{font-size:14px}
 .home-interninfo-copy small{font-size:11px;color:#aaa}
-.home-interninfo-action{margin-left:auto;color:#ef7777;font-size:11px;font-weight:700;white-space:nowrap}
+.home-interninfo-action{margin-left:auto;color:#ef7777;font-size:11px;font-weight:700;white-space:nowrap}.home-interninfo-badge{margin-left:auto;padding:5px 8px;border-radius:20px;background:#a72d2d;color:#fff;font-size:10px;font-weight:800;white-space:nowrap}.home-interninfo-badge+.home-interninfo-action{margin-left:0}.interninfo-admin-receipts{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding-top:9px;border-top:1px solid #343434;color:#d9bd77;font-size:11px}.interninfo-admin-receipts small{color:#aaa;font-size:10px}.interninfo-read-status{color:#aaa;font-size:10px}
 .home-logo{width:68px;height:68px;object-fit:contain;border-radius:13px;flex-shrink:0;background:#111}
 .home-heading{margin-top:0}
 .home-card{min-height:132px}
