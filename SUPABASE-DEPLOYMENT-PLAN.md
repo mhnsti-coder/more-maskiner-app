@@ -152,3 +152,17 @@ Projektet `More-maskiner` (`gjjtavsxpznxcuzfoqfq`) är `ACTIVE_HEALTHY`. Följan
 - Sparade beräkningar har förtydligats i UI som lagrade i företagets gemensamma arbetsyta och tillgängliga för behöriga medlemmar på flera enheter (commit `299e3a977abeeabb34616f61cd7a27ebd07726b0`).
 - Felisolering för Superuser finns i arbetsgrenen (commits `b06b1112cdd25e14ec5fb53c76685a5654513328` och `0daef42bb207d16f413860602d53782fe88b0e67`).
 - Kontrollera alltid aktuell branch HEAD och CI på exakt SHA innan ny release- eller Preview-status anges.
+
+
+## Korrigerad status – 2026-12-04, senaste kontroll
+
+Detta tillägg har företräde framför äldre versionstal och statusnoteringar i dokumentet.
+
+- Live Supabase-projektet är `gjjtavsxpznxcuzfoqfq` (More-maskiner), status ACTIVE_HEALTHY.
+- Live migrations `interninfo_recipients` och `superuser_presence` är redan applicerade som versionerna `20261203234939` respektive `20261203234945`. Kör inte om dem.
+- Live Edge Functions: `company-invite-member` v4 ACTIVE, `interninfo-push` v3 ACTIVE och `user-presence` **v2 ACTIVE** (`verify_jwt=true`). Äldre uppgift om `user-presence` v1 i avsnittet ovan är historisk och ersatt av denna status.
+- Live `user-presence` version 2 har loggat lyckade HTTP 200-anrop. Praktiskt test av att aktiv användare visas korrekt, uppdateras löpande, övergår till nyligen aktiv vid signout och tas bort efter två minuter återstår.
+- Förfinade policies för `interninfo_reads` i arbetsgrensmigrationen är fortfarande inte applicerade live. Ingen ny migration eller Edge Function-deploy ska göras utan separat uttryckligt godkännande.
+- VAPID-secretstatus och faktisk pushleverans är fortfarande inte verifierade.
+- Repo HEAD vid senaste överlämning: `91c40bc989eb815bcf876f3a58ecff1bd5433218`; push CI run `47234215083` och PR CI run `47234222870` är båda success.
+- Vercel Preview är fortsatt blockerad av Hobby build-rate limit. Följ ordningen i denna runbook när en separat liveändring senare blir aktuell; denna status innebär inget godkännande att deploya.
