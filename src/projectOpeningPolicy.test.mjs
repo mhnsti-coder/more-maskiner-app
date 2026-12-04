@@ -14,3 +14,17 @@ test('project opening UPDATE policy requires company membership and creator/admi
   assert.equal((sql.match(/p\.created_by = \(select auth\.uid\(\)\)/g) || []).length, 2);
   assert.equal((sql.match(/with check\s*\(/gi) || []).length, 1);
 });
+
+test('project opening edits only change marker fields and never reassign project, photo, company or creator', async () => {
+  const store = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
+  const saveOpening = store.match(/export async function saveOpening\([\s\S]*?\n}\n/)?.[0];
+  assert.ok(saveOpening, 'saveOpening implementation should exist');
+  assert.match(saveOpening, /\.from\('project_openings'\)\.update\(editableValues\)/);
+  assert.match(saveOpening, /marker_number:\s*value\.number/);
+  assert.match(saveOpening, /opening_type:\s*value\.type/);
+  assert.match(saveOpening, /module_width_mm:\s*value\.widthMm/);
+  assert.match(saveOpening, /module_height_mm:\s*value\.heightMm/);
+  assert.match(saveOpening, /x_percent:\s*value\.x/);
+  assert.match(saveOpening, /y_percent:\s*value\.y/);
+  assert.doesNotMatch(saveOpening.match(/const editableValues = \{[\s\S]*?\n  \};/)?.[0] || '', /company_id|project_id|photo_id|created_by/);
+});
