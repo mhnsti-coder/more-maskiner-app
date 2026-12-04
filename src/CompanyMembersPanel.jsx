@@ -84,7 +84,9 @@ export default function CompanyMembersPanel({ company, onClose }) {
     });
     if (inviteError || data?.error) setError(data?.error || await functionErrorMessage(inviteError, 'Inbjudan kunde inte skickas.'));
     else {
-      setMessage(data.invited ? `Inbjudan skickad till ${data.email}.` : `${data.email} har lagts till i företaget.`);
+      setMessage(data.invited
+        ? `Inbjudan har skickats till ${data.email}. Personen behöver öppna mejlet för att ansluta.`
+        : `${data.email} har redan ett ByggKalk-konto och har lagts till direkt i företaget. Inget inbjudningsmejl behövdes.`);
       setEmail(''); setFullName(''); setRole('member'); await loadMembers();
     }
     setBusy(false);
@@ -104,7 +106,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
         <button className="auth-primary" disabled={busy}><Mail size={16}/> {busy ? 'Skickar…' : 'Bjud in'}</button>
       </form></>}
       {error && <p className="auth-error">{error}</p>}{message && <p className="auth-notice">{message}</p>}
-      <p className="members-note">Inbjudna användare får ett e-postmeddelande för att ansluta till företaget.</p>
+      <p className="members-note">Nya användare får en inbjudan via e-post. Den som redan har ett ByggKalk-konto läggs till direkt och får inget nytt inbjudningsmejl.</p>
     </section>
   </div>;
 }
