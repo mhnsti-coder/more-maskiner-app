@@ -424,3 +424,23 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Det innebär att den planerade RLS-policykorrigeringen inte behöver bredare SQL UPDATE-grants. Appens `saveOpening` uppdaterar endast markörfält; det nya regressionstestet verifierar att identitetsfälten inte skickas i UPDATE-payloaden.
 - Regressionstestet kontrollerar även att den avsedda UPDATE-policyn har medlemskrav samt skapare-/projektägare-/adminvillkor i både USING och WITH CHECK.
 - Ny förberedd commit: `6f4ff30e3260405a19c3b7f41369710c7c055b3f`. Fristående commitkedja, inte kopplad till aktiv branch-ref. Inga tester körda i CI och ingen live-databas ändrad.
+
+## Fördjupad migrations- och behörighetsgranskning 2026-12-04
+
+### Viktig avvikelse: Interninfo-läskvitton
+- Remote migration history innehåller redan `interninfo_recipients` (version `20261203234939`). Därför kommer en ändring i den äldre lokala migrationsfilen inte automatiskt att köras på befintlig databas.
+- Live `pg_policies` visar att INSERT, UPDATE och DELETE för `interninfo_reads` fortfarande använder de äldre company-member-reglerna. SELECT-policy begränsar kvitton till egen användare och medlemskap, men den kontrollerar inte mottagarlistan uttryckligen.
+- Den forward-only migration som förberetts uppdaterar därför samtliga fyra operationer (SELECT, INSERT, UPDATE, DELETE) med samma mottagarvillkor: författare, alla i företaget när listan är tom, eller uttryckligen vald mottagare.
+- Migrationen tar bort både gamla och tidigare nya policynamn innan den skapar rätt versioner. Regressionstestet kontrollerar att alla fyra operationer finns.
+
+### Viktig avvikelse: företagsägarskap
+- Live `company_members` har kolumnbaserad UPDATE endast på `role`, vilket är rätt begränsning av SQL-grants.
+- Live UPDATE-policy saknar däremot ett uttryckligt villkor som hindrar en owner-rad från att ändras. Den nya förberedda migrationen sätter `role <> 'owner'` i USING och begränsar WITH CHECK till member eller admin (admin endast via owner-kontroll).
+- Nytt regressionstest kontrollerar kolumnbegränsning och ägarskydd.
+
+### Migrationer och drift
+- Supabase remote history bekräftar att `interninfo_recipients` redan är registrerad. Att samma fil finns lokalt innebär inte att dess senare lokala ändringar har körts live.
+- Live saknar fortfarande det avsedda unika legacy-fasadindexet och den avsedda begränsade UPDATE-policyn för project_openings.
+- Inga live-ändringar har utförts. All kontroll av databasen har varit read-only.
+- Senaste förberedda commit efter dessa ändringar: `0bacc36a5bfa43aee5b36b205b646ae3fa90c57f`; därefter dokumentationscommit kommer att uppdatera denna status.
+- CI/testsvit är fortfarande inte körd för den fristående commitkedjan. Vercel Sandbox saknar befintliga sessions; Vercel Preview är fortfarande blockerad av tidigare noterad Hobby build-rate-limit.
