@@ -81,7 +81,14 @@ Deno.serve(async (req) => {
   const redirectTo = "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app";
   const mailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error: resetError } = await mailClient.auth.resetPasswordForEmail(targetEmail, { redirectTo });
-  if (resetError) return reply({ error: "Återställningsmejlet kunde inte skickas. Kontrollera e-postinställningarna och försök igen." }, 502, origin);
+  if (resetError) {
+    const rateLimited = resetError.status === 429 || /rate limit|too many requests/i.test(resetError.message || "");
+    return reply({
+      error: rateLimited
+        ? "Supabase har tillfälligt begränsat antalet återställningsmejl. Vänta innan du försöker igen."
+        : "Återställningsmejlet kunde inte skickas. Försök igen senare eller kontrollera e-postinställningarna.",
+    }, rateLimited ? 429 : 502, origin);
+  }
 
   return reply({ success: true }, 200, origin);
 });
