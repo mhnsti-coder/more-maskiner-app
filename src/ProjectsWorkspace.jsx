@@ -4,6 +4,8 @@ import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteP
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
+const facadeLabel=name=>{const value=String(name||'Fasad');const match=value.match(/(?:BK-LEGACY:survey-[^:]+:)?(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value.replace(/^\\[?BK-LEGACY:[^\\]]+\\]?\\s*/i,'')||'Fasad';};
+const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session}){
  const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null),[facadeName,setFacadeName]=useState('');
  const refresh=async()=>setProjects(await listProjects(company.id));
@@ -18,6 +20,36 @@ export default function ProjectsWorkspace({company,session}){
  const removeProject=async()=>{if(!window.confirm('Ta bort projektet och dess bilder?'))return;setBusy(true);try{await deleteProject(bundle.project.id,company.id);setBundle(null);await refresh()}catch(e){setError(e.message)}finally{setBusy(false)}};
  const canManage=company.role==='admin'||bundle?.project.created_by===session.user.id;
  const canEditOpening=o=>canManage||o.created_by===session.user.id;
+ const createProjectPdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+   const {jsPDF}=await import('jspdf');const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+   const left=15,right=195,bottom=278;let y=18;
+   const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),right,10,{align:'right'});pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
+   const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
+   header();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,y);y+=9;
+   pdf.setFontSize(14);pdf.text(String(bundle.project.name||''),left,y);y+=7;
+   pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(65,65,65);
+   [bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean).forEach(line=>{const lines=pdf.splitTextToSize(String(line),right-left);ensure(lines.length*4+2);pdf.text(lines,left,y);y+=lines.length*4+2;});
+   y+=3;
+   for(const facade of bundle.facades){
+    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(30,30,30);pdf.text(facadeLabel(facade.name),left,y);y+=5;
+    const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
+    const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
+    pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
+    bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
+    y=top+h+9;
+    const items=bundle.openings.filter(o=>o.facadeId===facade.id);
+    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text('#'+o.number+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
+    y+=4;
+   }
+   ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
+   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
+   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
+   pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
+  finally{setBusy(false);}
+ };
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><label>Projektnamn<input required value={draft.name} onChange={e=>setDraft(x=>({...x,name:e.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={draft.customer} onChange={e=>setDraft(x=>({...x,customer:e.target.value}))}/></label><label>Adress<input value={draft.address} onChange={e=>setDraft(x=>({...x,address:e.target.value}))}/></label><label>Anteckningar<textarea value={draft.notes} onChange={e=>setDraft(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Plus size={16}/> Skapa projekt</button></form>
@@ -30,12 +62,12 @@ export default function ProjectsWorkspace({company,session}){
  <div className="facade-add"><input placeholder="Namn på fasaden" value={facadeName} onChange={e=>setFacadeName(e.target.value)}/><label className="secondary-btn"><Camera size={16}/> Lägg till foto<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" capture="environment" onChange={upload} hidden disabled={busy}/></label></div>
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
  <div className="facade-grid">{bundle.facades.map(f=><section className="facade-card" key={f.id}>
- <div className="section-title"><h3>{f.name}</h3>{canManage&&<button className="icon-button" disabled={busy} onClick={async()=>{if(!window.confirm('Ta bort fasadbilden och dess markeringar?'))return;setBusy(true);try{await deleteFacade(f.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={16}/></button>}</div>
+ <div className="section-title"><h3>{facadeLabel(f.name)}</h3>{canManage&&<button className="icon-button" disabled={busy} onClick={async()=>{if(!window.confirm('Ta bort fasadbilden och dess markeringar?'))return;setBusy(true);try{await deleteFacade(f.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={16}/></button>}</div>
  <div className="facade-photo-wrap" onClick={e=>place(e,f)}><img src={f.imageUrl} alt={f.name}/>{bundle.openings.filter(o=>o.facadeId===f.id).map(o=><span className="opening-pin" key={o.id} onClick={e=>e.stopPropagation()} style={{left:o.x+'%',top:o.y+'%'}}>{o.number}</span>)}</div>
  {bundle.openings.filter(o=>o.facadeId===f.id).map(o=><div className="opening-row" key={o.id}><span>#{o.number} · {o.type==='door'?'Dörr':'Fönster'} · {o.widthMm} × {o.heightMm} mm{o.notes?' · '+o.notes:''}</span>{canEditOpening(o)&&<><button className="icon-button" disabled={busy} aria-label="Redigera markering" onClick={()=>editOpening(o)}><Edit2 size={14}/></button><button className="icon-button" disabled={busy} aria-label="Ta bort markering" onClick={async()=>{if(!window.confirm('Ta bort markeringen?'))return;setBusy(true);try{await deleteOpening(o.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={14}/></button></>}</div>)}
  </section>)}</div>
  {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
- <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div><button className="secondary-btn" onClick={()=>window.print()}><Printer size={16}/> Skriv ut / PDF</button>
+ <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div><button className="secondary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag</button>
  </>}
  {error&&<p className="status-message">{error}</p>}
  </div>;
