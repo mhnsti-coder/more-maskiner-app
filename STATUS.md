@@ -1488,3 +1488,11 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Inga live-ändringar har utförts. All kontroll av databasen har varit read-only.
 - Senaste förberedda commit efter dessa ändringar: `0bacc36a5bfa43aee5b36b205b646ae3fa90c57f`; därefter dokumentationscommit kommer att uppdatera denna status.
 - CI/testsvit är fortfarande inte körd för den fristående commitkedjan. Vercel Sandbox saknar befintliga sessions; Vercel Preview är fortfarande blockerad av tidigare noterad Hobby build-rate-limit.
+
+### Vercel Preview – CORS-granskning
+- Granskning av fyra browser-facing Edge Functions visade att de tidigare accepterade endast två hårdkodade Preview-hostnamn plus stabil testdomän och localhost. En ny commit-specifik Vercel Preview kunde därför nekas av CORS.
+- `company-invite-member`, `superuser-admin`, `user-presence` och `interninfo-push` accepterar nu HTTPS-hostnamn för just Vercel-projektet `more-maskiner-app` under teamet `mhnsti-coder`, utöver befintliga explicita origin. Andra Vercel-projekt och icke-HTTPS-hostnamn matchar inte regeln.
+- Inbjudningslänkens redirect använder samma verifierade origin-funktion, så inbjudan från Preview går tillbaka till den Preview som användes.
+- Nytt test `src/previewOriginSecurity.test.mjs` kontrollerar att samtliga fyra funktioner har samma avgränsade CORS-skydd.
+- Dessa Edge Function-ändringar är förberedda i källkod men har inte deployats till Supabase. Det kräver separat godkännande eftersom det ändrar live-funktioner.
+- Senaste commit efter denna granskning: `029fb34515e55c905135c17fadfe5db8ae27f815`.
