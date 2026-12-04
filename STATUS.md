@@ -1643,3 +1643,11 @@ Denna kontrollpunkt ersätter äldre HEAD-, CI- och Vercel-uppgifter ovan när d
 - Inga nya live-migrationer eller Edge Function-deploys utan uttryckligt godkännande.
 - Inga nya testföretag eller riktiga inbjudningar utan godkännande.
 - Inga nya Vercel-builds medan rate-limit är aktiv.
+
+
+## Efterföljande dokumentationskontroll – 2026-12-04
+
+- Applikationskodens verifierade bas-HEAD är `06b98a7db01d108ba69d04abe3bd1c1374a96c71`. Därefter har endast de två befintliga dokumentationsfilerna uppdaterats; inga applikationsfiler, migrationer eller Edge Functions ändrades.
+- Senaste dokumentationskontroll före denna notering: branch tip `1c4202eb06e08e95ec07a8d5c60049a28ca9e3d2`. Push CI #934 / run `47411467741` och PR CI #935 / run `47411477422` passerade båda npm install, npm test, npm run build och Deno-check med SUCCESS.
+- PR #2 är fortsatt OPEN och ej mergad. Vercel-check är fortsatt FAILURE på grund av `api-deployments-free-per-day`; ingen Preview finns för aktuell dokumentationstopp och ingen ny build ska triggas medan spärren gäller.
+- Aktuell branch HEAD är denna dokumentationsuppdatering. Applikationskodens bas-SHA ovan är oförändrad.
