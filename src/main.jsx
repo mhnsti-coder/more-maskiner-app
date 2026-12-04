@@ -10,6 +10,7 @@ import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import { supabase } from './supabase.js';
+import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
@@ -181,7 +182,7 @@ function App({company,session,onSignOut,onChangePassword}){
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
-      <div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>setActive('home')}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>setActive('home')}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
