@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
+import { downloadReportPdf } from './pdfExport.js';
 
 const fmt = n => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(n)||0);
 function NumberField({label,unit,value,onChange,step='0.01'}) {
@@ -7,7 +8,7 @@ function NumberField({label,unit,value,onChange,step='0.01'}) {
 }
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 
-export default function FenceCladdingCalculator({initialMode='fence'}) {
+export default function FenceCladdingCalculator({initialMode='fence',companyName=''}) {
   const [mode,setMode]=useState(initialMode);
   const [fence,setFence]=useState({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});
   const [wall,setWall]=useState({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});
@@ -17,6 +18,7 @@ export default function FenceCladdingCalculator({initialMode='fence'}) {
   const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
   const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
   const pageTitle=mode==='fence'?'Staket':'Fasad & panel';
+  const exportPdf=async()=>{if(result.error)return;await downloadReportPdf({companyName,title:pageTitle,subtitle:'Materialunderlag från ByggKalk',sections:[{title:'Indata',data:d},{title:'Beräkningsresultat',data:result}],filename:'byggkalk-'+pageTitle});};
   return <div className="tool-content">
     <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
     <div className="workspace">
@@ -34,7 +36,7 @@ export default function FenceCladdingCalculator({initialMode='fence'}) {
         </>}
         <p className="formula-note">Beräkningen avser stående material. Spill redovisas separat. Inköpsförslaget är en avrundning av löpmeter till vald inköpslängd, inte en kapoptimering.</p>
       </section>
-      <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div></div>
+      <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div><button className="secondary-btn" onClick={exportPdf} disabled={!!result.error}>Skapa PDF-underlag</button></div>
         {result.error?<div className="warning-box">{result.error}</div>:<>
           <div className="metric-grid">
             <Metric label={mode==='fence'?'Antal staketbrädor':'Antal panelbrädor'} value={fmt(result.boardCount)+' st'}/>
