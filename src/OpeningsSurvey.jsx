@@ -4,6 +4,7 @@ import './openings-survey.css';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
 import { listProjects, saveProject, importLegacySurveyToProject } from './projectStore.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
+import { jsPDF } from './pdfExport.js';
 import { supabase } from './supabase.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
@@ -32,7 +33,6 @@ export default function OpeningsSurvey({company,session}){
  const change=fn=>setSurvey(s=>s?({...fn(s),updatedAt:new Date().toISOString()}):s);
 
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
- const { jsPDF } = await import('jspdf');
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
  pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
