@@ -1599,3 +1599,47 @@ Viktigt: ändringarna ovan i Supabase är redan live i det delade projektet, äv
 - Inga riktiga användarinbjudningar eller testkonton utan godkännande.
 - Skapa inte upprepade Vercel-deployments under rate limit.
 - Testa bara kvarvarande punkter; gör inte om redan godkända kalkylfall i onödan.
+
+
+---
+
+## Aktuell verifierad status – 2026-12-04 (ny chatt)
+
+Denna kontrollpunkt ersätter äldre HEAD-, CI- och Vercel-uppgifter ovan när de motsäger nuläget.
+
+### GitHub
+- Repository: `mhnsti-coder/more-maskiner-app`.
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell HEAD: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`.
+- Dokumentationscommit: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`.
+- Push CI #931 / `47410328734`: SUCCESS. PR CI #932 / `47410336351`: SUCCESS. Test, Vite build och Deno-check av Edge Functions passerade i båda körningarna.
+- PR #2: OPEN, ej mergad, base main, head SHA `06b98a7...`.
+
+### Vercel
+- Senaste READY Preview är `https://more-maskiner-g410rfef7-mhnsti-coder.vercel.app`, deployment `dpl_GqrPzUp8zvSWzxgD7ENK3Y6A7d6W`, SHA `a7dd81d0760400f1e92872e142e8459f328f1898`.
+- Deploymenten byggdes framgångsrikt, men matchar inte exakt HEAD `06b98a7...`.
+- Ett enda försök att skapa Preview för exakt HEAD returnerade HTTP 402 `api-deployments-free-per-day`, retryAfter 86400. Vercel-check på HEAD är FAILURE. Rate-limit är fortfarande aktiv.
+- Gör inget nytt deploymentförsök förrän spärren släppt. Ändra inte plan eller fakturering.
+
+### Supabase – read-only kontroll
+- Projekt `gjjtavsxpznxcuzfoqfq`: ACTIVE_HEALTHY, PostgreSQL 17.12.
+- Senaste remote migration history-version: `20261204192916` (`authorize_project_photo_replacements`). Remote history innehåller även company-members minimum privileges, legacy photo identity, project-openings update permissions, Interninfo recipient read-receipt SELECT, simplifierade roller, företagskontakt, projekt-delete membership, admin-only company management och admin read receipts med versionerna 101835, 101838, 101841, 101844, 160621, 162248, 163833, 164210 och 181428.
+- Relevanta aktiva Edge Functions: company-invite-member v8, company-member-password-reset v6, superuser-admin v12, interninfo-push v4, user-presence v4; JWT-verifiering true.
+- RLS är aktiverat på companies, company_members, projects, project_photos, project_openings, interninfo_posts, interninfo_reads, interninfo_attachments och storage.objects.
+- Klient-ACL: company_members UPDATE endast på role; projects.company_id kan inte uppdateras av klient; project_openings UPDATE endast på marker-/mått-/anteckningsfält, inte identitetsfält. Aktuella medlemsroller: 2 admin, 1 member.
+- Security Advisor: inga critical findings. Varningar: leaked-password protection avstängd; SECURITY DEFINER-funktionerna is_superuser och record_superuser_audit är körbara för authenticated; pg_net ligger i public schema. Definitionerna granskades read-only; record_superuser_audit kräver is_superuser() och funktionerna har tom search_path.
+- Kvarvarande legacy Storage-policy: `Staff can view machine photo files` för `machine-photos`. En fil har tidigare identifierats. Inventera beroenden innan eventuell avveckling.
+- Alla kontroller ovan var read-only. Inga live-migrationer, SQL-skrivningar eller Edge Function-deploys utfördes.
+
+### Kvar före pilot
+- Exakt HEAD Preview och manuell acceptanstest enligt HANDOVER-NEXT-CHAT.md.
+- Negativa företagsisoleringstester med separata konton; inte ännu praktiskt verifierat.
+- Interninfo mottagarurval, olästa antal, adminläskvitton och bilagor i aktuell Preview.
+- Företagsskapande i UI, molnsynk för sparade beräkningar, Fönster & dörrar legacy-import/bildersättning/markörkoppling, PDF-logotyp samt mobil/iPhone/desktop/PWA.
+- Redan godkända kalkylfall ska inte göras om utan konkret kodrelaterad anledning.
+
+### Fasta skyddsregler
+- Ingen ändring av main, ingen merge av PR #2, ingen Production-publicering.
+- Inga nya live-migrationer eller Edge Function-deploys utan uttryckligt godkännande.
+- Inga nya testföretag eller riktiga inbjudningar utan godkännande.
+- Inga nya Vercel-builds medan rate-limit är aktiv.
