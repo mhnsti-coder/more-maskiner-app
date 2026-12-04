@@ -26,7 +26,7 @@ export default function Interninfo({company,session,onBack}){
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [members,setMembers]=useState([]),[recipientMode,setRecipientMode]=useState('all'),[selectedRecipients,setSelectedRecipients]=useState([]);
  const [pushState,setPushState]=useState('checking');
- const canPublish=['owner','admin'].includes(company.role);
+ const canPublish=company.role==='admin';
  const load=useCallback(async()=>{
   setLoading(true);setError('');
   const {data:postRows,error:postError}=await supabase.from('interninfo_posts')
@@ -207,7 +207,7 @@ export default function Interninfo({company,session,onBack}){
    <label>Rubrik<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Vad behöver medarbetarna veta?"/></label>
    <label>Meddelande<textarea rows="6" maxLength="12000" value={body} onChange={e=>setBody(e.target.value)} placeholder="Skriv informationen här…"/></label>
    <label>Mottagare<select value={recipientMode} onChange={e=>{setRecipientMode(e.target.value);setSelectedRecipients([]);}}><option value="all">Alla medlemmar i företaget</option><option value="selected">Välj en eller flera medlemmar</option></select></label>
-   {recipientMode==='selected'&&<div className="interninfo-recipient-list">{members.length?members.filter(m=>m.id!==session.user.id).map(member=><label key={member.id}><input type="checkbox" checked={selectedRecipients.includes(member.id)} onChange={e=>setSelectedRecipients(old=>e.target.checked?[...old,member.id]:old.filter(id=>id!==member.id))}/><span>{member.name}</span><small>{member.role==='admin'?'Administratör':member.role==='owner'?'Ägare':'Medarbetare'}</small></label>):<small>Det finns inga andra medlemmar att välja.</small>}</div>}
+   {recipientMode==='selected'&&<div className="interninfo-recipient-list">{members.length?members.filter(m=>m.id!==session.user.id).map(member=><label key={member.id}><input type="checkbox" checked={selectedRecipients.includes(member.id)} onChange={e=>setSelectedRecipients(old=>e.target.checked?[...old,member.id]:old.filter(id=>id!==member.id))}/><span>{member.name}</span><small>{member.role==='admin'?'Administratör':'Medarbetare'}</small></label>):<small>Det finns inga andra medlemmar att välja.</small>}</div>}
    <label className="interninfo-file-picker"><Paperclip size={16}/> Lägg till bilagor<input type="file" multiple onChange={chooseFiles} accept=".jpg,.jpeg,.png,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"/></label>
    <small>Max 8 filer, 15 MB per fil. Bilder, PDF, Office, text och CSV.</small>
    {files.length>0&&<div className="interninfo-selected-files">{files.map((f,i)=><div key={i}><FileText size={14}/><span>{f.name}</span><button type="button" className="icon-button" onClick={()=>setFiles(old=>old.filter((_,n)=>n!==i))} aria-label="Ta bort vald fil"><X size={14}/></button></div>)}</div>}
