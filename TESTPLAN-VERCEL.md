@@ -154,3 +154,13 @@ Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och ro
 ## Migration history – release blockering
 
 Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase remote migration history visar att flera logiska migrationer har olika versions-ID i filnamn respektive remote history. Exempel: global superuser foundation, Interninfo company isolation, superuser service access, Interninfo recipients och superuser presence. Därför får inga väntande migrationsfiler köras via CLI eller appliceras manuellt innan varje fil har mappats mot remote-versionen och SQL-innehållet jämförts. Kontrollera särskilt om en redan applicerad migration skulle köras en gång till under nytt versions-ID. Inga migrationer har applicerats i denna kontroll.
+
+
+## Mottagarstyrning för Interninfo – komplettering 2026-12-04
+
+- Ny separat migration `20261204110000_interninfo_read_receipts_recipient_select.sql` kompletterar SELECT-policyn för läskvitton. Den behåller kravet att användaren bara ser egna kvitton och lägger till en uttrycklig kontroll att användaren får läsa det kopplade inlägget: författare, företagsinlägg till alla eller uttryckligen vald mottagare.
+- Befintlig migration för mottagare ändras inte i efterhand eftersom den redan finns registrerad i Supabase remote history under ett annat versions-ID. Korrigeringen görs som en ny framåtriktad migration.
+- Regressionstest har lagts till för att kontrollera både gammal policy borttagen och den nya SELECT-regeln.
+- Detta är förberett i en fristående commitkedja. Ingen migration har applicerats i live-databasen och inga tester har körts i CI ännu.
+- Read-only dubblettkontroll för `project_photos` gav noll grupper med mer än en rad för samma `project_id`, `company_id` och legacy-namn som börjar med `[BK-LEGACY:`. Indexet är därför inte blockerat av sådana befintliga dubbletter vid kontrolltillfället.
+- RLS är aktiverat på `interninfo_posts`, `interninfo_reads`, `interninfo_attachments`, `project_openings`, `project_photos` och `storage.objects`.

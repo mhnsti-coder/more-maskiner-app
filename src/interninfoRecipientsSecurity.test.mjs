@@ -49,3 +49,15 @@ test('Push requires a company manager, the post author, and only eligible recipi
   assert.ok(push.includes('addressedIds.includes(userId)'));
   assert.ok(push.includes('.in("user_id", recipientIds)'));
 });
+
+test('Read receipt SELECT is explicitly restricted to own receipts for addressed posts', () => {
+  const selectMigration = readFileSync(new URL('../supabase/migrations/20261204110000_interninfo_read_receipts_recipient_select.sql', import.meta.url), 'utf8');
+  assert.ok(selectMigration.includes('drop policy if exists "Users can read own Interninfo receipts"'));
+  assert.ok(selectMigration.includes('create policy "Users can read own addressed Interninfo receipts"'));
+  assert.ok(selectMigration.includes('for select'));
+  assert.ok(selectMigration.includes('user_id = (select auth.uid())'));
+  assert.ok(selectMigration.includes('private.is_company_member(p.company_id)'));
+  assert.ok(selectMigration.includes('p.author_id = (select auth.uid())'));
+  assert.ok(selectMigration.includes('cardinality(p.recipient_user_ids) = 0'));
+  assert.ok(selectMigration.includes('(select auth.uid()) = any(p.recipient_user_ids)'));
+});
