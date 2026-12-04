@@ -4,6 +4,15 @@ import { supabase } from './supabase.js';
 
 const roleLabel = role => ({ owner: 'Ägare', admin: 'Administratör', member: 'Medarbetare' }[role] || 'Medarbetare');
 
+const functionErrorMessage = async (functionError, fallback) => {
+  try {
+    const response = functionError?.context;
+    const payload = response?.clone ? await response.clone().json() : null;
+    if (typeof payload?.error === 'string' && payload.error.trim()) return payload.error;
+  } catch { /* Use the SDK message when the response body is unavailable. */ }
+  return functionError?.message || fallback;
+};
+
 export default function CompanyMembersPanel({ company, onClose }) {
   const [members, setMembers] = useState([]);
   const [email, setEmail] = useState('');
@@ -50,7 +59,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       body: { companyId: company.id, userId: member.user_id },
     });
     if (resetError || data?.error || !data?.success) {
-      setError(data?.error || resetError?.message || 'Återställningsmejlet kunde inte skickas.');
+      setError(data?.error || await functionErrorMessage(resetError, 'Återställningsmejlet kunde inte skickas.'));
     } else {
       setMessage('Återställningslänk har skickats till ' + member.fullName + '.');
     }
@@ -73,7 +82,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
     const { data, error: inviteError } = await supabase.functions.invoke('company-invite-member', {
       body: { companyId: company.id, email: email.trim(), fullName: fullName.trim(), role },
     });
-    if (inviteError || data?.error) setError(data?.error || inviteError?.message || 'Inbjudan kunde inte skickas.');
+    if (inviteError || data?.error) setError(data?.error || await functionErrorMessage(inviteError, 'Inbjudan kunde inte skickas.'));
     else {
       setMessage(data.invited ? `Inbjudan skickad till ${data.email}.` : `${data.email} har lagts till i företaget.`);
       setEmail(''); setFullName(''); setRole('member'); await loadMembers();
