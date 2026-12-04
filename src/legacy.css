@@ -173,3 +173,40 @@ body {
   .home-card-group-option span{font-size:12px}
   .home-card-group-option small{font-size:11px}
 }
+
+
+/* ByggKalk startsida: två tydliga kolumner och cirka 20–25 % kompaktare kort. */
+.home-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-card {
+  min-height: 112px;
+  padding: 12px 14px;
+  border-radius: 11px;
+}
+.home-card-icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 7px;
+  border-radius: 8px;
+}
+.home-card-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.home-card-title { font-size: 13px; }
+.home-card-desc { margin-top: 4px; font-size: 10px; line-height: 1.35; }
+.home-card-arrow { padding-top: 7px; font-size: 10px; }
+.home-card-group { min-height: 112px; padding: 12px 14px; }
+.home-card-group-options { gap: 7px; margin-top: 10px; }
+.home-card-group-option { min-height: 44px; padding: 8px; }
+@media (max-width: 520px) {
+  .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-card { min-height: 108px; padding: 11px; }
+  .home-card-title { font-size: 12px; }
+  .home-card-desc { font-size: 10px; }
+}
+@media (max-width: 350px) {
+  .home-grid { grid-template-columns: 1fr; }
+}

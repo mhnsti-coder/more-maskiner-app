@@ -180,3 +180,16 @@ test('Superuser panel isolates render failures and keeps a visible recovery path
   assert.match(panel, /Försök igen/);
   assert.match(panel, /SuperuserPanelContent/);
 });
+
+
+test('Home cards follow the approved two-column order and keep archive actions last', () => {
+  const orderedTitles = [
+    'Materialåtgång', 'Fönster & dörrar', 'Reglar, stomme & panel', 'Takberäkning',
+    'Staket', 'Fasad & panel', 'Trall', 'Smyg & foder',
+  ];
+  const positions = orderedTitles.map(title => home.indexOf(`'${title}'`));
+  assert.ok(positions.every(position => position >= 0));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+  assert.ok(home.indexOf('Projektarkiv') > positions.at(-1));
+  assert.ok(home.indexOf('Sparade beräkningar') > home.indexOf('Projektarkiv'));
+});

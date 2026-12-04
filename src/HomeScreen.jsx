@@ -3,13 +3,13 @@ import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, Save, Messa
 
 const cards = [
   ['material','Materialåtgång','Skivor, skruv, puts, block och övrigt byggmaterial',Layers],
+  ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar',Ruler],
   ['wall','Reglar, stomme & panel','Reglar, stomme och panel för flera väggar och gavlar – inklusive kompletterande virke.',Ruler],
+  ['roof','Takberäkning','Takpannor, läkt och råspont',Triangle],
   ['fence','Staket','Beräkna stående staketbrädor, dimensioner och mellanrum',Fence,'fence'],
   ['fence','Fasad & panel','Panelbrädor och lockläkt för husfasaden',House,'cladding'],
-  ['roof','Takberäkning','Takpannor, läkt och råspont',Triangle],
   ['trall','Trall','Brädor, bjälkar och skruv',Hammer],
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
-  ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar',Ruler],
 ];
 
 export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onSaved}) {
