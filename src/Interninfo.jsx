@@ -195,7 +195,8 @@ export default function Interninfo({company,session,onBack}){
   }
   setBusy(false);
  };
- const exportPostsPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Interninfo – sammanställning',subtitle:'Företagets interna information',sections:posts.map(post=>({title:post.title,rows:[['Publicerat',new Date(post.created_at).toLocaleString('sv-SE')],['Meddelande',post.body||'–'],['Bilagor',(attachments[post.id]||[]).map(file=>file.file_name).join(', ')||'Inga bilagor']]})),filename:'byggkalk-interninfo'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};\n const unread=posts.filter(p=>p.author_id!==session.user.id&&!reads.has(p.id)).length;
+ const exportPostsPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Interninfo – sammanställning',subtitle:'Företagets interna information',sections:posts.map(post=>({title:post.title,rows:[['Publicerat',new Date(post.created_at).toLocaleString('sv-SE')],['Meddelande',post.body||'–'],['Bilagor',(attachments[post.id]||[]).map(file=>file.file_name).join(', ')||'Inga bilagor']]})),filename:'byggkalk-interninfo'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
+ const unread=posts.filter(p=>p.author_id!==session.user.id&&!reads.has(p.id)).length;
  return <div className="tool-content interninfo-page">
   <section className="page-heading interninfo-heading">
    <div><div className="eyebrow">BYGGKALK / FÖRETAG</div><h1><MessageSquare size={25}/> Interninfo</h1><p>Information och meddelanden som delas med medlemmarna i {company.name}.</p></div>
