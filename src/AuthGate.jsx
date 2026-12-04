@@ -134,7 +134,7 @@ export default function AuthGate({ children }) {
 
   const requestPasswordReset = async event => {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
-    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin });
+    const { error: resetError } = await requireSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo: 'https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app' });
     if (resetError) setError('Kunde inte skicka återställningslänken: ' + resetError.message);
     else setNotice('Vi har skickat en länk för att välja ett nytt lösenord. Kontrollera din e-post.');
     setBusy(false);
