@@ -178,7 +178,7 @@ function App({company,session,onSignOut,onChangePassword}){
     <main className="main">
       <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions">
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
-        {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&['owner','admin'].includes(company.role)&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{['owner','admin'].includes(company.role)&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
+        {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
