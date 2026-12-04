@@ -34,3 +34,10 @@ test('The company members interface sends invitation details to the protected fu
   assert.match(panel, /email: email\.trim\(\)/);
   assert.match(panel, /fullName: fullName\.trim\(\)/);
 });
+
+
+test('The interface clearly distinguishes emailed invitations from existing accounts added directly', () => {
+  assert.match(panel, /har redan ett ByggKalk-konto och har lagts till direkt i företaget/);
+  assert.match(panel, /Inget inbjudningsmejl behövdes/);
+  assert.match(panel, /Nya användare får en inbjudan via e-post/);
+});
