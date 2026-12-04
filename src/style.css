@@ -102,3 +102,14 @@
 
 .print-brand{display:none}
 @media print{.print-brand{display:flex;justify-content:flex-end;align-items:center;margin:0 0 8mm}.print-brand img{width:12mm;height:12mm;object-fit:contain}}
+
+
+/* Company profile in the admin menu */
+.company-profile-section{padding:18px 0;border-bottom:1px solid var(--border,#dedede)}
+.company-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.company-profile-field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--text,#222)}
+.company-profile-field input{width:100%;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid var(--border,#ccc);border-radius:8px;background:var(--surface,#fff);color:var(--text,#222);font:inherit;font-weight:400}
+.company-profile-field input:read-only{opacity:.8}
+.company-profile-success{color:#16803c;font-size:13px}
+.company-profile-section .primary-btn{display:inline-flex;align-items:center;gap:8px}
+@media(max-width:560px){.company-profile-grid{grid-template-columns:1fr}}
