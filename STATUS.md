@@ -1460,3 +1460,11 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Förberedda commits efter tidigare kontrollpunkt: `827af269e70be629ec67e336e556a174d1420d9a` (Interninfo SELECT-migration + test + dokumentation) och `18cec3fc156f0c9916182f6d18f14bd633adc951` (test för legacy-fotoindex).
 - Ändringarna är fortfarande fristående Git-objekt, inte kopplade till arbetsgrensrefen. Ingen push, CI-körning, Vercel-build eller live-migration har utförts.
 - Kvar före release: granska remote migration history och innehållsmappning, komplettera/testa behörighet för project_openings och legacy-indexet, köra full CI och få en aktuell Preview. Därefter manuell acceptanstest med separata företagskonton. Production kräver separat godkännande.
+
+
+## Projektöppningar – kompletterad ACL- och kodkontroll 2026-12-04
+
+- Read-only ACL-kontroll i live-Supabase visar att `authenticated` har kolumnbaserad UPDATE på markörfälten `marker_number`, `opening_type`, `module_width_mm`, `module_height_mm`, `x_percent`, `y_percent`, `notes` och `updated_at`. UPDATE saknas på identitetsfälten `id`, `company_id`, `project_id`, `photo_id` och `created_by`.
+- Det innebär att den planerade RLS-policykorrigeringen inte behöver bredare SQL UPDATE-grants. Appens `saveOpening` uppdaterar endast markörfält; det nya regressionstestet verifierar att identitetsfälten inte skickas i UPDATE-payloaden.
+- Regressionstestet kontrollerar även att den avsedda UPDATE-policyn har medlemskrav samt skapare-/projektägare-/adminvillkor i både USING och WITH CHECK.
+- Ny förberedd commit: `6f4ff30e3260405a19c3b7f41369710c7c055b3f`. Fristående commitkedja, inte kopplad till aktiv branch-ref. Inga tester körda i CI och ingen live-databas ändrad.
