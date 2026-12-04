@@ -359,10 +359,10 @@ Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigera
 
 ## Behörighetsgranskning – 2026-12-04
 
-- Granskning av `20261203040000_company_members_minimum_privileges.sql` visade att authenticated hade UPDATE på hela `company_members`-tabellen, trots att appens gränssnitt bara behöver ändra `role`.
-- Förberett kompletterande migration `20261204030000_company_members_role_column_only.sql`: återkalla tabellomfattande UPDATE och ge endast kolumnbehörighet för `role`. Syftet är att låsa `user_id` och `company_id` mot direkt ändring via Data API.
-- Ett statiskt regressionstest har lagts till. Detta är ännu inte kört i CI och migrationen är inte tillämpad i Supabase.
-- Migrationen måste granskas och testas i Preview/testmiljö innan separat godkännande för live. Ingen live-Supabase-ändring har gjorts.
+- Read-only-kontroll av live-Supabase visar att `authenticated` har SELECT/DELETE på `company_members`, men inte tabellomfattande INSERT/UPDATE. Kolumnbehörighet finns för UPDATE på `role`, inte på `user_id` eller `company_id`.
+- Migration `20261203040000_company_members_minimum_privileges.sql` på arbetsgrenen skulle däremot ha gett tabellomfattande INSERT/UPDATE. Den är inte registrerad i live migration history.
+- Rättat den ännu ej applicerade migrationen: ingen klient-INSERT (inbjudan sköts av Edge Function med service role), återkalla tabellomfattande UPDATE och ge endast UPDATE på kolumnen `role`.
+- Regressionstestet kontrollerar nu den korrigerade ursprungsmigrationen. Inga live-ändringar har gjorts.
 
 ## Aktuell Preview-kontroll – 2026-12-04
 

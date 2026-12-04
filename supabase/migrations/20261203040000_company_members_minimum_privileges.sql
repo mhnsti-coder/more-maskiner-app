@@ -2,7 +2,10 @@
 -- RLS remains the authorization boundary; grants only make the operations callable.
 -- Existing SELECT and DELETE grants are preserved.
 
-grant insert, update on table public.company_members to authenticated;
+-- Membership creation is performed by the company-invite-member Edge Function.
+-- The client only needs to change the role column; membership identity is immutable.
+revoke update on table public.company_members from authenticated;
+grant update (role) on table public.company_members to authenticated;
 
 -- Protect owner rows from direct role changes. Ownership transfers must be
 -- performed as an explicit, reviewed operation rather than a normal role edit.
