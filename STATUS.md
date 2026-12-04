@@ -1496,3 +1496,13 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Nytt test `src/previewOriginSecurity.test.mjs` kontrollerar att samtliga fyra funktioner har samma avgränsade CORS-skydd.
 - Dessa Edge Function-ändringar är förberedda i källkod men har inte deployats till Supabase. Det kräver separat godkännande eftersom det ändrar live-funktioner.
 - Senaste commit efter denna granskning: `029fb34515e55c905135c17fadfe5db8ae27f815`.
+
+## Slutkontroll – tester, byggen och beroenden 2026-12-04
+
+- Arbetskedjan har körts i en separat Vercel-sandbox från aktiv branch-bas `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`, med samtliga ändrade källfiler från förberedda commitkedjan applicerade.
+- `npm test`: 126 tester godkända, 0 fel.
+- `npm run build`: godkänd.
+- `npm audit`: först upptäcktes en kritisk jsPDF-sårbarhet i version 3.0.4. Beroendet är uppgraderat till `jspdf ^4.2.1`; efter uppgraderingen visar `npm audit` 0 sårbarheter.
+- PDF-biblioteket laddas nu dynamiskt när PDF skapas. Produktionsbygget delar därmed ut jsPDF i en separat chunk och minskar huvudchunkens storlek från cirka 784 kB till cirka 386 kB.
+- Bygget visar fortfarande en separat html2canvas-chunk på cirka 199 kB och jsPDF-chunk på cirka 399 kB; dessa laddas vid behov. Inga build-fel.
+- Vercel-sandboxen är endast en isolerad testmiljö. Inga ändringar har skickats till aktiv branch eller live Supabase.

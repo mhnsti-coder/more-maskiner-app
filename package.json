@@ -14,7 +14,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "lucide-react": "^0.468.0",
-    "jspdf": "^3.0.4"
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.1",
