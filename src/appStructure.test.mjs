@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const home = readFileSync(new URL('./HomeScreen.jsx', import.meta.url), 'utf8');
+const homeStyles = readFileSync(new URL('./legacy.css', import.meta.url), 'utf8');
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
@@ -208,4 +209,14 @@ test('Company membership role management cannot rewrite membership identity or c
   assert.match(rolePrivileges, /revoke update on table public\.company_members from authenticated/i);
   assert.match(rolePrivileges, /grant update \(role\) on table public\.company_members to authenticated/i);
   assert.doesNotMatch(rolePrivileges, /grant update on table public\.company_members to authenticated/i);
+});
+
+
+test('Home cards retain a compact two-column layout at normal phone widths', () => {
+  const compactRules = homeStyles.slice(homeStyles.lastIndexOf('/* ByggKalk startsida:'));
+  assert.match(compactRules, /\.home-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(compactRules, /\.home-card\s*\{[^}]*min-height:\s*112px/);
+  assert.match(compactRules, /\.home-card-icon svg\s*\{[^}]*width:\s*17px/);
+  assert.match(compactRules, /@media\s*\(max-width:\s*520px\)[\s\S]*?\.home-grid\s*\{[^}]*repeat\(2/);
+  assert.match(compactRules, /@media\s*\(max-width:\s*350px\)[\s\S]*?\.home-grid\s*\{[^}]*1fr/);
 });
