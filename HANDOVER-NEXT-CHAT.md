@@ -382,3 +382,12 @@ Förberedda commits ovanpå aktuell arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1
 - Senaste dokumentationsuppdatering följer i committen efter ovan.
 
 Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och rollkolumnens databasprivilegier har körts mot förberedda filer och passerat. Detta ersätter inte `npm test`, produktionsbygge eller verkliga Supabase-/Preview-tester.
+
+
+## Behörighetskontroll – förtydligande 2026-12-04
+
+- Live-Supabase ACL verifierad med read-only SQL: `authenticated` har SELECT och DELETE på `company_members`, saknar tabellomfattande INSERT/UPDATE och har UPDATE endast på kolumnen `role`. UPDATE saknas för `user_id` och `company_id`.
+- Live migration history innehåller inte `20261203040000_company_members_minimum_privileges`; den väntande arbetsgrensmigrationen är alltså ännu inte applicerad.
+- Arbetsgrensmigrationen är nu korrigerad i källan: klienten får endast uppdatera `role`. Medlemskap skapas via den autentiserade Edge Functionen med serverroll. RLS-policyn fortsätter skydda ägarrollen och admin-gränserna.
+- Testfilerna innehåller statiska regressionstester för rollkolumn, frånvaro av klient-INSERT och startsidans mobil-CSS. Testerna är ännu inte körda via CI på de fristående förberedda commitsen.
+- Senaste förberedda commitkedja slutar på `bd10d2e57cbc8d8444c42a64dc144b137370e671`. Arbetsgrensrefen är fortfarande `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`.
