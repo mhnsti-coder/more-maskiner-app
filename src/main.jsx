@@ -78,8 +78,39 @@ function App({company,session,onSignOut,onChangePassword}){
   const effectiveCompany = memberPreview ? { ...company, role: 'member' } : company;
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
+  const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
+  const refreshUnreadInterninfo=async()=>{
+    const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+    if(postsError){setUnreadInterninfoCount(0);return;}
+    const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+    if(!recipients.length){setUnreadInterninfoCount(0);return;}
+    const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
+    if(receiptsError){setUnreadInterninfoCount(0);return;}
+    const readIds=new Set((receipts||[]).map(row=>row.post_id));
+    setUnreadInterninfoCount(recipients.filter(post=>!readIds.has(post.id)).length);
+  };
   const [materialRules,setMaterialRules]=useState({materialTables:MATERIAL_TABLES,trallScrew:TRALL_SCREW,loadedRuleCount:0});
   const [materialRulesError,setMaterialRulesError]=useState('');
+  useEffect(()=>{
+    let alive=true;
+    const loadUnread=async()=>{
+      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+      if(!alive)return;
+      if(postsError){setUnreadInterninfoCount(0);return;}
+      const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+      if(!recipients.length){setUnreadInterninfoCount(0);return;}
+      const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
+      if(!alive)return;
+      if(receiptsError){setUnreadInterninfoCount(0);return;}
+      const readIds=new Set((receipts||[]).map(row=>row.post_id));
+      setUnreadInterninfoCount(recipients.filter(post=>!readIds.has(post.id)).length);
+    };
+    loadUnread();
+    const channel=supabase.channel('interninfo-home-'+company.id).on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts',filter:'company_id=eq.'+company.id},loadUnread).subscribe();
+    const onFocus=()=>loadUnread();
+    window.addEventListener('focus',onFocus);
+    return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
+  },[company.id,session.user.id]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
@@ -182,7 +213,7 @@ function App({company,session,onSignOut,onChangePassword}){
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
-      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>setActive('home')}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} unreadCount={unreadInterninfoCount} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
