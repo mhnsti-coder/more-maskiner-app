@@ -56,22 +56,24 @@ Deno.serve(async (req) => {
   } catch {
     return reply({ error: "Ogiltig begäran." }, 400, origin);
   }
-  if (!UUID_RE.test(body.companyId || "") || !UUID_RE.test(body.userId || ""))
+  const companyId = body.companyId;
+  const userId = body.userId;
+  if (typeof companyId !== "string" || !UUID_RE.test(companyId) || typeof userId !== "string" || !UUID_RE.test(userId))
     return reply({ error: "Ogiltigt företag eller användarkonto." }, 400, origin);
 
   const { data: membership, error: membershipError } = await callerClient.from("company_members")
-    .select("role").eq("company_id", body.companyId).eq("user_id", caller.id).maybeSingle();
+    .select("role").eq("company_id", companyId).eq("user_id", caller.id).maybeSingle();
   if (membershipError) return reply({ error: "Kunde inte kontrollera företagsbehörigheten." }, 500, origin);
   if (!membership || !["owner", "admin"].includes(membership.role))
     return reply({ error: "Endast företagsägare och administratörer får skicka återställningslänkar." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: targetMembership, error: targetMembershipError } = await admin.from("company_members")
-    .select("user_id").eq("company_id", body.companyId).eq("user_id", body.userId).maybeSingle();
+    .select("user_id").eq("company_id", body.companyId).eq("user_id", userId).maybeSingle();
   if (targetMembershipError) return reply({ error: "Kunde inte kontrollera medarbetarens företagskoppling." }, 500, origin);
   if (!targetMembership) return reply({ error: "Användaren tillhör inte det här företaget." }, 404, origin);
 
-  const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(body.userId);
+  const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(userId);
   const targetEmail = targetData?.user?.email;
   if (targetError || !targetEmail) return reply({ error: "Användarens e-postadress kunde inte hämtas." }, 404, origin);
 
