@@ -303,3 +303,46 @@ Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigera
 - VAPID-secret-status kunde inte läsas med tillgängliga anslutningsverktyg; faktisk pushleverans är inte verifierad.
 - Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Starta inte manuella builds för att kringgå gränsen.
 - PR #2 ska vara öppen. Ändra inte `main`, mergea inte PR, publicera inte produktion. Ingen ny live-migration eller Edge Function-deploy utan separat godkännande.
+
+
+## Överlämning – senaste läget 2026-12-04
+
+**Börja nästa chatt här.** Läs även `STATUS.md` senaste avsnitt och `SUPABASE-DEPLOYMENT-PLAN.md` innan driftåtgärder.
+
+### Exakt läge
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste HEAD: `91c40bc989eb815bcf876f3a58ecff1bd5433218`.
+- PR #2 är öppen mot `main`, inte mergad.
+- CI är GRÖN för senaste HEAD i båda flödena:
+  - Push run **47234215083 (#770)** – npm install, npm test, npm run build: success.
+  - PR run **47234222870 (#771)** – npm install, npm test, npm run build: success.
+
+### Vad som är gjort i senaste arbetet
+- Superuser-panelen fungerar igen enligt användarens egen bekräftelse.
+- Närvarolistan pollar var 15:e sekund och blockerar överlappande anrop.
+- Texten i panelen beskriver korrekt att aktiva användare uppdateras löpande, nyligen utloggade kan synas som ”Nyligen aktiv” och tas bort efter två minuter.
+- Appen skickar heartbeat var 30:e sekund även vid inaktivitet så länge appen är öppen. Heartbeat-fel loggas utan att slå ut appen.
+- Närvarologiken har 45-sekundersgräns för status ”Inloggad”, två minuters synlighetsfönster och deduplicering av flera sessioner per användare.
+- Regressionstesterna omfattar tidsgränser, signout/heartbeat, polling och skydd mot parallella listanrop.
+- Live `user-presence` är version 2 ACTIVE och loggar visar HTTP 200-anrop. Det är ännu inte samma sak som ett fullständigt praktiskt acceptanstest av hela listvyn.
+
+### Vad vi väntar på
+- Vercel Hobby build-rate limit blockerar ny Preview. Senaste HEAD har ingen verifierad deployment på den valda Preview-adressen.
+- Praktiskt test med två separata inloggningar behövs för att bekräfta att en aktiv användare visas och uppdateras korrekt, att utloggning ger ”Nyligen aktiv” och att raden försvinner efter två minuter.
+- VAPID-secretstatus och faktisk pushleverans är fortfarande inte verifierade.
+- Rollbaserade acceptanstester för Interninfo/inbjudningar med separata konton återstår.
+
+### Nästa steg
+1. Verifiera närvarolistan praktiskt med vanligt konto + superuser-konto, gärna även två samtidiga sessioner för samma användare.
+2. Fortsätt endast med read-only-granskning och konkreta kodförbättringar som får regressionstester.
+3. När Vercel-kvoten släpper: verifiera automatisk Preview på den valda adressen och kontrollera att deploymentens commit-SHA är aktuell HEAD.
+4. Använd därefter `TESTPLAN-VERCEL.md` för återstående manuella tester. Gör inte om redan godkända kalkyltester i onödan.
+5. Uppdatera status/handover igen efter nästa större arbetsblock.
+
+### Viktiga skyddsregler
+- Rör inte `main`; mergea inte PR #2 utan separat uttryckligt godkännande.
+- Ingen produktionspublicering utan separat uttryckligt godkännande.
+- Inga live-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande. Kör inte om redan applicerade migrationer.
+- Försök inte kringgå Vercels Hobby-kvot.
+- Respektera användarens valda Preview-URL: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
