@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
   if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
 
-  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; role?: string; ban?: boolean };
+  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; role?: string; ban?: boolean };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Ogiltig begäran." }, 400, origin);
@@ -103,6 +103,19 @@ Deno.serve(async (req) => {
       .select("id,version,title,description,created_at").single();
     if (error) return reply({ error: "Versionsposten kunde inte sparas." }, 500, origin);
     return reply({ success: true, release: data }, 200, origin);
+  }
+
+  if (body.action === "create_company") {
+    const companyName = String(body.companyName || "").trim();
+    if (!companyName || companyName.length > 160)
+      return reply({ error: "Ange ett företagsnamn på högst 160 tecken." }, 400, origin);
+    const auditError = await audit("create_company_requested", null, { company_name: companyName });
+    if (auditError) return reply({ error: "Företaget kunde inte skapas eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    const { data, error } = await admin.from("companies")
+      .insert({ name: companyName, created_by: caller.id })
+      .select("id,name").single();
+    if (error) return reply({ error: error.message }, 400, origin);
+    return reply({ success: true, company: data }, 200, origin);
   }
 
   if (body.action === "list_companies") {
