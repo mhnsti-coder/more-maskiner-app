@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity} from 'lucide-react';
 import {supabase} from './supabase.js';
 
@@ -11,6 +11,7 @@ function SuperuserPanelContent({onClose}){
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
  const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
+ const presenceRequestInFlight=useRef(false);
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
@@ -25,10 +26,15 @@ function SuperuserPanelContent({onClose}){
   setReleaseLoading(false);
  };
  const loadPresence=async()=>{
+  if(presenceRequestInFlight.current)return;
+  presenceRequestInFlight.current=true;
   setPresenceLoading(true);setPresenceError('');
-  try{const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');setPresence(Array.isArray(data.users)?data.users:[]);}
-  catch(e){setPresenceError(e.message);setPresence([]);}
-  setPresenceLoading(false);
+  try{
+   const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});
+   if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');
+   setPresence(Array.isArray(data.users)?data.users:[]);
+  }catch(e){setPresenceError(e?.message||'Okänt fel vid hämtning av närvaro.');setPresence([]);}
+  finally{presenceRequestInFlight.current=false;setPresenceLoading(false);}
  };
  useEffect(()=>{loadPresence();const timer=setInterval(loadPresence,15000);return()=>clearInterval(timer);},[]);
  const load=async()=>{
@@ -64,7 +70,7 @@ function SuperuserPanelContent({onClose}){
  return <div className="modal-backdrop" onClick={onClose}><section className="admin-modal superuser-modal" onClick={e=>e.stopPropagation()}>
   <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2><Shield size={20}/> Superuser</h2><p>Hantera konton, företagskopplingar och ByggKalks globala versionshistorik.</p></div><button className="icon-button" onClick={onClose}><X/></button></header>
   <section className="admin-status presence-section"><div className="admin-section-title"><Activity size={18}/><b>Inloggade användare</b><button className="icon-button" onClick={loadPresence} disabled={presenceLoading} title="Uppdatera närvaro"><RefreshCw size={16}/></button></div>
-   <p className="members-note">Aktivitet uppdateras när användaren arbetar i appen. Efter utloggning eller två minuters inaktivitet visas personen inte längre.</p>
+   <p className="members-note">Aktiva användare uppdateras löpande. Efter utloggning eller två minuters inaktivitet tas personen bort från listan. Nyligen utloggade kan visas som ”Nyligen aktiv” under den perioden.</p>
    {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senast aktiv: {new Date(user.last_activity_at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></article>)}
    {presenceError&&<p className="auth-error">Närvarolistan kunde inte hämtas: {presenceError}</p>}
   </section>
