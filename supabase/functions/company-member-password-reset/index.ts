@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
   if (targetError || !targetEmail) return reply({ error: "Användarens e-postadress kunde inte hämtas." }, 404, origin);
 
   const redirectTo = origin && isAllowedOrigin(origin) ? origin : "https://byggkalk-test.vercel.app";
-  const { error: resetError } = await callerClient.auth.resetPasswordForEmail(targetEmail, { redirectTo });
+  const mailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { error: resetError } = await mailClient.auth.resetPasswordForEmail(targetEmail, { redirectTo });
   if (resetError) return reply({ error: "Återställningsmejlet kunde inte skickas. Kontrollera e-postinställningarna och försök igen." }, 502, origin);
 
   return reply({ success: true }, 200, origin);
