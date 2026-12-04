@@ -3,6 +3,7 @@ import {ArrowLeft,MessageSquare,Plus,RefreshCw,Send,Check,Trash2,Clock,Paperclip
 import {supabase} from './supabase.js';
 import {persistInterninfoAttachment} from './interninfoAttachmentPersistence.js';
 import {deleteInterninfoPost} from './interninfoPostDeletion.js';
+import {downloadReportPdf} from './pdfExport.js';
 
 const BUCKET='interninfo-attachments';
 const MAX_FILE_SIZE=15*1024*1024;
@@ -194,11 +195,11 @@ export default function Interninfo({company,session,onBack}){
   }
   setBusy(false);
  };
- const unread=posts.filter(p=>p.author_id!==session.user.id&&!reads.has(p.id)).length;
+ const exportPostsPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Interninfo – sammanställning',subtitle:'Företagets interna information',sections:posts.map(post=>({title:post.title,rows:[['Publicerat',new Date(post.created_at).toLocaleString('sv-SE')],['Meddelande',post.body||'–'],['Bilagor',(attachments[post.id]||[]).map(file=>file.file_name).join(', ')||'Inga bilagor']]})),filename:'byggkalk-interninfo'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};\n const unread=posts.filter(p=>p.author_id!==session.user.id&&!reads.has(p.id)).length;
  return <div className="tool-content interninfo-page">
   <section className="page-heading interninfo-heading">
    <div><div className="eyebrow">BYGGKALK / FÖRETAG</div><h1><MessageSquare size={25}/> Interninfo</h1><p>Information och meddelanden som delas med medlemmarna i {company.name}.</p></div>
-   <div className="interninfo-actions"><button className="secondary-btn" onClick={load} disabled={loading||busy}><RefreshCw size={15}/> Uppdatera</button>{canPublish&&<button className="primary-btn" onClick={()=>setShowCompose(x=>!x)}><Plus size={16}/> Ny information</button>}</div>
+   <div className="interninfo-actions"><button className="secondary-btn" onClick={exportPostsPdf} disabled={loading||posts.length===0}><FileText size={15}/> Skapa PDF</button><button className="secondary-btn" onClick={load} disabled={loading||busy}><RefreshCw size={15}/> Uppdatera</button>{canPublish&&<button className="primary-btn" onClick={()=>setShowCompose(x=>!x)}><Plus size={16}/> Ny information</button>}</div>
   </section>
   <button className="home-back" onClick={onBack}><ArrowLeft size={15}/> Till startsidan</button>
   <div className="interninfo-summary"><b>{posts.length} inlägg</b><span>{unread} olästa för dig</span></div>
