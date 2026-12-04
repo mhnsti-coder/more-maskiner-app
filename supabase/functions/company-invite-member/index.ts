@@ -106,8 +106,14 @@ Deno.serve(async (req) => {
       data: fullName ? { full_name: fullName } : {},
       redirectTo,
     });
-    if (error || !data?.user)
-      return reply({ error: error?.message || "Inbjudan kunde inte skickas." }, 400, origin);
+    if (error || !data?.user) {
+      const rateLimited = error?.status === 429 || /rate limit|too many requests/i.test(error?.message || "");
+      return reply({
+        error: rateLimited
+          ? "Supabase har tillfälligt begränsat antalet e-postutskick. Inbjudan kunde inte skickas just nu. Vänta tills begränsningen har släppt eller konfigurera egen SMTP för företagsutskick."
+          : error?.message || "Inbjudan kunde inte skickas.",
+      }, rateLimited ? 429 : 400, origin);
+    }
     target = data.user;
     invited = true;
   }
