@@ -21,7 +21,7 @@ const vapidBytes=value=>{
 const safeName=name=>name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(-100)||'bilaga';
 
 export default function Interninfo({company,session,onBack}){
- const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[attachments,setAttachments]=useState({});
+ const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[readReceipts,setReadReceipts]=useState({}),[attachments,setAttachments]=useState({});
  const [loading,setLoading]=useState(true),[showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState('');
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [members,setMembers]=useState([]),[recipientMode,setRecipientMode]=useState('all'),[selectedRecipients,setSelectedRecipients]=useState([]);
@@ -41,8 +41,10 @@ export default function Interninfo({company,session,onBack}){
   }else setMembers([]);
   const ids=rows.map(p=>p.id);
   if(ids.length){
+   const receiptQuery=supabase.from('interninfo_reads').select('post_id,user_id,read_at').in('post_id',ids);
+   if(!canPublish)receiptQuery.eq('user_id',session.user.id);
    const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
-    supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',ids),
+    receiptQuery,
     supabase.from('interninfo_attachments').select('id,post_id,company_id,object_path,file_name,mime_type,file_size').in('post_id',ids)
    ]);
    if(readError)setError('Inläggen kunde hämtas, men lässtatus kunde inte hämtas.');
@@ -51,7 +53,7 @@ export default function Interninfo({company,session,onBack}){
    const grouped={};
    for(const file of fileRows||[])(grouped[file.post_id]??=[]).push(file);
    setAttachments(grouped);
-  }else{setReads(new Set());setAttachments({});}
+  }else{setReads(new Set());setReadReceipts({});setAttachments({});}
   setLoading(false);
  },[company.id,session.user.id,canPublish]);
  useEffect(()=>{load();},[load]);
@@ -189,7 +191,7 @@ export default function Interninfo({company,session,onBack}){
   }
   setBusy(false);
  };
- const unread=posts.filter(p=>!reads.has(p.id)).length;
+ const unread=posts.filter(p=>p.author_id!==session.user.id&&!reads.has(p.id)).length;
  return <div className="tool-content interninfo-page">
   <section className="page-heading interninfo-heading">
    <div><div className="eyebrow">BYGGKALK / FÖRETAG</div><h1><MessageSquare size={25}/> Interninfo</h1><p>Information och meddelanden som delas med medlemmarna i {company.name}.</p></div>
@@ -215,10 +217,11 @@ export default function Interninfo({company,session,onBack}){
    <small>{recipientMode==='all'?'Publiceras till alla medlemmar i '+company.name+'.':'Visas endast för de valda mottagarna.'}</small>
   </form>}
   {loading?<div className="interninfo-empty">Hämtar företagets information…</div>:posts.length===0?<div className="interninfo-empty"><MessageSquare size={30}/><b>Ingen information publicerad ännu</b><span>{canPublish?'Publicera det första meddelandet till företagets medlemmar.':'Här visas information från företagets administratörer.'}</span></div>:<div className="interninfo-list">{posts.map(post=><article className={'interninfo-post '+(!reads.has(post.id)?'is-unread':'')} key={post.id} onClick={()=>markRead(post.id)}>
-   <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{canPublish&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
+   <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{post.author_id===session.user.id?<span className="interninfo-read-status">Publicerat av dig</span>:!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{canPublish&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
    {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={e=>{e.stopPropagation();openAttachment(file)}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
-   <div className="interninfo-post-foot">{reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
+   <div className="interninfo-post-foot">{post.author_id===session.user.id?'':reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
+   {canPublish&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
   </article>)}</div>}
  </div>;
 }
