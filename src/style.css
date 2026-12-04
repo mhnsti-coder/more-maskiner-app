@@ -90,3 +90,12 @@
 .superuser-filter-row button{border:1px solid #444;border-radius:7px;padding:7px 10px;background:#151617;color:#bbb;font-size:12px}
 .superuser-filter-row button:focus{border-color:#b83a3a;color:#fff}
 @media(max-width:600px){.member-row{align-items:flex-start;flex-wrap:wrap}.member-row-info{flex:1 1 calc(100% - 60px)}.member-row-actions{width:100%;display:grid;grid-template-columns:1fr;justify-content:stretch;padding-left:46px}.member-row-actions>*{width:100%;max-width:none!important}.member-reset-button{white-space:normal}}
+
+/* Company profile fields in the administration panel */
+.company-profile-form{display:grid;gap:12px;margin-top:12px}
+.company-profile-form label{display:block;color:#bbb;font-size:13px}
+.company-profile-form input{display:block;width:100%;margin-top:6px;padding:11px 12px;background:#101112;color:#fff;border:1px solid #444;border-radius:8px;min-width:0}
+.company-profile-form input:disabled{opacity:.75}
+.company-profile-form .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.company-profile-form [role=status]{color:#a7dcae;font-size:13px;margin:0}
+@media(max-width:520px){.company-profile-form .field-grid{grid-template-columns:1fr}}
