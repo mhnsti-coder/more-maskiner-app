@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X} from 'lucide-react';
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening} from './projectStore.js';
+import {jsPDF} from './pdfExport.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
@@ -23,7 +24,7 @@ export default function ProjectsWorkspace({company,session}){
  const createProjectPdf=async()=>{
   if(!bundle)return;setBusy(true);setError('');
   try{
-   const {jsPDF}=await import('jspdf');const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
    const left=15,right=195,bottom=278;let y=18;
    const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),right,10,{align:'right'});pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
    const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
