@@ -1673,8 +1673,8 @@ Denna kontrollpunkt ersätter äldre HEAD-, CI- och Vercel-uppgifter ovan när d
 - Funktionellt test mot Preview återstår. Den senast kända READY Preview är äldre än dessa ändringar; kontrollera att ny Preview byggs från rätt SHA innan användartest.
 
 ### Kvar
-1. Skicka ändringarna till befintlig arbetsgren/PR #2 och invänta GitHub Actions.
-2. Skapa/avvakta Preview för exakt ny SHA och kontrollera Vercel-status.
+1. GitHub Actions CI för push #938 och PR #939 är båda SUCCESS på commit `c6661f0deff32294bf357950425d19d50a26bd36` (npm install, npm test, Vite build och Deno-check).
+2. Vercel Preview är READY för exakt samma SHA: `https://more-maskiner-pj1qac17c-mhnsti-coder.vercel.app` (deployment `dpl_GvK2opuJZhupvYj5QEs7Wk7hruAs`).
 3. Testa med befintliga testföretaget Bolaget Test: välj projekt, ta bilder, markera öppningar, ange mått, lämna vyn, öppna Projektarkivet och kontrollera att allt finns kvar.
 4. Testa fel-/offlinefall och att en ny fasadbild ersätter den gamla utan dubbletter.
 5. Kontrollera mobil/iPhone och desktop. Fråga användaren om arbetsflödet känns självklart innan vi kallar det färdigt.
