@@ -1399,3 +1399,17 @@ Detta avsnitt är den aktuella källan för status efter närvaroförbättringar
 - Ett regressionstest kontrollerar ordningen och att arkiv/sparade beräkningar ligger sist.
 - Ändringen är inte CI-testad ännu. Vercel-status för aktuell HEAD är fortfarande `build-rate-limit`; invänta kvotåterställning innan arbetsgrenen uppdateras.
 - Lösenords- och medlemsflöden är fortsatt föremål för kodgranskning och praktiska acceptanstester i Preview. E-postleverans, lösenordsåterställning och verklig roll-/RLS-isolering får inte beskrivas som verifierade innan de testats med separata konton.
+
+
+## Behörighetsgranskning – 2026-12-04
+
+- Granskning av `20261203040000_company_members_minimum_privileges.sql` visade att authenticated hade UPDATE på hela `company_members`-tabellen, trots att appens gränssnitt bara behöver ändra `role`.
+- Förberett kompletterande migration `20261204030000_company_members_role_column_only.sql`: återkalla tabellomfattande UPDATE och ge endast kolumnbehörighet för `role`. Syftet är att låsa `user_id` och `company_id` mot direkt ändring via Data API.
+- Ett statiskt regressionstest har lagts till. Detta är ännu inte kört i CI och migrationen är inte tillämpad i Supabase.
+- Migrationen måste granskas och testas i Preview/testmiljö innan separat godkännande för live. Ingen live-Supabase-ändring har gjorts.
+
+## Aktuell Preview-kontroll – 2026-12-04
+
+- Senaste Vercel Preview som verktyget visar är READY men bygger commit `6e92b7c91cf4188dc46175c7bf88cdde3cc07df7`, inte nuvarande arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1` eller de förberedda ändringarna.
+- Vercel-status på aktuell HEAD är fortfarande `build-rate-limit`. READY-kortet är därför inte bevis på att de nya ändringarna är publicerade.
+- Förberedda commits är fristående Git-objekt och inte kopplade till branch-ref. Ingen branch push eller Vercel-build har startats av dessa förberedelser.

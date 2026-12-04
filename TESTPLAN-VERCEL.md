@@ -119,3 +119,11 @@ Denna plan gäller arbetsgrenen för ByggKalk och den samlade Vercel Preview som
 - [ ] Kontrollera att Projektarkiv och Sparade beräkningar ligger sist.
 - [ ] Kontrollera tvåkolumnslayout, mindre ikoner och kompaktare kort på desktop och iPhone.
 - [ ] Kontrollera att texten är läsbar och samtliga kort har fungerande, tydliga klickytor även på smal mobil.
+
+
+## 2B. Behörighet för medlemsroller – ny kontroll
+
+- [ ] Verifiera att authenticated endast har UPDATE-behörighet på kolumnen `role` i `company_members`, inte på `user_id` eller `company_id`.
+- [ ] Kör regressionstestet för migrationen `20261204030000_company_members_role_column_only.sql`.
+- [ ] Testa med owner- och admin-konton att tillåtna rolländringar fungerar och att direkt ändring av medlemsidentitet/företagskoppling nekas.
+- [ ] Tillämpa inte migrationen i live-Supabase utan separat uttryckligt godkännande.
