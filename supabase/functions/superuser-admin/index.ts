@@ -139,15 +139,30 @@ Deno.serve(async (req) => {
   if (body.action === "invite_user") {
     const email = String(body.email || "").trim().toLowerCase();
     const fullName = String(body.fullName || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120)
-      return reply({ error: "Ange en giltig e-postadress och ett namn på högst 120 tecken." }, 400, origin);
-    const auditError = await audit("invite_user_requested", null, { email });
+    const companyId = body.companyId;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId))
+      return reply({ error: "Ange en giltig e-postadress, ett namn och välj ett företag." }, 400, origin);
+    const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
+    if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
+    const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role: "member" });
     if (auditError) return reply({ error: "Inbjudan stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
+    const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : {}, redirectTo: Deno.env.get("APP_URL") || undefined,
     });
-    if (error || !data.user) return reply({ error: error?.message || "Inbjudan kunde inte skickas." }, 400, origin);
-    return reply({ success: true, user: { id: data.user.id, email: data.user.email } }, 200, origin);
+    let targetUser = inviteData?.user || null;
+    let invited = Boolean(targetUser && !inviteError);
+    if (!targetUser) {
+      const { data: page, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      if (listError) return reply({ error: inviteError?.message || "Inbjudan kunde inte skickas." }, 400, origin);
+      targetUser = page.users.find((user) => (user.email || "").toLowerCase() === email) || null;
+      if (!targetUser) return reply({ error: inviteError?.message || "Inbjudan kunde inte skickas." }, 400, origin);
+    }
+    const { error: memberError } = await admin.from("company_members").upsert({
+      user_id: targetUser.id, company_id: companyId, role: "member",
+      full_name: fullName || null, invited_by: caller.id,
+    }, { onConflict: "company_id,user_id" });
+    if (memberError) return reply({ error: "Kontot finns, men företagskopplingen kunde inte sparas. Kontrollera användaren i Superuser." }, 500, origin);
+    return reply({ success: true, invited, companyId, role: "member", user: { id: targetUser.id, email: targetUser.email } }, 200, origin);
   }
 
   if (body.action === "update_user") {
