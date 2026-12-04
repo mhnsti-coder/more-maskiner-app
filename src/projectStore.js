@@ -54,6 +54,28 @@ export async function getProjectBundle(projectId, companyId) {
   return { project: mapProject(project), facades, openings: (openings || []).map(mapOpening) };
 }
 
+export async function replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType }) {
+  if (!facadeId || !companyId || !userId) throw new Error('Fasadbild, företag och användare måste anges.');
+  if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
+  if (imageBlob.size > 20 * 1024 * 1024) throw new Error('Bilden är större än tillåtet (20 MB). Välj en mindre bild.');
+  const client = requireSupabase();
+  const { data: photo, error: readError } = await client.from('project_photos')
+    .select('id,storage_path,project_id').eq('id', facadeId).eq('company_id', companyId).single();
+  fail(readError, 'Kunde inte hitta fasadbilden');
+  const contentType = mimeType || imageBlob.type || 'image/jpeg';
+  const { error: uploadError } = await client.storage.from('project-photos').upload(photo.storage_path, imageBlob, {
+    contentType, upsert: true,
+  });
+  fail(uploadError, 'Kunde inte ersätta fasadbilden');
+  const { error: metadataError } = await client.from('project_photos').update({
+    mime_type: contentType, file_size: imageBlob.size,
+  }).eq('id', facadeId).eq('company_id', companyId);
+  fail(metadataError, 'Bilden ersattes, men filinformationen kunde inte uppdateras');
+  await client.from('projects').update({ updated_at: new Date().toISOString() })
+    .eq('id', photo.project_id).eq('company_id', companyId);
+  return facadeId;
+}
+
 export async function saveFacade({ projectId, companyId, userId, name, imageBlob, mimeType }) {
   if (!projectId || !companyId || !userId) throw new Error('Projekt, företag och användare måste anges.');
   if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
@@ -103,11 +125,14 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
     }
     const taggedName = `${facade.tag} ${facade.name}`;
     const { data: existing, error: existingError } = await client.from('project_photos')
-      .select('id').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
+      .select('id,storage_path').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
     fail(existingError, 'Kunde inte kontrollera tidigare import');
     let facadeId = existing?.id;
     if (facadeId) {
       summary.reusedFacades += 1;
+      const imageBlob = legacyPhotoBlob(facade.photo);
+      await replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType: imageBlob.type });
+      summary.replacedFacades = (summary.replacedFacades || 0) + 1;
     } else {
       const imageBlob = legacyPhotoBlob(facade.photo);
       try {
