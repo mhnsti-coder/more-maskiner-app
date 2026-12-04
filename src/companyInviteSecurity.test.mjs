@@ -41,3 +41,10 @@ test('The interface clearly distinguishes emailed invitations from existing acco
   assert.match(panel, /Inget inbjudningsmejl behövdes/);
   assert.match(panel, /Nya användare får en inbjudan via e-post/);
 });
+
+
+test('An existing company member gets a successful idempotent response instead of a misleading error', () => {
+  assert.match(invite, /alreadyMember: true/);
+  assert.match(panel, /data\.alreadyMember/);
+  assert.match(panel, /finns redan med i företaget/);
+});
