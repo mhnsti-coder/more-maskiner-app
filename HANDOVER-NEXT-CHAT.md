@@ -346,3 +346,12 @@ Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigera
 - Inga live-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande. Kör inte om redan applicerade migrationer.
 - Försök inte kringgå Vercels Hobby-kvot.
 - Respektera användarens valda Preview-URL: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+
+
+## Förberett arbete – startsida, 2026-12-04
+
+- Förberett kodcommit: `96f3de8b940511b875c1aede95f583dd7173f350`, baserad på arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`.
+- Committen innehåller startsidans nya kortordning, tvåkolumnslayout, kompaktare kort/mindre ikoner samt ett regressionstest. Den är ännu inte kopplad till branch-ref; ingen Vercel-build har startats.
+- Nästa steg: fortsätt granska AuthGate och medlemsbehörigheter, samla eventuella konkreta korrigeringar och uppdatera testplan/status. När Vercel-kvoten tillåter: uppdatera arbetsgrenen samlat och invänta CI innan Preview.
+- Vercel Preview som senast visades READY var byggd från äldre commit `6e92b7c91cf4188dc46175c7bf88cdde3cc07df7`; den motsvarar inte aktuell branch-HEAD `cd5c899...` och får inte beskrivas som aktuell.
+- Fortsätt respektera: ingen merge av PR #2, ingen Production, inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.

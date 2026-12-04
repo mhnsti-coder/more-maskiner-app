@@ -1389,3 +1389,13 @@ Detta avsnitt är den aktuella källan för status efter närvaroförbättringar
 - Inga nya live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande. Migreringarna som redan finns live ska inte köras om.
 - Inga försök att forcera eller kringgå Vercels buildkvot.
 - Inga manuella omtester av redan godkända kalkylfunktioner utan konkret anledning.
+
+
+## Förberedd startsidesjustering – 2026-12-04
+
+- Förberett kodcommit `96f3de8b940511b875c1aede95f583dd7173f350` ovanpå arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`. Committen är ännu inte kopplad till arbetsgrenen och har inte triggat deployment.
+- Ändrar startsidans ordning till: Materialåtgång, Fönster & dörrar, Reglar/stomme/panel, Takberäkning, Staket, Fasad & panel, Trall, Smyg & foder, därefter Projektarkiv och Sparade beräkningar.
+- Startsidan får två kolumner, mindre ikoner och cirka 20–25 % kompaktare kort. Klickytorna behålls användbara på mobil.
+- Ett regressionstest kontrollerar ordningen och att arkiv/sparade beräkningar ligger sist.
+- Ändringen är inte CI-testad ännu. Vercel-status för aktuell HEAD är fortfarande `build-rate-limit`; invänta kvotåterställning innan arbetsgrenen uppdateras.
+- Lösenords- och medlemsflöden är fortsatt föremål för kodgranskning och praktiska acceptanstester i Preview. E-postleverans, lösenordsåterställning och verklig roll-/RLS-isolering får inte beskrivas som verifierade innan de testats med separata konton.

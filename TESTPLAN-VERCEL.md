@@ -111,3 +111,11 @@ Denna plan gäller arbetsgrenen för ByggKalk och den samlade Vercel Preview som
 - CI, Vercel-build och manuell funktionstest redovisas som tre separata verifieringsnivåer.
 
 **Viktigt:** Godkänd GitHub Actions CI är inte samma sak som godkänd Vercel-build, och inget av dem ersätter manuell kontroll. Ingen produktionspublicering ingår i denna testplan.
+
+
+## 2A. Startsida – ändring som väntar på samlad Preview
+
+- [ ] Kontrollera att korten visas i ordningen Materialåtgång / Fönster & dörrar, Reglar/stomme/panel / Takberäkning, Staket / Fasad & panel, Trall / Smyg & foder.
+- [ ] Kontrollera att Projektarkiv och Sparade beräkningar ligger sist.
+- [ ] Kontrollera tvåkolumnslayout, mindre ikoner och kompaktare kort på desktop och iPhone.
+- [ ] Kontrollera att texten är läsbar och samtliga kort har fungerande, tydliga klickytor även på smal mobil.
