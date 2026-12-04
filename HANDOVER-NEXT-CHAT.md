@@ -677,3 +677,22 @@ Läs `HANDOVER-NEXT-CHAT.md` och senaste avsnittet i `STATUS.md` på arbetsgrene
 
 ### Skyddsregler gäller oförändrat
 Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering utan separat godkännande. Inga nya live-migrationer, Edge Function-deploys, testföretag eller riktiga inbjudningar utan uttryckligt godkännande.
+
+
+## PDF-export – 4 december 2026
+- Ny gemensam hjälpfunktion `src/pdfExport.js` för att skapa riktiga PDF-filer med jsPDF, företagsnamn, datum, rubriker, indata och resultat. Ingen browser `window.print()`-beroende export för beräkningsvyerna.
+- Beräkningsboxarna i `src/main.jsx` kan exportera aktuellt underlag: Materialåtgång, Virkesåtgång, Tak, Trall, Fönster & dörrar (beräkningsboxen), Smyg & foder, volymomvandling, pris/belopp och leverantörsjämförelse.
+- Staket och Fasad & panel har egen PDF-knapp med indata och materialresultat.
+- Projektarkivet skapar PDF med projektuppgifter, fasadbilder, markeringar och sammanställd öppningslista i mm. Fasadnamn som innehåller äldre `BK-LEGACY`-identifierare visas utan den tekniska identifieraren.
+- Fönster & dörrar – visuell dokumentation – konverterar fasadbilder till JPEG innan de bäddas in i PDF, för att hantera olika bildformat.
+- Interninfo kan exportera företagets inlägg och bilageförteckning till PDF. Sparade beräkningar kan exporteras som PDF; JSON-exporten finns kvar.
+- Alla exportknappar använder aktuell `company`-kontext. Inga nya tabeller, migrationer eller Supabase-skrivningar behövs för PDF-exporten.
+- Slutkontroll på senaste branch-head `01158c2f006176643131b938ed47cbf3bcc6d0b2`: `npm test` 138/138 godkända och `npm run build` godkänd. Endast befintlig Vite-varning om stort huvudbundle.
+- Vercel Preview kunde inte skapas eftersom Vercel API returnerade kvotfel `api-deployments-free-per-day` (retry efter 24 timmar). Ingen Production-publicering eller PR-merge har utförts.
+
+### Kvar före godkännande
+1. Skapa/avvakta ny Vercel Preview när deploykvoten återställts och testa PDF-knapparna i mobil Safari/PWA och desktop.
+2. Testa projekt-PDF med befintliga fasadbilder och kontrollera att markeringspositioner och mått blir rätt.
+3. Testa PDF-export i varje befintlig beräkningsbox, Interninfo och sparade beräkningar.
+4. Verifiera med mer än ett befintligt företag att exporterna alltid visar endast aktuell företags data. Inga testföretag ska skapas utan godkännande.
+5. Uppdatera handover/status efter Preview-test. PR #2 förblir öppen; merge/Production kräver separat godkännande.
