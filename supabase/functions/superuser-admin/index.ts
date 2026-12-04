@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
     const fullName = String(body.fullName || "").trim();
     const companyId = body.companyId;
     const role = body.role;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["owner", "admin", "member"].includes(String(role)))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
       return reply({ error: "Ange en giltig e-postadress, välj ett företag och en giltig företagsroll." }, 400, origin);
     const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
@@ -225,10 +225,7 @@ Deno.serve(async (req) => {
       const { data: links, error: linksError } = await admin.from("company_members")
         .select("company_id,role").eq("user_id", userId as string);
       if (linksError) throw new Error("Kunde inte kontrollera användarens företagsansvar.");
-      for (const link of links || []) {
-        if (link.role === "owner" && !(await hasOtherOwner(link.company_id, userId as string)))
-          return reply({ error: "Kontot är ensam ägare till ett företag. Överlåt ägarskapet innan kontot tas bort." }, 409, origin);
-      }
+
     } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("delete_user_requested", userId as string);
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
@@ -239,7 +236,7 @@ Deno.serve(async (req) => {
 
   if (body.action === "set_membership") {
     const userId = body.userId, companyId = body.companyId, role = body.role;
-    if (!validUuid(userId) || !validUuid(companyId) || !["owner", "admin", "member"].includes(String(role)))
+    if (!validUuid(userId) || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
       return reply({ error: "Ogiltig företagskoppling eller roll." }, 400, origin);
     const { response } = await requireUser(userId);
     if (response) return response;
