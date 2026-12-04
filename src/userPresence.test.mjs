@@ -19,7 +19,7 @@ test('presence endpoint authenticates users and restricts listing to global supe
   assert.match(edge, /auth\.getUser\(token\)/);
   assert.match(edge, /rpc\("is_superuser"\)/);
   assert.match(edge, /2 \* 60 \* 1000/, 'recent sessions remain visible for two minutes');
-  assert.match(edge, /< 45_000 \? \\"active\\" : \\"recent\\"/, 'active status uses a 45-second heartbeat threshold');
+  assert.match(edge, /< 45_000 \? "active" : "recent"/, 'active status uses a 45-second heartbeat threshold');
   assert.match(edge, /last_activity_at\.gte\.\$\{cutoff\},signed_out_at\.gte\.\$\{cutoff\}/, 'recently signed-out sessions remain visible only inside the cutoff');
   assert.match(edge, /signed_out_at/);
   assert.match(edge, /sort\(\(a, b\) => new Date\(b\.last_activity_at\)/);
