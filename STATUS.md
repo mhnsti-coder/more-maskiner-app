@@ -1450,3 +1450,13 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Detta är förberett i en fristående commitkedja. Ingen migration har applicerats i live-databasen och inga tester har körts i CI ännu.
 - Read-only dubblettkontroll för `project_photos` gav noll grupper med mer än en rad för samma `project_id`, `company_id` och legacy-namn som börjar med `[BK-LEGACY:`. Indexet är därför inte blockerat av sådana befintliga dubbletter vid kontrolltillfället.
 - RLS är aktiverat på `interninfo_posts`, `interninfo_reads`, `interninfo_attachments`, `project_openings`, `project_photos` och `storage.objects`.
+
+
+## Fortsatt förberedelse – 2026-12-04
+
+- Ny framåtriktad migration: `20261204110000_interninfo_read_receipts_recipient_select.sql`. Den ersätter SELECT-policyn för läskvitton med en uttrycklig kontroll av att användaren får läsa det kopplade Interninfo-inlägget, samtidigt som endast användarens egna kvitton är synliga.
+- `src/interninfoRecipientsSecurity.test.mjs` har kompletterats med regressionstest för den nya SELECT-policyn.
+- `src/legacySurveyImport.test.mjs` har kompletterats med test av legacy-fotoindexets kolumner och partiella prefixvillkor.
+- Förberedda commits efter tidigare kontrollpunkt: `827af269e70be629ec67e336e556a174d1420d9a` (Interninfo SELECT-migration + test + dokumentation) och `18cec3fc156f0c9916182f6d18f14bd633adc951` (test för legacy-fotoindex).
+- Ändringarna är fortfarande fristående Git-objekt, inte kopplade till arbetsgrensrefen. Ingen push, CI-körning, Vercel-build eller live-migration har utförts.
+- Kvar före release: granska remote migration history och innehållsmappning, komplettera/testa behörighet för project_openings och legacy-indexet, köra full CI och få en aktuell Preview. Därefter manuell acceptanstest med separata företagskonton. Production kräver separat godkännande.
