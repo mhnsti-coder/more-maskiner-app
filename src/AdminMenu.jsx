@@ -6,7 +6,7 @@ const EMPTY={name:'',organization_number:'',street_address:'',postal_code:'',cit
 export default function AdminMenu({company,onClose,onOpenMembers}){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  const [details,setDetails]=useState(EMPTY),[saving,setSaving]=useState(false),[profileMessage,setProfileMessage]=useState(''),[profileError,setProfileError]=useState('');
- const canEdit=['admin','owner'].includes(company?.role);
+ const canEdit=company?.role==='admin';
  useEffect(()=>{
   let active=true;
   const load=async()=>{
