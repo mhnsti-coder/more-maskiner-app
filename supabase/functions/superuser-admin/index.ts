@@ -118,7 +118,7 @@ Deno.serve(async (req) => {
       return reply({ error: "Kontrollera företagsuppgifterna och e-postadressen." }, 400, origin);
     }
     const { data, error } = await admin.from("companies")
-      .insert({ name: companyName, created_by: caller.id, ...details })
+      .insert({ name: companyName, created_by: caller.id, updated_at: new Date().toISOString(), ...details })
       .select("id,name,organization_number,street_address,postal_code,city,phone,email").single();
     if (error) return reply({ error: error.message }, 400, origin);
     const { error: membershipError } = await admin.from("company_members").upsert({
