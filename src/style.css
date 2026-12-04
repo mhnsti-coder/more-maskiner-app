@@ -113,3 +113,9 @@
 .company-profile-success{color:#16803c;font-size:13px}
 .company-profile-section .primary-btn{display:inline-flex;align-items:center;gap:8px}
 @media(max-width:560px){.company-profile-grid{grid-template-columns:1fr}}
+
+
+/* Stabil iOS-scrollning i den långa globala Superuser-panelen */
+.modal-backdrop:has(.superuser-modal){display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:16px;}
+.superuser-modal{flex:0 0 auto;max-height:calc(100dvh - 32px);max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
+@supports (height: 100dvh){.superuser-modal{max-height:calc(100dvh - 32px);}}
