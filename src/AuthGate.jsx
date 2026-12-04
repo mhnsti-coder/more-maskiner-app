@@ -106,9 +106,14 @@ export default function AuthGate({ children }) {
       const now = Date.now();
       if (now - lastSent < 15000) return;
       lastSent = now;
-      await supabase.functions.invoke('user-presence', {
-        body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company?.id || null },
-      });
+      try {
+        const { error: presenceError } = await supabase.functions.invoke('user-presence', {
+          body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company?.id || null },
+        });
+        if (presenceError) console.warn('Närvaron kunde inte uppdateras:', presenceError.message);
+      } catch (presenceError) {
+        console.warn('Närvaron kunde inte uppdateras:', presenceError);
+      }
     };
     ping();
     // Keep an open app session marked active even when the user is reading without interacting.
