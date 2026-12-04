@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     });
     const deduped = [...presence].sort((a, b) => new Date(b.last_activity_at).getTime() - new Date(a.last_activity_at).getTime())
       .reduce((map, row) => { if (!map.has(row.user_id)) map.set(row.user_id, row); return map; }, new Map<string, typeof presence[number]>()).values();
-    return reply({ users: deduped }, 200, origin);
+    return reply({ users: [...deduped] }, 200, origin);
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
     return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
