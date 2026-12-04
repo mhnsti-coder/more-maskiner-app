@@ -33,3 +33,20 @@ test('saveFacade returns the ID produced by the persistence workflow', async () 
   assert.match(saveFacadeSource, /return photoId;/);
   assert.doesNotMatch(saveFacadeSource, /return data\.id;/);
 });
+
+
+test('legacy project photo imports replace the existing facade image in place', async () => {
+  const source = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
+  const replaceSource = source.split('export async function replaceFacadeImage')[1]?.split('export async function saveFacade')[0] || '';
+  assert.match(replaceSource, /upload\(photo\.storage_path[\s\S]*upsert:\s*true/);
+  assert.match(replaceSource, /from\('project_photos'\)\.update/);
+  assert.match(source, /await replaceFacadeImage\(\{ facadeId, companyId, userId, imageBlob, mimeType: imageBlob\.type \}\)/);
+});
+
+test('photo replacement policies restrict updates to active project-authorized members', async () => {
+  const sql = await readFile(new URL('../supabase/migrations/20261204210000_authorize_project_photo_replacements.sql', import.meta.url), 'utf8');
+  assert.match(sql, /private\.is_company_member\(company_id\)/);
+  assert.match(sql, /private\.can_manage_company\(company_id\)/);
+  assert.match(sql, /for update[\s\S]*with check/i);
+  assert.match(sql, /storage\.objects[\s\S]*for update/i);
+});
