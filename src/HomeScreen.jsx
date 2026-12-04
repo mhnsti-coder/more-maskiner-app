@@ -12,12 +12,12 @@ const cards = [
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
 ];
 
-export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onSaved}) {
+export default function HomeScreen({companyName,savedCount,unreadCount=0,onOpen,onProjects,onSaved}) {
   return <div className="home-screen">
     <button className="home-interninfo" onClick={()=>onOpen('interninfo')}>
       <span className="home-interninfo-icon"><MessageSquare size={20}/></span>
       <span className="home-interninfo-copy"><b>Interninfo</b><small>Företagets interna information och meddelanden</small></span>
-      <span className="home-interninfo-action">Öppna →</span>
+      {unreadCount>0&&<span className="home-interninfo-badge">{unreadCount>99?'99+':unreadCount} olästa</span>}<span className="home-interninfo-action">Öppna →</span>
     </button>
     <header className="home-heading">
       <div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div>
