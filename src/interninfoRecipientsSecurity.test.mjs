@@ -61,3 +61,19 @@ test('Read receipt SELECT is explicitly restricted to own receipts for addressed
   assert.ok(selectMigration.includes('cardinality(p.recipient_user_ids) = 0'));
   assert.ok(selectMigration.includes('(select auth.uid()) = any(p.recipient_user_ids)'));
 });
+
+test('Forward migration repairs all four live read-receipt operations', () => {
+  const forward = readFileSync(new URL('../supabase/migrations/20261204110000_interninfo_read_receipts_recipient_select.sql', import.meta.url), 'utf8');
+  for (const operation of ['select', 'insert', 'update', 'delete']) {
+    assert.match(forward, new RegExp('for ' + operation));
+  }
+  for (const policy of [
+    'Users can read own addressed Interninfo receipts',
+    'Users can mark own addressed Interninfo reads',
+    'Users can update own addressed Interninfo receipts',
+    'Users can remove own addressed Interninfo receipts',
+  ]) assert.ok(forward.includes('create policy "' + policy + '"'));
+  assert.ok(forward.includes('drop policy if exists "Users can mark own Interninfo reads"'));
+  assert.ok(forward.includes('drop policy if exists "Users can update own Interninfo receipts"'));
+  assert.ok(forward.includes('drop policy if exists "Users can remove own Interninfo receipts"'));
+});
