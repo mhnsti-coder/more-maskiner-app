@@ -220,3 +220,9 @@ test('Home cards retain a compact two-column layout at normal phone widths', () 
   assert.match(compactRules, /@media\s*\(max-width:\s*520px\)[\s\S]*?\.home-grid\s*\{[^}]*repeat\(2/);
   assert.match(compactRules, /@media\s*\(max-width:\s*350px\)[\s\S]*?\.home-grid\s*\{[^}]*1fr/);
 });
+
+
+test('Company membership creation remains server-side', () => {
+  const rolePrivileges = readFileSync(new URL('../supabase/migrations/20261203040000_company_members_minimum_privileges.sql', import.meta.url), 'utf8');
+  assert.doesNotMatch(rolePrivileges, /grant insert on table public\\.company_members to authenticated/i);
+});
