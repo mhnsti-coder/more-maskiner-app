@@ -84,9 +84,11 @@ export default function CompanyMembersPanel({ company, onClose }) {
     });
     if (inviteError || data?.error) setError(data?.error || await functionErrorMessage(inviteError, 'Inbjudan kunde inte skickas.'));
     else {
-      setMessage(data.invited
-        ? `Inbjudan har skickats till ${data.email}. Personen behöver öppna mejlet för att ansluta.`
-        : `${data.email} har redan ett ByggKalk-konto och har lagts till direkt i företaget. Inget inbjudningsmejl behövdes.`);
+      setMessage(data.alreadyMember
+        ? `${data.email} finns redan med i företaget. Ingen ny åtgärd behövdes.`
+        : data.invited
+          ? `Inbjudan har skickats till ${data.email}. Personen behöver öppna mejlet för att ansluta.`
+          : `${data.email} har redan ett ByggKalk-konto och har lagts till direkt i företaget. Inget inbjudningsmejl behövdes.`);
       setEmail(''); setFullName(''); setRole('member'); await loadMembers();
     }
     setBusy(false);
