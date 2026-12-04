@@ -7,6 +7,7 @@ const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url)
 
 test('Company invitations require an authenticated caller and verified company role', () => {
   assert.match(invite, /Authorization\.replace\(\/\^Bearer\\\\s\+\/i, ""\)/);
+  assert.match(invite, /const token = authorization\.replace/);
   assert.match(invite, /auth\.getUser\(token\)/);
   assert.match(invite, /\["owner", "admin"\]\.includes\(membership\.role\)/);
   assert.match(invite, /Endast företagsägaren kan bjuda in administratörer/);
