@@ -125,16 +125,16 @@ export async function importLegacySurveyToProject({ survey, projectId, companyId
     }
 
     const { data: savedOpenings, error: openingsError } = await client.from('project_openings')
-      .select('marker_number').eq('project_id', projectId).eq('company_id', companyId).eq('photo_id', facadeId);
+      .select('id,marker_number').eq('project_id', projectId).eq('company_id', companyId).eq('photo_id', facadeId);
     fail(openingsError, 'Kunde inte kontrollera tidigare importerade markeringar');
-    const savedNumbers = new Set((savedOpenings || []).map(row => Number(row.marker_number)));
+    const savedByNumber = new Map((savedOpenings || []).map(row => [Number(row.marker_number), row]));
 
     for (const opening of facade.openings) {
       if (!opening.value) { summary.skippedOpenings += 1; continue; }
-      if (savedNumbers.has(opening.value.number)) continue;
-      await saveOpening({ ...opening.value, facadeId, projectId, companyId, userId });
-      savedNumbers.add(opening.value.number);
-      summary.importedOpenings += 1;
+      const existingOpening = savedByNumber.get(opening.value.number);
+      await saveOpening({ ...opening.value, id: existingOpening?.id, facadeId, projectId, companyId, userId });
+      if (existingOpening) summary.updatedOpenings = (summary.updatedOpenings || 0) + 1;
+      else summary.importedOpenings += 1;
     }
   }
   return summary;
