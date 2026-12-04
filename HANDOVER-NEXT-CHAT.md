@@ -369,3 +369,16 @@ Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigera
 - Senaste Vercel Preview som verktyget visar är READY men bygger commit `6e92b7c91cf4188dc46175c7bf88cdde3cc07df7`, inte nuvarande arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1` eller de förberedda ändringarna.
 - Vercel-status på aktuell HEAD är fortfarande `build-rate-limit`. READY-kortet är därför inte bevis på att de nya ändringarna är publicerade.
 - Förberedda commits är fristående Git-objekt och inte kopplade till branch-ref. Ingen branch push eller Vercel-build har startats av dessa förberedelser.
+
+
+## Samlad förberedelse – kontrollpunkt 2026-12-04
+
+Förberedda commits ovanpå aktuell arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`:
+- `96f3de8b940511b875c1aede95f583dd7173f350`: startsidans ordning, kompakt tvåkolumnslayout och regressionstest.
+- `3e7aceecd33de7b42efd64ec1c2ee1c08872b203`: uppdaterad status, överlämning och testplan.
+- `8dea3a274fb7e2bb99931f20e8adc33229e456ec`: felmeddelande för utgångna/ogiltiga inbjudnings- och återställningslänkar.
+- `571988865084ac2db580b0ad043a1e1d2bef23c1`: migration som begränsar medlemsuppdateringar till rollkolumnen samt regressionstest.
+- `9aa29634678b989eb78555596cf101648893767c`: kompletterande regressionstest för startsidans CSS-kaskad och mobilens tvåkolumnslayout.
+- Senaste dokumentationsuppdatering följer i committen efter ovan.
+
+Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och rollkolumnens databasprivilegier har körts mot förberedda filer och passerat. Detta ersätter inte `npm test`, produktionsbygge eller verkliga Supabase-/Preview-tester.

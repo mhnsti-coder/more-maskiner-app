@@ -127,3 +127,16 @@ Denna plan gäller arbetsgrenen för ByggKalk och den samlade Vercel Preview som
 - [ ] Kör regressionstestet för migrationen `20261204030000_company_members_role_column_only.sql`.
 - [ ] Testa med owner- och admin-konton att tillåtna rolländringar fungerar och att direkt ändring av medlemsidentitet/företagskoppling nekas.
 - [ ] Tillämpa inte migrationen i live-Supabase utan separat uttryckligt godkännande.
+
+
+## Samlad förberedelse – kontrollpunkt 2026-12-04
+
+Förberedda commits ovanpå aktuell arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`:
+- `96f3de8b940511b875c1aede95f583dd7173f350`: startsidans ordning, kompakt tvåkolumnslayout och regressionstest.
+- `3e7aceecd33de7b42efd64ec1c2ee1c08872b203`: uppdaterad status, överlämning och testplan.
+- `8dea3a274fb7e2bb99931f20e8adc33229e456ec`: felmeddelande för utgångna/ogiltiga inbjudnings- och återställningslänkar.
+- `571988865084ac2db580b0ad043a1e1d2bef23c1`: migration som begränsar medlemsuppdateringar till rollkolumnen samt regressionstest.
+- `9aa29634678b989eb78555596cf101648893767c`: kompletterande regressionstest för startsidans CSS-kaskad och mobilens tvåkolumnslayout.
+- Senaste dokumentationsuppdatering följer i committen efter ovan.
+
+Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och rollkolumnens databasprivilegier har körts mot förberedda filer och passerat. Detta ersätter inte `npm test`, produktionsbygge eller verkliga Supabase-/Preview-tester.
