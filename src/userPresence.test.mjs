@@ -21,6 +21,7 @@ test('presence endpoint authenticates users and restricts listing to global supe
   assert.match(edge, /signed_out_at/);
   assert.match(edge, /sort\(\(a, b\) => new Date\(b\.last_activity_at\)/);
   assert.match(edge, /last_activity_at.*signed_out_at/);
+  assert.match(edge, /return reply\(\{ users: \[\.\.\.deduped\] \}/, 'presence users must serialize as a JSON array');
   assert.match(edge, /heartbeat/);
 });
 
@@ -36,5 +37,6 @@ test('client reports activity and explicit sign-out to the presence endpoint', (
 test('Superuser panel distinguishes active and recently active users', () => {
   assert.match(panel, /Inloggade användare/);
   assert.match(panel, /Nyligen aktiv/);
+  assert.match(panel, /Array\.isArray\(data\.users\)\?data\.users:\[\]/, 'panel must guard unexpected presence payloads');
   assert.match(panel, /setInterval\(loadPresence,15000\)/);
 });
