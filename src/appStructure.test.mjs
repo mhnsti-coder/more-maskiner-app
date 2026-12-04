@@ -242,3 +242,12 @@ test('Interninfo admin can inspect recipient read receipts while members only re
   assert.match(interninfo, /if\(!canPublish\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
   assert.match(interninfo, /post\.author_id===session\.user\.id/);
 });
+
+ 
+const interninfoAdminReceiptMigration = readFileSync(new URL('../supabase/migrations/20261204190000_interninfo_admin_read_receipts.sql', import.meta.url), 'utf8');
+
+test('Interninfo admin read receipts are protected by company-admin RLS', () => {
+  assert.match(interninfoAdminReceiptMigration, /private\.can_manage_company\(p\.company_id\)/);
+  assert.match(interninfoAdminReceiptMigration, /for select/i);
+  assert.match(interninfo, /setReadReceipts\(receipts\)/);
+});
