@@ -7,7 +7,7 @@ function SuperuserPanelContent({onClose}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('companies'),[newCompanyName,setNewCompanyName]=useState('');
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
- const [companyChoice,setCompanyChoice]=useState(''),[roleChoice,setRoleChoice]=useState('member');
+ const [companyChoice,setCompanyChoice]=useState(''),[inviteCompany,setInviteCompany]=useState(''),[roleChoice,setRoleChoice]=useState('member');
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
  const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
