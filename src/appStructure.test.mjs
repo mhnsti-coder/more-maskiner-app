@@ -69,7 +69,7 @@ test('Interninfo is connected and uses company-scoped posts and personal read re
   assert.match(interninfo, /\.eq\('company_id',company\.id\)/);
   assert.match(interninfo, /interninfo_reads/);
   assert.match(interninfo, /Markera som läst/);
-  assert.match(interninfo, /canPublish=\['owner','admin'\]/);
+  assert.match(interninfo, /canPublish=company\.role==='admin'/);
 });
 
 test('Interninfo database policies isolate company posts and personal read state', () => {
