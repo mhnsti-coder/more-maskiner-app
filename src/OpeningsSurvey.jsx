@@ -30,7 +30,7 @@ export default function OpeningsSurvey({company,session}){
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
  const { jsPDF } = await import('jspdf');
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
- pdf.addImage(BYGGKALK_PDF_MARK,'PNG',183,8,12,12);
+ pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=5;
  const companyLines=[companyDetails.name,companyDetails.organization_number?'Org.nr: '+companyDetails.organization_number:'',companyDetails.street_address,[companyDetails.postal_code,companyDetails.city].filter(Boolean).join(' '),companyDetails.phone?'Tel: '+companyDetails.phone:'',companyDetails.email].filter(Boolean);
