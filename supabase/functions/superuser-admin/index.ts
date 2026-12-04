@@ -121,6 +121,13 @@ Deno.serve(async (req) => {
       .insert({ name: companyName, created_by: caller.id, ...details })
       .select("id,name,organization_number,street_address,postal_code,city,phone,email").single();
     if (error) return reply({ error: error.message }, 400, origin);
+    const { error: membershipError } = await admin.from("company_members").upsert({
+      user_id: caller.id, company_id: data.id, role: "admin", invited_by: caller.id,
+    }, { onConflict: "company_id,user_id" });
+    if (membershipError) {
+      await admin.from("companies").delete().eq("id", data.id);
+      return reply({ error: "Företaget kunde inte kopplas till skaparen som administratör." }, 500, origin);
+    }
     return reply({ success: true, company: data }, 200, origin);
   }
 
