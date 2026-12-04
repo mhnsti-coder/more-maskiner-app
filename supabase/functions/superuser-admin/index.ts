@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
       created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
       banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
       memberships: (memberships || []).filter((row) => row.user_id === user.id).map((row) => ({
-        ...row, company_name: row.companies?.name || row.company_id,
+        ...row, company_name: row.companies?.[0]?.name || row.company_id,
       })),
     })) }, 200, origin);
   }

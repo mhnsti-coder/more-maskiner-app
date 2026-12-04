@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       return {
         id: row.id, user_id: row.user_id, email: user?.email || "",
         full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
-        company_name: company?.name || member?.companies?.name || "Inget företag",
+        company_name: company?.name || "Inget företag",
         last_activity_at: row.signed_out_at && new Date(row.signed_out_at).getTime() > new Date(row.last_activity_at).getTime() ? row.signed_out_at : row.last_activity_at,
         status: !row.signed_out_at && now - new Date(row.last_activity_at).getTime() < 45_000 ? "active" : "recent",
       };

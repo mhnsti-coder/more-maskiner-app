@@ -46,3 +46,8 @@ test('Superuser panel distinguishes active and recently active users', () => {
   assert.match(panel, /finally\{presenceRequestInFlight\.current=false;setPresenceLoading\(false\);\}/);
   assert.match(panel, /Nyligen utloggade kan visas/ , 'the UI explains the recent sign-out window');
 });
+
+test('presence company names come from the already fetched company lookup, not an array relation', () => {
+  assert.match(edge, /company\?\.name \|\| "Inget företag"/);
+  assert.doesNotMatch(edge, /member\?\.companies\?\.name/);
+});

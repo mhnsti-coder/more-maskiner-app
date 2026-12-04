@@ -1506,3 +1506,10 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - PDF-biblioteket laddas nu dynamiskt när PDF skapas. Produktionsbygget delar därmed ut jsPDF i en separat chunk och minskar huvudchunkens storlek från cirka 784 kB till cirka 386 kB.
 - Bygget visar fortfarande en separat html2canvas-chunk på cirka 199 kB och jsPDF-chunk på cirka 399 kB; dessa laddas vid behov. Inga build-fel.
 - Vercel-sandboxen är endast en isolerad testmiljö. Inga ändringar har skickats till aktiv branch eller live Supabase.
+
+### TypeScript-granskning av Edge Functions
+- Deno type-check av samtliga fem Supabase Edge Functions hittade två befintliga relations-typfel: `companies(name)` behandlades som ett objekt trots att Supabase-typen är en array.
+- `superuser-admin` läser nu första relaterade företagsnamnet via `companies?.[0]?.name`.
+- `user-presence` använder den separata företagslookup som redan hämtas och behöver inte läsa företagsrelationen från medlemsraden.
+- Efter korrigeringen passerar `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts` för samtliga fem funktioner.
+- CI-workflow utökad så att Deno-kontrollen körs automatiskt efter Node-tester och Vite-bygge.
