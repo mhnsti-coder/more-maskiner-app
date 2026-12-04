@@ -45,7 +45,9 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const { data: callerData, error: callerError } = await callerClient.auth.getUser();
+  const token = authorization.replace(/^Bearer\\s+/i, "").trim();
+  if (!token) return reply({ error: "Du måste vara inloggad." }, 401, origin);
+  const { data: callerData, error: callerError } = await callerClient.auth.getUser(token);
   const caller = callerData?.user;
   if (callerError || !caller) return reply({ error: "Du måste vara inloggad." }, 401, origin);
 
