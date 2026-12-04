@@ -1521,3 +1521,81 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Ett extra närvarotest passerar (5/5 i den riktade testfilen).
 - GitHub Actions CI kör nu även Deno type-check efter Node-tester och Vite-bygge.
 - Senaste förberedda commit: `7870f42c3550dca1d3b7ea009883c68047d13951`.
+
+
+---
+
+## Samlad aktuell status – 2026-12-04 (senaste kontrollpunkt)
+
+Detta avsnitt är auktoritativt för nuläget och ersätter äldre statusuppgifter ovan när de motsäger denna sammanställning.
+
+### Produktomfattning
+ByggKalk är en byggkalkylator och ett projekt-/dokumentationsverktyg. Aktiva delar är kalkylatorer/materialberäkningar, projektarkiv, Fönster & dörrar med foton/öppningsmarkeringar/modulmått, sparade beräkningar, Interninfo samt företag/roller/Superuser. Tidrapportering, byggarbetsplatsnärvaro, materialbeställning och planering ingår inte.
+
+### GitHub och CI
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- PR #2 mot `main`: OPEN, ej mergad.
+- HEAD verifierad i denna överlämning: `1d0dcae560b50c6a3e03b20f75204d70eb4d940b`.
+- Commitmeddelande: `Test replacement of imported facade photos`.
+- GitHub Actions PR-run #929 / ID `47408868974`: SUCCESS. npm install, npm test, npm run build och Deno-check för Supabase Edge Functions passerade.
+- Ingen ändring av `main`, ingen merge och ingen produktionspublicering.
+
+### Genomfört sedan föregående överlämning
+- Superuser-modalens scroll har åtgärdats; knappen för företagsskapande heter `Spara företag`.
+- Edge Function `superuser-admin` är version 12 ACTIVE och skapar företag med `updated_at`, lägger till skaparen som admin och rullar tillbaka företaget om medlemskapskopplingen misslyckas.
+- Företagsrollerna är Administratör och Medarbetare; global Superuser är separat.
+- `user-presence` version 4 ACTIVE, JWT-verifiering på; sessionsdata nås via Edge Function och inte direkt av klient.
+- Interninfo visar olästa badge på startsidan och adminläskvitton; användaren har bekräftat grundbeteendet. Migration `20261204190000_interninfo_admin_read_receipts.sql` är applicerad och verifierad.
+- Projekt-delete-policyer kräver nu aktivt medlemskap och behörighet: migration `20261204170000_require_active_membership_for_project_deletes.sql` applicerad.
+- Företagsadministration begränsad till admin: migration `20261204180000_restrict_company_management_to_admin.sql` applicerad.
+- Projektfotoersättning: migration `20261204210000_authorize_project_photo_replacements.sql` applicerad och verifierad.
+- Fönster & dörrar har projekt-först-flöde. Legacy-import uppdaterar befintliga markörer och ersätter befintlig importerad fasadbild på samma lagringsplats/identitet.
+- Senaste commit `1d0dcae...` lägger regressionstest för bildersättning och policyvillkor.
+
+### Supabase – redan ändrat live
+Projekt-ID `gjjtavsxpznxcuzfoqfq`. Följande migrationer är redan applicerade i anslutet projekt:
+- `20261204170000_require_active_membership_for_project_deletes.sql`
+- `20261204180000_restrict_company_management_to_admin.sql`
+- `20261204190000_interninfo_admin_read_receipts.sql`
+- `20261204210000_authorize_project_photo_replacements.sql`
+
+Edge Functions:
+- `superuser-admin` v12 ACTIVE, verify_jwt true.
+- `user-presence` v4 ACTIVE, verify_jwt true.
+
+Testföretaget **Bolaget Test** finns med ID `c67e54d6-6200-47f9-9f65-f11448ad7b98`. Använd detta i Preview. Skapa inte fler företag och skicka inte riktiga inbjudningar utan uttryckligt godkännande.
+
+Viktigt: ändringarna ovan i Supabase är redan live i det delade projektet, även om ingen ny frontend har publicerats. Kör inte om migrationer. Inga ytterligare migrationer eller Edge Function-deploys utan uttryckligt godkännande.
+
+### Vercel
+- Projekt `more-maskiner-app`, ID `prj_yhHPUfJ6ogpgdoIqzxTYdXQHMPfB`; team ID `team_kYWVjQodk2X5fHb5KUHNXqH9`.
+- Försök att skapa Preview för HEAD `1d0dcae...` returnerade HTTP 402 `payment_required`, resource `api-deployments-free-per-day`, retry efter 24 timmar.
+- Deploymenthistoriken innehöll READY-previewar för äldre SHA:er `ce43681...`, `1401740...` och `2008b113...`; ingen matchar HEAD `1d0dcae...`.
+- Skapa inte fler deployments förrän spärren släppt. Ändra inte plan/fakturering. När tillåtet, skapa en enda Preview och verifiera SHA exakt.
+
+### Kvar före pilot
+1. Aktuell Preview för exakt branch HEAD.
+2. Testa projekt-först-flödet för Fönster & dörrar, bildersättning, markörkoppling, PDF/utskrift och rätt logotyp.
+3. Testa Interninfo mottagarfiltrering och olästa antal, adminläskvitton, bilagor och beständighet efter ut-/inloggning.
+4. Testa företagsskapande och medlemskap i Preview; AFAB-felet är inte definitivt löst förrän UI-testet passerat.
+5. Negativa företagsisoleringstester med separata konton när godkänt.
+6. Mobil/iPhone och desktop: scroll, modal, zoom, PWA-uppdatering.
+7. Bekräfta att sparade beräkningar verkligen synkas till företagets gemensamma arbetsyta.
+8. Upprepa inte redan manuellt godkända kalkylfall utan konkret anledning.
+
+### Kända risker
+- Fullständig tenant/RLS-isolering är inte verifierad med separata konton från två företag.
+- Interninfo mottagarfiltrering i UI/olästa räknare behöver kontrolleras.
+- AFAB/företagsskapande behöver praktiskt Preview-test.
+- PDF-logotyp behöver visuell kontroll.
+- Äldre `machine-photos` bucket innehåller en fil och ska inventeras före eventuell avveckling.
+- Supabase Advisor-fynden är dokumenterade men ska inte åtgärdas brett utan separat granskning.
+- ByggKalk ska vara helt reklamfri; eventuell intäktsmodell via abonnemang, men priser/provperiod ej beslutade.
+
+### Fasta skyddsregler
+- Ändra inte `main`, mergea inte PR #2, publicera inte Production utan uttryckligt godkännande.
+- Inga nya live-migrationer eller Edge Function-deploys utan uttryckligt godkännande.
+- Inga riktiga användarinbjudningar eller testkonton utan godkännande.
+- Skapa inte upprepade Vercel-deployments under rate limit.
+- Testa bara kvarvarande punkter; gör inte om redan godkända kalkylfall i onödan.
