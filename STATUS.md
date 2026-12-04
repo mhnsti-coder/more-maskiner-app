@@ -1513,3 +1513,11 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - `user-presence` använder den separata företagslookup som redan hämtas och behöver inte läsa företagsrelationen från medlemsraden.
 - Efter korrigeringen passerar `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts` för samtliga fem funktioner.
 - CI-workflow utökad så att Deno-kontrollen körs automatiskt efter Node-tester och Vite-bygge.
+
+### Slutlig Edge Function-typkontroll
+- Deno 2.9.6 har använts för att typkontrollera samtliga fem funktioner under `supabase/functions/*/index.ts`.
+- Kontrollen hittade två relationsfel i `superuser-admin` och `user-presence`. De är korrigerade: företagsrelationen hanteras som array där det behövs, och närvarofunktionen använder sin redan hämtade företagslookup.
+- Efter korrigeringen: alla fem Edge Functions passerar `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts`.
+- Ett extra närvarotest passerar (5/5 i den riktade testfilen).
+- GitHub Actions CI kör nu även Deno type-check efter Node-tester och Vite-bygge.
+- Senaste förberedda commit: `7870f42c3550dca1d3b7ea009883c68047d13951`.
