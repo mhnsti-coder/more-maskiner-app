@@ -153,11 +153,12 @@ Deno.serve(async (req) => {
     const email = String(body.email || "").trim().toLowerCase();
     const fullName = String(body.fullName || "").trim();
     const companyId = body.companyId;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId))
-      return reply({ error: "Ange en giltig e-postadress, ett namn och välj ett företag." }, 400, origin);
+    const role = body.role;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["owner", "admin", "member"].includes(String(role)))
+      return reply({ error: "Ange en giltig e-postadress, välj ett företag och en giltig företagsroll." }, 400, origin);
     const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
-    const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role: "member" });
+    const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role });
     if (auditError) return reply({ error: "Inbjudan stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
       data: fullName ? { full_name: fullName } : {}, redirectTo: Deno.env.get("APP_URL") || undefined,
@@ -171,11 +172,11 @@ Deno.serve(async (req) => {
       if (!targetUser) return reply({ error: inviteError?.message || "Inbjudan kunde inte skickas." }, 400, origin);
     }
     const { error: memberError } = await admin.from("company_members").upsert({
-      user_id: targetUser.id, company_id: companyId, role: "member",
+      user_id: targetUser.id, company_id: companyId, role: String(role),
       full_name: fullName || null, invited_by: caller.id,
     }, { onConflict: "company_id,user_id" });
     if (memberError) return reply({ error: "Kontot finns, men företagskopplingen kunde inte sparas. Kontrollera användaren i Superuser." }, 500, origin);
-    return reply({ success: true, invited, companyId, role: "member", user: { id: targetUser.id, email: targetUser.email } }, 200, origin);
+    return reply({ success: true, invited, companyId, role, user: { id: targetUser.id, email: targetUser.email } }, 200, origin);
   }
 
   if (body.action === "update_user") {
