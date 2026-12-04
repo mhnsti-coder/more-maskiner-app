@@ -33,3 +33,11 @@ test('legacy import plan creates stable per-facade identity and retains unmeasur
   assert.equal(plan[0].openings[0].value.widthMm, 1200);
   assert.equal(plan[0].openings[1].value, null);
 });
+
+test('legacy photo identity index is unique per project and company for imported facade tags only', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const sql = await readFile(new URL('../supabase/migrations/20261203060000_legacy_project_photo_identity.sql', import.meta.url), 'utf8');
+  assert.match(sql, /create unique index if not exists project_photos_legacy_import_identity_unique/i);
+  assert.match(sql, /on public\.project_photos\s*\(project_id, company_id, name\)/i);
+  assert.match(sql, /where name like '\[BK-LEGACY:%'/i);
+});
