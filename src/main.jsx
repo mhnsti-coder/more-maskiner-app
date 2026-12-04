@@ -11,6 +11,7 @@ import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
+import { downloadReportPdf } from './pdfExport.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
@@ -188,7 +189,12 @@ function App({company,session,onSignOut,onChangePassword}){
     setSaved(x=>[entry,...x]);setTitle('');setError('');
   };
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
-  const print=()=>window.print();
+  const exportCurrentPdf=async()=>{
+    if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
+    setError('');
+    try{await downloadReportPdf({companyName:company.name,title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Beräkningsunderlag från ByggKalk',sections:[{title:'Indata',data:d},{title:'Beräkningsresultat',data:result}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
+    catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
+  };
   const exportSaved=()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='byggkalkyl-sparade-berakningar.json';a.click();URL.revokeObjectURL(url)};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
@@ -211,7 +217,7 @@ function App({company,session,onSignOut,onChangePassword}){
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
         {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
-        {active!=='home'&&!projectView&&<button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
+        {active!=='home'&&!projectView&&<button className="print-btn" onClick={exportCurrentPdf}><Printer size={16}/> <span>Skriv ut / PDF</span></button>}
       </div></header>
       <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} unreadCount={unreadInterninfoCount} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
