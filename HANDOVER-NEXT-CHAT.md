@@ -597,3 +597,45 @@ Använd befintligt testföretag **Bolaget Test**. Inga riktiga inbjudningar elle
 ## 8. Startinstruktion till nästa chatt
 
 Läs `HANDOVER-NEXT-CHAT.md` och senaste avsnittet i `STATUS.md` på arbetsgrenen. Kontrollera sedan GitHub HEAD, PR #2, CI och Vercel. Utgå från att kodarbetet är färdigt för denna fas; skapa inte nya kodändringar innan Preview-testet visar ett konkret fel. Den omedelbara uppgiften är Vercel Preview för aktuell HEAD och därefter pilotberedskapstest enligt avsnitt 5.
+
+
+---
+
+## Aktuell kontrollpunkt – 2026-12-04 (fortsättning i ny chatt)
+
+### GitHub
+- Aktuell arbetsgrens-HEAD verifierad direkt via GitHub: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`.
+- Dokumentationscommit: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`, meddelande `Uppdatera ByggKalk status och avstämning 2026-12-04`.
+- HANDOVER-NEXT-CHAT.md och STATUS.md är sparade i arbetsgrenen. Äldre statusavsnitt ovan innehåller historiska HEAD-uppgifter; denna kontrollpunkt gäller före dem.
+- Push CI run #931 / ID `47410328734`: SUCCESS. PR CI run #932 / ID `47410336351`: SUCCESS. Båda körde npm install, npm test, npm run build och Deno-check för samtliga Supabase Edge Functions.
+- PR #2 är OPEN, ej mergad, mot main. HEAD på PR är samma SHA som arbetsgrenen. Ingen ändring av main och ingen merge.
+
+### Vercel
+- Projekt `more-maskiner-app`, ID `prj_yhHPUfJ6ogpgdoIqzxTYdXQHMPfB`, team `team_kYWVjQodk2X5fHb5KUHNXqH9`.
+- Senaste READY Preview: `https://more-maskiner-g410rfef7-mhnsti-coder.vercel.app`, deployment `dpl_GqrPzUp8zvSWzxgD7ENK3Y6A7d6W`, byggd från branchens föräldrakommit `a7dd81d0760400f1e92872e142e8459f328f1898`.
+- Buildloggen visar lyckad Vite-build och deployment. Denna deployment matchar INTE exakt aktuell HEAD `06b98a7...`; den får inte beskrivas som en exakt SHA-match.
+- Ett enda försök att skapa Preview för exakt HEAD `06b98a7...` returnerade HTTP 402 `payment_required`, resource `api-deployments-free-per-day`, retryAfter 86400. Vercel-statuskontrollen för aktuell HEAD är FAILURE. Build-rate-limit är alltså fortfarande aktiv trots den separata READY-deploymenten från `a7dd81d...`.
+- Gör inga fler deploymentförsök förrän spärren släppt. Ändra inte plan, fakturering eller projektinställningar. När tillåtet: skapa en enda Preview för exakt aktuell branch HEAD, verifiera SHA och använd samma valda Preview-/PWA-origin.
+
+### Supabase – read-only verifiering 2026-12-04
+- Projekt `gjjtavsxpznxcuzfoqfq` är `ACTIVE_HEALTHY`, PostgreSQL 17.12.
+- Remote migration history är verifierad. Senaste registrerade migration är `20261204192916_authorize_project_photo_replacements`. Därutöver finns bland annat `20261204101835_company_members_minimum_privileges`, `20261204101838_legacy_project_photo_identity`, `20261204101841_project_openings_update_permissions`, `20261204101844_interninfo_read_receipts_recipient_select`, `20261204160621_simplify_company_roles_admin_member`, `20261204162248_add_company_contact_details`, `20261204163833_require_active_membership_for_project_deletes`, `20261204164210_restrict_company_management_to_admin` och `20261204181428_interninfo_admin_read_receipts`.
+- Relevanta Edge Functions är ACTIVE: `company-invite-member` v8, `company-member-password-reset` v6, `superuser-admin` v12, `interninfo-push` v4 och `user-presence` v4. JWT-verifiering är aktiverad för dessa.
+- Read-only SQL bekräftar RLS aktiverat på companies, company_members, projects, project_photos, project_openings, interninfo_posts, interninfo_reads, interninfo_attachments och storage.objects.
+- Klientens UPDATE på company_members är begränsad till kolumnen role. Projects.company_id saknar klient-UPDATE. project_openings UPDATE är begränsad till redigerbara markörfält; identitetsfälten saknar UPDATE. Företagsrollerna som finns i databasen vid kontrollen är 2 admin och 1 member.
+- Security checks: inga critical findings. Warning-fynd: leaked-password protection avstängd; SECURITY DEFINER-exekvering för `is_superuser()` och `record_superuser_audit(...)`; `pg_net` i public schema. Funktionernas definitioner har read-only-granskats: tom search_path och explicit Superuser-kontroll i audit-funktionen.
+- Kvarvarande legacy Storage-policy `Staff can view machine photo files` gäller bucket `machine-photos`. En tidigare inventerad fil finns kvar; avveckla inget innan beroenden/path har kontrollerats.
+- Detta var enbart read-only-kontroll. Inga migrationer, SQL-ändringar eller Edge Function-deploys utfördes.
+
+### Nästa steg
+1. Vänta tills Vercel build-rate-limit faktiskt släppt; gör ingen ny build under spärren.
+2. Skapa en enda Preview för aktuell HEAD och verifiera SHA.
+3. Genomför kvarvarande Preview-test: Fönster & dörrar projektflöde/legacy-bildersättning/markörkoppling, PDF-logotyp, Interninfo mottagare/olästa/läskvitton/bilagor, företagsskapande, sparade beräkningars molnsynk samt mobil/iPhone och desktop/PWA.
+4. Genomför negativa tenant-tester mellan två separata företagskonton först efter godkännande. Skapa inga nya företag och skicka inga riktiga inbjudningar utan godkännande.
+5. Åtgärda bara konkreta Preview-fynd med regressionstest och CI. Upprepa inte redan godkända kalkylfall.
+
+### Skyddsregler
+- Ändra inte main, mergea inte PR #2 och publicera inte Production.
+- Inga nya live-migrationer eller Edge Function-deploys utan uttryckligt godkännande.
+- Inga nya testföretag, externa konton eller riktiga inbjudningar utan godkännande.
+- Inga upprepade Vercel-försök under rate limit.
