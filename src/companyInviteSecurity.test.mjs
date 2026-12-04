@@ -6,7 +6,8 @@ const invite = readFileSync(new URL('../supabase/functions/company-invite-member
 const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 
 test('Company invitations require an authenticated caller and verified company role', () => {
-  assert.match(invite, /auth\.getUser\(\)/);
+  assert.match(invite, /Authorization\.replace\(\/\^Bearer\\\\s\+\/i, ""\)/);
+  assert.match(invite, /auth\.getUser\(token\)/);
   assert.match(invite, /\["owner", "admin"\]\.includes\(membership\.role\)/);
   assert.match(invite, /Endast företagsägaren kan bjuda in administratörer/);
   assert.match(invite, /company_members/);
