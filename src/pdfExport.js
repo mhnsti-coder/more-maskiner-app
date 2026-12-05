@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
 export { jsPDF };
 
 const fmt = value => {
@@ -34,7 +35,7 @@ export async function downloadReportPdf({companyName,title,subtitle='',sections=
   };
   const pageFooter=()=>{
     const pages=pdf.getNumberOfPages();
-    for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(120,120,120);pdf.text('Skapat '+new Date().toLocaleDateString('sv-SE')+' · '+companyName, left, 288);pdf.text(i+' / '+pages,right,288,{align:'right'});}
+    for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(120,120,120);pdf.text('Skapat '+new Date().toLocaleDateString('sv-SE')+' · '+companyName, left, 288);pdf.text(i+' / '+pages,right-17,288,{align:'right'});pdf.addImage('data:image/jpeg;base64,'+BYGGKALK_LOGO_JPEG,'JPEG',right-14,279,14,14);}
   };
   pageHeader();
   pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);
