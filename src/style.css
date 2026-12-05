@@ -119,3 +119,25 @@
 .modal-backdrop:has(.superuser-modal){display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:16px;}
 .superuser-modal{flex:0 0 auto;max-height:calc(100dvh - 32px);max-height:calc(100vh - 32px);overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;touch-action:pan-y;}
 @supports (height: 100dvh){.superuser-modal{max-height:calc(100dvh - 32px);}}
+
+/* Liten, diskret hjälpknapp och lättnavigerad användarmanual */
+.help-trigger{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #3c3d40;border-radius:8px;background:#1b1c1e;color:#ddd;font-size:12px;font-weight:650;cursor:pointer;white-space:nowrap}
+.help-trigger:hover{border-color:#d93434;color:#fff}
+.help-backdrop{z-index:30}
+.help-modal{width:min(650px,100%);max-height:min(88vh,820px);overflow:hidden;display:flex;flex-direction:column;background:#1b1c1e;border:1px solid #414244;border-radius:14px;box-shadow:0 18px 60px #0009}
+.help-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px 22px;border-bottom:1px solid #383a3d}
+.help-modal-head h2{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:21px}
+.help-modal-head h2 svg{color:#e16a6e;flex-shrink:0}
+.help-modal-head p{margin:0;color:#999;font-size:13px}
+.help-content{overflow:auto;padding:8px 20px 20px}
+.help-section{border-bottom:1px solid #383a3d}
+.help-section-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 2px;background:none;border:0;color:#f2f2f2;text-align:left;font-weight:700;cursor:pointer}
+.help-section-toggle svg{color:#999;transition:transform .15s}
+.help-section-toggle svg.is-open{transform:rotate(180deg);color:#e16a6e}
+.help-section-body{padding:0 4px 12px;color:#c9c9c9;font-size:13px;line-height:1.55}
+.help-section-body ol,.help-admin ol{margin:0;padding-left:21px}
+.help-section-body li,.help-admin li{padding:3px 0}
+.help-admin{margin-top:18px;padding:16px;border:1px solid #51403a;border-left:3px solid #d93434;border-radius:9px;background:#211c1c;color:#ccc;font-size:13px;line-height:1.55}
+.help-admin h3{margin:0 0 10px;color:#fff;font-size:15px}
+.help-admin p{margin:12px 0 0;color:#aaa}
+@media(max-width:620px){.top-actions{gap:6px}.help-trigger{padding:7px}.help-trigger span{display:none}.help-modal{max-height:92vh}.help-modal-head{padding:16px}.help-content{padding:6px 15px 16px}.help-modal-head h2{font-size:18px}}
