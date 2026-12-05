@@ -156,9 +156,12 @@ Deno.serve(async (req) => {
       id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
       created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
       banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
-      memberships: (memberships || []).filter((row) => row.user_id === user.id).map((row) => ({
-        ...row, company_name: row.companies?.[0]?.name || row.company_id,
-      })),
+      memberships: (memberships || []).filter((row) => row.user_id === user.id).map((row) => {
+        // PostgREST kan returnera en many-to-one-relation som objekt eller array,
+        // beroende på relationens metadata. Stöd båda så att företagsnamnet alltid visas.
+        const relatedCompany = Array.isArray(row.companies) ? row.companies[0] : row.companies;
+        return { ...row, company_name: relatedCompany?.name || row.company_id };
+      }),
     })) }, 200, origin);
   }
 
