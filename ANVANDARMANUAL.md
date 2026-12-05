@@ -58,6 +58,15 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 ## Projektarkiv
 Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag.
 
+## Aktivera pushnotiser
+1. Öppna ByggKalk på mobilen och logga in.
+2. **iPhone:** Lägg först ByggKalk på hemskärmen och öppna appen från ikonen. Pushnotiser fungerar inte när ByggKalk bara används i en vanlig Safari-flik.
+3. Öppna Interninfo och tryck på **Aktivera** under Pushnotiser.
+4. När mobilen frågar om tillåtelse väljer du **Tillåt**.
+5. **Android:** Använd Chrome och välj Tillåt när frågan om notiser visas. Installera gärna ByggKalk på hemskärmen om alternativet visas.
+
+Om aktiveringen inte fungerar: kontrollera att notiser är tillåtna för ByggKalk i mobilens inställningar. På iPhone finns appens notisinställningar under **Inställningar > Notiser**. Öppna därefter ByggKalk igen och försök aktivera på nytt.
+
 ## För administratörer – lägg till användare
 1. Öppna Admin och välj Hantera medlemmar.
 2. Fyll i medarbetarens namn och e-postadress.
