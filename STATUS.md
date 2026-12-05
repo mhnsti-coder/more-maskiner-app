@@ -1801,3 +1801,15 @@ Före varje ändring:
 - Verifierat via Supabase: `get_edge_function` returnerar version 13 och källkoden innehåller hantering av både objekt- och arrayform för `companies)-relationen.
 - Ingen databasändring, medlemskapsändring, inbjudan eller Production-deploy av Vercel gjordes.
 - Återstående praktiskt test: ladda om Superuser-vyn och kontrollera att företagsnamnen visas för Test Testsson och övriga konton. Kontrollera medlemskapens faktiska företag separat innan något tas bort; deployen ändrar inte befintliga kopplingar.
+
+## Superuser – byt företag ersätter tidigare kopplingar – 5 december 2026
+
+- Krav från användaren: när global superuser byter en användares företag ska tidigare företagskoppling(ar) tas bort och det nya företaget bli användarens enda aktiva medlemskap. Användaren ska därmed inte längre ha åtkomst till tidigare företagets data via medlemskap/RLS.
+- Ändrat i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`:
+  - `src/SuperuserPanel.jsx`: åtgärden benämns nu **Byt företag**, fältet **Nytt företag** och bekräftelsetexten beskriver att tidigare kopplingar tas bort.
+  - Commit UI: `5ea8cfb7f37a17aa9bce30d749207e44552b0c95`.
+  - `supabase/functions/superuser-admin/index.ts`: `set_membership` läser befintliga medlemskap, loggar tidigare/nya kopplingar, upsertar först det valda företaget och tar därefter bort alla medlemskap för samma användare till andra företag. Returnerar tydligt partial_success-fel om borttagningen misslyckas.
+  - Commit backend: `45db1ca75d11305e61b90d176a5116b6a6bc9f43`.
+- Kodkontroll efter uppdatering bekräftade att UI-texterna, upsert och delete av alla andra företagskopplingar finns i branchfilerna.
+- Ingen medlemskapsrad har ändrats i databasen. Ingen ny Supabase Edge Function-deploy har gjorts. Ingen Vercel Production-åtgärd har gjorts.
+- Nästa steg: deploya uppdaterad `superuser-admin` version till Supabase efter uttryckligt klartecken, verifiera i Preview med Test Testsson att endast det valda företaget återstår, och testa med hans konto att tidigare företags data inte längre kan läsas. Kontrollera även att RLS-policys verkligen bygger på aktuell medlemskapstabell och att session/cache inte visar gamla data.
