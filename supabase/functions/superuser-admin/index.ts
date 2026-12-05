@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
   if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
 
-  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; companyId?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; email?: string; role?: string; ban?: boolean };
+  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; email?: string; role?: string; ban?: boolean };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Ogiltig begäran." }, 400, origin);
