@@ -795,3 +795,12 @@ Före varje ändring:
 - Ändrat på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `e8ef455c44cdc376ab92f7069f1a1c67aafcc86d`: normalisera relationen så att både objekt och array stöds och använda företagsnamnet när det finns.
 - Ingen Edge Function har deployats och ingen Supabase-databas har ändrats. Production är orörd.
 - Återstår: verifiera ändringen i Preview efter separat godkänd Edge Function-uppdatering/deploy. Kontrollera även att medlemskapslistan visar samtliga företagsnamn och roller. Funktionen `set_membership` lägger till/uppdaterar medlemskap för valt företag; den ersätter inte automatiskt tidigare medlemskap. Om användaren ska flyttas mellan företag måste gammal koppling tas bort separat via `remove_membership`.
+
+## Supabase-deploy – Superuser företagsnamn – 5 december 2026
+
+- Efter användarens uttryckliga klartecken deployades `superuser-admin` till Supabase-projektet `More-maskiner` (`gjjtavsxpznxcuzfoqfq`).
+- Aktiv Edge Function-version: **13**, status ACTIVE, `verify_jwt=true`.
+- Deployen innehåller Git-ändringen från commit `e8ef455c44cdc376ab92f7069f1a1c67aafcc86d`; deployad källhash: `901f541dcf1594109d79a0097588398d3de29d6884d48b68c78de723fc8e275b`.
+- Verifierat via Supabase: `get_edge_function` returnerar version 13 och källkoden innehåller hantering av både objekt- och arrayform för `companies)-relationen.
+- Ingen databasändring, medlemskapsändring, inbjudan eller Production-deploy av Vercel gjordes.
+- Återstående praktiskt test: ladda om Superuser-vyn och kontrollera att företagsnamnen visas för Test Testsson och övriga konton. Kontrollera medlemskapens faktiska företag separat innan något tas bort; deployen ändrar inte befintliga kopplingar.
