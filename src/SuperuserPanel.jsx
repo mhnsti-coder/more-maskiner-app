@@ -49,13 +49,12 @@ function SuperuserPanelContent({onClose}){
  const filtered=useMemo(()=>users.filter(u=>{const hasCompany=(u.memberships||[]).length>0;const matchesFilter=userFilter==='all'||(userFilter==='companies'&&hasCompany)||(userFilter==='unassigned'&&!hasCompany);const q=query.toLowerCase();return matchesFilter&&((u.email||'').toLowerCase().includes(q)||(u.full_name||'').toLowerCase().includes(q));}),[users,query,userFilter]);
  const act=async(action,values,success)=>{
   setBusy(true);setError('');setNotice('');
-  try{await invoke(action,values);setNotice(success);await load();}
-  catch(e){setError(e.message);}
-  setBusy(false);
+  try{await invoke(action,values);setNotice(success);await load();setBusy(false);return true;}
+  catch(e){setError(e.message);setBusy(false);return false;}
  };
  const invite=async e=>{e.preventDefault();if(!inviteCompany)return;const selectedRole=inviteRole;await act('invite_user',{email:email.trim(),fullName:fullName.trim(),companyId:inviteCompany,role:selectedRole},'Inbjudan skickad och kopplad till företaget som '+roleLabel[selectedRole].toLowerCase()+'.');setEmail('');setFullName('');};
  const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});};
- const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Användaren har flyttats. Den nya företagskopplingen är aktiv och tidigare företagskopplingar är borttagna.');};
+ const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;const saved=await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Användaren har flyttats. Den nya företagskopplingen är aktiv och tidigare företagskopplingar är borttagna.');if(saved){setSelected('');setCompanyChoice('');setRoleChoice('member');}};
  const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
  const publishRelease=async e=>{
   e.preventDefault();setBusy(true);setError('');setNotice('');setReleaseError('');
