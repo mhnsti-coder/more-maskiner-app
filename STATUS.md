@@ -1831,3 +1831,11 @@ Före varje ändring:
 - Ändrat `src/SuperuserPanel.jsx` i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `d36f5d00d4e82c2d55c317a4bd81b238e3932265`.
 - `act` returnerar nu true/false beroende på om åtgärden lyckades. Efter lyckat `set_membership` återställs valt konto/formulär, så rutan med företagsval och röda **Byt företag**-knappen stängs. Vid fel lämnas formuläret öppet så felet kan hanteras.
 - Ingen Supabase-ändring eller Production-deploy gjordes. Behöver verifieras i Preview efter ny frontend-build.
+
+## Superuser – tydlig märkning av global superuser – 5 december 2026
+
+- Användaren godkände att globala superuser-konton ska skiljas visuellt från vanliga företagsadministratörer i kontolistan.
+- `src/SuperuserPanel.jsx` visar nu etiketten **Global Superuser** bredvid konton där API-fältet `is_superuser` är sant. Etiketten har diskret röd markerad stil. Företagskopplingar och deras roller visas fortfarande separat.
+- Commit `8223576fc328be06cd02cc40e621f0ae11f073a2` lade till etiketten; commit `309b0a6f4651911ca26f8cc9a3aec6cb3b092dec` lade till inline-styling.
+- Detta ändrar endast presentationen. Global superuser-behörighet eller företagsmedlemskap ändras inte. Ingen Supabase- eller Production-åtgärd gjord.
+- Behöver verifieras i Preview efter ny frontend-build.
