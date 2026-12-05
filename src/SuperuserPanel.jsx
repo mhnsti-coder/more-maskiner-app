@@ -16,7 +16,16 @@ function SuperuserPanelContent({onClose}){
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
-  if(error||data?.error)throw new Error(data?.error||error?.message||'Åtgärden misslyckades.');
+  if(error){
+   let serverMessage='';
+   try{
+    const response=error.context;
+    const payload=response?.clone?await response.clone().json():null;
+    serverMessage=typeof payload?.error==='string'?payload.error:'';
+   }catch{}
+   throw new Error(serverMessage||data?.error||error.message||'Åtgärden misslyckades.');
+  }
+  if(data?.error)throw new Error(data.error);
   return data;
  };
  const loadReleases=async()=>{
