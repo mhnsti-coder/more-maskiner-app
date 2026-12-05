@@ -827,3 +827,10 @@ Före varje ändring:
 - Frontendändringen i `src/SuperuserPanel.jsx` finns i branchens commit `5ea8cfb7f37a17aa9bce30d749207e44552b0c95`, men behöver vara med i Preview-builden för att knappen/etiketterna **Byt företag** och **Nytt företag** ska synas. Kontrollera Preview-branch och SHA före test.
 - Inga användarkopplingar ändrades vid deploy. Inget testkonto flyttades automatiskt. Ingen Vercel Production-åtgärd gjordes.
 - Testa med Test Testsson först: byt till Bolaget Test, kontrollera att endast Bolaget Test visas i Superuser, logga in som användaren och verifiera att Testbolag AB:s data inte längre är åtkomlig. Kontrollera även att nya företagets data är åtkomlig. Testet av RLS och cache/session måste göras innan tenant-isolering kan godkännas.
+
+## Superuser – stäng formuläret efter företagsbyte – 5 december 2026
+
+- Användaren bekräftade att själva företagsbytet fungerar och önskade att formuläret med den röda knappen stängs efter genomfört byte.
+- Ändrat `src/SuperuserPanel.jsx` i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `d36f5d00d4e82c2d55c317a4bd81b238e3932265`.
+- `act` returnerar nu true/false beroende på om åtgärden lyckades. Efter lyckat `set_membership` återställs valt konto/formulär, så rutan med företagsval och röda **Byt företag**-knappen stängs. Vid fel lämnas formuläret öppet så felet kan hanteras.
+- Ingen Supabase-ändring eller Production-deploy gjordes. Behöver verifieras i Preview efter ny frontend-build.
