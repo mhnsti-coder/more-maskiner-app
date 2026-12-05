@@ -12,7 +12,7 @@ function SuperuserPanelContent({onClose}){
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
  const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
- const presenceRequestInFlight=useRef(false);
+ const presenceRequestInFlight=useRef(false);\n const createCompanyDetailsRef=useRef(null);
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
@@ -62,7 +62,7 @@ function SuperuserPanelContent({onClose}){
   catch(e){setError(e.message);setBusy(false);return false;}
  };
  const invite=async e=>{e.preventDefault();if(!inviteCompany)return;const selectedRole=inviteRole;await act('invite_user',{email:email.trim(),fullName:fullName.trim(),companyId:inviteCompany,role:selectedRole},'Inbjudan skickad och kopplad till företaget som '+roleLabel[selectedRole].toLowerCase()+'.');setEmail('');setFullName('');};
- const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});};
+ const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;const created=await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');if(created){setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});if(createCompanyDetailsRef.current)createCompanyDetailsRef.current.open=false;}};
  const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;const saved=await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Användaren har flyttats. Den nya företagskopplingen är aktiv och tidigare företagskopplingar är borttagna.');if(saved){setSelected('');setCompanyChoice('');setRoleChoice('member');}};
  const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
  const publishRelease=async e=>{
@@ -84,7 +84,7 @@ function SuperuserPanelContent({onClose}){
    {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senast aktiv: {new Date(user.last_activity_at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></article>)}
    {presenceError&&<p className="auth-error">Närvarolistan kunde inte hämtas: {presenceError}</p>}
   </section>
-  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Skapa nytt företag</span><small>Registrera företag och grunduppgifter i ByggKalk</small></summary><form className="member-invite-form company-profile-form" onSubmit={createCompany}>
+  <details ref={createCompanyDetailsRef} className="admin-collapsible"><summary><span><Building2 size={18}/> Skapa nytt företag</span><small>Registrera företag och grunduppgifter i ByggKalk</small></summary><form className="member-invite-form company-profile-form" onSubmit={createCompany}>
    <label>Företagsnamn<input required value={newCompanyName} onChange={e=>setNewCompanyName(e.target.value)} maxLength="160" placeholder="Företagets namn"/></label>
    <label>Organisationsnummer<input value={newCompanyDetails.organization_number} onChange={e=>setNewCompanyDetails(p=>({...p,organization_number:e.target.value}))}/></label>
    <label>Adress<input value={newCompanyDetails.street_address} onChange={e=>setNewCompanyDetails(p=>({...p,street_address:e.target.value}))}/></label>
