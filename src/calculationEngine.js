@@ -129,7 +129,10 @@ export function excelRoundUp(value, digits = 0) {
 }
 
 export function ceilToWhole(value) {
-  return Math.ceil(value - Number.EPSILON);
+  // Neutralize only floating-point noise around an exact integer (e.g. 422.4 / 4.8).
+  // Scale epsilon to the magnitude so Excel-style whole-piece rounding is preserved.
+  const tolerance = Number.EPSILON * Math.max(1, Math.abs(value));
+  return Math.ceil(value - tolerance);
 }
 
 function positive(value, name) {
@@ -220,7 +223,7 @@ export function calculateWallStudsLegacy({ lengthM, heightM, ccM, studLengthM, i
  * Stödjer reglar/c-c, spontat, panel, ohyvlat och hyvlat virke.
  * Reglar har ett extra stycklängdspåslag per vägg/gavelrad; övriga grupper har det inte.
  */
-export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePercent = 10 }) {
+export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePercent = 10, materialTables = MATERIAL_TABLES }) {
   const allowedGroups = ['reglarCc', 'spontat', 'panel', 'ohyvlat', 'hyvlat'];
   if (!allowedGroups.includes(group)) throw new Error('Välj en giltig virkesgrupp.');
   if (!Array.isArray(surfaces) || surfaces.length === 0) throw new Error('Lägg till minst en vägg eller gavel.');
@@ -228,7 +231,7 @@ export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePe
   if (configuredSurfaces.length === 0) throw new Error('Fyll i måtten för minst en vägg eller gavel.');
   const stockLength = requirePositive(stockLengthM, 'virkeslängd');
   const waste = positive(wastePercent, 'spill');
-  const table = MATERIAL_TABLES[group];
+  const table = materialTables[group];
   const rows = configuredSurfaces.map((surface, index) => {
     const length = requirePositive(surface.lengthM, `längd på yta ${index + 1}`);
     const height = requirePositive(surface.heightM, `höjd på yta ${index + 1}`);
@@ -287,6 +290,30 @@ export function calculateVirkesSurfaces({ group, surfaces, stockLengthM, wastePe
     sourceRule: group === 'reglarCc'
       ? 'ROUNDUP(area × lpm/m² + virkeslängd, 1) → ROUNDUP(/ virkeslängd, 0)'
       : 'ROUNDUP((area × lpm/m²) / virkeslängd, 1)',
+  };
+}
+
+/**
+ * Manuellt tillagt kompletteringsvirke. Detta hålls separat från Excels
+ * regelåtgång eftersom syll, bärlina och hammarband inte ingår automatiskt.
+ */
+export function calculateAdditionalTimber(rows = []) {
+  if (!Array.isArray(rows)) throw new Error('Kompletterande virke måste anges som rader.');
+  const configured = rows.filter(row =>
+    [row.label, row.count, row.lengthM].some(value => String(value ?? '').trim() !== '')
+  );
+  const results = configured.map((row, index) => {
+    const label = String(row.label ?? '').trim();
+    if (!label) throw new Error(`Ange benämning för kompletterande virke på rad ${index + 1}.`);
+    const count = requirePositive(row.count, `antal på kompletteringsrad ${index + 1}`);
+    if (!Number.isInteger(count)) throw new Error(`Antalet på kompletteringsrad ${index + 1} måste vara hela stycken.`);
+    const lengthM = requirePositive(row.lengthM, `längd på kompletteringsrad ${index + 1}`);
+    return { id: row.id, label, count, lengthM, totalLpm: count * lengthM };
+  });
+  return {
+    rows: results,
+    totalPieces: results.reduce((sum, row) => sum + row.count, 0),
+    totalLpm: results.reduce((sum, row) => sum + row.totalLpm, 0),
   };
 }
 
@@ -401,8 +428,10 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
   };
 }
 
-export function calculateTrall({ widthMm, longSideM, shortSideM, areaM2, ccM = 0.6, screwDimension = '28x120' }) {
-  const width = requirePositive(widthMm, 'trallbredd');
+export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, screwTable = TRALL_SCREW }) {
+  const selected = screwTable.find((item) => item.dimension === dimension);
+  if (!selected) throw new Error('Välj en giltig trall dimension.');
+  const width = Number(dimension.split('x')[1]);
   const longSide = requirePositive(longSideM, 'långsida');
   const shortSide = requirePositive(shortSideM, 'kortsida');
   const area = areaM2 === undefined || areaM2 === null || areaM2 === '' ? longSide * shortSide : positive(areaM2, 'area');
@@ -414,10 +443,8 @@ export function calculateTrall({ widthMm, longSideM, shortSideM, areaM2, ccM = 0
     const totalLpm = ceilToWhole(boardCount * length);
     return { boardLengthM: length, runs, boardsPerCoveringMeter, boardCount, totalLpm };
   });
-  const cc = requirePositive(ccM, 'c/c-avstånd');
+  const cc = selected.ccMm / 1000;
   const joists = ceilToWhole(longSide / cc + 1);
-  const screw = TRALL_SCREW.find((item) => item.dimension === screwDimension);
-  if (!screw) throw new Error('Välj en giltig trallskruvsdimension.');
   return {
     areaM2: area,
     areaFromDimensionsM2: longSide * shortSide,
@@ -426,10 +453,12 @@ export function calculateTrall({ widthMm, longSideM, shortSideM, areaM2, ccM = 0
     rowsByLength,
     joists,
     // Excel: D19:D21 = SUM(B6 * B19:B21), utan avrundning.
-    excelScrews: area * screw.screwsPerM2,
-    recommendedScrews: ceilToWhole(area * screw.screwsPerM2),
-    screwDimension,
-    screwsPerM2: screw.screwsPerM2,
+    excelScrews: area * selected.screwsPerM2,
+    recommendedScrews: ceilToWhole(area * selected.screwsPerM2),
+    dimension,
+    ccMm: selected.ccMm,
+    screwDimension: dimension,
+    screwsPerM2: selected.screwsPerM2,
   };
 }
 
@@ -454,7 +483,7 @@ export function calculateRevealAndTrim({ widthDm, heightDm, count, trimWidthMm =
   // Excel lägger på tillägget en gång per ifylld rad, inte per fönster/dörr.
   // Vi visar både exakt Excel-resultat och ett sannolikt inköpsförslag per enhet.
   return {
-    totalDm, revealLpm,
+    totalDm, revealLpm, trimWidthMm: trimWidth,
     excelTrimLpm: revealLpm + trimAllowanceM,
     recommendedTrimLpm: revealLpm + trimAllowanceM * quantity,
     trimAllowanceMPerUnit: trimAllowanceM,
@@ -516,6 +545,31 @@ export function calculatePercent({ amount, percent, mode = 'decrease' }) {
   if (mode !== 'decrease' && mode !== 'increase') throw new Error('Välj minskning eller ökning.');
   const finalAmount = base * (mode === 'decrease' ? 1 - pct / 100 : 1 + pct / 100);
   return { amount: base, percent: pct, finalAmount, difference: Math.abs(finalAmount - base), mode };
+}
+
+export function calculateStructureTimber({ lengths, stockLengthM, wastePercent = 0 }) {
+  const stock = positive(stockLengthM, 'virkeslängd');
+  const waste = positive(wastePercent ?? 0, 'påslag');
+  const definitions = [
+    ['syll', 'Syll'],
+    ['hammarband', 'Hammarband'],
+    ['barlina', 'Bärlina'],
+  ];
+  const rows = definitions.map(([key, label]) => {
+    const lpm = positive(lengths?.[key] ?? 0, label.toLowerCase());
+    const withWasteLpm = lpm * (1 + waste / 100);
+    return {
+      key, label, lpm, withWasteLpm,
+      purchaseCount: lpm > 0 ? Math.ceil(withWasteLpm / stock) : 0,
+    };
+  });
+  return {
+    rows,
+    stockLengthM: stock,
+    wastePercent: waste,
+    totalLpm: rows.reduce((sum, row) => sum + row.lpm, 0),
+    totalPurchaseCount: rows.reduce((sum, row) => sum + row.purchaseCount, 0),
+  };
 }
 
 export function calculateSupplierComparison(suppliers) {

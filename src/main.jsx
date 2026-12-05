@@ -1,20 +1,29 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
+import HomeScreen from './HomeScreen.jsx';
+import AdminMenu from './AdminMenu.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
+import SuperuserPanel from './SuperuserPanel.jsx';
+import Interninfo from './Interninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
+import OpeningsSurvey from './OpeningsSurvey.jsx';
+import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import { supabase } from './supabase.js';
+import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
+import { downloadReportPdf } from './pdfExport.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList,
-  Download, Hammer, Layers, Menu, Plus, Printer, Ruler, Save, Search,
-  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, Users, LogOut
+  Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
+  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, LogOut
 } from 'lucide-react';
 import {
   MATERIAL_TABLES, BLOCK_TABLES, ROOF_TYPES, TRALL_LENGTHS_M, TRALL_SCREW, STANDARD_STOCK_LENGTHS_M, ROOF_STOCK_LENGTHS_M,
-  calculateMaterialFromWorkbook, calculateVirkesSurfaces, calculateRoof, calculateTrall, calculateRevealAndTrimRows,
-  calculateCubicConversion, calculatePercent, calculateSupplierComparison,
+  calculateMaterialFromWorkbook, calculateVirkesSurfaces, calculateAdditionalTimber, calculateRoof, calculateTrall, calculateRevealAndTrimRows,
+  calculateCubicConversion, calculatePercent, calculateSupplierComparison, calculateStructureTimber,
   numberValue
 } from './calculationEngine.js';
+import { adaptMaterialRules } from './materialRules.js';
 import './style.css';
 import './legacy.css';
 
@@ -22,10 +31,11 @@ const fmt = (n, d=2) => Number.isFinite(Number(n)) ? new Intl.NumberFormat('sv-S
 const money = n => `${fmt(n,2)} kr`;
 const toNum = v => v === '' ? '' : Number(String(v).replace(',','.'));
 const initial = {
+  openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
-  wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false}] },
+  wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
   roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6' },
-  trall: { width:'120', long:'', short:'', area:'', cc:'0.6', screw:'28x120' },
+  trall: { dimension:'28x120', long:'', short:'', area:'' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
   percent: { amount:'', percent:'', mode:'decrease' },
@@ -33,13 +43,12 @@ const initial = {
 };
 const tools = [
   ['material','Materialåtgång','Virkesdimensioner, skivor, skruv och byggmaterial','layers'],
-  ['wall','Virkesåtgång','Väggar, gavelspetsar, reglar, panel och spont','ruler'],
+  ['wall','Reglar, stomme & panel','Reglar, stomme och panel för flera väggar och gavlar – inklusive kompletterande virke.','ruler'],
   ['roof','Takberäkning','Takpannor, nock, läkt och råspont','triangle'],
   ['trall','Trall','Trallbrädor, bjälkar och skruv','hammer'],
-  ['trim','Smyg & foder','Fönster och dörrar','ruler'],
-  ['cubic','Lpm till kubik','Omvandla dimensioner och volym','calculator'],
-  ['percent','Procent & rabatt','Minskning, påslag och skillnad','wallet'],
-  ['project','Projekt & priser','Jämför leverantörer inklusive frakt','clipboard']
+  ['trim','Smyg & foder','Beräkna smyg och foder','clipboard'],
+  ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar','ruler'],
+  ['fence','Staket & panel','Staket och panel med lockläkt','ruler']
 ];
 const tableGroups = [
   ['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke'],['spontat','Spontat virke'],['panel','Panel'],
@@ -47,7 +56,7 @@ const tableGroups = [
   ['markdistanser','Markdistanser'],['skivor','Skivmaterial'],['puts','Puts'],['skalblock','Skalblock'],
   ['lattklinker','Lättklinkerblock'],['isolerblock','Isolerblock'],['ergotherm','Ergotherm'],['lattbetong','Lättbetong'],['betonghalsten','Betonghålsten'],['tegel','Tegel'],['glasbetong','Glasbetong']
 ];
-const tableFor = key => MATERIAL_TABLES[key] || BLOCK_TABLES[key] || [];
+const tableFor = (key, materialTables = MATERIAL_TABLES) => materialTables[key] || BLOCK_TABLES[key] || [];
 const itemLabel = (key,row) => key==='ohyvlat'||key==='hyvlat'||key==='spontat'||key==='reglarCc' ? `${row[0]} mm` : String(row[0]);
 
 function Field({label,value,onChange,unit,type='number',step='0.01',placeholder,children}) {
@@ -58,13 +67,70 @@ function Select({label,value,onChange,options}) { return <label className="field
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 function ResultPanel({title,children,actions}) { return <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{title}</h2></div>{actions}</div>{children}</section>; }
 
-function App({company,session,onSignOut}){
-  const [active,setActive]=useState('material');
+function App({company,session,onSignOut,onChangePassword}){
+  const [active,setActive]=useState('home');
+  const [fenceMode,setFenceMode]=useState('fence');
   const [projectView,setProjectView]=useState(false);
+  const [showAdmin,setShowAdmin]=useState(false);
   const [members,setMembers]=useState(false);
+  const [showSuperuser,setShowSuperuser]=useState(false);
+  const [isSuperuser,setIsSuperuser]=useState(false);
+  const [memberPreview,setMemberPreview]=useState(false);
+  const effectiveCompany = memberPreview ? { ...company, role: 'member' } : company;
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
+  const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
+  const refreshUnreadInterninfo=async()=>{
+    const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+    if(postsError){setUnreadInterninfoCount(0);return;}
+    const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+    if(!recipients.length){setUnreadInterninfoCount(0);return;}
+    const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
+    if(receiptsError){setUnreadInterninfoCount(0);return;}
+    const readIds=new Set((receipts||[]).map(row=>row.post_id));
+    setUnreadInterninfoCount(recipients.filter(post=>!readIds.has(post.id)).length);
+  };
+  const [materialRules,setMaterialRules]=useState({materialTables:MATERIAL_TABLES,trallScrew:TRALL_SCREW,loadedRuleCount:0});
+  const [materialRulesError,setMaterialRulesError]=useState('');
+  useEffect(()=>{
+    let alive=true;
+    const loadUnread=async()=>{
+      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+      if(!alive)return;
+      if(postsError){setUnreadInterninfoCount(0);return;}
+      const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+      if(!recipients.length){setUnreadInterninfoCount(0);return;}
+      const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
+      if(!alive)return;
+      if(receiptsError){setUnreadInterninfoCount(0);return;}
+      const readIds=new Set((receipts||[]).map(row=>row.post_id));
+      setUnreadInterninfoCount(recipients.filter(post=>!readIds.has(post.id)).length);
+    };
+    loadUnread();
+    const channel=supabase.channel('interninfo-home-'+company.id).on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts',filter:'company_id=eq.'+company.id},loadUnread).subscribe();
+    const onFocus=()=>loadUnread();
+    window.addEventListener('focus',onFocus);
+    return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
+  },[company.id,session.user.id]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{
+    let alive=true;
+    supabase.rpc('is_superuser').then(({data,error})=>{
+      if(alive)setIsSuperuser(!error&&data===true);
+    });
+    return()=>{alive=false};
+  },[]);
+  useEffect(()=>{
+    let alive=true;
+    if(!supabase){setMaterialRulesError('Supabase är inte konfigurerat. Visar de inbyggda materialtabellerna.');return()=>{alive=false};}
+    supabase.from('build_material_rules').select('category,item_name,dimension,rate,details,is_active,sort_order').eq('is_active',true).order('sort_order',{ascending:true}).then(({data,error})=>{
+      if(!alive)return;
+      if(error){setMaterialRulesError('Databasens materialregler kunde inte läsas. Visar de inbyggda materialtabellerna tills vidare.');return;}
+      try{setMaterialRules(adaptMaterialRules(data||[]));setMaterialRulesError('');}
+      catch(e){setMaterialRulesError('Databasens materialregler kunde inte tolkas. Visar arbetsbokens inbyggda tabeller tills vidare.');}
+    });
+    return()=>{alive=false};
+  },[]);
   const [title,setTitle]=useState('');
   const [showSaved,setShowSaved]=useState(false);
   const [search,setSearch]=useState('');
@@ -72,25 +138,29 @@ function App({company,session,onSignOut}){
   const [mobileMenu,setMobileMenu]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
-  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Yta ${x.wall.surfaces.length+1}`,selection:String(tableFor(x.wall.group)[0]?.[0]??''),length:'',height:'',gable:false}]}}));};
+  const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}]}}));};
   const removeWallSurface=id=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.filter(row=>row.id!==id)}}));};
+  const updateAdditionalTimber=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:(x.wall.additionalTimber||[]).map(row=>row.id===id?{...row,[key]:value}:row)}}));};
+  const addAdditionalTimber=()=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:[...(x.wall.additionalTimber||[]),{id:`extra-${Date.now()}`,label:'',count:'',lengthM:x.wall.stock||'3'}]}}));};
+  const removeAdditionalTimber=id=>{setError('');setData(x=>({...x,wall:{...x.wall,additionalTimber:(x.wall.additionalTimber||[]).filter(row=>row.id!==id)}}));};
   const updateTrimRow=(id,key,value)=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:x.trim.rows.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addTrimRow=()=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:[...x.trim.rows,{id:`trim-${Date.now()}`,kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}));};
   const removeTrimRow=id=>{setError('');setData(x=>({...x,trim:{...x.trim,rows:x.trim.rows.filter(row=>row.id!==id)}}));};
-  const d=data[active];
+  const d=data[active] || {};
   const calculation=useMemo(()=>{
     try{
+      if(active==='openings'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='material'){
-        const rows=tableFor(d.group); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
+        const rows=tableFor(d.group,materialRules.materialTables); const row=rows.find(r=>String(r[0])===String(d.item)); if(!row||!d.area)return {result:null};
         return {result:{...calculateMaterialFromWorkbook({group:d.group,row,areaM2:d.area,boardLengthM:d.length,wastePercent:d.waste||0}),type:'material'}};
       }
-      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) return {result:calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map(row=>({id:row.id,label:row.label,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste})};
+      if(active==='wall'&&d.surfaces.some(row=>row.length!==''||row.height!=='')) { const base=calculateVirkesSurfaces({group:d.group,surfaces:d.surfaces.map((row,index)=>({id:row.id,label:`Vägg ${index+1}`,selection:row.selection,lengthM:row.length,heightM:row.height,isGable:row.gable})),stockLengthM:d.stock,wastePercent:d.waste,materialTables:materialRules.materialTables}); const structureLpm=d.group==='reglarCc'?calculateStructureTimber({lengths:{syll:d.surfaces.reduce((sum,row)=>sum+(row.hasSyll!==false?(Number(String(row.length||'').replace(',','.'))||0):0),0),hammarband:d.surfaces.reduce((sum,row)=>sum+(row.hasHammarband?(Number(String(row.length||'').replace(',','.'))||0):0),0),barlina:d.surfaces.reduce((sum,row)=>sum+(row.hasBarlina?(Number(String(row.length||'').replace(',','.'))||0):0),0)},stockLengthM:d.stock,wastePercent:d.waste}):null; return {result:{...base,additionalTimber:d.group==='reglarCc'?calculateAdditionalTimber(d.additionalTimber||[]):null,structureLpm}}; }
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
         return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board})};
       }
-      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({widthMm:d.width,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,ccM:d.cc,screwDimension:d.screw})};
+      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='cubic'&&d.thickness&&d.width&&d.length) return {result:calculateCubicConversion({thicknessMm:d.thickness,widthMm:d.width,pieceLengthM:d.length,volumeM3:d.volume||1})};
       if(active==='percent'&&d.amount!==''&&d.percent!=='') return {result:calculatePercent({amount:d.amount,percent:d.percent,mode:d.mode})};
@@ -119,45 +189,72 @@ function App({company,session,onSignOut}){
     setSaved(x=>[entry,...x]);setTitle('');setError('');
   };
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
-  const print=()=>window.print();
+  const exportCurrentPdf=async()=>{
+    if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
+    setError('');
+    try{await downloadReportPdf({companyName:company.name,title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Beräkningsunderlag från ByggKalk',sections:[{title:'Indata',data:d},{title:'Beräkningsresultat',data:result}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
+    catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
+  };
   const exportSaved=()=>{const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='byggkalkyl-sparade-berakningar.json';a.click();URL.revokeObjectURL(url)};
+  const exportSavedPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections:saved.map(item=>({title:item.title+' · '+item.toolName,rows:[['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],...Object.entries(item.data||{}).map(([k,v])=>[k,typeof v==='object'?JSON.stringify(v):String(v??'–')]),...Object.entries(item.result||{}).map(([k,v])=>['Resultat / '+k,typeof v==='object'?JSON.stringify(v):String(v??'–')])]})),filename:'byggkalk-sparade-berakningar'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu?'open':''}`}>
-      <div className="brand"><div className="brand-icon">BK</div><div><b>BYGGKALKYL</b><small>BERÄKNINGSVERKTYG</small></div><button className="close-menu" onClick={()=>setMobileMenu(false)}><X/></button></div>
-      <div className="company-side">{company.name}</div><button className="nav-item" onClick={()=>setProjectView(v=>!v)}><FolderOpen/><span>{projectView?"Till kalkylator":"Projektarkiv"}</span><ChevronRight className="nav-arrow" size={16}/></button><button className="nav-item" onClick={()=>setMembers(true)}><Users/><span>Medlemmar</span><ChevronRight className="nav-arrow" size={16}/></button><button className="nav-item" onClick={onSignOut}><LogOut/><span>Logga ut</span></button><div className="side-label">BERÄKNINGAR</div>
-      <nav>{tools.map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}</nav>
-      <div className="sidebar-bottom"><button className="nav-item" onClick={()=>setShowSaved(true)}><Save/><span>Sparade beräkningar</span><span className="count">{saved.length}</span></button><div className="source-note"><span className="green-dot"/> Fristående från MÖRE<br/><small>Excelmodellen är beräkningskälla</small></div></div>
+      <div className="brand"><div className="brand-icon">BK</div><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div><button className="close-menu" onClick={()=>setMobileMenu(false)}><X/></button></div>
+      <div className="company-side">{company.name}</div><button className="nav-item" onClick={()=>setProjectView(v=>!v)}><FolderOpen/><span>{projectView?"Till kalkylator":"Projektarkiv"}</span><ChevronRight className="nav-arrow" size={16}/></button><button className="nav-item" onClick={onSignOut}><LogOut/><span>Logga ut</span></button><div className="side-label">BERÄKNINGAR</div>
+      <nav>
+        <div className="side-label">MATERIAL &amp; VIRKE</div>
+        {tools.filter(t=>['material','wall'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
+        <div className="side-label">ÖVRIGA BERÄKNINGAR</div>
+        {tools.filter(t=>!['material','wall','fence'].includes(t[0])).map(t=><button key={t[0]} className={active===t[0]?'nav-item active':'nav-item'} onClick={()=>{setActive(t[0]);setError('');setMobileMenu(false)}}>{iconFor(t[3])}<span>{t[1]}</span><ChevronRight className="nav-arrow" size={16}/></button>)}
+      </nav>
+      <div className="sidebar-bottom"><button className="nav-item" onClick={()=>setShowSaved(true)}><Save/><span>Sparade beräkningar</span><span className="count">{saved.length}</span></button><div className="source-note"><span className="green-dot"/> Företagets arbetsverktyg<br/><small>Beräkningar och materialåtgång</small></div></div>
     </aside>
     {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Stäng meny"/>}
     <main className="main">
-      <header className="topbar"><button className="mobile-toggle" onClick={()=>setMobileMenu(true)}><Menu/></button><div className="crumb">Beräkningsverktyg <ChevronRight size={14}/><b>{selectedTool[1]}</b></div><div className="top-actions"><button className="outline-btn" onClick={()=>setShowSaved(true)}><Save size={16}/> <span>Sparat ({saved.length})</span></button><button className="print-btn" onClick={print}><Printer size={16}/> <span>Skriv ut / PDF</span></button></div></header>
-      <div className="content">{projectView?<ProjectsWorkspace company={company} session={session}/>:<div className="tool-content">
-        <section className="page-heading"><div><div className="eyebrow">BYGGKALKYL / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
+      <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions">
+        <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
+        {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
+        <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
+        {active!=='home'&&!projectView&&!['fence','openings','interninfo'].includes(active)&&<button className="print-btn" onClick={exportCurrentPdf} disabled={!result}><Printer size={16}/> <span>Skapa PDF</span></button>}
+      </div></header>
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} unreadCount={unreadInterninfoCount} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} companyName={company.name}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
+        <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
+            {['material','wall','trall'].includes(active)&&<div className="hint">{materialRulesError||(materialRules.loadedRuleCount?'Databasregler laddade: '+materialRules.loadedRuleCount+'. Övriga materialtabeller är inbyggda i ByggKalk.':'Läser materialregler från databasen…')}</div>}
             {active==='material'&&<>
-              <Select label="Materialgrupp" value={d.group} onChange={v=>{const row=tableFor(v)[0];setData(x=>({...x,material:{...x.material,group:v,item:String(row?.[0]??'')}}))}} options={tableGroups}/>
-              <Select label="Dimension / material" value={d.item} onChange={v=>update('material','item',v)} options={tableFor(d.group).map(r=>[String(r[0]),itemLabel(d.group,r)])}/>
+              <Select label="Materialgrupp" value={d.group} onChange={v=>{const row=tableFor(v,materialRules.materialTables)[0];setData(x=>({...x,material:{...x.material,group:v,item:String(row?.[0]??'')}}))}} options={tableGroups}/>
+              <Select label="Dimension / material" value={d.item} onChange={v=>update('material','item',v)} options={tableFor(d.group,materialRules.materialTables).map(r=>[String(r[0]),itemLabel(d.group,r)])}/>
               <div className="field-grid"><Field label="Yta" unit="m²" value={d.area} onChange={v=>update('material','area',v)}/><Field label="Spill" unit="%" value={d.waste} onChange={v=>update('material','waste',v)}/></div>
               {['ohyvlat','hyvlat','spontat','panel','reglarCc'].includes(d.group)&&<Select label="Längd per bräda / regel" value={d.length} onChange={v=>update('material','length',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/>}
-              <div className="hint"><Check size={15}/> Excelresultatet visas separat från inköpsförslaget med spill. Påslag ändrar inte källvärdet.</div>
+              <div className="hint"><Check size={15}/> Grundberäkningen visas separat från inköpsförslaget med spill. Påslag ändrar inte källvärdet.</div>
             </>}
             {active==='wall'&&<>
-              <Select label="Virkesgrupp" value={d.group} onChange={v=>{const first=tableFor(v)[0];setData(x=>({...x,wall:{...x.wall,group:v,surfaces:x.wall.surfaces.map(row=>({...row,selection:String(first?.[0]??'')}))}}));setError('')}} options={[
+              <Select label="Virkesgrupp" value={d.group} onChange={v=>{const first=tableFor(v,materialRules.materialTables)[0];setData(x=>({...x,wall:{...x.wall,group:v,surfaces:x.wall.surfaces.map(row=>({...row,selection:String(first?.[0]??'')}))}}));setError('')}} options={[
                 ['reglarCc','Reglar / ströläkt / bärläkt'],['spontat','Spontat virke'],['panel','Panel'],['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke']
               ]}/>
               {d.surfaces.map((surface,index)=><div className="surface-edit" key={surface.id}>
-                <div className="surface-title"><b>{surface.label}</b>{d.surfaces.length>1&&<button className="text-button" onClick={()=>removeWallSurface(surface.id)}><Trash2 size={14}/> Ta bort</button>}</div>
+                <div className="surface-title"><b>{`Vägg ${index+1}`}</b>{d.surfaces.length>1&&<button className="text-button" onClick={()=>removeWallSurface(surface.id)}><Trash2 size={14}/> Ta bort</button>}</div>
                 <div className="field-grid"><Field label="Längd" unit="m" value={surface.length} onChange={v=>updateWallSurface(surface.id,'length',v)}/><Field label="Höjd" unit="m" value={surface.height} onChange={v=>updateWallSurface(surface.id,'height',v)}/></div>
-                <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
+                <Select label={d.group==='reglarCc'?'Centrumavstånd':'Täckande bredd / dimension'} value={surface.selection} onChange={v=>updateWallSurface(surface.id,'selection',v)} options={tableFor(d.group,materialRules.materialTables).map(row=>[String(row[0]),d.group==='reglarCc'?`${row[0]} mm c/c`:`${String(row[0]).replace(' mm','')} mm`])}/>
                 <label className="check-field"><input type="checkbox" checked={surface.gable} onChange={e=>updateWallSurface(surface.id,'gable',e.target.checked)}/> Gavelspets (halv väggyta)</label>
+                {d.group==='reglarCc'&&<div className="surface-edit"><b>Stomdelar för denna vägg</b><label className="check-field"><input type="checkbox" checked={surface.hasSyll!==false} onChange={e=>updateWallSurface(surface.id,'hasSyll',e.target.checked)}/> Syll ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label><label className="check-field"><input type="checkbox" checked={!!surface.hasHammarband} onChange={e=>updateWallSurface(surface.id,'hasHammarband',e.target.checked)}/> Ska väggen ha hammarband? ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label><label className="check-field"><input type="checkbox" checked={!!surface.hasBarlina} onChange={e=>updateWallSurface(surface.id,'hasBarlina',e.target.checked)}/> Ska väggen ha bärlina? ({fmt(Number(String(surface.length||'').replace(',','.'))||0)} lpm)</label></div>}
               </div>)}
               <button className="secondary-btn full add-row-button" onClick={addWallSurface}><Plus size={15}/> Lägg till vägg eller gavel</button>
+              {d.group==='reglarCc'&&<div className="surface-edit">
+                <div className="surface-title"><b>Övrigt kompletterande virke</b></div>
+                {(d.additionalTimber||[]).map((row,index)=><div className="surface-edit" key={row.id}>
+                  <div className="surface-title"><b>Komplettering {index+1}</b><button className="text-button" onClick={()=>removeAdditionalTimber(row.id)}><Trash2 size={14}/> Ta bort</button></div>
+                  <Field label="Benämning" type="text" value={row.label} onChange={v=>updateAdditionalTimber(row.id,'label',v)} placeholder="Exempel: Syll"/>
+                  <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>updateAdditionalTimber(row.id,'count',v)}/><Select label="Längd per styck" value={String(row.lengthM)} onChange={v=>updateAdditionalTimber(row.id,'lengthM',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
+                </div>)}
+                <button className="secondary-btn full add-row-button" onClick={addAdditionalTimber}><Plus size={15}/> Lägg till kompletterande virke</button>
+              </div>}
               <div className="field-grid"><Select label="Virkeslängd" value={d.stock} onChange={v=>update('wall','stock',v)} options={STANDARD_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Field label="Påslag" unit="%" value={d.waste} onChange={v=>update('wall','waste',v)}/></div>
-              <div className="hint">Du kan lägga till flera väggar och gavlar. Beräkningen använder rätt åtgångstabell för vald virkesgrupp och bevarar Excels olika avrundningsregler.</div>
+              <div className="hint">Du kan lägga till flera väggar och gavlar. Beräkningen använder rätt åtgångstabell för vald virkesgrupp och följer beräkningens olika avrundningsregler.</div>
             </>}
             {active==='roof'&&<>
               <Select label="Takpannetyp" value={d.type} onChange={v=>update('roof','type',v)} options={Object.keys(ROOF_TYPES).map(x=>[x,x])}/>
@@ -168,11 +265,32 @@ function App({company,session,onSignOut}){
               <div className="field-grid"><Select label="Lös råspont längd" value={d.loose} onChange={v=>update('roof','loose',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Råspontlucka" value={d.board} onChange={v=>update('roof','board',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
             </>}
             {active==='trall'&&<>
-              <div className="field-grid"><Field label="Trallbredd" unit="mm" value={d.width} onChange={v=>update('trall','width',v)}/><Select label="Bjälkarnas c/c" value={d.cc} onChange={v=>update('trall','cc',v)} options={[[.4,'400 mm'],[.6,'600 mm']]}/></div>
+              <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={materialRules.trallScrew.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
               <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
-              <Select label="Trallskruv" value={d.screw} onChange={v=>update('trall','screw',v)} options={TRALL_SCREW.map(s=>[s.dimension,`${s.dimension} – ${s.screwsPerM2} skruv/m²`])}/>
-              <div className="hint">Visar materialåtgång för samtliga fem brädlängder i Excelarket.</div>
+              <div className="hint">Trallbrädorna räknas kant i kant utan mellanrum. Bjälkarnas c/c och skruvåtgång hämtas automatiskt från vald dimension. Brädornas fem längdalternativ visas separat.</div>
+            </>}
+            {active==='openings'&&<>
+              <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
+              {d.rows.map((row,index)=><div className="surface-edit" key={row.id}>
+                <div className="surface-title"><b>{row.kind==='door'?'Dörr':'Fönster'} {index+1}</b>{d.rows.length>1&&<button className="text-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.filter(r=>r.id!==row.id)}}))}><Trash2 size={14}/> Ta bort</button>}</div>
+                <Select label="Typ" value={row.kind} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,kind:v}:r)}}))} options={ [['window','Fönster'],['door','Dörr']]}/>
+                <div className="field-grid"><Field label="Bredd" unit="dm" value={row.width} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,width:v}:r)}}))}/><Field label="Höjd" unit="dm" value={row.height} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,height:v}:r)}}))}/></div>
+                <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,count:v}:r)}}))}/><Select label="Foderbredd" value={row.trimWidth} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,trimWidth:v}:r)}}))} options={[[95,'95 mm'],[120,'120 mm']]}/></div>
+              </div>)}
+              <button className="secondary-btn full add-row-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:[...x.openings.rows,{id:'opening-'+Date.now(),kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}))}><Plus size={15}/> Lägg till fönster eller dörr</button>
+              <div className="hint">Funktionen är fristående. Projektnamn är frivilligt – du kan spara utan att skapa ett projekt.</div>
+            </>}
+            {active==='openings'&&<>
+              <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
+              {d.rows.map((row,index)=><div className="surface-edit" key={row.id}>
+                <div className="surface-title"><b>{row.kind==='door'?'Dörr':'Fönster'} {index+1}</b>{d.rows.length>1&&<button className="text-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.filter(r=>r.id!==row.id)}}))}><Trash2 size={14}/> Ta bort</button>}</div>
+                <Select label="Typ" value={row.kind} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,kind:v}:r)}}))} options={ [['window','Fönster'],['door','Dörr']]}/>
+                <div className="field-grid"><Field label="Bredd" unit="dm" value={row.width} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,width:v}:r)}}))}/><Field label="Höjd" unit="dm" value={row.height} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,height:v}:r)}}))}/></div>
+                <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,count:v}:r)}}))}/><Select label="Foderbredd" value={row.trimWidth} onChange={v=>setData(x=>({...x,openings:{...x.openings,rows:x.openings.rows.map(r=>r.id===row.id?{...r,trimWidth:v}:r)}}))} options={[[95,'95 mm'],[120,'120 mm']]}/></div>
+              </div>)}
+              <button className="secondary-btn full add-row-button" onClick={()=>setData(x=>({...x,openings:{...x.openings,rows:[...x.openings.rows,{id:'opening-'+Date.now(),kind:'window',width:'',height:'',count:'1',trimWidth:'95'}]}}))}><Plus size={15}/> Lägg till fönster eller dörr</button>
+              <div className="hint">Funktionen är fristående. Projektnamn är frivilligt – du kan spara utan att skapa ett projekt.</div>
             </>}
             {active==='trim'&&<>
               {d.rows.map((row,index)=><div className="surface-edit" key={row.id}>
@@ -182,7 +300,7 @@ function App({company,session,onSignOut}){
                 <div className="field-grid"><Field label="Antal" unit="st" value={row.count} onChange={v=>updateTrimRow(row.id,'count',v)}/><Select label="Foderbredd" value={row.trimWidth} onChange={v=>updateTrimRow(row.id,'trimWidth',v)} options={[[95,'95 mm'],[120,'120 mm']]}/></div>
               </div>)}
               <button className="secondary-btn full add-row-button" onClick={addTrimRow} disabled={d.rows.length>=25}><Plus size={15}/> Lägg till fönster eller dörr</button>
-              <div className="hint">Du kan lägga in upp till 25 olika rader, som i Excel. Excelpåslaget visas per ifylld rad och ett alternativt inköpsförslag räknar tillägget per fönster/dörr.</div>
+              <div className="hint">Du kan lägga in upp till 25 olika rader. Påslaget visas per ifylld rad och ett alternativt inköpsförslag räknar tillägget per fönster/dörr.</div>
             </>}
             {active==='cubic'&&<>
               <div className="field-grid"><Field label="Tjocklek" unit="mm" value={d.thickness} onChange={v=>update('cubic','thickness',v)}/><Field label="Bredd" unit="mm" value={d.width} onChange={v=>update('cubic','width',v)}/></div>
@@ -206,20 +324,21 @@ function App({company,session,onSignOut}){
           </section>
           <section className="output-column">
             {!result?<div className="empty-result"><div className="empty-icon"><Calculator size={28}/></div><h2>Ditt resultat visas här</h2><p>Fyll i måtten och materialvalen till vänster. Resultatet uppdateras automatiskt.</p><div className="empty-tip"><Check size={15}/> Du kan spara beräkningen eller skriva ut den som PDF.</div></div>:<>
-              <div className="result-title"><div><span className="step">02</span><div><h2>Beräkningsresultat</h2><p>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</p></div></div><button className="icon-button" onClick={print} title="Skriv ut"><Printer size={17}/></button></div>
+              <div className="result-title"><div><span className="step">02</span><div><h2>Beräkningsresultat</h2><p>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</p></div></div><button className="icon-button" onClick={()=>window.print()} title="Skriv ut"><Printer size={17}/></button></div>
               {active==='material'&&<ResultPanel title="Materialåtgång"><div className="metric-grid">
-                {result.kind==='boards'&&<><Metric label="Excel – total löpmeter" value={`${fmt(result.excelLpm)} lpm`}/><Metric label="Excel – antal längder" value={`${fmt(result.excelBoards,0)} st`} sub={`${fmt(result.boardLengthM,2)} m per längd`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedBoards,0)} st`} sub={`${fmt(result.recommendedLpm)} lpm totalt`}/></>}
-                {result.kind==='linear'&&<><Metric label="Excel – total löpmeter" value={`${fmt(result.excelLpm)} lpm`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedLpm)} lpm`}/></>}
-                {result.kind==='sheets'&&<><Metric label="Excel – antal skivor" value={`${fmt(result.excelSheets,0)} st`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedSheets,0)} st`}/><Metric label="Täckning per skiva" value={`${fmt(result.coverageM2)} m²`}/></>}
-                {result.kind==='count'&&<><Metric label="Excel – beräknad mängd" value={`${fmt(result.excelQuantity)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedCount,0)} st`}/></>}
-                {result.kind==='weight'&&<><Metric label="Excel – mängd" value={`${fmt(result.excelKg)} kg`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedKg)} kg`}/></>}
-                {result.kind==='blocks'&&<><Metric label="Excel – antal block" value={`${fmt(result.excelBlocks)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedBlocks,0)} st`}/><Metric label="Torrbruk" value={`${fmt(result.mortarKg)} kg`}/></>}
-                {result.kind==='skalblock'&&<><Metric label="Excel – antal skalblock" value={`${fmt(result.excelBlocks)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedBlocks,0)} st`}/><Metric label="Betong" value={`${fmt(result.concreteLitres)} liter`}/><Metric label="Vertikal armering 12 mm" value={`${fmt(result.verticalRebarLpm)} lpm`}/><Metric label="Horisontell armering 10 mm" value={`${fmt(result.horizontalRebarLpm)} lpm`}/></>}
-              </div><p className="formula-note">Excelvärdet följer originalarkets beräkning. Inköpsförslaget är separat och använder {fmt(result.wastePercent,1)} % spill där spill är tillämpligt.</p></ResultPanel>}
-              {active==='wall'&&<ResultPanel title="Virkesåtgång"><div className="metric-grid"><Metric label="Total yta" value={`${fmt(result.totalAreaM2)} m²`}/>{result.group==='reglarCc'&&<Metric label="Stående reglar inkl. start/slut" value={`${fmt(result.totalStandingStuds,0)} st`} sub="C/C-intervall + en ändregel"/>}<Metric label="Löpmeter enligt Excel" value={`${fmt(result.totalExcelLpm)} lpm`}/><Metric label="Längder enligt Excel" value={`${fmt(result.totalExcelPieces,1)} st`}/><Metric label="Excel inklusive påslag" value={`${fmt(result.totalExcelWithWaste,1)} st`}/><Metric label="Rekommenderat inköp" value={`${fmt(result.recommendedPurchaseCount,0)} st`} sub={`${fmt(result.stockLengthM,2)} m per längd`}/></div><div className="table-wrap"><table><thead><tr><th>Yta</th><th>m²</th>{result.group==='reglarCc'&&<th>Stående reglar</th>}<th>Åtgång lpm/m²</th><th>lpm enligt Excel</th><th>Antal längder</th><th>Med påslag</th></tr></thead><tbody>{result.rows.map(row=><tr key={row.id}><td>{row.label}{row.isGable?' · gavel':''}</td><td>{fmt(row.areaM2)}</td>{result.group==='reglarCc'&&<td><b>{fmt(row.standingStudCount,0)} st</b></td>}<td>{fmt(row.ratePerM2)}</td><td>{fmt(row.excelLpm)}</td><td>{fmt(row.excelPieces,1)}</td><td>{fmt(row.excelWithWaste,1)}</td></tr>)}</tbody></table></div>{result.group==='reglarCc'&&<div className="hint"><Check size={15}/> Regelantalet räknas separat: avrunda vägglängd / c/c uppåt och lägg till en regel för start eller slut. Det ger alltid en regel i båda ändar.</div>}<p className="formula-note">Beräkningsregel: {result.sourceRule}. Påslag: {fmt(result.wastePercent,1)} %.</p></ResultPanel>}
-              {active==='roof'&&<ResultPanel title="Takmaterial"><div className="metric-grid"><Metric label="Takarea" value={`${fmt(result.areaM2)} m²`}/><Metric label="Takpannor" value={`${fmt(result.tileCount,0)} st`}/><Metric label="Pallar (Excel)" value={`${fmt(result.excelPalletsRounded1,1)} st`}/><Metric label="Hela pallar att köpa" value={`${fmt(result.purchasePallets,0)} st`}/>{result.ridgeCount!==null&&<Metric label="Nockpannor" value={`${fmt(result.ridgeCount,0)} st`}/>}</div><div className="materials-list"><div><span>Ströläkt</span><b>{fmt(result.strapping.totalLpm)} lpm · {result.strapping.pieces} st</b></div><div><span>Bärläkt</span><b>{fmt(result.batten.totalLpm)} lpm · {result.batten.pieces} st</b></div><div><span>Lös råspont</span><b>{fmt(result.looseRoofing.totalLpm)} lpm · {result.looseRoofing.pieces} st</b></div><div><span>Råspontluckor {fmt(result.roofingBoards.pieceLengthM)} m</span><b>{result.roofingBoards.pieces} st</b></div></div></ResultPanel>}
-              {active==='trall'&&<ResultPanel title="Trall och bjälklag"><div className="metric-grid"><Metric label="Beräknad area" value={`${fmt(result.areaFromDimensionsM2)} m²`}/><Metric label="Bjälkar" value={`${result.joists} st`}/><Metric label="Trallskruv enligt Excel" value={`${fmt(result.excelScrews)} st`}/><Metric label="Rekommenderat inköp" value={`${fmt(result.recommendedScrews,0)} st`}/></div>{result.areaMismatch&&<div className="warning-box">Angiven area ({fmt(result.areaM2)} m²) skiljer sig från måtten ({fmt(result.areaFromDimensionsM2)} m²). Skruvberäkningen använder den angivna arean; brädberäkningen utgår från måtten.</div>}<div className="table-wrap"><table><thead><tr><th>Brädlängd</th><th>Antal brädor</th><th>Total lpm</th></tr></thead><tbody>{result.rowsByLength.map(r=><tr key={r.boardLengthM}><td>{fmt(r.boardLengthM,1)} m</td><td>{r.boardCount} st</td><td>{fmt(r.totalLpm)} m</td></tr>)}</tbody></table></div></ResultPanel>}
-              {active==='trim'&&<ResultPanel title="Smyg och foder"><div className="metric-grid"><Metric label="Total smyg" value={`${fmt(result.revealLpm)} lpm`}/><Metric label="Foder enligt Excel" value={`${fmt(result.excelTrimLpm)} lpm`}/><Metric label="Foder – tillägg per enhet" value={`${fmt(result.recommendedTrimLpm)} lpm`}/></div><div className="table-wrap"><table><thead><tr><th>Rad</th><th>Typ</th><th>Antal</th><th>Smyg</th><th>Foder Excel</th><th>Foder per enhet</th></tr></thead><tbody>{result.rows.map(row=><tr key={row.id}><td>{row.label}</td><td>{row.kind==='door'?'Dörr':'Fönster'}</td><td>{fmt(row.count,0)} st</td><td>{fmt(row.revealLpm)} m</td><td>{fmt(row.excelTrimLpm)} m</td><td>{fmt(row.recommendedTrimLpm)} m</td></tr>)}</tbody></table></div><div className="warning-box">Excel lägger till foderpåslaget en gång per ifylld rad. Det alternativa inköpsförslaget multiplicerar påslaget med antal fönster eller dörrar.</div></ResultPanel>}
+                {result.kind==='boards'&&<><Metric label="Beräknad löpmeter" value={`${fmt(result.excelLpm)} lpm`}/><Metric label="Beräknat antal längder" value={`${fmt(result.excelBoards,0)} st`} sub={`${fmt(result.boardLengthM,2)} m per längd`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedBoards,0)} st`} sub={`${fmt(result.recommendedLpm)} lpm totalt`}/></>}
+                {result.kind==='linear'&&<><Metric label="Beräknad löpmeter" value={`${fmt(result.excelLpm)} lpm`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedLpm)} lpm`}/></>}
+                {result.kind==='sheets'&&<><Metric label="Beräknat antal skivor" value={`${fmt(result.excelSheets,0)} st`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedSheets,0)} st`}/><Metric label="Täckning per skiva" value={`${fmt(result.coverageM2)} m²`}/></>}
+                {result.kind==='count'&&<><Metric label="Beräknad mängd" value={`${fmt(result.excelQuantity)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedCount,0)} st`}/></>}
+                {result.kind==='weight'&&<><Metric label="Beräknad mängd" value={`${fmt(result.excelKg)} kg`}/><Metric label="Inköpsförslag med spill" value={`${fmt(result.recommendedKg)} kg`}/></>}
+                {result.kind==='blocks'&&<><Metric label="Beräknat antal block" value={`${fmt(result.excelBlocks)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedBlocks,0)} st`}/><Metric label="Torrbruk" value={`${fmt(result.mortarKg)} kg`}/></>}
+                {result.kind==='skalblock'&&<><Metric label="Beräknat antal skalblock" value={`${fmt(result.excelBlocks)} st`}/><Metric label="Inköpsförslag" value={`${fmt(result.recommendedBlocks,0)} st`}/><Metric label="Betong" value={`${fmt(result.concreteLitres)} liter`}/><Metric label="Vertikal armering 12 mm" value={`${fmt(result.verticalRebarLpm)} lpm`}/><Metric label="Horisontell armering 10 mm" value={`${fmt(result.horizontalRebarLpm)} lpm`}/></>}
+              </div><p className="formula-note">Grundresultatet följer ByggKalks beräkningsregler. Inköpsförslaget är separat och använder {fmt(result.wastePercent,1)} % spill där spill är tillämpligt.</p></ResultPanel>}
+              {active==='wall'&&<ResultPanel title="Virkesåtgång"><div className="metric-grid"><Metric label="Total yta" value={`${fmt(result.totalAreaM2)} m²`}/>{result.group==='reglarCc'&&<Metric label="Regelpositioner enligt c/c" value={`${fmt(result.totalStandingStuds,0)} st`} sub="C/C-intervall + en ändregel"/>}<Metric label="Beräknad löpmeter" value={`${fmt(result.totalExcelLpm)} lpm`}/><Metric label="Beräknat antal längder" value={`${fmt(result.totalExcelPieces,1)} st`}/><Metric label="Beräknat antal inklusive påslag" value={`${fmt(result.totalExcelWithWaste,1)} st`}/><Metric label="Rekommenderat inköp" value={`${fmt(result.recommendedPurchaseCount,0)} st`} sub={`${fmt(result.stockLengthM,2)} m per längd`}/></div><div className="table-wrap"><table><thead><tr><th>Yta</th><th>m²</th>{result.group==='reglarCc'&&<th>Regelpositioner</th>}<th>Åtgång lpm/m²</th><th>Beräknad lpm</th><th>Antal längder</th><th>Med påslag</th></tr></thead><tbody>{result.rows.map(row=><tr key={row.id}><td>{row.label}{row.isGable?' · gavel':''}</td><td>{fmt(row.areaM2)}</td>{result.group==='reglarCc'&&<td><b>{fmt(row.standingStudCount,0)} st</b></td>}<td>{fmt(row.ratePerM2)}</td><td>{fmt(row.excelLpm)}</td><td>{fmt(row.excelPieces,1)}</td><td>{fmt(row.excelWithWaste,1)}</td></tr>)}</tbody></table></div>{result.group==='reglarCc'&&<><div className="hint"><Check size={15}/> Regelpositioner är en separat c/c-beräkning: högst valt c/c-avstånd mellan positionerna samt regel i båda ändar. Detta antal är inte Excels inköpslängder och är inte en komplett stomlista.</div>{result.structureLpm&&<><h3>Syll, hammarband och bärlina – separat mängd</h3><div className="table-wrap"><table><thead><tr><th>Del</th><th>Löpmeter</th><th>Med spill</th><th>Inköp</th></tr></thead><tbody>{result.structureLpm.rows.map(row=><tr key={row.key}><td>{row.label}</td><td>{fmt(row.lpm)} lpm</td><td>{fmt(row.withWasteLpm)} lpm</td><td><b>{fmt(row.purchaseCount,0)} st</b> à {fmt(result.structureLpm.stockLengthM,2)} m</td></tr>)}<tr className="total-row"><th>Totalt inköp</th><th>{fmt(result.structureLpm.totalLpm)} lpm</th><th>–</th><th><b>{fmt(result.structureLpm.totalPurchaseCount,0)} st</b></th></tr></tbody></table></div><p className="formula-note">Inköpsantalet räknas separat för varje stomdel utifrån vald virkeslängd ({fmt(result.structureLpm.stockLengthM,2)} m) och påslag ({fmt(result.structureLpm.wastePercent,1)} %). Kapoptimering mellan olika stomdelar ingår inte.</p></>}{result.additionalTimber?.rows?.length>0&&<><h3>Övrigt kompletterande virke – separat från regelåtgången</h3><div className="table-wrap"><table><thead><tr><th>Material</th><th>Antal</th><th>Längd/st</th><th>Totalt</th></tr></thead><tbody>{result.additionalTimber.rows.map(row=><tr key={row.id}><td>{row.label}</td><td>{fmt(row.count,0)} st</td><td>{fmt(row.lengthM,2)} m</td><td>{fmt(row.totalLpm)} lpm</td></tr>)}</tbody></table></div><p className="formula-note">Kompletteringar: {fmt(result.additionalTimber.totalPieces,0)} stycken · {fmt(result.additionalTimber.totalLpm)} löpmeter. Dessa mängder har angetts manuellt och ingår inte i regelberäkningen ovan.</p></>}</>}<p className="formula-note">Beräkningsregel: {result.sourceRule}. Påslag: {fmt(result.wastePercent,1)} %.</p></ResultPanel>}
+              {active==='roof'&&<ResultPanel title="Takmaterial"><div className="metric-grid"><Metric label="Takarea" value={`${fmt(result.areaM2)} m²`}/><Metric label="Takpannor" value={`${fmt(result.tileCount,0)} st`}/><Metric label="Beräknade pallar" value={`${fmt(result.excelPalletsRounded1,1)} st`}/><Metric label="Hela pallar att köpa" value={`${fmt(result.purchasePallets,0)} st`}/>{result.ridgeCount!==null&&<Metric label="Nockpannor" value={`${fmt(result.ridgeCount,0)} st`}/>}</div><div className="materials-list"><div><span>Ströläkt</span><b>{fmt(result.strapping.totalLpm)} lpm · {result.strapping.pieces} st</b></div><div><span>Bärläkt</span><b>{fmt(result.batten.totalLpm)} lpm · {result.batten.pieces} st</b></div><div><span>Lös råspont</span><b>{fmt(result.looseRoofing.totalLpm)} lpm · {result.looseRoofing.pieces} st</b></div><div><span>Råspontluckor {fmt(result.roofingBoards.pieceLengthM)} m</span><b>{result.roofingBoards.pieces} st</b></div></div></ResultPanel>}
+              {active==='trall'&&<ResultPanel title="Trall och bjälklag"><div className="metric-grid"><Metric label="Beräknad area" value={`${fmt(result.areaFromDimensionsM2)} m²`}/><Metric label={`Bjälkar (c/c ${result.ccMm} mm)`} value={`${result.joists} st`}/><Metric label="Beräknad trallskruv" value={`${fmt(result.excelScrews)} st`}/><Metric label="Rekommenderat inköp" value={`${fmt(result.recommendedScrews,0)} st`}/></div>{result.areaMismatch&&<div className="warning-box">Angiven area ({fmt(result.areaM2)} m²) skiljer sig från måtten ({fmt(result.areaFromDimensionsM2)} m²). Skruvberäkningen använder den angivna arean; brädberäkningen utgår från måtten.</div>}<div className="table-wrap"><table><thead><tr><th>Brädlängd</th><th>Antal brädor</th><th>Total lpm</th></tr></thead><tbody>{result.rowsByLength.map(r=><tr key={r.boardLengthM}><td>{fmt(r.boardLengthM,1)} m</td><td>{r.boardCount} st</td><td>{fmt(r.totalLpm)} m</td></tr>)}</tbody></table></div></ResultPanel>}
+              {active==='openings'&&<ResultPanel title={d.projectName?'Fönster & dörrar – '+d.projectName:'Fönster & dörrar'}><div className="metric-grid"><Metric label="Antal enheter" value={fmt(result.rows.reduce((n,row)=>n+Number(row.count||0),0),0)}/><Metric label="Total smyg" value={fmt(result.revealLpm)+' lpm'}/><Metric label="Beräknat foder" value={fmt(result.excelTrimLpm)+' lpm'}/></div><div className="table-wrap"><table><thead><tr><th>Typ</th><th>Mått</th><th>Antal</th><th>Smyg</th><th>Foder</th></tr></thead><tbody>{result.rows.map(row=><tr key={row.id}><td>{row.kind==='door'?'Dörr':'Fönster'}</td><td>{fmt(row.widthDm,1)} × {fmt(row.heightDm,1)} dm</td><td>{fmt(row.count,0)}</td><td>{fmt(row.revealLpm)} lpm</td><td>{fmt(row.excelTrimLpm)} lpm</td></tr>)}</tbody></table></div></ResultPanel>}
+              {active==='trim'&&<ResultPanel title="Smyg och foder"><div className="metric-grid"><Metric label="Total smyg" value={`${fmt(result.revealLpm)} lpm`}/><Metric label="Beräknat foder" value={`${fmt(result.excelTrimLpm)} lpm`}/><Metric label="Foder – tillägg per enhet" value={`${fmt(result.recommendedTrimLpm)} lpm`}/></div><div className="table-wrap"><table><thead><tr><th>Rad</th><th>Typ</th><th>Foderdimension</th><th>Antal</th><th>Smyg</th><th>Beräknat foder</th><th>Foder per enhet</th></tr></thead><tbody>{result.rows.map(row=><tr key={row.id}><td>{row.label}</td><td>{row.kind==='door'?'Dörr':'Fönster'}</td><td><b>{fmt(row.trimWidthMm,0)} mm</b></td><td>{fmt(row.count,0)} st</td><td>{fmt(row.revealLpm)} m</td><td>{fmt(row.excelTrimLpm)} m</td><td>{fmt(row.recommendedTrimLpm)} m</td></tr>)}</tbody></table></div><div className="warning-box">Grundberäkningen lägger till foderpåslaget en gång per ifylld rad. Det alternativa inköpsförslaget multiplicerar påslaget med antal fönster eller dörrar.</div></ResultPanel>}
               {active==='cubic'&&<ResultPanel title="Volymomvandling"><div className="metric-grid"><Metric label="Löpmeter per m³" value={`${fmt(result.lpmPerM3)} m`}/><Metric label="Antal stycken per m³" value={`${fmt(result.piecesPerM3)} st`}/><Metric label="Total löpmeter" value={`${fmt(result.totalLpm)} m`}/><Metric label="Totalt antal stycken" value={`${fmt(result.totalPieces)} st`}/></div></ResultPanel>}
               {active==='percent'&&<ResultPanel title="Pris / belopp"><div className="metric-grid"><Metric label="Ursprungligt" value={money(result.amount)}/><Metric label="Skillnad" value={money(result.difference)}/><Metric label="Slutresultat" value={money(result.finalAmount)}/></div></ResultPanel>}
               {active==='project'&&<ResultPanel title="Leverantörsjämförelse"><div className="supplier-results">{[...result].sort((a,b)=>a.total-b.total).map((s,i)=><div className={`supplier-result ${s.isLowest?'best':''}`} key={s.name+i}><div><b>{s.name}</b>{s.isLowest&&<span className="best-pill">Lägst totalpris</span>}</div><div className="supplier-total">{money(s.total)}</div><small>Material {money(s.materialTotal)} · Frakt {money(s.freight)}</small>{s.differenceFromLowest>0&&<small>{money(s.differenceFromLowest)} över billigaste</small>}</div>)}</div></ResultPanel>}
@@ -232,8 +351,10 @@ function App({company,session,onSignOut}){
       </div>}
       </div>
     </main>
-    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">LOKALT SPARADE</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
-  {members&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
+    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera JSON</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
+  {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
+  {showSuperuser&&isSuperuser&&!memberPreview&&<SuperuserPanel onClose={()=>setShowSuperuser(false)}/>}
+  {showAdmin&&!memberPreview&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)} onOpenMembers={()=>{setShowAdmin(false);setMembers(true)}}/>}
   </div>
 }
 

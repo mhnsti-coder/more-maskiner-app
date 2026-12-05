@@ -1,0 +1,721 @@
+# ByggKalk – överlämning till nästa chat
+
+Senast sammanställd: 2026-12-03
+
+Det här dokumentet är startunderlaget för nästa chat. Läs det tillsammans med `STATUS.md` innan du gör ändringar. Fortsätt där arbetet slutade – börja inte om.
+
+## 1. Projektets mål
+
+ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Det ska vara enkelt, snyggt och fungera på mobil och dator. Det är inte ett fullskaligt ERP-system.
+
+ByggKalk ersätter den gamla MÖRE-appen. Den befintliga koden och infrastrukturen återanvänds och byggs om; MÖRE ska inte leva kvar som en separat parallell produkt.
+
+Appen ska på sikt stödja flera byggföretag från början, med tydlig företagsisolering och roller.
+
+## 2. Repo, branch och skyddsregler
+
+- GitHub-repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Pull request: #2 mot `main`, fortfarande OPEN och inte mergad.
+- Senaste verifierade funktionella kod-HEAD vid denna överlämning: `5849d3d95be4c211c195951bbb77c42605c58147`.
+- CI för den committen: push och PR SUCCESS; tester och build godkända.
+- En dokumentationsuppdatering av `STATUS.md` och denna överlämningsfil görs i anslutning till överlämningen. Kontrollera CI för den senaste dokumentations-HEAD innan du hävdar att precis den committen är grön.
+
+**Får inte göras utan uttryckligt godkännande:**
+- Ändra `main), mergea PR #2 eller publicera produktion.
+- Köra nya migrationer i den delade/live Supabase-databasen.
+- Deploya Edge Functions som innehåller de nya, ännu inte aktiverade ändringarna.
+- Göra breda/destruktiva databasstädningar.
+- Försöka kringgå Vercels kvotgräns eller skapa upprepade onödiga deployments.
+
+Arbeta bara på arbetsgrenen. Ändra inte fungerande kod i onödan. Användaren vill att arbetet fortsätter stegvis och att assistenten gör jobbet, inte ger onödiga instruktioner.
+
+## 3. ByggKalk – nuvarande produktinnehåll
+
+Aktiva kalkylfunktioner:
+1. Materialåtgång
+2. Virkesåtgång
+3. Takberäkning
+4. Trall
+5. Smyg & foder
+6. Staket & panel – stående staketbrädor och stående panel med lockläkt
+
+Separat dokumentationsfunktion:
+- Fönster & dörrar – fotografera fasad, markera öppningar och ange modulmått. Detta är inte en foderkalkyl.
+
+Produktprinciper:
+- Originalarbetsboken `Hjälpmedel för uträkningar(1).xlsm` är facit för överförda kalkyler.
+- Håll Excelresultat skilda från spill och inköpsförslag.
+- Ändra inte formler, avrundning eller resultatformat utan verifierade räkneexempel.
+- Kalkylatorn redovisar materialåtgång och ska inte föreskriva byggmetod.
+- Kubikberäkning, procent/rabatt och leverantörsjämförelse ingår inte i produktomfattningen, även om äldre prototypkod/tester kan finnas kvar.
+- Staket/panel är ny appberäkningslogik, inte Excel-formler. Automatiska tester finns, men manuell kontroll i Preview återstår.
+
+## 4. Genomfört i appen
+
+- ByggKalks grundläggande företagsinloggning, företagsmedlemskap och roller.
+- Projektarkiv med företagskopplade projekt, privata fasadbilder, öppningsmarkeringar och modulmått.
+- Sparade beräkningar i Supabase.
+- Privat bildbucket och RLS för projektdata.
+- PWA-stöd och responsivt gränssnitt.
+- Materialregler från Supabase kopplade via `src/materialRules.js` till Materialåtgång, Virkesåtgång och Trall. 60 aktiva databasregler har kontrollerats; saknade materialgrupper behåller Excelkontrollerade statiska tabeller. Beräkningsmotorn och dess formler har inte ändrats i denna integration.
+- Staket/panel med lockläkt: beräkningslogik, UI, navigation och automatiska tester.
+- Versionshistorik: Superuser kan publicera versionsnotiser via serverkontrollerat flöde. Adminmenyn kan läsa och visa versionsposter.
+- Lösenordsåterställning och flöde för inbjudna användare att välja lösenord är implementerat i klientkoden.
+- Medarbetarläge som UI-förhandsvisning finns. Det är inte ett riktigt RLS-test.
+- Interninfo med företagsisolering och grundläggande inlägg/läskvitton/bilagor är förberett och grundmigrationen finns redan live.
+- Mottagarval i Interninfo är implementerat i klientkod och migrationen är förberedd men ännu inte applicerad.
+- Superuser-panelen har en ny närvarosektion i klientkod; närvaromigration och Edge Function är förberedda men ännu inte aktiverade.
+
+## 5. Internfo – exakt status
+
+### Redan aktiverat tidigare i Supabase
+- Grundmigrationen `20261203050000_interninfo_company_isolation.sql` är applicerad.
+- Tabeller för Interninfo-inlägg, läskvitton, pushprenumerationer och bilagemetadata finns med RLS.
+- Privat Storage-bucket `interninfo-attachments` fanns och används av lagringspolicyn.
+- `interninfo-push` har tidigare deployats, men den aktiva versionen innehåller inte de senaste kodändringarna i arbetsgrenen.
+
+### Förberett i arbetsgrenen – inte aktiverat
+- `src/Interninfo.jsx`: författare kan välja alla medlemmar eller enskilda mottagare.
+- Migration `supabase/migrations/20261204010000_interninfo_recipients.sql`: lägger till `recipient_user_ids` och begränsar läsning av inlägg, bilagemetadata och privata Storage-objekt till författaren och avsedda mottagare. Tom mottagarlista betyder hela företaget.
+- `supabase/functions/interninfo-push/index.ts`: filtrerar pushnotiser till avsedda mottagare och låter endast inläggets författare starta pushutskicket. Avsändaren får inte sin egen push.
+- Regressionstest finns i `src/interninfoPushRecipients.test.mjs`.
+
+**Ordning:** mottagarmigrationen måste godkännas och appliceras innan uppdaterade `interninfo-push` deployas, eftersom funktionen läser `recipient_user_ids`.
+
+Viktig behörighetsdetalj: en admin/owner som inte är mottagare får inte automatiskt läsrätt till ett riktat inlägg (undantag: författaren behåller åtkomst). Verifiera med separata konton.
+
+## 6. Superuser – närvarolista
+
+Implementerat i arbetsgrenen:
+- `supabase/migrations/20261204020000_superuser_presence.sql`: privat sessionsbaserad närvarotabell, endast service role har direkt tabellåtkomst.
+- `supabase/functions/user-presence/index.ts`: heartbeat, explicit signout och listning endast för global Superuser via `is_superuser()`.
+- `src/AuthGate.jsx`: aktivitet skickas vid interaktion, max en ping per 15 sekunder. Även konton utan företag registreras; företags-ID valideras server-side om det anges.
+- `src/SuperuserPanel.jsx`: visar Aktiv/Nyligen aktiv, namn, e-post, företag och senaste aktivitet. Uppdateras var 15:e sekund.
+- Hanterar flera sessioner per användare och väljer senaste aktiviteten.
+- Efter utloggning/inaktivitet ligger användaren kvar i två minuter och försvinner därefter.
+- Test finns i `src/userPresence.test.mjs`.
+
+Inte aktiverat:
+- Migrationen är inte körd i Supabase.
+- Edge Function är inte deployad.
+- Praktiskt test i Preview saknas.
+- Kontrollera Deno-/Edge Function-kompatibilitet; vanlig `npm run build` kompilerar inte automatiskt Edge Functions.
+
+## 7. Supabase – miljö och vad som redan är live
+
+- Projekt: `More-maskiner`
+- Project ID: `gjjtavsxpznxcuzfoqfq`
+- Projektet delas med befintlig miljö. Var extra försiktig.
+- Företagets testpost: `Testbolag AB`, ID `32e77297-d681-478a-a170-ffe7e0474d6f`.
+- Global Superuser-ID: `a591e061-8db4-475a-b2a4-b228ab0bb326`.
+- Den globala Superuser-rollen är skild från företagets roll. Den enda medlemskopplingen för detta konto är owner; nedgradera eller ta inte bort den.
+
+Tidigare applicerade migrationer:
+- `20261203030000_global_superuser_foundation.sql`
+- `20261203040000_company_members_minimum_privileges.sql`
+- `20261203050000_interninfo_company_isolation.sql`
+- `20261203220000_superuser_admin_service_access.sql`
+- `20261203223000_superuser_release_publishing.sql`
+
+Tidigare deployade Edge Functions:
+- `superuser-admin` – ACTIVE version 4, JWT verification enabled.
+- `interninfo-push` – tidigare deployad; senaste ändringarna i repot väntar på godkännande och deploy.
+- Äldre MÖRE-funktioner och buckets finns kvar och ska inventeras före eventuell avveckling. Radera inget utan beroendekontroll.
+
+Förberedda men ej applicerade migrationer:
+- `20261204010000_interninfo_recipients.sql`
+- `20261204020000_superuser_presence.sql`
+
+Förberedda men ej deployade Edge Function-ändringar:
+- `company-invite-member`
+- `interninfo-push`
+- Ny `user-presence`
+
+## 8. Vercel – status
+
+- Projekt/repo: `more-maskiner-app` kopplat till Git.
+- Git-integration har tidigare skapat Preview automatiskt.
+- Tidigare har Vercel returnerat HTTP 402 / `api-deployments-free-per-day` på grund av Hobby-kvot. Kontrollera aktuell kvot innan nytt försök.
+- Det finns äldre READY-previewar för tidigare commits. Ingen verifierad Preview finns för aktuell kod-HEAD `5849d3d`.
+- Känd äldre previewadress: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+- Äldre hemskärms-PWA har använt `https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`.
+- Dessa adresser kan visa äldre kod. Byt inte adress och påstå inte att senaste kod finns där utan att kontrollera deploymentens commit.
+- Nästa Preview ska vara Preview, inte Production. Verifiera deploymentens SHA mot arbetsgrenens aktuella HEAD.
+
+## 9. Kvar att göra – prioriterad arbetsordning
+
+### A. När Vercel Preview kan skapas
+1. Kontrollera branch HEAD och senaste CI.
+2. Kontrollera kvot/deploymenthistorik och skapa en enda Preview för aktuell HEAD när det är möjligt.
+3. Verifiera att Preview visar rätt commit.
+4. Testa startsida, navigation och samtliga kalkylatorer.
+5. Jämför representativa beräkningsfall med originalarbetsboken.
+6. Testa materialregler i inloggad app och fallback.
+7. Testa staket/panel med lockläkt manuellt.
+8. Testa projekt, fasadfoto, öppningar, signerade länkar, borttagning och PDF/utskrift.
+9. Testa responsiv layout och fysisk iPhone/PWA, särskilt zoom och scroll. Stäng inte av zoom.
+
+### B. Efter uttryckligt godkännande för Supabase-aktivering
+1. Kontrollera Auth URL allowlist för invite/recovery redirects.
+2. Applicera `20261204010000_interninfo_recipients.sql`.
+3. Kontrollera policyerna efter migrationen.
+4. Deploya uppdaterad `company-invite-member` efter godkännande.
+5. Deploya uppdaterad `interninfo-push` först efter mottagarmigrationen.
+6. Applicera `20261204020000_superuser_presence.sql`.
+7. Deploya `user-presence`.
+8. Testa med två eller fler separata konton/enheter, riktade och allmänna Interninfo-inlägg, bilagor, push, utloggning och närvaro.
+
+### C. Kvarstående produkt-/kvalitetsarbete
+- Samla ny Fönster & dörrar-dokumentation i projektflödet. Målbilden är Projektarkiv/Supabase som gemensam datakälla. Den lokala IndexedDB-funktionen i `OpeningsSurvey.jsx` får inte tas bort innan export/överföring av befintliga lokala dokumentationer är säkrad.
+- Användarmanualen `ANVANDARMANUAL.md` är arbetsutkast; uppdatera efter verkligt Preview-test och ta skärmbilder från verifierad version.
+- Fortsätt testa RLS med två företag och roller owner/admin/member.
+- Verifiera PDF/utskrift, HEIC, projektbildsuppladdning och borttagning.
+- Hantera Supabase Auth-varningen om läckta lösenord före skarp användning.
+- Granska övriga Supabase Advisor-varningar var för sig; gör inte generella eller destruktiva ändringar.
+- Inventera äldre MÖRE Storage-buckets och Edge Functions innan avveckling.
+
+## 10. Filer att läsa först i nästa chat
+
+- `STATUS.md` – full historik och aktuell teknisk status.
+- `HANDOVER-NEXT-CHAT.md` – denna överlämning.
+- `TESTPLAN-VERCEL.md` – manuell testchecklista.
+- `ANVANDARMANUAL.md` – nuvarande arbetsutkast till manual.
+- `src/materialRules.js` och `src/materialRules.test.mjs` – materialregler från Supabase.
+- `src/Interninfo.jsx` – mottagarstyrd Interninfo.
+- `supabase/migrations/20261204010000_interninfo_recipients.sql` – ej applicerad mottagarmigration.
+- `supabase/functions/interninfo-push/index.ts` – ej deployad uppdatering.
+- `src/AuthGate.jsx`, `src/SuperuserPanel.jsx`, `supabase/functions/user-presence/index.ts` – närvarofunktionen.
+- `supabase/migrations/20261204020000_superuser_presence.sql` – ej applicerad närvaromigration.
+
+## 11. Startinstruktion till nästa chat
+
+Börja med att läsa `STATUS.md` och denna fil från Library/repo. Kontrollera sedan GitHub branch HEAD, PR #2 och CI samt Vercel deploymenthistorik. Bekräfta nuläget innan kod ändras.
+
+Fortsätt direkt där vi slutade. Börja inte om, rör inte `main), gör ingen merge, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan uttryckligt godkännande. Skapa inte Preview förrän kvoten tillåter det. Håll `STATUS.md` uppdaterad under arbetet.
+
+
+## Nytt produktbeslut – reklamfri modell – 2026-12-03
+
+- ByggKalk ska vara helt reklamfri för alla användare, även på eventuell gratisnivå.
+- Ingen annonsering eller sponsrade annonsytor ska byggas in.
+- Intäktsmodellen ska bygga på abonnemang, inte reklam.
+- Priser, abonnemangsnivåer och provperioder är inte fastställda av detta beslut.
+- Ingen kod, databas eller betalningsintegration har ändrats. Detta är ett dokumenterat produktbeslut.
+
+
+## Permanent krav: app och webb ska alltid vara samma produkt
+
+Användarens uttryckliga krav: installerad app på iPhone, Safari på iPhone och webb på dator ska alltid vara samma ByggKalk med samma funktioner, utseende och publicerade version. Detta gäller framåt i all utveckling.
+
+- En kodbas, en produkt, en gemensam ordinarie HTTPS-origin och en gemensam release.
+- Preview är endast testmiljö och ska aldrig beskrivas som en separat appversion.
+- PWA-manifestet är origin-bundet. Olika Vercel-previewadresser är olika origins och delar inte automatiskt session, localStorage eller IndexedDB.
+- Befintlig hemskärmsapp har tidigare använt `more-maskiner-3w9plat6b-mhnsti-coder.vercel.app`; aktuell Preview använder en annan origin. Därför är det normalt att de inte visar samma commit.
+- PWA-manifest finns i `public/manifest.webmanifest` med root scope/start URL. `public/sw.js` finns, men ingen explicit service-workerregistrering hittades i `src/main.jsx`. Kartlägg hela repot och åtgärda uppdateringsflödet innan release.
+- Välj/bevara en stabil ordinarie origin; byt inte origin eller hemskärmsadress utan plan för befintliga ikoner, sessioner och lokal data.
+- Implementera kontrollerad versionsuppdatering utan att radera Supabase-data eller IndexedDB. Testa fysisk iPhone.
+- Kravet får inte kringgås genom att utveckla en separat native-app eller separat PWA-variant.
+- Fortsätt följa befintliga skyddsregler: ändra inte main, mergea inte PR #2, publicera inte produktion, kör inga nya Supabase-migrationer och deploya inga Edge Functions utan separat uttryckligt godkännande.
+
+
+
+
+## Aktuell överlämning – 2026-12-04
+
+Läs den senaste auktoritativa sammanställningen i `STATUS.md`, rubriken **Samlad aktuell status – 2026-12-04**. Den uppdateringen gäller före äldre historiska formuleringar i denna fil.
+
+- Aktuell arbets-HEAD vid uppdateringen: `2401d324aa05de786807db89cb029fef99a23ad4`; PR #2 öppen, inte mergad.
+- CI för HEAD godkänd: workflow 47225989938 (test och build).
+- Vercel Hobby-kvot stoppar nya builds: GitHub rapporterar `Deployment rate limited — retry in 24 hours`. Samla mer arbete; trigga inte extra builds.
+- Behåll användarens valda Preview-URL och samma PWA-origin.
+- Kalkylfallen för Tak, Trall, Smyg & foder, Materialåtgång samt Staket & panel är redan manuellt kontrollerade enligt STATUS.md. Begär inte omtest av dessa utan en konkret kodrelaterad anledning.
+- Nya syll-/hammarband-/bärlinaval per vägg är implementerade och automatiskt testade; visuell kontroll återstår i samlad Preview.
+- Interninfo-mottagarmigration och superuser-närvaromigration är ännu inte applicerade i live-databasen. `user-presence` är inte deployad. Uppdaterade Edge Functions får inte deployas utan separat godkännande.
+- Supabase Advisor-fynden och säkerhetsriskerna är dokumenterade i STATUS.md.
+- Fortsätt på samma arbetsgren. Ändra inte main, mergea inte PR, publicera inte produktion, kör inga live-migrationer och deploya inga Edge Functions utan separat godkännande.
+
+
+## Senaste fortsättning efter föregående överlämning – 2026-12-04
+
+Se även senaste tillägget i `STATUS.md`. Aktuell kod-/manual-HEAD vid denna notering är `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73`.
+
+- Service worker registreras nu globalt i AuthGate och kontrolleras för uppdatering vid fokus/återkomst.
+- Närvaropuls skickas var 30:e sekund medan appen är öppen; test täcker heartbeat och cleanup.
+- Manualen är uppdaterad för syll/hammarband/bärlina per vägg.
+- Testplan och README är uppdaterade; redan manuellt godkända kalkylfall ska inte göras om i onödan.
+- CI PR-körningen för `abdcd3ebdfe6bb65937cd346e9a6322f86d98e73` är godkänd. Push-körningen var fortfarande aktiv vid senaste kontroll.
+- Vercel Hobby-kvotspärren gäller fortfarande som beskrivet i STATUS.md. Fortsätt samla arbete utan att skapa deployment.
+
+
+## Senaste fortsättning – lösenordshantering 2026-12-04
+
+Senaste arbetsgrens-HEAD efter statusuppdateringen: `0a8b10bf3838b7d274a7365712d894e3127048fc`. Läs senaste tillägget i `STATUS.md` för auktoritativ status.
+
+- Inloggad användare kan nu välja **Byt lösenord** i appens övre meny.
+- Nytt lösenord anges två gånger, minst 8 tecken, och sparas via Supabase Auth för den egna användaren.
+- Bekräftelse efter lyckat byte visas i dialogen.
+- Regressionstest finns i `src/appStructure.test.mjs`; testplanen omfattar även manuell verifiering av inbjudan, lösenordsval och återställning.
+- GitHub Actions har ännu inte returnerat någon workflow-run för lösenordsändringens commit-SHA:er. CI är alltså inte bekräftad för denna ändring.
+- Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Ingen deployment har startats.
+- Fortsätt på samma branch. Ändra inte main, mergea inte PR #2, deploya inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+
+## CI-resultat och inbjudningsgranskning – 2026-12-04
+
+Senaste dokumentations-HEAD: `ee31d96009f54c81ad745ad2db4b3d3ea10ece1a`. Läs senaste tillägget i `STATUS.md` för auktoritativ status.
+
+- Inbjudningssäkerhetstester finns i `src/companyInviteSecurity.test.mjs`.
+- CI för kod-/test-HEAD `1d61af206ed0487ff4c1cb208274bb5e8b992f95` är godkänd både för push (run 47229719437) och PR (run 47229727187). Båda körde npm install, npm test och npm run build med success.
+- Nästa steg är fortsatt read-only-granskning och förberedelse inför en samlad Preview. Verkliga e-post-/lösenordsflöden kräver Preview och testkonton.
+- Vercel Hobby-kvot stoppar fortfarande nya builds. Ingen Preview har skapats för den senaste HEAD.
+- Ändra inte main, mergea inte PR #2, publicera inte produktion, och gör inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+
+## Viktig Supabase-säkerhetsgranskning – 2026-12-04
+
+Se senaste avsnittet i `STATUS.md` för detaljer. Kort sammanfattning:
+
+- Live Supabase har en äldre permissiv Storage-policy `Staff can view Interninfo attachment files` som ger åtkomst till hela Interninfo-bilagebucketen. Mottagar-migreringen i arbetsgrenen är korrigerad för att ta bort denna policy innan den nya begränsade policyn skapas.
+- Live `company-invite-member` v3 och `interninfo-push` v2 skiljer sig från säkrare versioner i arbetsgrenen. De är inte uppdaterade i detta arbete.
+- Migreringarna `20261204010000_interninfo_recipients` och `20261204020000_superuser_presence` är ännu inte applicerade i live DB.
+- Nytt test: `src/interninfoRecipientsSecurity.test.mjs`. Senaste kod-HEAD vid testskapandet `ed030731fb48cfcbeb272287acc52115419bdc96`; dokumentationsuppdatering har därefter flyttat HEAD till `63da97a707f26e1f812a89131b3d7bbb2e50236f`. Kontrollera CI för dokumentations-HEAD innan du hävdar att senaste versionen är grön.
+- Inga live migrations, Edge Function deployments, Vercel deployments eller PR-merge har utförts. Behåll kravet på separat godkännande.
+
+
+## Ny driftsättningsplan för Supabase
+
+- Läs `SUPABASE-DEPLOYMENT-PLAN.md` innan någon liveåtgärd.
+- Ordningen är: (0) förkontroll och jämförelse mot migration history, (1) `20261204010000_interninfo_recipients.sql` inklusive borttagning av gammal bred Storage-policy, (2) `20261204020000_superuser_presence.sql`, (3) deploy av `company-invite-member`, `interninfo-push`, `user-presence`, (4) verifiering med separata roller och företag.
+- Push får inte driftsättas före mottagarmigrationen; närvarofunktionen får inte driftsättas före närvaromigrationen.
+- Allt är förberett och dokumenterat. Inga migrationer eller Edge Functions har deployats och inga live-inställningar har ändrats.
+- Senaste dokumentationscommits vid denna överlämning: runbook `4acb822`, STATUS `e7d9082`; denna handover-uppdatering följer efter dem. Kontrollera PR-head och GitHub Actions innan releasebeslut.
+
+
+## Aktuell överlämning – 2026-12-04, efter läskvittesfix
+
+Auktoritativ senaste status finns i sista avsnittet i `STATUS.md`. Den korrigerar äldre historiska formuleringar i denna fil.
+
+- Arbetsgrens-HEAD: `793e3ac80d81bcdd9356c1585755048d19495582`; GitHub Actions push-run `47231519745` är **success** för npm install, npm test och npm run build.
+- Interninfo-läskvitten är nu begränsade i arbetsgrensmigrationen för INSERT, UPDATE och DELETE till personer som har rätt att läsa inlägget. Regressionstest finns. Ändringen är ännu inte applicerad live.
+- Korrigering av viktig historik: migrations `interninfo_recipients` och `superuser_presence` är redan applicerade live med versionerna `20261203234939` och `20261203234945`. Live Edge Functions är `company-invite-member` v4, `interninfo-push` v3 och `user-presence` v1. Tidigare noteringar om att dessa ännu väntade på deployment är inaktuella.
+- Fortsatt read-only-kontroll av företags- och projektisolering: RLS aktivt på projekt, projektbilder, projektöppningar, sparade beräkningar och medlemskap; policies använder företagsmedlemskap. Ingen ny liveändring gjord.
+- VAPID-secret-status kunde inte läsas med tillgängliga anslutningsverktyg; faktisk pushleverans är inte verifierad.
+- Vercel Hobby build-rate limit blockerar fortfarande ny Preview. Starta inte manuella builds för att kringgå gränsen.
+- PR #2 ska vara öppen. Ändra inte `main`, mergea inte PR, publicera inte produktion. Ingen ny live-migration eller Edge Function-deploy utan separat godkännande.
+
+
+## Överlämning – senaste läget 2026-12-04
+
+**Börja nästa chatt här.** Läs även `STATUS.md` senaste avsnitt och `SUPABASE-DEPLOYMENT-PLAN.md` innan driftåtgärder.
+
+### Exakt läge
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste HEAD: `91c40bc989eb815bcf876f3a58ecff1bd5433218`.
+- PR #2 är öppen mot `main`, inte mergad.
+- CI är GRÖN för senaste HEAD i båda flödena:
+  - Push run **47234215083 (#770)** – npm install, npm test, npm run build: success.
+  - PR run **47234222870 (#771)** – npm install, npm test, npm run build: success.
+
+### Vad som är gjort i senaste arbetet
+- Superuser-panelen fungerar igen enligt användarens egen bekräftelse.
+- Närvarolistan pollar var 15:e sekund och blockerar överlappande anrop.
+- Texten i panelen beskriver korrekt att aktiva användare uppdateras löpande, nyligen utloggade kan synas som ”Nyligen aktiv” och tas bort efter två minuter.
+- Appen skickar heartbeat var 30:e sekund även vid inaktivitet så länge appen är öppen. Heartbeat-fel loggas utan att slå ut appen.
+- Närvarologiken har 45-sekundersgräns för status ”Inloggad”, två minuters synlighetsfönster och deduplicering av flera sessioner per användare.
+- Regressionstesterna omfattar tidsgränser, signout/heartbeat, polling och skydd mot parallella listanrop.
+- Live `user-presence` är version 2 ACTIVE och loggar visar HTTP 200-anrop. Det är ännu inte samma sak som ett fullständigt praktiskt acceptanstest av hela listvyn.
+
+### Vad vi väntar på
+- Vercel Hobby build-rate limit blockerar ny Preview. Senaste HEAD har ingen verifierad deployment på den valda Preview-adressen.
+- Praktiskt test med två separata inloggningar behövs för att bekräfta att en aktiv användare visas och uppdateras korrekt, att utloggning ger ”Nyligen aktiv” och att raden försvinner efter två minuter.
+- VAPID-secretstatus och faktisk pushleverans är fortfarande inte verifierade.
+- Rollbaserade acceptanstester för Interninfo/inbjudningar med separata konton återstår.
+
+### Nästa steg
+1. Verifiera närvarolistan praktiskt med vanligt konto + superuser-konto, gärna även två samtidiga sessioner för samma användare.
+2. Fortsätt endast med read-only-granskning och konkreta kodförbättringar som får regressionstester.
+3. När Vercel-kvoten släpper: verifiera automatisk Preview på den valda adressen och kontrollera att deploymentens commit-SHA är aktuell HEAD.
+4. Använd därefter `TESTPLAN-VERCEL.md` för återstående manuella tester. Gör inte om redan godkända kalkyltester i onödan.
+5. Uppdatera status/handover igen efter nästa större arbetsblock.
+
+### Viktiga skyddsregler
+- Rör inte `main`; mergea inte PR #2 utan separat uttryckligt godkännande.
+- Ingen produktionspublicering utan separat uttryckligt godkännande.
+- Inga live-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande. Kör inte om redan applicerade migrationer.
+- Försök inte kringgå Vercels Hobby-kvot.
+- Respektera användarens valda Preview-URL: `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+
+
+## Förberett arbete – startsida, 2026-12-04
+
+- Förberett kodcommit: `96f3de8b940511b875c1aede95f583dd7173f350`, baserad på arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`.
+- Committen innehåller startsidans nya kortordning, tvåkolumnslayout, kompaktare kort/mindre ikoner samt ett regressionstest. Den är ännu inte kopplad till branch-ref; ingen Vercel-build har startats.
+- Nästa steg: fortsätt granska AuthGate och medlemsbehörigheter, samla eventuella konkreta korrigeringar och uppdatera testplan/status. När Vercel-kvoten tillåter: uppdatera arbetsgrenen samlat och invänta CI innan Preview.
+- Vercel Preview som senast visades READY var byggd från äldre commit `6e92b7c91cf4188dc46175c7bf88cdde3cc07df7`; den motsvarar inte aktuell branch-HEAD `cd5c899...` och får inte beskrivas som aktuell.
+- Fortsätt respektera: ingen merge av PR #2, ingen Production, inga live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+
+## Behörighetsgranskning – 2026-12-04
+
+- Read-only-kontroll av live-Supabase visar att `authenticated` har SELECT/DELETE på `company_members`, men inte tabellomfattande INSERT/UPDATE. Kolumnbehörighet finns för UPDATE på `role`, inte på `user_id` eller `company_id`.
+- Migration `20261203040000_company_members_minimum_privileges.sql` på arbetsgrenen skulle däremot ha gett tabellomfattande INSERT/UPDATE. Den är inte registrerad i live migration history.
+- Rättat den ännu ej applicerade migrationen: ingen klient-INSERT (inbjudan sköts av Edge Function med service role), återkalla tabellomfattande UPDATE och ge endast UPDATE på kolumnen `role`.
+- Regressionstestet kontrollerar nu den korrigerade ursprungsmigrationen. Inga live-ändringar har gjorts.
+
+## Aktuell Preview-kontroll – 2026-12-04
+
+- Senaste Vercel Preview som verktyget visar är READY men bygger commit `6e92b7c91cf4188dc46175c7bf88cdde3cc07df7`, inte nuvarande arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1` eller de förberedda ändringarna.
+- Vercel-status på aktuell HEAD är fortfarande `build-rate-limit`. READY-kortet är därför inte bevis på att de nya ändringarna är publicerade.
+- Förberedda commits är fristående Git-objekt och inte kopplade till branch-ref. Ingen branch push eller Vercel-build har startats av dessa förberedelser.
+
+
+## Samlad förberedelse – kontrollpunkt 2026-12-04
+
+Förberedda commits ovanpå aktuell arbetsgrens-HEAD `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`:
+- `96f3de8b940511b875c1aede95f583dd7173f350`: startsidans ordning, kompakt tvåkolumnslayout och regressionstest.
+- `3e7aceecd33de7b42efd64ec1c2ee1c08872b203`: uppdaterad status, överlämning och testplan.
+- `8dea3a274fb7e2bb99931f20e8adc33229e456ec`: felmeddelande för utgångna/ogiltiga inbjudnings- och återställningslänkar.
+- `571988865084ac2db580b0ad043a1e1d2bef23c1`: migration som begränsar medlemsuppdateringar till rollkolumnen samt regressionstest.
+- `9aa29634678b989eb78555596cf101648893767c`: kompletterande regressionstest för startsidans CSS-kaskad och mobilens tvåkolumnslayout.
+- Senaste dokumentationsuppdatering följer i committen efter ovan.
+
+Statiska kontrolluttryck för kortordning, CSS-layout, lösenordslänkfel och rollkolumnens databasprivilegier har körts mot förberedda filer och passerat. Detta ersätter inte `npm test`, produktionsbygge eller verkliga Supabase-/Preview-tester.
+
+
+## Behörighetskontroll – förtydligande 2026-12-04
+
+- Live-Supabase ACL verifierad med read-only SQL: `authenticated` har SELECT och DELETE på `company_members`, saknar tabellomfattande INSERT/UPDATE och har UPDATE endast på kolumnen `role`. UPDATE saknas för `user_id` och `company_id`.
+- Live migration history innehåller inte `20261203040000_company_members_minimum_privileges`; den väntande arbetsgrensmigrationen är alltså ännu inte applicerad.
+- Arbetsgrensmigrationen är nu korrigerad i källan: klienten får endast uppdatera `role`. Medlemskap skapas via den autentiserade Edge Functionen med serverroll. RLS-policyn fortsätter skydda ägarrollen och admin-gränserna.
+- Testfilerna innehåller statiska regressionstester för rollkolumn, frånvaro av klient-INSERT och startsidans mobil-CSS. Testerna är ännu inte körda via CI på de fristående förberedda commitsen.
+- Senaste förberedda commitkedja slutar på `bd10d2e57cbc8d8444c42a64dc144b137370e671`. Arbetsgrensrefen är fortfarande `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`.
+
+
+## Migration history – release blockering
+
+Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase remote migration history visar att flera logiska migrationer har olika versions-ID i filnamn respektive remote history. Exempel: global superuser foundation, Interninfo company isolation, superuser service access, Interninfo recipients och superuser presence. Därför får inga väntande migrationsfiler köras via CLI eller appliceras manuellt innan varje fil har mappats mot remote-versionen och SQL-innehållet jämförts. Kontrollera särskilt om en redan applicerad migration skulle köras en gång till under nytt versions-ID. Inga migrationer har applicerats i denna kontroll.
+
+
+## Mottagarstyrning för Interninfo – komplettering 2026-12-04
+
+- Ny separat migration `20261204110000_interninfo_read_receipts_recipient_select.sql` kompletterar SELECT-policyn för läskvitton. Den behåller kravet att användaren bara ser egna kvitton och lägger till en uttrycklig kontroll att användaren får läsa det kopplade inlägget: författare, företagsinlägg till alla eller uttryckligen vald mottagare.
+- Befintlig migration för mottagare ändras inte i efterhand eftersom den redan finns registrerad i Supabase remote history under ett annat versions-ID. Korrigeringen görs som en ny framåtriktad migration.
+- Regressionstest har lagts till för att kontrollera både gammal policy borttagen och den nya SELECT-regeln.
+- Detta är förberett i en fristående commitkedja. Ingen migration har applicerats i live-databasen och inga tester har körts i CI ännu.
+- Read-only dubblettkontroll för `project_photos` gav noll grupper med mer än en rad för samma `project_id`, `company_id` och legacy-namn som börjar med `[BK-LEGACY:`. Indexet är därför inte blockerat av sådana befintliga dubbletter vid kontrolltillfället.
+- RLS är aktiverat på `interninfo_posts`, `interninfo_reads`, `interninfo_attachments`, `project_openings`, `project_photos` och `storage.objects`.
+
+
+## Fortsatt förberedelse – 2026-12-04
+
+- Ny framåtriktad migration: `20261204110000_interninfo_read_receipts_recipient_select.sql`. Den ersätter SELECT-policyn för läskvitton med en uttrycklig kontroll av att användaren får läsa det kopplade Interninfo-inlägget, samtidigt som endast användarens egna kvitton är synliga.
+- `src/interninfoRecipientsSecurity.test.mjs` har kompletterats med regressionstest för den nya SELECT-policyn.
+- `src/legacySurveyImport.test.mjs` har kompletterats med test av legacy-fotoindexets kolumner och partiella prefixvillkor.
+- Förberedda commits efter tidigare kontrollpunkt: `827af269e70be629ec67e336e556a174d1420d9a` (Interninfo SELECT-migration + test + dokumentation) och `18cec3fc156f0c9916182f6d18f14bd633adc951` (test för legacy-fotoindex).
+- Ändringarna är fortfarande fristående Git-objekt, inte kopplade till arbetsgrensrefen. Ingen push, CI-körning, Vercel-build eller live-migration har utförts.
+- Kvar före release: granska remote migration history och innehållsmappning, komplettera/testa behörighet för project_openings och legacy-indexet, köra full CI och få en aktuell Preview. Därefter manuell acceptanstest med separata företagskonton. Production kräver separat godkännande.
+
+
+## Projektöppningar – kompletterad ACL- och kodkontroll 2026-12-04
+
+- Read-only ACL-kontroll i live-Supabase visar att `authenticated` har kolumnbaserad UPDATE på markörfälten `marker_number`, `opening_type`, `module_width_mm`, `module_height_mm`, `x_percent`, `y_percent`, `notes` och `updated_at`. UPDATE saknas på identitetsfälten `id`, `company_id`, `project_id`, `photo_id` och `created_by`.
+- Det innebär att den planerade RLS-policykorrigeringen inte behöver bredare SQL UPDATE-grants. Appens `saveOpening` uppdaterar endast markörfält; det nya regressionstestet verifierar att identitetsfälten inte skickas i UPDATE-payloaden.
+- Regressionstestet kontrollerar även att den avsedda UPDATE-policyn har medlemskrav samt skapare-/projektägare-/adminvillkor i både USING och WITH CHECK.
+- Ny förberedd commit: `6f4ff30e3260405a19c3b7f41369710c7c055b3f`. Fristående commitkedja, inte kopplad till aktiv branch-ref. Inga tester körda i CI och ingen live-databas ändrad.
+
+## Fördjupad migrations- och behörighetsgranskning 2026-12-04
+
+### Viktig avvikelse: Interninfo-läskvitton
+- Remote migration history innehåller redan `interninfo_recipients` (version `20261203234939`). Därför kommer en ändring i den äldre lokala migrationsfilen inte automatiskt att köras på befintlig databas.
+- Live `pg_policies` visar att INSERT, UPDATE och DELETE för `interninfo_reads` fortfarande använder de äldre company-member-reglerna. SELECT-policy begränsar kvitton till egen användare och medlemskap, men den kontrollerar inte mottagarlistan uttryckligen.
+- Den forward-only migration som förberetts uppdaterar därför samtliga fyra operationer (SELECT, INSERT, UPDATE, DELETE) med samma mottagarvillkor: författare, alla i företaget när listan är tom, eller uttryckligen vald mottagare.
+- Migrationen tar bort både gamla och tidigare nya policynamn innan den skapar rätt versioner. Regressionstestet kontrollerar att alla fyra operationer finns.
+
+### Viktig avvikelse: företagsägarskap
+- Live `company_members` har kolumnbaserad UPDATE endast på `role`, vilket är rätt begränsning av SQL-grants.
+- Live UPDATE-policy saknar däremot ett uttryckligt villkor som hindrar en owner-rad från att ändras. Den nya förberedda migrationen sätter `role <> 'owner'` i USING och begränsar WITH CHECK till member eller admin (admin endast via owner-kontroll).
+- Nytt regressionstest kontrollerar kolumnbegränsning och ägarskydd.
+
+### Migrationer och drift
+- Supabase remote history bekräftar att `interninfo_recipients` redan är registrerad. Att samma fil finns lokalt innebär inte att dess senare lokala ändringar har körts live.
+- Live saknar fortfarande det avsedda unika legacy-fasadindexet och den avsedda begränsade UPDATE-policyn för project_openings.
+- Inga live-ändringar har utförts. All kontroll av databasen har varit read-only.
+- Senaste förberedda commit efter dessa ändringar: `0bacc36a5bfa43aee5b36b205b646ae3fa90c57f`; därefter dokumentationscommit kommer att uppdatera denna status.
+- CI/testsvit är fortfarande inte körd för den fristående commitkedjan. Vercel Sandbox saknar befintliga sessions; Vercel Preview är fortfarande blockerad av tidigare noterad Hobby build-rate-limit.
+
+### Vercel Preview – CORS-granskning
+- Granskning av fyra browser-facing Edge Functions visade att de tidigare accepterade endast två hårdkodade Preview-hostnamn plus stabil testdomän och localhost. En ny commit-specifik Vercel Preview kunde därför nekas av CORS.
+- `company-invite-member`, `superuser-admin`, `user-presence` och `interninfo-push` accepterar nu HTTPS-hostnamn för just Vercel-projektet `more-maskiner-app` under teamet `mhnsti-coder`, utöver befintliga explicita origin. Andra Vercel-projekt och icke-HTTPS-hostnamn matchar inte regeln.
+- Inbjudningslänkens redirect använder samma verifierade origin-funktion, så inbjudan från Preview går tillbaka till den Preview som användes.
+- Nytt test `src/previewOriginSecurity.test.mjs` kontrollerar att samtliga fyra funktioner har samma avgränsade CORS-skydd.
+- Dessa Edge Function-ändringar är förberedda i källkod men har inte deployats till Supabase. Det kräver separat godkännande eftersom det ändrar live-funktioner.
+- Senaste commit efter denna granskning: `029fb34515e55c905135c17fadfe5db8ae27f815`.
+
+## Slutkontroll – tester, byggen och beroenden 2026-12-04
+
+- Arbetskedjan har körts i en separat Vercel-sandbox från aktiv branch-bas `cd5c899987aaf2d60bbb2a31b1a5acf11af311d1`, med samtliga ändrade källfiler från förberedda commitkedjan applicerade.
+- `npm test`: 126 tester godkända, 0 fel.
+- `npm run build`: godkänd.
+- `npm audit`: först upptäcktes en kritisk jsPDF-sårbarhet i version 3.0.4. Beroendet är uppgraderat till `jspdf ^4.2.1`; efter uppgraderingen visar `npm audit` 0 sårbarheter.
+- PDF-biblioteket laddas nu dynamiskt när PDF skapas. Produktionsbygget delar därmed ut jsPDF i en separat chunk och minskar huvudchunkens storlek från cirka 784 kB till cirka 386 kB.
+- Bygget visar fortfarande en separat html2canvas-chunk på cirka 199 kB och jsPDF-chunk på cirka 399 kB; dessa laddas vid behov. Inga build-fel.
+- Vercel-sandboxen är endast en isolerad testmiljö. Inga ändringar har skickats till aktiv branch eller live Supabase.
+
+### TypeScript-granskning av Edge Functions
+- Deno type-check av samtliga fem Supabase Edge Functions hittade två befintliga relations-typfel: `companies(name)` behandlades som ett objekt trots att Supabase-typen är en array.
+- `superuser-admin` läser nu första relaterade företagsnamnet via `companies?.[0]?.name`.
+- `user-presence` använder den separata företagslookup som redan hämtas och behöver inte läsa företagsrelationen från medlemsraden.
+- Efter korrigeringen passerar `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts` för samtliga fem funktioner.
+- CI-workflow utökad så att Deno-kontrollen körs automatiskt efter Node-tester och Vite-bygge.
+
+### Slutlig Edge Function-typkontroll
+- Deno 2.9.6 har använts för att typkontrollera samtliga fem funktioner under `supabase/functions/*/index.ts`.
+- Kontrollen hittade två relationsfel i `superuser-admin` och `user-presence`. De är korrigerade: företagsrelationen hanteras som array där det behövs, och närvarofunktionen använder sin redan hämtade företagslookup.
+- Efter korrigeringen: alla fem Edge Functions passerar `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts`.
+- Ett extra närvarotest passerar (5/5 i den riktade testfilen).
+- GitHub Actions CI kör nu även Deno type-check efter Node-tester och Vite-bygge.
+- Senaste förberedda commit: `7870f42c3550dca1d3b7ea009883c68047d13951`.
+
+
+---
+
+# AKTUELL HUVUDÖVERLÄMNING – 2026-12-04 (ersätter äldre status ovan)
+
+Detta är den aktuella överlämningen. Äldre avsnitt i dokumentet är historik och kan innehålla inaktuella uppgifter. Följ denna sektion tillsammans med senaste avsnittet i `STATUS.md`.
+
+## 1. Produktens faktiska omfattning
+
+ByggKalk är en byggkalkylator och ett projekt-/dokumentationsverktyg. Det är inte ett ERP-system och inte den tidigare planerade byggappen.
+
+Aktiva delar:
+- Byggkalkyler och materialberäkningar.
+- Projektarkiv med projektuppgifter och fasadbilder/dokumentation.
+- Fönster & dörrar: fasadfoton, öppningsmarkeringar och modulmått; dokumentationen ska kunna sparas i valt projekt.
+- Sparade beräkningar.
+- Interninfo.
+- Företag, användare, behörigheter och global Superuser.
+- Övriga kalkylatorer som faktiskt finns i källkoden och den beslutade produktomfattningen.
+
+Ingår inte: tidrapportering, närvaroregistrering för byggarbetsplats, materialbeställningar eller planering. Förväxla inte Superuser-panelens tekniska inloggningsnärvaro med en produktfunktion för arbetsplatsnärvaro.
+
+## 2. Repo och aktuell kodstatus
+
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- PR #2 mot `main`: OPEN, ej mergad.
+- Senaste verifierade kod-HEAD: `1d0dcae560b50c6a3e03b20f75204d70eb4d940b` (”Test replacement of imported facade photos”, 2026-12-04 19:29:39 UTC).
+- GitHub Actions PR-workflow för denna SHA: run **47408868974**, run #929, **SUCCESS**. Jobben omfattade npm install, npm test, npm run build och Deno-kontroll av Supabase Edge Functions.
+- Senaste committen lade till tester för att legacy-import ersätter befintlig projektfasadbild på samma identitet och att uppdateringspolicyerna kräver aktiv medlemskap/projektbehörighet.
+- Kontrollera branchens HEAD på nytt innan arbete. Ändra inte `main`.
+
+## 3. Vad som är färdigutvecklat i aktuell arbetsgren
+
+### Fönster & dörrar – projektstyrt flöde
+- Dokumentationen utgår från valt projekt.
+- Projekt kan väljas i dokumentationsflödet och nytt projekt kan skapas därifrån.
+- Sparning behåller lokal backup men synkar foton, öppningar och mått till projektarkivet.
+- Import av äldre lokal dokumentation uppdaterar befintliga öppningsmarkörer efter markörnummer i stället för att hoppa över dem.
+- Befintlig importerad fasadbild ersätts på samma Storage-sökväg och behåller bild-/fasadidentiteten så att kopplade markörer inte bryts.
+- Migration `20261204210000_authorize_project_photo_replacements.sql` är applicerad i Supabase. RLS för uppdatering av `project_photos` och Storage-objekt är kontrollerad och avgränsad till aktiva, behöriga projektmedlemmar.
+- Lokal backup/legacy-arkiv ska bevaras; ta inte bort IndexedDB-stöd eller gamla dokument utan säker migrerings-/exportväg.
+
+### Superuser, företag och roller
+- Endast företagsrollerna **Administratör** och **Medarbetare** används. Ingen separat Företagsägare-roll i företagets UI.
+- Global Superuser är separat från företagsroller och får inte kunna tilldelas av företagsadministratörer.
+- Superuser-panelens scrollproblem har åtgärdats i CSS.
+- Företagsskapande har uppdaterats med `updated_at`, och skaparen läggs till som Administratör i företaget. Om medlemskapskopplingen misslyckas ska företaget rullas tillbaka.
+- Testföretaget **Bolaget Test** finns redan och ska användas för Preview-test. Skapa inte fler testföretag och skicka inga inbjudningar utan användarens uttryckliga godkännande.
+- `superuser-admin` Edge Function version **12** är ACTIVE med JWT-verifiering.
+- `user-presence` Edge Function version **4** är ACTIVE med JWT-verifiering. Närvarotabellen har RLS utan klientpolicyer och nås via Edge Function/service role.
+
+### Interninfo
+- Olästa meddelanden visas som badge på startsidan.
+- Badge uppdateras vid realtime/fokus/återkomst.
+- Egna inlägg räknas inte som olästa för författaren.
+- Admin kan se läskvitton och vilka medlemmar som läst.
+- Migration `20261204190000_interninfo_admin_read_receipts.sql` är applicerad och verifierad.
+- Användaren har bekräftat att olästa/ lästa markeringar fungerar i den tidigare testade versionen.
+- Kvar att verifiera i senaste Preview: mottagarurval, att användare bara ser inlägg riktade till dem, rätt antal läskvitton, företagsisolering och beständighet efter ut-/inloggning. Kontrollera särskilt att startsidans olästa antal och Interninfo-listan respekterar `recipient_user_ids`.
+
+### Säkerhet och databaspåverkan
+- Migration `20261204170000_require_active_membership_for_project_deletes.sql` är applicerad: DELETE för projects, project_photos, project_openings och projektbilder i Storage kräver aktivt medlemskap plus behörighetsvillkor.
+- Migration `20261204180000_restrict_company_management_to_admin.sql` är applicerad: `private.can_manage_company` är admin-baserad.
+- Migration `20261204210000_authorize_project_photo_replacements.sql` är applicerad: projektbilders ersättning/UPDATE har behörighetskontroll.
+- Migration `20261204190000_interninfo_admin_read_receipts.sql` är applicerad: admin kan läsa företagsläskvitton enligt policy.
+- Dessa ändringar är redan utförda i det anslutna Supabase-projektet. Ingen ytterligare migration ska köras om utan att först kontrollera remote history och få uttryckligt godkännande.
+- Supabase-projekt-ID: `gjjtavsxpznxcuzfoqfq`.
+- Testföretag Bolaget Test: `c67e54d6-6200-47f9-9f65-f11448ad7b98`.
+- Superuser-kontots user ID finns i tidigare historik; exponera inte personliga identifierare i användargränssnitt eller dokumentation som inte behöver dem.
+
+## 4. Vercel – enda blockerande leveranssteg just nu
+
+- Vercel-projekt: `more-maskiner-app`, project ID `prj_yhHPUfJ6ogpgdoIqzxTYdXQHMPfB`.
+- Team ID: `team_kYWVjQodk2X5fHb5KUHNXqH9`.
+- Senaste försöket att skapa Preview för HEAD `1d0dcae...` stoppades av HTTP **402** `payment_required`, resource `api-deployments-free-per-day`, med besked om att försöka igen efter 24 timmar.
+- Skapa inte upprepade deployments medan kvoten är spärrad. Ändra inte plan, fakturering eller projektinställningar.
+- Vercel-listningen visade bara äldre READY Preview-deployments, bland annat SHA `ce43681d136b3fe577deb0d971fe8301e2f65557`, `1401740b6150a029c480a1f55e0e6cf5822abd48` och `2008b1138a1ac830700937c52e241e91490ad99f`. Ingen av dessa motsvarar HEAD `1d0dcae...`.
+- Äldre Preview-URL:er är inte bevis på aktuell kod. Påstå inte att Preview är uppdaterad förrän deploymentens Git SHA matchar arbetsgrenens HEAD.
+- Nästa tekniska åtgärd: kontrollera aktuell branch HEAD, kontrollera Vercel deploymenthistorik/kvot och gör ett enda nytt Preview-försök när spärren har släppt. Preview endast – aldrig Production.
+
+## 5. Kvar att testa när aktuell Preview finns
+
+Använd befintligt testföretag **Bolaget Test**. Inga riktiga inbjudningar eller externa testanvändare utan godkännande.
+
+1. Bekräfta att Preview SHA exakt motsvarar aktuell arbetsgren.
+2. Inloggning, Superuser-panelens scroll, företagsskapande och medlemskap; testa AFAB-företagsproblemet endast om det fortfarande är relevant och med godkännande.
+3. Mobil/iPhone och desktop: layout, scroll, modalhantering, zoom och PWA-uppdatering.
+4. Projektflödet: skapa/öppna projekt, fasadfoto, markörer, modulmått, spara, återöppna, importera legacy-dokumentation och ersätta bild utan att markörer tappar koppling.
+5. PDF/utskrift: kontrollera att rätt original-ByggKalk-logotyp visas. Den tidigare inbäddade JPEG-logotypen behöver visuell verifiering; om den inte är korrekt, be användaren om originalfilen.
+6. Interninfo: olästa badge, läskvitton, riktade mottagare, bilagor, realtime/uppdatering och ut-/inloggning.
+7. Företagsisolering: negativa tester mellan två företag och olika roller. Använd separata testkonton först efter godkännande.
+8. Sparade beräkningar: kontrollera att text och beteende stämmer med faktisk synk till företagets gemensamma arbetsyta. Tidigare commit ändrade UI-texten för att ange molnsynk, men detta måste bekräftas mot aktuell arbetsgren och faktisk funktion.
+9. Kör inte om manuellt godkända kalkylfall utan konkret kodrelaterad anledning.
+
+## 6. Kända frågetecken/risker
+- Fullständig RLS-/tenant-isolering är inte slutligt verifierad med separata konton från två företag.
+- Interninfo-mottagarfiltrering behöver bekräftas i faktisk UI och olästa räknare.
+- Skapande av företag/AFAB ska inte beskrivas som löst förrän UI-flödet testats i aktuell Preview. Backend-korrigeringen är gjord, men Preview-test återstår.
+- PDF-logotypen behöver visuell kontroll.
+- Äldre MÖRE Storage-bucket `machine-photos` har en kvarvarande fil och policy; ta inte bort förrän beroenden/path är inventerade.
+- Supabase Advisor-varningar: `pg_net` i public schema, interna tabeller utan RLS-policyer (avsiktligt för privata/service-role-flöden), Auth leaked-password protection avstängd samt SECURITY DEFINER-funktioner med authenticated execute. Ändra inte dessa utan beroendegranskning och godkännande.
+- Ingen annonsering ska införas. ByggKalk ska vara reklamfri; eventuell intäktsmodell är abonnemang. Priser/provperiod är inte beslutade.
+
+## 7. Arbetsordning och fasta skyddsregler
+
+- Börja med read-only verifiering av GitHub branch HEAD, PR #2, CI och Vercel.
+- Vänta in Vercel-kvot; skapa endast en Preview när det är tillåtet.
+- Testa sedan bara punkter som inte redan är bekräftade.
+- Åtgärda konkreta Preview-fynd med regressionstest och ny CI.
+- Håll både `STATUS.md` och denna fil uppdaterade efter större steg.
+- Ingen merge av PR #2, ingen ändring av `main`, ingen Production-deploy utan användarens uttryckliga godkännande.
+- Inga nya live-Supabase-migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+- Inga riktiga användarinbjudningar/testkonton eller nya företag utan godkännande.
+- Användaren vill att assistenten genomför arbetet sammanhängande och inte stannar för onödiga instruktioner.
+
+## 8. Startinstruktion till nästa chatt
+
+Läs `HANDOVER-NEXT-CHAT.md` och senaste avsnittet i `STATUS.md` på arbetsgrenen. Kontrollera sedan GitHub HEAD, PR #2, CI och Vercel. Utgå från att kodarbetet är färdigt för denna fas; skapa inte nya kodändringar innan Preview-testet visar ett konkret fel. Den omedelbara uppgiften är Vercel Preview för aktuell HEAD och därefter pilotberedskapstest enligt avsnitt 5.
+
+
+---
+
+## Aktuell kontrollpunkt – 2026-12-04 (fortsättning i ny chatt)
+
+### GitHub
+- Aktuell arbetsgrens-HEAD verifierad direkt via GitHub: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`.
+- Dokumentationscommit: `06b98a7db01d108ba69d04abe3bd1c1374a96c71`, meddelande `Uppdatera ByggKalk status och avstämning 2026-12-04`.
+- HANDOVER-NEXT-CHAT.md och STATUS.md är sparade i arbetsgrenen. Äldre statusavsnitt ovan innehåller historiska HEAD-uppgifter; denna kontrollpunkt gäller före dem.
+- Push CI run #931 / ID `47410328734`: SUCCESS. PR CI run #932 / ID `47410336351`: SUCCESS. Båda körde npm install, npm test, npm run build och Deno-check för samtliga Supabase Edge Functions.
+- PR #2 är OPEN, ej mergad, mot main. HEAD på PR är samma SHA som arbetsgrenen. Ingen ändring av main och ingen merge.
+
+### Vercel
+- Projekt `more-maskiner-app`, ID `prj_yhHPUfJ6ogpgdoIqzxTYdXQHMPfB`, team `team_kYWVjQodk2X5fHb5KUHNXqH9`.
+- Senaste READY Preview: `https://more-maskiner-g410rfef7-mhnsti-coder.vercel.app`, deployment `dpl_GqrPzUp8zvSWzxgD7ENK3Y6A7d6W`, byggd från branchens föräldrakommit `a7dd81d0760400f1e92872e142e8459f328f1898`.
+- Buildloggen visar lyckad Vite-build och deployment. Denna deployment matchar INTE exakt aktuell HEAD `06b98a7...`; den får inte beskrivas som en exakt SHA-match.
+- Ett enda försök att skapa Preview för exakt HEAD `06b98a7...` returnerade HTTP 402 `payment_required`, resource `api-deployments-free-per-day`, retryAfter 86400. Vercel-statuskontrollen för aktuell HEAD är FAILURE. Build-rate-limit är alltså fortfarande aktiv trots den separata READY-deploymenten från `a7dd81d...`.
+- Gör inga fler deploymentförsök förrän spärren släppt. Ändra inte plan, fakturering eller projektinställningar. När tillåtet: skapa en enda Preview för exakt aktuell branch HEAD, verifiera SHA och använd samma valda Preview-/PWA-origin.
+
+### Supabase – read-only verifiering 2026-12-04
+- Projekt `gjjtavsxpznxcuzfoqfq` är `ACTIVE_HEALTHY`, PostgreSQL 17.12.
+- Remote migration history är verifierad. Senaste registrerade migration är `20261204192916_authorize_project_photo_replacements`. Därutöver finns bland annat `20261204101835_company_members_minimum_privileges`, `20261204101838_legacy_project_photo_identity`, `20261204101841_project_openings_update_permissions`, `20261204101844_interninfo_read_receipts_recipient_select`, `20261204160621_simplify_company_roles_admin_member`, `20261204162248_add_company_contact_details`, `20261204163833_require_active_membership_for_project_deletes`, `20261204164210_restrict_company_management_to_admin` och `20261204181428_interninfo_admin_read_receipts`.
+- Relevanta Edge Functions är ACTIVE: `company-invite-member` v8, `company-member-password-reset` v6, `superuser-admin` v12, `interninfo-push` v4 och `user-presence` v4. JWT-verifiering är aktiverad för dessa.
+- Read-only SQL bekräftar RLS aktiverat på companies, company_members, projects, project_photos, project_openings, interninfo_posts, interninfo_reads, interninfo_attachments och storage.objects.
+- Klientens UPDATE på company_members är begränsad till kolumnen role. Projects.company_id saknar klient-UPDATE. project_openings UPDATE är begränsad till redigerbara markörfält; identitetsfälten saknar UPDATE. Företagsrollerna som finns i databasen vid kontrollen är 2 admin och 1 member.
+- Security checks: inga critical findings. Warning-fynd: leaked-password protection avstängd; SECURITY DEFINER-exekvering för `is_superuser()` och `record_superuser_audit(...)`; `pg_net` i public schema. Funktionernas definitioner har read-only-granskats: tom search_path och explicit Superuser-kontroll i audit-funktionen.
+- Kvarvarande legacy Storage-policy `Staff can view machine photo files` gäller bucket `machine-photos`. En tidigare inventerad fil finns kvar; avveckla inget innan beroenden/path har kontrollerats.
+- Detta var enbart read-only-kontroll. Inga migrationer, SQL-ändringar eller Edge Function-deploys utfördes.
+
+### Nästa steg
+1. Vänta tills Vercel build-rate-limit faktiskt släppt; gör ingen ny build under spärren.
+2. Skapa en enda Preview för aktuell HEAD och verifiera SHA.
+3. Genomför kvarvarande Preview-test: Fönster & dörrar projektflöde/legacy-bildersättning/markörkoppling, PDF-logotyp, Interninfo mottagare/olästa/läskvitton/bilagor, företagsskapande, sparade beräkningars molnsynk samt mobil/iPhone och desktop/PWA.
+4. Genomför negativa tenant-tester mellan två separata företagskonton först efter godkännande. Skapa inga nya företag och skicka inga riktiga inbjudningar utan godkännande.
+5. Åtgärda bara konkreta Preview-fynd med regressionstest och CI. Upprepa inte redan godkända kalkylfall.
+
+### Skyddsregler
+- Ändra inte main, mergea inte PR #2 och publicera inte Production.
+- Inga nya live-migrationer eller Edge Function-deploys utan uttryckligt godkännande.
+- Inga nya testföretag, externa konton eller riktiga inbjudningar utan godkännande.
+- Inga upprepade Vercel-försök under rate limit.
+
+
+## Efterföljande dokumentationskontroll – 2026-12-04
+
+- Applikationskodens verifierade bas-HEAD är `06b98a7db01d108ba69d04abe3bd1c1374a96c71`. Därefter har endast de två befintliga dokumentationsfilerna uppdaterats; inga applikationsfiler, migrationer eller Edge Functions ändrades.
+- Senaste dokumentationskontroll före denna notering: branch tip `1c4202eb06e08e95ec07a8d5c60049a28ca9e3d2`. Push CI #934 / run `47411467741` och PR CI #935 / run `47411477422` passerade båda npm install, npm test, npm run build och Deno-check med SUCCESS.
+- PR #2 är fortsatt OPEN och ej mergad. Vercel-check är fortsatt FAILURE på grund av `api-deployments-free-per-day`; ingen Preview finns för aktuell dokumentationstopp och ingen ny build ska triggas medan spärren gäller.
+- Aktuell branch HEAD är denna dokumentationsuppdatering. Applikationskodens bas-SHA ovan är oförändrad.
+
+
+## Förenklat Fönster & dörrar – projekt först och automatisk synkning (2026-12-04)
+
+### Genomfört i arbetsgrenen
+- Ny dokumentation börjar med att användaren väljer ett befintligt projekt eller skapar ett nytt projekt och börjar direkt.
+- Projektet är fast under dokumentationen. Den tidigare projektväljaren i redigeringsvyn och de manuella Spara-knapparna har tagits bort.
+- Bilder, ändringar och färdigmåttsatta öppningar autosynkas till valt projekts Projektarkiv efter kort debounce. En synlig status visar när synkning pågår, är klar eller har misslyckats. Vid fel kan användaren försöka igen; redigeringsvyn behålls och lokal återställningskopia sparas.
+- Tillbaka till projektlistan inväntar en sista synkning.
+- Äldre lokala utkast ligger i en hopfälld sektion och påverkar inte det normala flödet. Efter lyckad import markeras de som synkade.
+- Befintliga fasadbilder laddas inte upp på nytt vid varje måttändring. Bildersättning sker när användaren faktiskt väljer en ny bild; äldre importflöde behåller sitt befintliga ersättningsbeteende.
+- Nya regressionstester täcker projekt-först, autosynkning, hantering av äldre utkast och undvikande av onödiga bilduppladdningar.
+
+### Verifiering
+- `npm test`: 138 tester godkända, 0 fel.
+- `npm run build`: godkänd.
+- `git diff --check`: godkänd.
+- Ingen Supabase-migration, SQL-skrivning eller Edge Function-deploy har utförts.
+- Ingen Production-publicering eller merge har utförts.
+- Funktionellt test mot Preview återstår. Den senast kända READY Preview är äldre än dessa ändringar; kontrollera att ny Preview byggs från rätt SHA innan användartest.
+
+### Kvar
+1. GitHub Actions CI för push #938 och PR #939 är båda SUCCESS på commit `c6661f0deff32294bf357950425d19d50a26bd36` (npm install, npm test, Vite build och Deno-check).
+2. Vercel Preview är READY för exakt samma SHA: `https://more-maskiner-pj1qac17c-mhnsti-coder.vercel.app` (deployment `dpl_GvK2opuJZhupvYj5QEs7Wk7hruAs`).
+3. Testa med befintliga testföretaget Bolaget Test: välj projekt, ta bilder, markera öppningar, ange mått, lämna vyn, öppna Projektarkivet och kontrollera att allt finns kvar.
+4. Testa fel-/offlinefall och att en ny fasadbild ersätter den gamla utan dubbletter.
+5. Kontrollera mobil/iPhone och desktop. Fråga användaren om arbetsflödet känns självklart innan vi kallar det färdigt.
+
+### Skyddsregler gäller oförändrat
+Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering utan separat godkännande. Inga nya live-migrationer, Edge Function-deploys, testföretag eller riktiga inbjudningar utan uttryckligt godkännande.
+
+
+## PDF-export – 4 december 2026
+- Ny gemensam hjälpfunktion `src/pdfExport.js` för att skapa riktiga PDF-filer med jsPDF, företagsnamn, datum, rubriker, indata och resultat. Ingen browser `window.print()`-beroende export för beräkningsvyerna.
+- Beräkningsboxarna i `src/main.jsx` kan exportera aktuellt underlag: Materialåtgång, Virkesåtgång, Tak, Trall, Fönster & dörrar (beräkningsboxen), Smyg & foder, volymomvandling, pris/belopp och leverantörsjämförelse.
+- Staket och Fasad & panel har egen PDF-knapp med indata och materialresultat.
+- Projektarkivet skapar PDF med projektuppgifter, fasadbilder, markeringar och sammanställd öppningslista i mm. Fasadnamn som innehåller äldre `BK-LEGACY`-identifierare visas utan den tekniska identifieraren.
+- Fönster & dörrar – visuell dokumentation – konverterar fasadbilder till JPEG innan de bäddas in i PDF, för att hantera olika bildformat.
+- Interninfo kan exportera företagets inlägg och bilageförteckning till PDF. Sparade beräkningar kan exporteras som PDF; JSON-exporten finns kvar.
+- Alla exportknappar använder aktuell `company`-kontext. Inga nya tabeller, migrationer eller Supabase-skrivningar behövs för PDF-exporten.
+- Slutkontroll på senaste branch-head `01158c2f006176643131b938ed47cbf3bcc6d0b2`: `npm test` 138/138 godkända och `npm run build` godkänd. Endast befintlig Vite-varning om stort huvudbundle.
+- Vercel Preview kunde inte skapas eftersom Vercel API returnerade kvotfel `api-deployments-free-per-day` (retry efter 24 timmar). Ingen Production-publicering eller PR-merge har utförts.
+
+### Kvar före godkännande
+1. Skapa/avvakta ny Vercel Preview när deploykvoten återställts och testa PDF-knapparna i mobil Safari/PWA och desktop.
+2. Testa projekt-PDF med befintliga fasadbilder och kontrollera att markeringspositioner och mått blir rätt.
+3. Testa PDF-export i varje befintlig beräkningsbox, Interninfo och sparade beräkningar.
+4. Verifiera med mer än ett befintligt företag att exporterna alltid visar endast aktuell företags data. Inga testföretag ska skapas utan godkännande.
+5. Uppdatera handover/status efter Preview-test. PR #2 förblir öppen; merge/Production kräver separat godkännande.
+
+
+## Utskriftsåtgärd – 5 december 2026
+- Åtgärdat utskriftsknappen i resultatvyn i `src/main.jsx`: den anropar nu uttryckligen `window.print()` i stället för en odefinierad `print`-referens.
+- PDF-exporten är fortsatt separat via `downloadReportPdf`; ändringen påverkar inte beräkningsdata eller sparade poster.
+- Kodändringen är committad på ByggKalk-arbetsgrenen. Ny CI-körning och Preview-/enhetstest återstår. Ingen merge eller Production-publicering.
+
+
+## Preview- och CI-kontroll – 5 december 2026 (senaste verifiering)
+- Senaste branch-HEAD: `e84b76d7d0cdd518ff488deb4d87f79f5f614767`.
+- GitHub Actions, Byggkalk CI, push-run #975 (`47520533234`): `completed / success`.
+- Vercel Preview för exakt samma SHA: `READY`, deployment `dpl_FMFgS4RfBMogS6cx6z5mVB5NkpdX`.
+- Preview URL: https://more-maskiner-3x8mfvsuh-mhnsti-coder.vercel.app
+- Kontroll av Preview: startsidans HTML svarade HTTP 200; JS- och CSS-bundlar svarade HTTP 200. Vercel runtime-loggsökning på fel/fatal under senaste 30 minuterna returnerade inga loggar. Detta verifierar leverans av statiska filer, inte att hela React-gränssnittet eller PDF-knapparna har körts i en riktig webbläsare.
+- PR #2 är fortfarande OPEN, inte mergad. Head SHA stämmer med Preview och CI. Ingen Production-publicering.
+- Källkodskontroll av PDF-flöden: jsPDF finns i package.json; gemensam PDF-hjälpare används av kalkylboxar, sparade beräkningar och Interninfo; projektarkivets PDF bäddar in fasadbilder och öppningsmarkeringar; Staket & panel har separat PDF-export. Resultatknappens utskriftsåtgärd anropar `window.print()`.
+
+### Kvar för att kalla PDF-arbetet färdigverifierat
+1. Kör faktisk webbläsartest på iPhone Safari/PWA och desktop: öppna varje PDF-knapp och kontrollera att PDF laddas ned/öppnas med läsbart innehåll.
+2. Testa projekt-PDF med befintliga projektbilder och kontrollera bildorientering, markeringar, mått och sidbrytningar.
+3. Testa varje kalkylbox, Staket & panel, Interninfo och sparade beräkningar.
+4. Verifiera företagsisolering med minst två redan existerande företag. Skapa inga testföretag och gör inga Supabase-skrivningar utan uttryckligt godkännande.
+5. Ingen PR-merge, main-ändring eller Production-publicering utan separat uttryckligt godkännande.

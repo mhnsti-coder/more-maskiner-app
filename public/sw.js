@@ -17,7 +17,7 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title || "MÖRE Maskiner", {
+    self.registration.showNotification(data.title || "Byggkalk", {
       body: data.body || "Ny information finns i appen.",
       icon: "/icon.svg",
       badge: "/icon.svg",

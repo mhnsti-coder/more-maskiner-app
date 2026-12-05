@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  calculateMaterialLinear, calculateMaterialFromWorkbook, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
+  calculateMaterialLinear, calculateMaterialFromWorkbook, calculateAdditionalTimber, calculateVirkesatgangLegacy, calculateWallStudsLegacy, calculateVirkesSurfaces,
   calculateRoof, calculateTrall, calculateRevealAndTrim, calculateRevealAndTrimRows, calculateCubicConversion,
-  calculatePercent, calculateSupplierComparison, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
+  calculatePercent, calculateSupplierComparison, calculateStructureTimber, excelRoundUp, BLOCK_TABLES, MATERIAL_TABLES,
 } from './calculationEngine.js';
 const workbookTables = JSON.parse(readFileSync(new URL('./sourceWorkbookTables.json', import.meta.url), 'utf8'));
 
@@ -39,6 +39,30 @@ test('Virkesåtgång reglar includes the extra stock length specified in the hid
   assert.equal(gable.baseStudCount, 5);
 });
 
+test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () => {
+  const result = calculateVirkesSurfaces({
+    group: 'reglarCc',
+    surfaces: [
+      { id: 'w1', label: 'Vägg 1', selection: '600', lengthM: '5', heightM: '2.5' },
+      { id: 'w2', label: 'Vägg 2', selection: '600', lengthM: '5', heightM: '2.5' },
+    ],
+    stockLengthM: '2.5',
+    wastePercent: '10',
+    materialTables: MATERIAL_TABLES,
+  });
+  assert.equal(result.totalAreaM2, 25);
+  assert.equal(result.rows[0].theoreticalLpm, 20.875);
+  assert.equal(result.rows[0].excelLpm, 23.4); // Excel: ROUNDUP(12.5*1.67+2.5, 1)
+  assert.equal(result.rows[0].excelPieces, 10); // Excel: ROUNDUP(23.4/2.5, 0)
+  assert.equal(result.rows[0].excelWithWaste, 11); // Excel: 10*(1+10%)
+  assert.equal(result.totalExcelLpm, 46.8);
+  assert.equal(result.totalExcelPieces, 20);
+  assert.equal(result.totalExcelWithWaste, 22);
+  assert.equal(result.recommendedPurchaseCount, 22);
+  // This is a separate geometric estimate; Excel has no corresponding field/formula.
+  assert.equal(result.totalStandingStuds, 20);
+});
+
 test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
   const result = calculateRoof({ roofType: 'Betong', ridgeLengthM: 16, eaveToRidgeM: 4.4 });
   assert.equal(result.areaM2, 140.8);
@@ -56,7 +80,7 @@ test('Roof accepts known area without ridge length', () => {
 });
 
 test('Trall calculation exposes area mismatch instead of hiding it', () => {
-  const result = calculateTrall({ widthMm: 120, longSideM: 4.35, shortSideM: 46.5, areaM2: 120, ccM: 0.6 });
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 46.5, areaM2: 120 });
   assert.ok(Math.abs(result.areaFromDimensionsM2 - 202.275) < 1e-10);
   assert.equal(result.areaMismatch, true);
   assert.equal(result.joists, 9);
@@ -67,10 +91,12 @@ test('Trall calculation exposes area mismatch instead of hiding it', () => {
 test('Window and door reveal formulas and trim allowances', () => {
   const window = calculateRevealAndTrim({ widthDm: 12, heightDm: 13, count: 2, trimWidthMm: 95, kind: 'window' });
   assert.equal(window.revealLpm, 10);
+  assert.equal(window.trimWidthMm, 95);
   assert.equal(window.excelTrimLpm, 10.46);
   assert.equal(window.recommendedTrimLpm, 10.92);
   const door = calculateRevealAndTrim({ widthDm: 9, heightDm: 21, count: 1, trimWidthMm: 120, kind: 'door' });
   assert.equal(door.revealLpm, 5.1);
+  assert.equal(door.trimWidthMm, 120);
   assert.ok(Math.abs(door.excelTrimLpm - 5.37) < 1e-10);
   assert.ok(Math.abs(door.recommendedTrimLpm - 5.37) < 1e-10);
 });
@@ -160,8 +186,35 @@ test('Supplier comparison sums freight from each article row, as the workbook to
 });
 
 
+test('Trall board lengths and joist count reproduce the original workbook example', () => {
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 46.5, areaM2: 120 });
+  assert.equal(result.boardsPerM, 8.34);
+  assert.deepEqual(result.rowsByLength.map(row => [row.boardCount, row.totalLpm]), [
+    [372, 2009], [419, 2012], [465, 1953], [512, 1844], [605, 1815],
+  ]);
+  assert.equal(result.joists, 9);
+  assert.equal(result.ccMm, 600);
+  assert.equal(result.screwsPerM2, 32);
+  assert.equal(result.areaMismatch, true);
+});
+
+test('Trall dimension selection keeps the workbook screw and c/c table linked', () => {
+  const expected = [
+    ['22x95', 400, 50],
+    ['28x120', 600, 32],
+    ['34x145', 600, 28],
+  ];
+  for (const [dimension, ccMm, screwsPerM2] of expected) {
+    const result = calculateTrall({ dimension, longSideM: 4, shortSideM: 3 });
+    assert.equal(result.ccMm, ccMm);
+    assert.equal(result.screwsPerM2, screwsPerM2);
+    assert.equal(result.joists, Math.ceil(4 / (ccMm / 1000) + 1));
+    assert.equal(result.excelScrews, 12 * screwsPerM2);
+  }
+});
+
 test('Trall screws preserve the exact Excel quantity and separate whole-unit purchase', () => {
-  const result = calculateTrall({ widthMm: 120, longSideM: 4, shortSideM: 3, areaM2: 10.01, ccM: 0.6 });
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4, shortSideM: 3, areaM2: 10.01 });
   assert.equal(result.excelScrews, 320.32);
   assert.equal(result.recommendedScrews, 321);
 });
@@ -243,6 +296,7 @@ test('Smyg/foder supports multiple Excel rows and keeps Excel allowance separate
   ] });
   assert.equal(result.rows.length, 2);
   assert.equal(result.revealLpm, 15.1);
+  assert.deepEqual(result.rows.map(row => row.trimWidthMm), [95, 120]);
   assert.ok(Math.abs(result.excelTrimLpm - 15.83) < 1e-10);
   assert.ok(Math.abs(result.recommendedTrimLpm - 16.29) < 1e-10);
 });
@@ -252,3 +306,112 @@ test('Smyg/foder rejects a partly completed row rather than silently ignoring it
     { kind: 'window', widthDm: 12, heightDm: '', count: 2, trimWidthMm: 95 },
   ] }), /Fyll i bredd, höjd och antal/);
 });
+test('Syll, hammarband and bärlina calculate separate purchase counts with stock length and waste', () => {
+  const result = calculateStructureTimber({
+    lengths: { syll: 26, hammarband: 16, barlina: 16 },
+    stockLengthM: 4.8,
+    wastePercent: 10,
+  });
+  assert.deepEqual(result.rows.map(row => [row.key, row.lpm, row.withWasteLpm, row.purchaseCount]), [
+    ['syll', 26, 28.6, 6],
+    ['hammarband', 16, 17.6, 4],
+    ['barlina', 16, 17.6, 4],
+  ]);
+  assert.equal(result.totalLpm, 58);
+  assert.equal(result.totalPurchaseCount, 14);
+});
+
+test('Structure timber with no selected length does not suggest a purchase', () => {
+  const result = calculateStructureTimber({
+    lengths: { syll: 0, hammarband: 8, barlina: 0 },
+    stockLengthM: 4.8,
+    wastePercent: 0,
+  });
+  assert.deepEqual(result.rows.map(row => row.purchaseCount), [0, 2, 0]);
+});
+
+test('Manually added supplementary timber stays separate and totals pieces and linear metres', () => {
+  const result = calculateAdditionalTimber([
+    { id: 'sill', label: 'Syll', count: 4, lengthM: 4.8 },
+    { id: 'top', label: 'Hammarband', count: 2, lengthM: 4.8 },
+  ]);
+  assert.equal(result.totalPieces, 6);
+  assert.ok(Math.abs(result.totalLpm - 28.8) < 1e-10);
+  assert.deepEqual(result.rows.map(row => row.label), ['Syll', 'Hammarband']);
+});
+
+test('Supplementary timber rejects incomplete rows and fractional piece counts', () => {
+  assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 2, lengthM: '' }]), /längd på kompletteringsrad 1/);
+  assert.throws(() => calculateAdditionalTimber([{ label: 'Syll', count: 1.5, lengthM: 4.8 }]), /hela stycken/);
+});
+
+test('Roof calculation reproduces all dimension-based material quantities from the original workbook', () => {
+  const result = calculateRoof({
+    roofType: 'Betong',
+    ridgeLengthM: 16,
+    eaveToRidgeM: 4.4,
+    strappingLengthM: 3.6,
+    battenLengthM: 4.8,
+    looseRoofingLengthM: 4.8,
+    roofBoardLengthM: 3.6,
+  });
+  assert.equal(result.areaM2, 140.8);
+  assert.equal(result.tileCount, 1268);
+  assert.equal(result.excelPalletsRounded1, 5.3);
+  assert.equal(result.ridgeCount, 45);
+  assert.equal(result.strapping.totalLpm, 235.136);
+  assert.equal(result.strapping.pieces, 66);
+  assert.equal(result.batten.totalLpm, 422.40000000000003);
+  assert.equal(result.batten.pieces, 88);
+  assert.equal(result.looseRoofing.totalLpm, 1648);
+  assert.equal(result.looseRoofing.pieces, 344);
+  assert.equal(result.roofingBoards.pieces, 73);
+});
+
+test('Roof calculation reproduces the area-only workbook example including manually supplied ridge length', () => {
+  const result = calculateRoof({
+    roofType: 'Betong',
+    knownAreaM2: 120,
+    ridgeLengthM: 15,
+    strappingLengthM: 4.8,
+    battenLengthM: 4.8,
+    looseRoofingLengthM: 4.8,
+    roofBoardLengthM: 3.6,
+  });
+  assert.equal(result.areaM2, 120);
+  assert.equal(result.tileCount, 1080);
+  assert.equal(result.excelPalletsRounded1, 4.5);
+  assert.equal(result.ridgeCount, 42);
+  assert.equal(result.strapping.totalLpm, 200.39999999999998);
+  assert.equal(result.strapping.pieces, 42);
+  assert.equal(result.batten.totalLpm, 360);
+  assert.equal(result.batten.pieces, 75);
+  assert.equal(result.looseRoofing.totalLpm, 1404);
+  assert.equal(result.looseRoofing.pieces, 293);
+  assert.equal(result.roofingBoards.pieces, 62);
+});
+
+test('Material sheet: putty preserves Excel kilograms and calculates a separate purchase suggestion', () => {
+  const row = MATERIAL_TABLES.puts.find(([name]) => name === 'Stänkputs');
+  const result = calculateMaterialFromWorkbook({ group: 'puts', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelKg, 40);
+  assert.equal(result.recommendedKg, 44);
+});
+
+test('Material sheet: ground spacers preserve the workbook quantity and round the purchase suggestion up', () => {
+  const row = MATERIAL_TABLES.markdistanser.find(([name]) => name === 'Speedies');
+  const result = calculateMaterialFromWorkbook({ group: 'markdistanser', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelQuantity, 15);
+  assert.equal(result.recommendedCount, 17);
+});
+
+test('Material sheet: Skalblock reproduces concrete and reinforcement quantities from workbook rates', () => {
+  const row = MATERIAL_TABLES.skalblock[0];
+  const result = calculateMaterialFromWorkbook({ group: 'skalblock', row, areaM2: 10, wastePercent: 10 });
+  assert.equal(result.excelBlocks, 100);
+  assert.equal(result.recommendedBlocks, 110);
+  assert.equal(result.concreteLitres, 1100);
+  assert.equal(result.verticalRebarLpm, 120);
+  assert.equal(result.horizontalRebarLpm, 100);
+});
+

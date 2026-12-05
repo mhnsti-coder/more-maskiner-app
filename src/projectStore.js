@@ -1,8 +1,11 @@
 import { requireSupabase } from './supabase.js';
+import { persistFacadeObject } from './facadePersistence.js';
+import { removeStorageObjectsSafely } from './storageObjectCleanup.js';
 import { validateOpening } from './projectValidation.js';
+import { legacySurveyImportPlan, legacyPhotoDataUrlInfo } from './legacySurveyImport.js';
 export { createProjectDraft, validateOpening } from './projectValidation.js';
 
-const fail = (error, fallback) => { if (error) throw new Error(`${fallback}: ${error.message}`); };
+const fail = (error, fallback) => { if (error) { const wrapped = new Error(`${fallback}: ${error.message}`); wrapped.code = error.code; throw wrapped; } };
 const mapProject = row => ({ ...row, createdAt: row.created_at, updatedAt: row.updated_at });
 const mapOpening = row => ({
   ...row, projectId: row.project_id, facadeId: row.photo_id, number: row.marker_number,
@@ -51,29 +54,117 @@ export async function getProjectBundle(projectId, companyId) {
   return { project: mapProject(project), facades, openings: (openings || []).map(mapOpening) };
 }
 
+export async function replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType }) {
+  if (!facadeId || !companyId || !userId) throw new Error('Fasadbild, företag och användare måste anges.');
+  if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
+  if (imageBlob.size > 20 * 1024 * 1024) throw new Error('Bilden är större än tillåtet (20 MB). Välj en mindre bild.');
+  const client = requireSupabase();
+  const { data: photo, error: readError } = await client.from('project_photos')
+    .select('id,storage_path,project_id').eq('id', facadeId).eq('company_id', companyId).single();
+  fail(readError, 'Kunde inte hitta fasadbilden');
+  const contentType = mimeType || imageBlob.type || 'image/jpeg';
+  const { error: uploadError } = await client.storage.from('project-photos').upload(photo.storage_path, imageBlob, {
+    contentType, upsert: true,
+  });
+  fail(uploadError, 'Kunde inte ersätta fasadbilden');
+  const { error: metadataError } = await client.from('project_photos').update({
+    mime_type: contentType, file_size: imageBlob.size,
+  }).eq('id', facadeId).eq('company_id', companyId);
+  fail(metadataError, 'Bilden ersattes, men filinformationen kunde inte uppdateras');
+  await client.from('projects').update({ updated_at: new Date().toISOString() })
+    .eq('id', photo.project_id).eq('company_id', companyId);
+  return facadeId;
+}
+
 export async function saveFacade({ projectId, companyId, userId, name, imageBlob, mimeType }) {
   if (!projectId || !companyId || !userId) throw new Error('Projekt, företag och användare måste anges.');
   if (!(imageBlob instanceof Blob)) throw new Error('Välj en bild att spara.');
+  if (imageBlob.size > 20 * 1024 * 1024) throw new Error('Bilden är större än tillåtet (20 MB). Välj en mindre bild.');
   const extension = (imageBlob.name?.split('.').pop() || mimeType?.split('/').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
   const id = crypto.randomUUID();
   const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
   const client = requireSupabase();
-  const { error: uploadError } = await client.storage.from('project-photos').upload(storagePath, imageBlob, {
-    contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
-  });
-  fail(uploadError, 'Kunde inte ladda upp bilden');
-  const { data, error } = await client.from('project_photos').insert({
+  const photoValues = {
     id, company_id: companyId, project_id: projectId,
     name: String(name || 'Fasad').trim(), storage_path: storagePath,
     mime_type: mimeType || imageBlob.type || 'image/jpeg', file_size: imageBlob.size,
     created_by: userId,
-  }).select('id').single();
-  if (error) {
-    await client.storage.from('project-photos').remove([storagePath]);
-    fail(error, 'Kunde inte spara bildinformationen');
-  }
+  };
+  const photoId = await persistFacadeObject({
+    createMetadata: () => client.from('project_photos').insert(photoValues).select('id').single(),
+    uploadObject: () => client.storage.from('project-photos').upload(storagePath, imageBlob, {
+      contentType: mimeType || imageBlob.type || 'image/jpeg', upsert: false,
+    }),
+    removeObject: () => client.storage.from('project-photos').remove([storagePath]),
+    deleteMetadata: photoId => client.from('project_photos').delete().eq('id', photoId).eq('company_id', companyId),
+  });
   await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
-  return data.id;
+  return photoId;
+}
+
+function legacyPhotoBlob(dataUrl) {
+  const info = legacyPhotoDataUrlInfo(dataUrl);
+  if (!info) throw new Error('En lokal fasadbild har ett format som inte stöds eller är större än 20 MB. Välj en JPEG-, PNG-, WebP-, HEIC- eller HEIF-bild under 20 MB.');
+  const base64 = String(dataUrl).slice(String(dataUrl).indexOf(',') + 1);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: info.mimeType });
+}
+
+export async function importLegacySurveyToProject({ survey, projectId, companyId, userId, replaceExistingPhotos = true }) {
+  if (!projectId || !companyId || !userId) throw new Error('Välj ett projekt och kontrollera inloggningen.');
+  const plan = legacySurveyImportPlan(survey);
+  const client = requireSupabase();
+  const summary = { importedFacades: 0, reusedFacades: 0, importedOpenings: 0, skippedOpenings: 0, skippedFacades: 0 };
+
+  for (const facade of plan) {
+    if (!facade.photo) {
+      if (facade.openings.length) summary.skippedFacades += 1;
+      continue;
+    }
+    const taggedName = `${facade.tag} ${facade.name}`;
+    const { data: existing, error: existingError } = await client.from('project_photos')
+      .select('id,storage_path').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
+    fail(existingError, 'Kunde inte kontrollera tidigare import');
+    let facadeId = existing?.id;
+    if (facadeId) {
+      summary.reusedFacades += 1;
+      if (replaceExistingPhotos) {
+        const imageBlob = legacyPhotoBlob(facade.photo);
+        await replaceFacadeImage({ facadeId, companyId, userId, imageBlob, mimeType: imageBlob.type });
+        summary.replacedFacades = (summary.replacedFacades || 0) + 1;
+      }
+    } else {
+      const imageBlob = legacyPhotoBlob(facade.photo);
+      try {
+        facadeId = await saveFacade({ projectId, companyId, userId, name: taggedName, imageBlob, mimeType: imageBlob.type });
+        summary.importedFacades += 1;
+      } catch (error) {
+        if (error.code !== '23505') throw error;
+        const { data: racedFacade, error: raceError } = await client.from('project_photos')
+          .select('id').eq('project_id', projectId).eq('company_id', companyId).eq('name', taggedName).maybeSingle();
+        fail(raceError, 'Kunde inte återfinna fasadbild efter samtidig import');
+        if (!racedFacade?.id) throw error;
+        facadeId = racedFacade.id;
+        summary.reusedFacades += 1;
+      }
+    }
+
+    const { data: savedOpenings, error: openingsError } = await client.from('project_openings')
+      .select('id,marker_number').eq('project_id', projectId).eq('company_id', companyId).eq('photo_id', facadeId);
+    fail(openingsError, 'Kunde inte kontrollera tidigare importerade markeringar');
+    const savedByNumber = new Map((savedOpenings || []).map(row => [Number(row.marker_number), row]));
+
+    for (const opening of facade.openings) {
+      if (!opening.value) { summary.skippedOpenings += 1; continue; }
+      const existingOpening = savedByNumber.get(opening.value.number);
+      await saveOpening({ ...opening.value, id: existingOpening?.id, facadeId, projectId, companyId, userId });
+      if (existingOpening) summary.updatedOpenings = (summary.updatedOpenings || 0) + 1;
+      else summary.importedOpenings += 1;
+    }
+  }
+  return summary;
 }
 
 export async function saveOpening(opening) {
@@ -106,8 +197,19 @@ export async function deleteProject(projectId, companyId) {
   fail(photoError, 'Kunde inte hämta projektbilderna');
   const paths = (photos || []).map(row => row.storage_path);
   if (paths.length) {
-    const { error } = await client.storage.from('project-photos').remove(paths);
-    fail(error, 'Kunde inte ta bort projektbilderna');
+    const cleanup = await removeStorageObjectsSafely({
+      paths,
+      removeObjects: objectPaths => client.storage.from('project-photos').remove(objectPaths),
+      objectExists: async objectPath => {
+        const separator = objectPath.lastIndexOf('/');
+        const folder = objectPath.slice(0, separator);
+        const fileName = objectPath.slice(separator + 1);
+        const { data, error } = await client.storage.from('project-photos').list(folder, { search: fileName, limit: 100 });
+        if (error) return { error };
+        return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+      },
+    });
+    fail(cleanup.error, 'Kunde inte ta bort projektbilderna');
   }
   const { error } = await client.from('projects').delete().eq('id', projectId).eq('company_id', companyId);
   fail(error, 'Kunde inte ta bort projektet');
@@ -118,8 +220,19 @@ export async function deleteFacade(facadeId, companyId) {
   const { data: photo, error: readError } = await client.from('project_photos').select('storage_path')
     .eq('id', facadeId).eq('company_id', companyId).single();
   fail(readError, 'Kunde inte hitta fasadbilden');
-  const { error: storageError } = await client.storage.from('project-photos').remove([photo.storage_path]);
-  fail(storageError, 'Kunde inte ta bort bildfilen');
+  const cleanup = await removeStorageObjectsSafely({
+    paths: [photo.storage_path],
+    removeObjects: paths => client.storage.from('project-photos').remove(paths),
+    objectExists: async objectPath => {
+      const separator = objectPath.lastIndexOf('/');
+      const folder = objectPath.slice(0, separator);
+      const fileName = objectPath.slice(separator + 1);
+      const { data, error } = await client.storage.from('project-photos').list(folder, { search: fileName, limit: 100 });
+      if (error) return { error };
+      return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+    },
+  });
+  fail(cleanup.error, 'Kunde inte ta bort bildfilen');
   const { error } = await client.from('project_photos').delete().eq('id', facadeId).eq('company_id', companyId);
   fail(error, 'Kunde inte ta bort fasadbilden');
 }

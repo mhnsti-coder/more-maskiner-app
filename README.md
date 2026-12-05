@@ -1,43 +1,45 @@
-# Byggkalk 0.9.1
+# ByggKalk
 
-Byggkalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasadbilder och sparade kalkyler.
+ByggKalk är ett digitalt arbetsverktyg för mindre byggföretag. Appen använder företagets gemensamma Supabase-arbetsyta för projekt, fasaddokumentation och sparade materialberäkningar.
 
-## Kalkylatorer
-1. Materialåtgång – 19 material- och blockgrupper från arbetsboken.
-2. Virkesåtgång – flera väggar/gavlar, fem virkesgrupper och separat regelberäkning.
-3. Takberäkning – takpannor, pallar, nock, ströläkt, bärläkt och råspont.
-4. Trall – fem brädlängder, bjälkar och tre skruvtyper.
-5. Smyg och foder – upp till 25 fönster-/dörrrader.
-6. Lpm till kubik.
-7. Procent och rabatt.
-8. Projekt- och leverantörsjämförelse inklusive frakt.
+## Kalkylfunktioner
 
-## Projekt
-- Skapa projekt med kund, adress och anteckningar.
-- Lägg till fasadfoton från mobil eller dator.
-- Sätt numrerade markeringar för fönster och dörrar direkt på fotot.
-- Registrera modulbredd och modulhöjd manuellt i millimeter.
-- Spara projektinformation i företagets gemensamma arbetsyta.
+1. Materialåtgång – virke, dimensioner, skivmaterial, skruv, puts och byggmaterial.
+2. Virkesåtgång – väggar, gavlar, reglar, panel och spont. För reglar kan syll, hammarband och bärlina väljas per vägg med automatiskt beräknad löpmeter.
+3. Takberäkning – takpannor, nock, läkt och råspont.
+4. Trall – brädor, bjälkar och skruv.
+5. Smyg och foder – beräkning av materialåtgång för fönster och dörrar, med foderdimension per rad.
+6. Fönster och dörrar – visuell fasaddokumentation med foton, markeringar och modulmått.
+7. Staket & panel – beräkning av stående staketbrädor samt stående panel med lockläkt, valda dimensioner och mellanrum.
 
-## Beräkningsprincip
-Originalarbetsboken `Hjälpmedel för uträkningar(1).xlsm` är källa för tabeller och formler. Beräkningsmotorn skiljer på Excelresultat och rekommenderad inköpsmängd. Källvärden och avrundningsordning ska inte ändras tyst. Se regressionstesterna i `src/calculationEngine.test.mjs`.
+## Staket och panel med lockläkt
 
-## Teknik
-- React + Vite.
-- Supabase Auth, Postgres, Row Level Security och privat Storage-bucket.
-- Företagsmedlemskap med roller.
-- PWA-stöd för mobil.
-- Service role-nyckeln används endast på serversidan i Edge Function.
+Beräkningarna är nya appregler och ingår inte i originalarbetsboken. Staketet räknas som stående brädor över vald längd. Panel med lockläkt räknas som stående panelbrädor med en lockläkt per skarv. Dimensioner, mellanrum, inköpslängder och spill anges av användaren. Resultatet visar teoretisk löpmeter, spill och separat inköpsförslag. Funktionen har redan testats av användaren. Den ska ändå ingå i den samlade Preview-kontrollen efter senare kodändringar.
 
-## Lokal utveckling
-Skapa `.env.local` från `.env.example` och ange Supabase URL samt publishable key.
+## Beräkningsprinciper
 
-```bash
-npm install
-npm test
-npm run dev
-npm run build
-```
+- Originalarbetsboken är facit för de beräkningar som har förts över.
+- Excelresultat och separat inköpsförslag ska hållas isär.
+- Spill och inköpsavrundning får inte ändra det redovisade Excelresultatet.
+- Beräkningarna ska följa användarens valda utförande och inmatade förutsättningar.
+- ByggKalk ska redovisa materialåtgång, inte föreskriva byggmetod.
 
-## Verifiering
-Senaste GitHub Actions-körningen: 31 tester godkända och Vite produktionsbygge godkänt. Detta verifierar tester och kompilering, inte ett fullständigt manuellt test av varje flöde på iPhone.
+## Avgränsning
+
+Kubikberäkning, procentberäkning och leverantörsjämförelse ingår inte i ByggKalks produktomfattning. Äldre kod från prototypen kan finnas kvar i repot, men dessa funktioner ska inte presenteras som aktiva produktfunktioner.
+
+## Dokumentation
+
+- [Användarmanual](ANVANDARMANUAL.md)
+- [STATUS.md](STATUS.md) – verifieringsläge, begränsningar och återstående arbete.
+- [Testplan för Vercel](TESTPLAN-VERCEL.md) – manuell checklista inför test i previewmiljö.
+
+PWA-ikoner och manifest finns i Vites public-katalog. iOS-hemskärmsappens zoom-/scrollbeteende ska betraktas som öppet tills det har verifierats på en fysisk iPhone.
+
+
+## Utvecklings- och testläge
+
+- Aktuell arbetsgren och versionsstatus finns i [STATUS.md](STATUS.md).
+- Den samlade manuella kontrollen finns i [TESTPLAN-VERCEL.md](TESTPLAN-VERCEL.md). Kalkylfall som redan har godkänts av användaren ska inte upprepas utan konkret anledning.
+- GitHub Actions CI och Vercel Preview är separata verifieringssteg. Preview kan vara fördröjd av Vercels Hobby-kvot; se STATUS.md för aktuell driftstatus.
+- Ingen produktionspublicering ingår i denna utvecklingsgren.

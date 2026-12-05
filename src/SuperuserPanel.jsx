@@ -1,0 +1,133 @@
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity} from 'lucide-react';
+import {supabase} from './supabase.js';
+
+const roleLabel={admin:'Administratör',member:'Medarbetare'};
+function SuperuserPanelContent({onClose}){
+ const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState('');
+ const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('companies'),[newCompanyName,setNewCompanyName]=useState('');
+ const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
+ const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [companyChoice,setCompanyChoice]=useState(''),[inviteCompany,setInviteCompany]=useState(''),[inviteRole,setInviteRole]=useState('member'),[roleChoice,setRoleChoice]=useState('member');
+ const [selected,setSelected]=useState('');
+ const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
+ const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
+ const presenceRequestInFlight=useRef(false);
+ const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
+ const invoke=async(action,values={})=>{
+  const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Åtgärden misslyckades.');
+  return data;
+ };
+ const loadReleases=async()=>{
+  setReleaseLoading(true);setReleaseError('');
+  const {data,error}=await supabase.from('app_release_notes').select('id,version,title,description,created_at').order('created_at',{ascending:false}).limit(50);
+  if(error){setReleaseError(error.message);setReleaseRows([]);}
+  else setReleaseRows(Array.isArray(data)?data:[]);
+  setReleaseLoading(false);
+ };
+ const loadPresence=async()=>{
+  if(presenceRequestInFlight.current)return;
+  presenceRequestInFlight.current=true;
+  setPresenceLoading(true);setPresenceError('');
+  try{
+   const {data,error}=await supabase.functions.invoke('user-presence',{body:{action:'list'}});
+   if(error||data?.error)throw new Error(data?.error||error?.message||'Kunde inte hämta närvaro.');
+   setPresence(Array.isArray(data.users)?data.users:[]);
+  }catch(e){setPresenceError(e?.message||'Okänt fel vid hämtning av närvaro.');setPresence([]);}
+  finally{presenceRequestInFlight.current=false;setPresenceLoading(false);}
+ };
+ useEffect(()=>{loadPresence();const timer=setInterval(loadPresence,15000);return()=>clearInterval(timer);},[]);
+ const load=async()=>{
+  setLoading(true);setError('');
+  try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(Array.isArray(data.users)?data.users:[]);setCompanies(Array.isArray(companyData.companies)?companyData.companies:[]);}
+  catch(e){setError(e.message);}
+  setLoading(false);
+  await Promise.all([loadReleases(),loadPresence()]);
+ };
+ useEffect(()=>{load();},[]);
+ const filtered=useMemo(()=>users.filter(u=>{const hasCompany=(u.memberships||[]).length>0;const matchesFilter=userFilter==='all'||(userFilter==='companies'&&hasCompany)||(userFilter==='unassigned'&&!hasCompany);const q=query.toLowerCase();return matchesFilter&&((u.email||'').toLowerCase().includes(q)||(u.full_name||'').toLowerCase().includes(q));}),[users,query,userFilter]);
+ const act=async(action,values,success)=>{
+  setBusy(true);setError('');setNotice('');
+  try{await invoke(action,values);setNotice(success);await load();}
+  catch(e){setError(e.message);}
+  setBusy(false);
+ };
+ const invite=async e=>{e.preventDefault();if(!inviteCompany)return;const selectedRole=inviteRole;await act('invite_user',{email:email.trim(),fullName:fullName.trim(),companyId:inviteCompany,role:selectedRole},'Inbjudan skickad och kopplad till företaget som '+roleLabel[selectedRole].toLowerCase()+'.');setEmail('');setFullName('');};
+ const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});};
+ const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Företagskopplingen har sparats.');};
+ const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
+ const publishRelease=async e=>{
+  e.preventDefault();setBusy(true);setError('');setNotice('');setReleaseError('');
+  try{
+   const cleanVersion=version.trim(),cleanTitle=releaseTitle.trim(),cleanDescription=description.trim();
+   if(!cleanVersion||!cleanTitle)throw new Error('Fyll i både versionsnummer och rubrik.');
+   await invoke('publish_release',{version:cleanVersion,title:cleanTitle,description:cleanDescription});
+   setNotice('Versionsposten har publicerats.');
+   setVersion('');setReleaseTitle('');setDescription('');
+   await loadReleases();
+  }catch(e){setError(e.message||'Kunde inte publicera versionsposten.');}
+  setBusy(false);
+ };
+ return <div className="modal-backdrop" onClick={onClose}><section className="admin-modal superuser-modal" onClick={e=>e.stopPropagation()}>
+  <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2><Shield size={20}/> Superuser</h2><p>Hantera konton, företagskopplingar och ByggKalks globala versionshistorik.</p></div><button className="icon-button" onClick={onClose}><X/></button></header>
+  <section className="admin-status presence-section"><div className="admin-section-title"><Activity size={18}/><b>Inloggade användare</b><button className="icon-button" onClick={loadPresence} disabled={presenceLoading} title="Uppdatera närvaro"><RefreshCw size={16}/></button></div>
+   <p className="members-note">Aktiva användare uppdateras löpande. Efter utloggning eller två minuters inaktivitet tas personen bort från listan. Nyligen utloggade kan visas som ”Nyligen aktiv” under den perioden.</p>
+   {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senast aktiv: {new Date(user.last_activity_at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></article>)}
+   {presenceError&&<p className="auth-error">Närvarolistan kunde inte hämtas: {presenceError}</p>}
+  </section>
+  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Skapa nytt företag</span><small>Registrera företag och grunduppgifter i ByggKalk</small></summary><form className="member-invite-form company-profile-form" onSubmit={createCompany}>
+   <label>Företagsnamn<input required value={newCompanyName} onChange={e=>setNewCompanyName(e.target.value)} maxLength="160" placeholder="Företagets namn"/></label>
+   <label>Organisationsnummer<input value={newCompanyDetails.organization_number} onChange={e=>setNewCompanyDetails(p=>({...p,organization_number:e.target.value}))}/></label>
+   <label>Adress<input value={newCompanyDetails.street_address} onChange={e=>setNewCompanyDetails(p=>({...p,street_address:e.target.value}))}/></label>
+   <div className="field-grid"><label>Postnummer<input value={newCompanyDetails.postal_code} onChange={e=>setNewCompanyDetails(p=>({...p,postal_code:e.target.value}))}/></label><label>Ort<input value={newCompanyDetails.city} onChange={e=>setNewCompanyDetails(p=>({...p,city:e.target.value}))}/></label></div>
+   <div className="field-grid"><label>Telefon<input type="tel" value={newCompanyDetails.phone} onChange={e=>setNewCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" value={newCompanyDetails.email} onChange={e=>setNewCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
+   <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
+  </form></details>
+  <details className="admin-collapsible" open><summary><span><UserPlus size={18}/> Bjud in användare till företag</span><small>Välj företagsroll vid inbjudan</small></summary><form className="member-invite-form" onSubmit={invite}><label>Företag<select required value={inviteCompany} onChange={e=>setInviteCompany(e.target.value)}><option value="">Välj företag</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Roll<select required value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label><label>Namn<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength="120" placeholder="För- och efternamn"/></label><label>E-post<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="namn@foretag.se"/></label><button className="auth-primary" disabled={busy||!email.trim()||!inviteCompany}><UserPlus size={16}/> Skicka inbjudan</button></form></details>
+  <details className="admin-collapsible"><summary><span><History size={18}/> Versionshistorik</span><small>Senast publicerade uppdateringar</small></summary><section className="admin-history"><div className="admin-section-title"><b>Senast publicerat</b><button className="icon-button" onClick={loadReleases} disabled={releaseLoading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>{releaseLoading?<p>Hämtar versionshistorik…</p>:releaseRows.length?releaseRows.map(row=><article className="release-row" key={row.id}><div><b>Version {row.version} · {row.title}</b><small>{row.created_at?new Date(row.created_at).toLocaleDateString('sv-SE'):'Datum saknas'}</small></div><p>{row.description||'Ingen beskrivning.'}</p></article>):<p>Det finns ännu inga publicerade versionsposter.</p>}{releaseError&&<p className="auth-error">Kunde inte läsa versionshistoriken: {releaseError}</p>}</section></details>
+  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Användarkonton ({users.length})</span><small>Öppna för att söka och hantera</small></summary><section className="admin-history"><div className="admin-section-title"><b>Konton</b><button className="icon-button" onClick={load} disabled={loading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>
+   <div className="superuser-filter-row"><button type="button" onClick={()=>setUserFilter("companies")}>Med företag</button><button type="button" onClick={()=>setUserFilter("unassigned")}>Utan företag</button><button type="button" onClick={()=>setUserFilter("all")}>Alla</button></div><div className="search-box"><Search size={16}/><input placeholder="Sök på namn eller e-post" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+   {loading?<p>Hämtar konton…</p>:filtered.length===0?<p>Inga konton matchar sökningen.</p>:filtered.map(user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());return <article className="release-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.id}</b><small>{user.email} · {banned?'Inaktiverat':'Aktivt'}</small></div><button className="secondary-btn" disabled={busy||user.is_superuser} onClick={()=>toggle(user)}><Power size={14}/>{banned?'Aktivera':'Inaktivera'}</button></div>
+    <p>{(user.memberships||[]).length?user.memberships.map(m=><span className="superuser-membership" key={m.company_id}>{m.company_name||m.company_id} · {roleLabel[m.role]||m.role}</span>):'Ingen företagskoppling'}</p>
+    <button className="secondary-btn" disabled={busy} onClick={()=>{setSelected(user.id);setCompanyChoice('');setRoleChoice('member')}}>Hantera företagskoppling</button>
+    {selected===user.id&&<form className="member-invite-form" onSubmit={addMembership}><label>Företag<select required value={companyChoice} onChange={e=>setCompanyChoice(e.target.value)}><option value="">Välj företag</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Roll<select value={roleChoice} onChange={e=>setRoleChoice(e.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label><button className="auth-primary" disabled={busy||!companyChoice}><Link2 size={15}/> Spara koppling</button></form>}
+   </article>})}
+  </section></details>
+  {error&&<p className="auth-error">{error}</p>}{notice&&<p className="auth-notice">{notice}</p>}
+  <p className="members-note">Endast global superuser kan hantera konton och företagskopplingar. Företagsroller kan inte ge eller ta bort superuser-status.</p>
+ </section></div>;
+}
+
+
+// Isolera renderingsfel i den globala administrationspanelen så att ett fel
+// i en del av panelen inte släcker hela ByggKalk-gränssnittet.
+class SuperuserPanel extends React.Component {
+  state = { hasError: false, errorMessage: '' };
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || 'Okänt renderingsfel.' };
+  }
+
+  componentDidCatch(error) {
+    console.error('Superuser-panelen kunde inte visas:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <div className="modal-backdrop" role="presentation">
+        <section className="admin-modal superuser-modal" role="alert">
+          <header className="modal-head"><div><span className="eyebrow">GLOBAL SYSTEMADMINISTRATION</span><h2>Superuser kunde inte visas</h2></div>
+            <button className="icon-button" onClick={this.props.onClose}>Stäng</button>
+          </header>
+          <p className="auth-error">Ett fel uppstod när panelen skulle ritas upp.</p>
+          <pre className="superuser-error-detail">{this.state.errorMessage}</pre>
+          <button className="secondary-btn" onClick={() => this.setState({hasError:false,errorMessage:''})}>Försök igen</button>
+        </section>
+      </div>;
+    }
+    return <SuperuserPanelContent {...this.props} />;
+  }
+}
+
+export default SuperuserPanel;
