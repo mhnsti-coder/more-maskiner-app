@@ -12,7 +12,8 @@ function SuperuserPanelContent({onClose}){
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
  const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
- const presenceRequestInFlight=useRef(false);\n const createCompanyDetailsRef=useRef(null);
+ const presenceRequestInFlight=useRef(false);
+ const createCompanyDetailsRef=useRef(null);
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
  const invoke=async(action,values={})=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:{action,...values}});
