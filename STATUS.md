@@ -1700,3 +1700,9 @@ Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering 
 3. Testa PDF-export i varje befintlig beräkningsbox, Interninfo och sparade beräkningar.
 4. Verifiera med mer än ett befintligt företag att exporterna alltid visar endast aktuell företags data. Inga testföretag ska skapas utan godkännande.
 5. Uppdatera handover/status efter Preview-test. PR #2 förblir öppen; merge/Production kräver separat godkännande.
+
+
+## Utskriftsåtgärd – 5 december 2026
+- Åtgärdat utskriftsknappen i resultatvyn i `src/main.jsx`: den anropar nu uttryckligen `window.print()` i stället för en odefinierad `print`-referens.
+- PDF-exporten är fortsatt separat via `downloadReportPdf`; ändringen påverkar inte beräkningsdata eller sparade poster.
+- Kodändringen är committad på ByggKalk-arbetsgrenen. Ny CI-körning och Preview-/enhetstest återstår. Ingen merge eller Production-publicering.
