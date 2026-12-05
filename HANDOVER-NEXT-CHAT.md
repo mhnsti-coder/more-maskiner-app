@@ -702,3 +702,20 @@ Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering 
 - Åtgärdat utskriftsknappen i resultatvyn i `src/main.jsx`: den anropar nu uttryckligen `window.print()` i stället för en odefinierad `print`-referens.
 - PDF-exporten är fortsatt separat via `downloadReportPdf`; ändringen påverkar inte beräkningsdata eller sparade poster.
 - Kodändringen är committad på ByggKalk-arbetsgrenen. Ny CI-körning och Preview-/enhetstest återstår. Ingen merge eller Production-publicering.
+
+
+## Preview- och CI-kontroll – 5 december 2026 (senaste verifiering)
+- Senaste branch-HEAD: `e84b76d7d0cdd518ff488deb4d87f79f5f614767`.
+- GitHub Actions, Byggkalk CI, push-run #975 (`47520533234`): `completed / success`.
+- Vercel Preview för exakt samma SHA: `READY`, deployment `dpl_FMFgS4RfBMogS6cx6z5mVB5NkpdX`.
+- Preview URL: https://more-maskiner-3x8mfvsuh-mhnsti-coder.vercel.app
+- Kontroll av Preview: startsidans HTML svarade HTTP 200; JS- och CSS-bundlar svarade HTTP 200. Vercel runtime-loggsökning på fel/fatal under senaste 30 minuterna returnerade inga loggar. Detta verifierar leverans av statiska filer, inte att hela React-gränssnittet eller PDF-knapparna har körts i en riktig webbläsare.
+- PR #2 är fortfarande OPEN, inte mergad. Head SHA stämmer med Preview och CI. Ingen Production-publicering.
+- Källkodskontroll av PDF-flöden: jsPDF finns i package.json; gemensam PDF-hjälpare används av kalkylboxar, sparade beräkningar och Interninfo; projektarkivets PDF bäddar in fasadbilder och öppningsmarkeringar; Staket & panel har separat PDF-export. Resultatknappens utskriftsåtgärd anropar `window.print()`.
+
+### Kvar för att kalla PDF-arbetet färdigverifierat
+1. Kör faktisk webbläsartest på iPhone Safari/PWA och desktop: öppna varje PDF-knapp och kontrollera att PDF laddas ned/öppnas med läsbart innehåll.
+2. Testa projekt-PDF med befintliga projektbilder och kontrollera bildorientering, markeringar, mått och sidbrytningar.
+3. Testa varje kalkylbox, Staket & panel, Interninfo och sparade beräkningar.
+4. Verifiera företagsisolering med minst två redan existerande företag. Skapa inga testföretag och gör inga Supabase-skrivningar utan uttryckligt godkännande.
+5. Ingen PR-merge, main-ändring eller Production-publicering utan separat uttryckligt godkännande.
