@@ -787,3 +787,11 @@ Före varje ändring:
 3. Fortsätt därefter box-för-box med en checklista och markera varje export som ej testad / godkänd / fel.
 4. Kontrollera aktuella branch HEAD, CI och Preview igen innan nästa handover. Uppdatera denna fil och STATUS.md med nya verifierade SHA:er.
 5. Production förblir låst och ska inte användas som testmiljö.
+
+## Superuser – företagsnamn i användarkopplingar – 5 december 2026
+
+- Användaren rapporterade att Superuser-vyn visar företags-ID i stället för företagsnamn för användarnas medlemskap, även efter ändring av Test Testssons företagskoppling.
+- Orsak identifierad i `supabase/functions/superuser-admin/index.ts`: `list_users` antog att PostgREST-relationen `companies` alltid var en array (`row.companies?.[0]?.name`). Om relationen returneras som objekt faller visningen tillbaka till företags-ID.
+- Ändrat på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `e8ef455c44cdc376ab92f7069f1a1c67aafcc86d`: normalisera relationen så att både objekt och array stöds och använda företagsnamnet när det finns.
+- Ingen Edge Function har deployats och ingen Supabase-databas har ändrats. Production är orörd.
+- Återstår: verifiera ändringen i Preview efter separat godkänd Edge Function-uppdatering/deploy. Kontrollera även att medlemskapslistan visar samtliga företagsnamn och roller. Funktionen `set_membership` lägger till/uppdaterar medlemskap för valt företag; den ersätter inte automatiskt tidigare medlemskap. Om användaren ska flyttas mellan företag måste gammal koppling tas bort separat via `remove_membership`.
