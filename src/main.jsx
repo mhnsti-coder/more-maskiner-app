@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AuthGate from './AuthGate.jsx';
 import HomeScreen from './HomeScreen.jsx';
+import HelpPanel from './HelpPanel.jsx';
 import AdminMenu from './AdminMenu.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import SuperuserPanel from './SuperuserPanel.jsx';
@@ -15,7 +16,7 @@ import { downloadReportPdf } from './pdfExport.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
-  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, LogOut
+  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, LogOut, CircleHelp
 } from 'lucide-react';
 import {
   MATERIAL_TABLES, BLOCK_TABLES, ROOF_TYPES, TRALL_LENGTHS_M, TRALL_SCREW, STANDARD_STOCK_LENGTHS_M, ROOF_STOCK_LENGTHS_M,
@@ -136,6 +137,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [search,setSearch]=useState('');
   const [error,setError]=useState('');
   const [mobileMenu,setMobileMenu]=useState(false);
+  const [showHelp,setShowHelp]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}]}}));};
@@ -215,6 +217,7 @@ function App({company,session,onSignOut,onChangePassword}){
     {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Stäng meny"/>}
     <main className="main">
       <header className="topbar"><button className="home-back" onClick={()=>setActive('home')}>← Startsidan</button><div className="crumb"><b>{selectedTool?.[1]}</b></div><div className="top-actions">
+        <button className="help-trigger" onClick={()=>setShowHelp(true)} aria-label="Öppna hjälp" title="Hjälp"><CircleHelp size={17}/><span>Hjälp</span></button>
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
         {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
@@ -352,6 +355,7 @@ function App({company,session,onSignOut,onChangePassword}){
       </div>
     </main>
     {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera JSON</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
+  {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
   {showSuperuser&&isSuperuser&&!memberPreview&&<SuperuserPanel onClose={()=>setShowSuperuser(false)}/>}
   {showAdmin&&!memberPreview&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)} onOpenMembers={()=>{setShowAdmin(false);setMembers(true)}}/>}
