@@ -145,3 +145,23 @@
 /* Superuser: håll rubrik och stängknapp synliga medan det långa innehållet scrollas */
 .superuser-modal>.modal-head{position:sticky;top:-22px;z-index:6;flex-shrink:0;background:#1b1c1e;padding:8px 0 12px;margin:0 0 8px;border-bottom:1px solid #383a3d;}
 @media(max-width:600px){.superuser-modal>.modal-head{top:-16px;padding-top:6px;}}
+
+/* Superuser: en enda scroll-yta för att undvika att bakgrunden studsar på iOS */
+.modal-backdrop:has(.superuser-modal){
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;overscroll-behavior:none;touch-action:none;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.superuser-modal{
+  width:min(760px,100%);height:auto;max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  min-height:0;overflow-x:hidden;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;
+  touch-action:pan-y;flex:0 1 auto;
+}
+.superuser-modal>.modal-head{position:sticky;top:0;z-index:6;background:#1b1c1e;padding:10px 0 12px;margin:0 0 8px;border-bottom:1px solid #383a3d;}
+@media(max-width:600px){
+  .modal-backdrop:has(.superuser-modal){align-items:flex-start;padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));}
+  .superuser-modal{max-height:calc(100vh - 16px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);padding:16px;}
+  .superuser-modal>.modal-head{top:0;padding-top:6px;}
+}
