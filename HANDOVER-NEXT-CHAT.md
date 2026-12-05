@@ -816,3 +816,14 @@ Före varje ändring:
 - Kodkontroll efter uppdatering bekräftade att UI-texterna, upsert och delete av alla andra företagskopplingar finns i branchfilerna.
 - Ingen medlemskapsrad har ändrats i databasen. Ingen ny Supabase Edge Function-deploy har gjorts. Ingen Vercel Production-åtgärd har gjorts.
 - Nästa steg: deploya uppdaterad `superuser-admin` version till Supabase efter uttryckligt klartecken, verifiera i Preview med Test Testsson att endast det valda företaget återstår, och testa med hans konto att tidigare företags data inte längre kan läsas. Kontrollera även att RLS-policys verkligen bygger på aktuell medlemskapstabell och att session/cache inte visar gamla data.
+
+## Superuser – företagsbyte driftsatt för test – 5 december 2026
+
+- Efter användarens uttryckliga klartecken deployades uppdaterad `superuser-admin` till Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Aktiv version: **14**, status ACTIVE, `verify_jwt=true`.
+- Källfilen kom från utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, blob SHA `166fab00af8d250525b420ad5369a98786a3879d`; deployens SHA-256 `68f0583756e0eb34ae440ec6693347f71781b8f0390f6aa3405f41e08399b60f`.
+- Version 14 innehåller `set_membership`-flödet som upsertar det valda företaget och tar bort övriga `company_members`-kopplingar för användaren, med explicit fel vid partiellt misslyckande.
+- Aktiv version verifierad genom `get_edge_function` efter deploy.
+- Frontendändringen i `src/SuperuserPanel.jsx` finns i branchens commit `5ea8cfb7f37a17aa9bce30d749207e44552b0c95`, men behöver vara med i Preview-builden för att knappen/etiketterna **Byt företag** och **Nytt företag** ska synas. Kontrollera Preview-branch och SHA före test.
+- Inga användarkopplingar ändrades vid deploy. Inget testkonto flyttades automatiskt. Ingen Vercel Production-åtgärd gjordes.
+- Testa med Test Testsson först: byt till Bolaget Test, kontrollera att endast Bolaget Test visas i Superuser, logga in som användaren och verifiera att Testbolag AB:s data inte längre är åtkomlig. Kontrollera även att nya företagets data är åtkomlig. Testet av RLS och cache/session måste göras innan tenant-isolering kan godkännas.
