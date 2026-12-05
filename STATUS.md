@@ -1706,3 +1706,13 @@ Ingen ändring av `main`, ingen merge av PR #2 och ingen Production-publicering 
 - Åtgärdat utskriftsknappen i resultatvyn i `src/main.jsx`: den anropar nu uttryckligen `window.print()` i stället för en odefinierad `print`-referens.
 - PDF-exporten är fortsatt separat via `downloadReportPdf`; ändringen påverkar inte beräkningsdata eller sparade poster.
 - Kodändringen är committad på ByggKalk-arbetsgrenen. Ny CI-körning och Preview-/enhetstest återstår. Ingen merge eller Production-publicering.
+
+
+## Senaste kontroll – 5 december 2026
+- Branch-HEAD: `e84b76d7d0cdd518ff488deb4d87f79f5f614767`.
+- GitHub Actions Byggkalk CI push-run #975: SUCCESS.
+- Vercel Preview för exakt branch-HEAD: READY. URL: https://more-maskiner-3x8mfvsuh-mhnsti-coder.vercel.app
+- Preview HTML, JavaScript och CSS hämtades med HTTP 200. Inga error/fatal-runtime-loggar returnerades i senaste 30-minutersfönstret; detta ersätter inte webbläsartest.
+- PDF-flödena är källkodskontrollerade och jsPDF ligger i package.json. Verklig interaktion, filnedladdning och utskriftsdialog är ännu inte manuellt verifierade på iPhone/desktop.
+- PR #2 OPEN och ej mergad. Ingen Production-publicering.
+- Nästa steg: manuellt testa alla PDF-exporter i Preview på iPhone/PWA och desktop, därefter kontrollera exporterna mot minst två befintliga företag utan att skapa testdata. Se HANDOVER-NEXT-CHAT.md för full testlista.
