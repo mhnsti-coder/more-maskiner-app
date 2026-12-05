@@ -141,3 +141,7 @@
 .help-admin h3{margin:0 0 10px;color:#fff;font-size:15px}
 .help-admin p{margin:12px 0 0;color:#aaa}
 @media(max-width:620px){.top-actions{gap:6px}.help-trigger{padding:7px}.help-trigger span{display:none}.help-modal{max-height:92vh}.help-modal-head{padding:16px}.help-content{padding:6px 15px 16px}.help-modal-head h2{font-size:18px}}
+
+/* Superuser: håll rubrik och stängknapp synliga medan det långa innehållet scrollas */
+.superuser-modal>.modal-head{position:sticky;top:-22px;z-index:6;flex-shrink:0;background:#1b1c1e;padding:8px 0 12px;margin:0 0 8px;border-bottom:1px solid #383a3d;}
+@media(max-width:600px){.superuser-modal>.modal-head{top:-16px;padding-top:6px;}}
