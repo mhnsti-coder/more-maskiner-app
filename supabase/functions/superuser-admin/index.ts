@@ -258,17 +258,34 @@ Deno.serve(async (req) => {
     if (response) return response;
     const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
-    const { data: existing, error: existingError } = await admin.from("company_members")
-      .select("role").eq("company_id", companyId).eq("user_id", userId).maybeSingle();
-    if (existingError) return reply({ error: "Kunde inte kontrollera befintligt medlemskap." }, 500, origin);
-    const auditError = await audit("set_membership_requested", userId, { company_id: companyId, role, previous_role: existing?.role || null });
+    const { data: previousMemberships, error: existingError } = await admin.from("company_members")
+      .select("company_id,role").eq("user_id", userId);
+    if (existingError) return reply({ error: "Kunde inte kontrollera befintliga företagskopplingar." }, 500, origin);
+    const removedCompanyIds = (previousMemberships || [])
+      .filter((membership) => membership.company_id !== companyId)
+      .map((membership) => membership.company_id);
+    const currentMembership = (previousMemberships || []).find((membership) => membership.company_id === companyId);
+    const auditError = await audit("change_membership_requested", userId, {
+      company_id: companyId, role, previous_company_ids: (previousMemberships || []).map((membership) => membership.company_id),
+      removed_company_ids: removedCompanyIds, previous_role: currentMembership?.role || null,
+    });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
-    const { error } = await admin.from("company_members").upsert(
+
+    // Säkra först den nya kopplingen. Ta sedan bort alla äldre företagskopplingar
+    // så att användarens medlemskap och RLS-baserade dataåtkomst flyttas till ett enda företag.
+    const { error: upsertError } = await admin.from("company_members").upsert(
       { user_id: userId, company_id: companyId, role, invited_by: caller.id },
       { onConflict: "company_id,user_id" },
     );
-    if (error) return reply({ error: error.message }, 400, origin);
-    return reply({ success: true }, 200, origin);
+    if (upsertError) return reply({ error: upsertError.message }, 400, origin);
+
+    const { error: removeError } = await admin.from("company_members")
+      .delete().eq("user_id", userId).neq("company_id", companyId);
+    if (removeError) return reply({
+      error: "Den nya kopplingen sparades, men tidigare företagskopplingar kunde inte tas bort. Kontrollera medlemskapet och försök igen.",
+      partial_success: true, companyId,
+    }, 500, origin);
+    return reply({ success: true, companyId, removedMemberships: removedCompanyIds.length }, 200, origin);
   }
 
   if (body.action === "remove_membership") {
