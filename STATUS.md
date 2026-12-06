@@ -1917,3 +1917,13 @@ Före varje ändring:
 - Testfixar: `91e99a9724863b39a9286364306b5f1697fc8f11` och `52876ae589028289e9ef3be88757140c8ad9d3b6`.
 - Vid dokumentuppdateringen ska ny CI och ny Preview kontrolleras för den resulterande branch-HEAD. Ännu finns ingen bekräftad grön CI efter testfixarna.
 - Ingen databas-/RLS-ändring, Supabase-åtgärd, PR-merge, `main`-ändring eller Production-deploy har gjorts.
+
+
+## Förenklad startsida och kontofunktioner – 6 december 2026
+
+- Användaren påpekade att Interninfo-rutan på startsidan och knappen **Byt lösenord** i toppfältet duplicerade funktioner som redan finns i kontomenyn.
+- Den stora Interninfo-rutan är borttagen från `src/HomeScreen.jsx`. Interninfo nås nu via **Meny** och dess olästa räknare visas där.
+- **Byt lösenord** är borttagen från det vanliga toppfältet. Funktionen finns kvar i kontomenyn. Logga ut-ikonen finns kvar direkt i toppfältet; admin-/återgångsknapparna är oförändrade. Superuser har kvar lösenordsbyte och utloggning i sin särskilda meny.
+- `src/main.jsx` skickar inte längre oläst-antal till startsidan. Regressionstestet i `src/appStructure.test.mjs` uppdaterat så att det verifierar menyn som enda startsidesväg till Interninfo.
+- Frontend-only. Ingen databas-, RLS- eller behörighetsändring.
+- Ny CI och Vercel Preview ska verifieras för aktuell branch-HEAD innan praktiskt test. Ingen Production-publicering eller `main`-ändring.
