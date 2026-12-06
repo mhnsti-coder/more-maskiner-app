@@ -890,3 +890,13 @@ Före varje ändring:
 - Menyn har separat responsiv styling i src/style.css; inga databaser, behörigheter eller Supabase-objekt ändras.
 - Regressionstest tillagt i src/superuserMenu.test.mjs.
 - Implementerat på arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ändringen är inte produktionssatt. CI och Preview ska verifieras innan användaren testar.
+
+
+## Superuser – flytta kontohantering till menyn – 6 december 2026
+
+- Efter praktiskt mobiltest påpekade användaren att toppfältet fortfarande var för brett för att nå Logga ut.
+- För globala Superuser-konton flyttas nu även **Byt lösenord** och **Logga ut** in i Superuser-menyn. De två separata knapparna visas inte i toppfältet när Superuser-menyn är tillgänglig.
+- Vid **Testa medarbetarläge** visas kontoknapparna igen, så att läget kan lämnas och kontot hanteras som vanligt.
+- Övriga användarroller behåller befintlig placering och funktion.
+- Regressionstestet utökas för menyvalen och borttagningen av kontoknapparna från Superuser-toppfältet.
+- Endast frontend, ingen Supabase- eller produktionsändring. Ny Preview och CI-verifiering återstår.
