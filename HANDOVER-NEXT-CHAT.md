@@ -1095,3 +1095,34 @@ Nästa steg:
 - GitHub Actions API returnerade inga workflow runs för aktuell HEAD. Automatiska Node-tester är därför inte verifierade i CI. Testfall finns i `src/superuserPanel.test.mjs`, men behöver köras separat.
 - **Viktigt:** migration `20261207100000_company_access_suspension.sql` är endast committad, inte applicerad. Kontrollera om Vercel Preview använder en separat Supabase-databas innan runtime-test. Testa inte nya Superuser-företagsfunktioner mot en databas där migreringen inte är applicerad.
 - Ingen Supabase-migration eller Edge Function har deployats. Ingen Production-ändring har gjorts.
+
+
+## Akut korrigering – saknad companies.is_blocked – 7 december 2026
+
+Användaren rapporterade skärmbild från Preview där AuthGate visade:
+`Kunde inte hämta företagstillhörighet: column companies_1.is_blocked does not exist`.
+
+Orsak:
+- Frontend-koden började läsa `companies.is_blocked` innan migrationen `20261207100000_company_access_suspension.sql` hade applicerats.
+- Samma förutsättning fanns i Superuser-panelens företagslista och i nya Edge Function-kontroller.
+- Migreringen hade avsiktligt inte körts, eftersom Preview/Supabase-miljön inte var verifierad som separat från Production.
+
+Akut åtgärd i arbetsgrenen:
+- Tagit bort alla läsningar av `is_blocked` och `blocked_reason` från AuthGate. Vanlig inloggning och hämtning av företagsmedlemskap använder åter endast befintliga kolumner `company_id, role, companies(id,name)`.
+- Tillfälligt dolt företagsspärrens UI i Superuser-panelen.
+- Tagit bort spärrkolumnsreferenser från Superuser Edge Function och berörda Edge Function-källfiler (inbjudan, lösenordsreset, Interninfo-push, närvaro).
+- Behållit den separata medlemskapsborttagningen med ägar-/sista-administratörsskydd.
+- Tagit bort regressionstest som krävde den ännu ej installerade spärrmigrationen.
+
+Korrigeringscommit: `92533c865abac05e14325273b4a06d5ca61cb435`.
+Vercel Preview: **READY**, deployment `dpl_CraKoE2CyWREM4RifZkgzs37xcfd`.
+URL: https://more-maskiner-l0luxswun-mhnsti-coder.vercel.app
+Branch alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+
+Verifiering:
+- Sökning i AuthGate, SuperuserPanel och samtliga berörda Edge Function-källfiler visar inga kvarvarande referenser till `is_blocked`, `blockedCompany`, `set_company_block` eller `companyStatus`.
+- Vercel Preview deployment är READY.
+- Användaren behöver ladda om Preview och verifiera att företagsarbetsytan nu visas utan databasfel.
+- Ingen Supabase-migration har applicerats, ingen Edge Function har deployats och Production är orörd.
+
+VIKTIGT: Företagsspärrsfunktionen är pausad tills separat Supabase-miljö/migration har verifierats. Kör inte migreringen mot Production utan uttryckligt godkännande.
