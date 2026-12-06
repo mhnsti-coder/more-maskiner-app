@@ -17,6 +17,8 @@ test('global Superuser and company accounts use role-specific dropdown menus', (
   assert.match(main, /addEventListener\('pointerdown',closeMenusOnOutsideClick\)/, 'clicking outside closes an open account menu');
   assert.match(main, /removeEventListener\('pointerdown',closeMenusOnOutsideClick\)/, 'outside-click listener is cleaned up');
   assert.match(main, /Administrera företaget/);
+  assert.match(main, /<BookOpen size=\{15\}\/>Manual/, 'manual is available from the account and Superuser menus');
+  assert.doesNotMatch(main, /className="help-trigger"/, 'the separate help button is removed');
   assert.match(main, /setActive\('interninfo'\)/, 'Interninfo opens from the dropdown');
   assert.match(main, /account-menu-count/, 'unread Interninfo count is displayed');
   assert.match(main, /!memberPreview&&company\.role==='admin'/, 'company administration is only shown to admins');
