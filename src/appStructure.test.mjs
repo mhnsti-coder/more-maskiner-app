@@ -228,9 +228,9 @@ test('Company membership creation remains server-side', () => {
 });
 
  
-test('Interninfo unread count is visible on the home screen and refreshed for the signed-in member', () => {
-  assert.match(home, /unreadCount=0/);
-  assert.match(home, /home-interninfo-badge/);
+test('Interninfo unread count is shown in the account menu and refreshed for the signed-in member', () => {
+  assert.doesNotMatch(home, /home-interninfo/);
+  assert.match(main, /account-menu-count/);
   assert.match(main, /refreshUnreadInterninfo/);
   assert.match(main, /interninfo-home-/);
   assert.match(main, /author_id!==session\.user\.id/);
