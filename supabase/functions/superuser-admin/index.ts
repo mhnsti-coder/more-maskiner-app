@@ -72,10 +72,11 @@ Deno.serve(async (req) => {
     return { user: data.user, response: null };
   };
   const isGlobalSuperuser = async (userId: string) => {
-    const { data, error } = await admin.schema("private").from("superuser_accounts")
-      .select("user_id").eq("user_id", userId).eq("active", true).maybeSingle();
+    // Use the existing restricted RPC rather than querying the private schema
+    // through PostgREST, which may not expose that schema to the service client.
+    const { data, error } = await admin.rpc("list_active_superuser_ids");
     if (error) throw new Error("Kunde inte kontrollera superuser-skyddet.");
-    return !!data;
+    return (data || []).some((row: { user_id: string }) => row.user_id === userId);
   };
   if (body.action === "publish_release") {
     const version = String((body as Record<string, unknown>).version || "").trim();
