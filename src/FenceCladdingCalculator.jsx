@@ -9,7 +9,7 @@ function NumberField({label,unit,value,onChange,step='0.01'}) {
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 
 export default function FenceCladdingCalculator({initialMode='fence',companyName=''}) {
-  const [mode,setMode]=useState(initialMode);
+  const mode=initialMode==='cladding'?'cladding':'fence';
   const [fence,setFence]=useState({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});
   const [wall,setWall]=useState({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});
   const [error,setError]=useState('');
@@ -22,8 +22,7 @@ export default function FenceCladdingCalculator({initialMode='fence',companyName
   return <div className="tool-content">
     <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
     <div className="workspace">
-      <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Välj beräkning</h2><p>Välj konstruktion och fyll i måtten</p></div></div></div>
-        <div className="field-grid"><button className={mode==='fence'?'primary-btn':'secondary-btn'} onClick={()=>setMode('fence')}>Staket</button><button className={mode==='cladding'?'primary-btn':'secondary-btn'} onClick={()=>setMode('cladding')}>Panel med lockläkt</button></div>
+      <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>{mode==='fence'?'Fyll i måtten för staketet':'Fyll i fasadens och materialens mått'}</p></div></div></div>
         {mode==='fence'?<>
           <div className="field-grid"><NumberField label="Staketets längd" unit="m" value={fence.lengthM} onChange={v=>update(setFence,'lengthM',v)}/><NumberField label="Staketets höjd" unit="m" value={fence.heightM} onChange={v=>update(setFence,'heightM',v)}/></div>
           <div className="field-grid"><NumberField label="Brädans bredd" unit="mm" value={fence.boardWidthMm} onChange={v=>update(setFence,'boardWidthMm',v)}/><NumberField label="Fritt mellanrum" unit="mm" value={fence.gapMm} onChange={v=>update(setFence,'gapMm',v)}/></div>
