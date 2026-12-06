@@ -48,3 +48,9 @@ test('An existing company member gets a successful idempotent response instead o
   assert.match(panel, /data\.alreadyMember/);
   assert.match(panel, /finns redan med i företaget/);
 });
+
+test('Password reset by company admins is limited to member accounts', () => {
+  const reset = readFileSync(new URL('../supabase/functions/company-member-password-reset/index.ts', import.meta.url), 'utf8');
+  assert.match(reset, /membership\.role === "admin" && targetMembership\.role !== "member"/);
+  assert.match(reset, /targetMembership\.role === "owner"/);
+});
