@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X} from 'lucide-react';
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening} from './projectStore.js';
 import {jsPDF} from './pdfExport.js';
+import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
@@ -47,6 +48,12 @@ export default function ProjectsWorkspace({company,session}){
    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
    pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
    for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
+   // Lägg ByggKalk-loggan i nedre högra hörnet på varje sida i projekt-PDF:en.
+   const pageCount=pdf.getNumberOfPages();
+   for(let page=1;page<=pageCount;page++){
+    pdf.setPage(page);
+    pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,280,12,12);
+   }
    pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
   finally{setBusy(false);}
