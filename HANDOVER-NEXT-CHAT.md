@@ -916,3 +916,13 @@ Före varje ändring:
 - Interninfo-menyn visar olästa antal när sådana finns, återanvänder befintlig unread-räkning och öppnar den befintliga Interninfo-vyn.
 - Global Superuser behåller sin befintliga separata Feedback-knapp och Superuser-meny; vid medarbetarpreview används den vanliga kontomenyn.
 - Frontend-only: ingen databas-, RLS- eller behörighetsändring. Regressionstest uppdaterat. Preview/CI ska verifieras innan användartest.
+
+
+## Gemensam kontomeny – uppföljning av regressionstester – 6 december 2026
+
+- Första CI-körningen på implementationens HEAD `5ee96654ccc48600f45a2cd6988b49b5252d2eed` visade 2 testfel av 142. Båda var föråldrade regexförväntningar i struktur-/menytesterna, inte fel i själva appbygget: ett test hade omvänd ordning på villkoret `isSuperuser&&!memberPreview` och ett annat test förväntade en äldre JSX-struktur för kontoknapparna.
+- Uppdaterat `src/appStructure.test.mjs` så att medarbetarpreview-testet matchar den faktiska villkorsordningen.
+- Uppdaterat `src/superuserMenu.test.mjs` så att testet kontrollerar nuvarande separata Superuser-meny och gemensamma konto-dropdown, inklusive lösenordsbyte och utloggning i menyn, i stället för en borttagen gammal JSX-struktur.
+- Testfixar: `91e99a9724863b39a9286364306b5f1697fc8f11` och `52876ae589028289e9ef3be88757140c8ad9d3b6`.
+- Vid dokumentuppdateringen ska ny CI och ny Preview kontrolleras för den resulterande branch-HEAD. Ännu finns ingen bekräftad grön CI efter testfixarna.
+- Ingen databas-/RLS-ändring, Supabase-åtgärd, PR-merge, `main`-ändring eller Production-deploy har gjorts.
