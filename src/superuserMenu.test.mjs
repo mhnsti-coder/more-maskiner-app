@@ -11,6 +11,8 @@ test('global Superuser and company accounts use role-specific dropdown menus', (
   assert.match(main, /Superuserpanel/);
   assert.match(main, /Adminverktyg/);
   assert.match(main, /Testa medarbetarläge/);
+  assert.match(main, /SYSTEMADMINISTRATION/);
+  assert.match(main, /MITT KONTO/);
   assert.match(main, /KeyRound size=\{15\}\/>Byt lösenord/);
   assert.match(main, /LogOut size=\{15\}\/>Logga ut/);
   assert.match(main, /showAccountMenu&&<div className="superuser-menu account-menu"/, 'members and admins get the shared account dropdown');
