@@ -72,9 +72,11 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: targetMembership, error: targetMembershipError } = await admin.from("company_members")
-    .select("user_id").eq("company_id", body.companyId).eq("user_id", userId).maybeSingle();
+    .select("user_id,role").eq("company_id", body.companyId).eq("user_id", userId).maybeSingle();
   if (targetMembershipError) return reply({ error: "Kunde inte kontrollera medarbetarens företagskoppling." }, 500, origin);
   if (!targetMembership) return reply({ error: "Användaren tillhör inte det här företaget." }, 404, origin);
+  if (membership.role === "admin" && targetMembership.role !== "member") return reply({ error: "Administratörer kan endast återställa lösenord för medarbetare, inte för andra administratörer eller ägaren." }, 403, origin);
+  if (targetMembership.role === "owner") return reply({ error: "Ägarens lösenord kan inte återställas av företagsadministrationen." }, 403, origin);
 
   const { data: targetData, error: targetError } = await admin.auth.admin.getUserById(userId);
   const targetEmail = targetData?.user?.email;
