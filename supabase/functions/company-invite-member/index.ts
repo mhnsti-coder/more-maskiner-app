@@ -79,10 +79,6 @@ Deno.serve(async (req) => {
   if (role === "admin" && membership.role !== "owner")
     return reply({ error: "Endast företagsägaren kan bjuda in administratörer." }, 403, origin);
 
-  const { data: companyStatus, error: statusError } = await userClient.from("companies").select("is_blocked").eq("id", companyId).maybeSingle();
-  if (statusError || !companyStatus) return reply({ error: "Kunde inte kontrollera företagets status." }, 500, origin);
-  if (companyStatus.is_blocked) return reply({ error: "Företaget är spärrat. Inbjudningar kan inte skickas." }, 403, origin);
-
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: company, error: companyError } = await admin.from("companies")
     .select("id").eq("id", companyId).maybeSingle();
