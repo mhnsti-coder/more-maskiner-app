@@ -169,24 +169,9 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "list_companies") {
-    const { data, error } = await admin.from("companies").select("id,name,organization_number,street_address,postal_code,city,phone,email,is_blocked,blocked_at,blocked_reason,blocked_by").order("name");
+    const { data, error } = await admin.from("companies").select("id,name,organization_number,street_address,postal_code,city,phone,email").order("name");
     if (error) return reply({ error: "Kunde inte hämta företag." }, 500, origin);
     return reply({ companies: data || [] }, 200, origin);
-  }
-
-  if (body.action === "set_company_block") {
-    const companyId = body.companyId;
-    if (!validUuid(companyId) || typeof body.blocked !== "boolean") return reply({ error: "Ogiltigt företag eller spärrstatus." }, 400, origin);
-    const { data: company, error: companyError } = await admin.from("companies").select("id,name,is_blocked,blocked_reason").eq("id", companyId).maybeSingle();
-    if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
-    const reason = body.blocked ? String(body.reason || "").trim() : null;
-    if (body.blocked && (!reason || reason.length > 500)) return reply({ error: "Ange en orsak på högst 500 tecken innan företaget spärras." }, 400, origin);
-    if (company.is_blocked === body.blocked) return reply({ success: true, unchanged: true }, 200, origin);
-    const auditError = await audit(body.blocked ? "block_company_requested" : "unblock_company_requested", null, { company_id: companyId, company_name: company.name, previous_reason: company.blocked_reason, reason });
-    if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
-    const { data, error } = await admin.from("companies").update({ is_blocked: body.blocked, blocked_at: body.blocked ? new Date().toISOString() : null, blocked_reason: reason, blocked_by: body.blocked ? caller.id : null }).eq("id", companyId).select("id,name,is_blocked,blocked_at,blocked_reason,blocked_by").single();
-    if (error) return reply({ error: "Företagets spärrstatus kunde inte sparas." }, 500, origin);
-    return reply({ success: true, company: data }, 200, origin);
   }
 
   if (body.action === "list_users") {
@@ -224,9 +209,8 @@ Deno.serve(async (req) => {
     const role = body.role;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
       return reply({ error: "Ange en giltig e-postadress, välj ett företag och en giltig företagsroll." }, 400, origin);
-    const { data: company, error: companyError } = await admin.from("companies").select("id,is_blocked").eq("id", companyId).maybeSingle();
+    const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
-    if (company.is_blocked) return reply({ error: "Företaget är spärrat. Inbjudningar kan inte skickas." }, 409, origin);
     const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role });
     if (auditError) return reply({ error: "Inbjudan stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
@@ -312,9 +296,8 @@ Deno.serve(async (req) => {
       return reply({ error: "Ogiltig företagskoppling eller roll." }, 400, origin);
     const { response } = await requireUser(userId);
     if (response) return response;
-    const { data: company, error: companyError } = await admin.from("companies").select("id,is_blocked").eq("id", companyId).maybeSingle();
+    const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
-    if (company.is_blocked) return reply({ error: "Företaget är spärrat. Användaren kan inte kopplas till det just nu." }, 409, origin);
     const { data: previousMemberships, error: existingError } = await admin.from("company_members")
       .select("company_id,role").eq("user_id", userId);
     if (existingError) return reply({ error: "Kunde inte kontrollera befintliga företagskopplingar." }, 500, origin);
