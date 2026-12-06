@@ -1135,3 +1135,14 @@ VIKTIGT: Företagsspärrsfunktionen är pausad tills separat Supabase-miljö/mig
 - Ändringen ersätter direkt PostgREST-läsning av `private.superuser_accounts` med befintlig RPC `list_active_superuser_ids` i skyddskontrollen.
 - Ingen databas-migration kördes. Inga andra Edge Functions deployades. Ingen frontend/Production deployment gjordes i samband med detta steg.
 - Nästa verifiering: användaren laddar om Superuser-panelen och kontrollerar att varningen `Kunde inte kontrollera superuser-skyddet` är borta samt att listning, inaktivering och bortkoppling fungerar.
+
+
+## Adminmeny – förenklad företagsadministration – 7 december 2026
+- Företagets Adminmeny är nu renodlad till **Användaradministration** och **Versionshistorik**.
+- Hela avsnittet Företagsuppgifter är borttaget: inga fält för företagsnamn, organisationsnummer, adress, postnummer, ort, telefon eller e-post, och ingen möjlighet för företagets administratör att redigera dessa uppgifter.
+- Adminmenyns introduktionstext säger nu att den används för att hantera befintliga användare och bjuda in medarbetare.
+- Företag skapas och administreras centralt av Global Superuser. Företagets administratör hanterar enbart företagets användare/medlemmar.
+- Nytt regressionstest: `src/adminMenu.test.mjs`.
+- Kodcommits: `5a5445c69c1cced71ce1b08d83a1293b968a5156` (AdminMenu) och `caecfc815ea49405a1350592a3830a244bed9299` (test).
+- Vercel Preview för senaste commit startad: `dpl_EZiBKqHte1fTWomRhJn6dx8C2NqT`. Vänta in READY innan användartest.
+- Ingen databasändring, Supabase-deploy eller Production-ändring ingår.
