@@ -169,9 +169,24 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "list_companies") {
-    const { data, error } = await admin.from("companies").select("id,name,organization_number,street_address,postal_code,city,phone,email").order("name");
+    const { data, error } = await admin.from("companies").select("id,name,organization_number,street_address,postal_code,city,phone,email,is_blocked,blocked_at,blocked_reason,blocked_by").order("name");
     if (error) return reply({ error: "Kunde inte hämta företag." }, 500, origin);
     return reply({ companies: data || [] }, 200, origin);
+  }
+
+  if (body.action === "set_company_block") {
+    const companyId = body.companyId;
+    if (!validUuid(companyId) || typeof body.blocked !== "boolean") return reply({ error: "Ogiltigt företag eller spärrstatus." }, 400, origin);
+    const { data: company, error: companyError } = await admin.from("companies").select("id,name,is_blocked,blocked_reason").eq("id", companyId).maybeSingle();
+    if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    const reason = body.blocked ? String(body.reason || "").trim() : null;
+    if (body.blocked && (!reason || reason.length > 500)) return reply({ error: "Ange en orsak på högst 500 tecken innan företaget spärras." }, 400, origin);
+    if (company.is_blocked === body.blocked) return reply({ success: true, unchanged: true }, 200, origin);
+    const auditError = await audit(body.blocked ? "block_company_requested" : "unblock_company_requested", null, { company_id: companyId, company_name: company.name, previous_reason: company.blocked_reason, reason });
+    if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    const { data, error } = await admin.from("companies").update({ is_blocked: body.blocked, blocked_at: body.blocked ? new Date().toISOString() : null, blocked_reason: reason, blocked_by: body.blocked ? caller.id : null }).eq("id", companyId).select("id,name,is_blocked,blocked_at,blocked_reason,blocked_by").single();
+    if (error) return reply({ error: "Företagets spärrstatus kunde inte sparas." }, 500, origin);
+    return reply({ success: true, company: data }, 200, origin);
   }
 
   if (body.action === "list_users") {
