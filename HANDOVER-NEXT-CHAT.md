@@ -1181,3 +1181,8 @@ VIKTIGT FÖR DRIFTSÄTTNING:
 - Den aktiva databasen har därför ännu inte fått de nya RLS-reglerna och kolumnprivilegierna. Visa inte denna version som färdig för skarp användning och testa inte borttagning/rolländring förrän migreringen är applicerad i en separat verifierad stagingmiljö.
 - Edge Function `company-member-password-reset` är uppdaterad i källkod men **inte deployad**. Deploy kräver separat beslut eftersom aktivt Supabase-projekt tidigare identifierats som produktionsmiljön.
 - Ingen databasändring, Edge Function-deploy, Production-frontend-deploy eller ändring av `main` har gjorts.
+
+
+### Förtydligande – medlemsbehörigheter
+- Medlemslistan visar nu också en kort förklaring: administratörer hanterar medarbetare, endast ägaren hanterar administratörer.
+- Commit: `bd92e861c569d000398ccc10a2f4f943d9ada7d8`.
