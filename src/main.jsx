@@ -17,7 +17,7 @@ import { downloadReportPdf } from './pdfExport.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
-  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, LogOut, CircleHelp
+  Settings2, Trash2, Triangle, Wallet, X, FolderOpen, LogOut, CircleHelp, ChevronDown, Shield
 } from 'lucide-react';
 import {
   MATERIAL_TABLES, BLOCK_TABLES, ROOF_TYPES, TRALL_LENGTHS_M, TRALL_SCREW, STANDARD_STOCK_LENGTHS_M, ROOF_STOCK_LENGTHS_M,
@@ -76,6 +76,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [showAdmin,setShowAdmin]=useState(false);
   const [members,setMembers]=useState(false);
   const [showSuperuser,setShowSuperuser]=useState(false);
+  const [showSuperuserMenu,setShowSuperuserMenu]=useState(false);
   const [isSuperuser,setIsSuperuser]=useState(false);
   const [memberPreview,setMemberPreview]=useState(false);
   const effectiveCompany = memberPreview ? { ...company, role: 'member' } : company;
@@ -222,7 +223,7 @@ function App({company,session,onSignOut,onChangePassword}){
         <button className="help-trigger" onClick={()=>setShowFeedback(true)} aria-label="Lämna feedback" title="Lämna feedback"><MessageSquare size={17}/><span>Feedback</span></button>
         <button className="help-trigger" onClick={()=>setShowHelp(true)} aria-label="Öppna hjälp" title="Hjälp"><CircleHelp size={17}/><span>Hjälp</span></button>
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
-        {!memberPreview&&isSuperuser&&<button className="outline-btn" onClick={()=>setShowSuperuser(true)}>Superuser</button>}{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
+        {!memberPreview&&isSuperuser&&<div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showSuperuserMenu} onClick={()=>setShowSuperuserMenu(v=>!v)}><Shield size={15}/>Superuser<ChevronDown size={14}/></button>{showSuperuserMenu&&<div className="superuser-menu" role="menu"><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowSuperuser(true)}}><Shield size={15}/>Superuserpanel</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Adminverktyg</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setMemberPreview(true)}}><Menu size={15}/>Testa medarbetarläge</button></div>}</div>}{!memberPreview&&!isSuperuser&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&(!isSuperuser||memberPreview)&&<button className="outline-btn" onClick={()=>setMemberPreview(v=>!v)}>{memberPreview?'Tillbaka till admin':'Testa medarbetarläge'}</button>}
         <button className="outline-btn" onClick={onChangePassword}>Byt lösenord</button><button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button>
         {active!=='home'&&!projectView&&!['fence','openings','interninfo'].includes(active)&&<button className="print-btn" onClick={exportCurrentPdf} disabled={!result}><Printer size={16}/> <span>Skapa PDF</span></button>}
       </div></header>
