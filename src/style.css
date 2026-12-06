@@ -187,3 +187,5 @@
 .superuser-menu button:hover,.superuser-menu button:focus-visible{background:#302123;color:#ff8585;outline:none}
 .superuser-menu button svg{color:#ef777b;flex-shrink:0}
 @media(max-width:620px){.superuser-menu{width:218px}.superuser-menu-trigger{padding:10px 11px}}
+
+.superuser-menu-divider{height:1px;background:#3b3c3f;margin:4px 7px}
