@@ -100,7 +100,7 @@ test('Auth supports invite password setup and password recovery', () => {
 test('Admin can preview the member interface without exposing admin panels', () => {
   assert.match(main, /Testa medarbetarläge/);
   assert.match(main, /effectiveCompany = memberPreview \? \{ \.\.\.company, role: 'member' \}/);
-  assert.match(main, /!memberPreview&&isSuperuser/);
+  assert.match(main, /isSuperuser&&!memberPreview/);
 });
 
 test('Interninfo attachments are uploaded into company-scoped private storage and opened with signed URLs', () => {
