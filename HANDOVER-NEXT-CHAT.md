@@ -1021,3 +1021,20 @@ Före varje ändring:
 - GitHub Actions run #1099 (ID 47696320628) är SUCCESS för tidigare dokumentations-HEAD 95363beacb0cdfa596cac914232a44e0e11fdc4c. STATUS.md och denna överlämning uppdateras nu i två separata dokumentationscommits; kontrollera aktuell branch-HEAD efter dessa commits.
 - En enda kompletterande manuell kontroll återstår för denna punkt: skapa ett Projektunderlag som omfattar flera PDF-sidor och kontrollera att loggan syns nere till höger på varje sida. Ändra inte implementationen om inte testet visar ett konkret fel.
 - Nästa session: läs STATUS.md och HANDOVER-NEXT-CHAT.md från aktuell branch-HEAD innan något arbete påbörjas. Fortsätt endast på byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen Production-deploy, main-ändring, PR-merge, aliasändring, databas-/RLS-ändring eller Edge Function-ändring utan separat uttryckligt godkännande.
+
+
+## Aktuellt arbete – Superuser administrationslyft – 2026-12-06
+
+Se senaste tillägget i `STATUS.md`. Arbetet är endast för global Superuser och ska inte ändra företagsadministratörers eller vanliga användares vyer.
+
+Nuvarande arbets-HEAD: `f457300a028c66989f30cf7631a28de503857c3d`.
+Ändringar:
+- Superuser-menyn grupperad i Systemadministration, Hjälp och Mitt konto.
+- Kompakt översikt i Superuserpanelen för företag, användarkonton, aktiva och inaktiverade konton.
+- Raderingsknapp med separat bekräftelse.
+- Servern nekar radering om användaren fortfarande har en företagskoppling; klientens spärr är endast en UX-hjälp, serverkontrollen är den verkliga säkerheten.
+- Regressionstester tillagda för meny, översikt och raderingsskydd.
+
+Viktigt: användare med företagskoppling kan ännu inte raderas från panelen. Vi ska inte kringgå detta genom att automatiskt ta bort kopplingar innan konsekvenser för företagsansvar och projektdata har kontrollerats. Nästa tekniska steg är att utforma ett säkert flöde för att avsluta medlemskap, inklusive skydd mot att lämna ett företag utan administratör.
+
+CI körning #1107 för aktuell HEAD var fortfarande in_progress vid senaste kontrollen. Kontrollera slutresultatet innan ändringarna markeras gröna. Ingen Preview eller produktionsdeploy har gjorts. Ingen Supabase-migration eller Edge Function har deployats.
