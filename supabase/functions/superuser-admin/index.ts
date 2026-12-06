@@ -224,8 +224,9 @@ Deno.serve(async (req) => {
     const role = body.role;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
       return reply({ error: "Ange en giltig e-postadress, välj ett företag och en giltig företagsroll." }, 400, origin);
-    const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
+    const { data: company, error: companyError } = await admin.from("companies").select("id,is_blocked").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
+    if (company.is_blocked) return reply({ error: "Företaget är spärrat. Inbjudningar kan inte skickas." }, 409, origin);
     const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role });
     if (auditError) return reply({ error: "Inbjudan stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
