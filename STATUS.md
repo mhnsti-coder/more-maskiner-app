@@ -2000,3 +2000,15 @@ Före varje ändring:
 - Korrigeringscommit: `d2f03a87cbf490f4792a2ea9021c8923e3f5d850`. Testcommit: `7b077d1eabfdf51f9fdae755da35502445538ca9`.
 - Den korrigerade versionen måste byggas och testas i Preview innan den lämnas för nytt praktiskt test. Första försöket är uttryckligen inte godkänt av användaren.
 - Ingen databas, RLS, Edge Function, `main` eller Production har ändrats.
+
+
+## Verifierad PDF-logga i Projektunderlag – 6 december 2026
+
+- Användaren har nu öppnat den korrigerade Preview-versionen på iPhone och skickat en skärmbild av den faktiska PDF-filen från **Projektunderlag**.
+- Skärmbilden bekräftar att ByggKalk-loggan syns nere till höger på PDF-sidan. Därmed är den korrigerade loggainbäddningen praktiskt verifierad och godkänd av användaren för det testade ensidiga underlaget.
+- Den fungerande lösningen använder BYGGKALK_LOGO_JPEG från src/byggkalkLogo.js och bäddar in bilden som data:image/jpeg;base64, plus bilddata. Placeringen är nere till höger på varje sida.
+- Korrigerad kod: commit d2f03a87cbf490f4792a2ea9021c8923e3f5d850. Regressionstest: commit 7b077d1eabfdf51f9fdae755da35502445538ca9.
+- GitHub Actions run #1099, ID 47696320628, för dokumentations-HEAD 95363beacb0cdfa596cac914232a44e0e11fdc4c: SUCCESS.
+- Vercel Preview deployment dpl_8v4YNjFKWCfcm5jTGYLWR3e5bTdQ: READY, byggd från korrigerad kod/test-commit 7b077d1eabfdf51f9fdae755da35502445538ca9. Direktadress: https://more-maskiner-jjexhcomv-mhnsti-coder.vercel.app. Fast branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app.
+- Kvarvarande kontroll: flersidigt Projektunderlag bör testas för att bekräfta att loggan också syns på varje sida. Den ensidiga PDF:en är användartestad och godkänd.
+- Ingen Production-deploy, main-ändring, PR-merge, aliasändring, databas-/RLS-ändring eller Edge Function-ändring har gjorts.
