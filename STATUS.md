@@ -2012,3 +2012,32 @@ Före varje ändring:
 - Vercel Preview deployment dpl_8v4YNjFKWCfcm5jTGYLWR3e5bTdQ: READY, byggd från korrigerad kod/test-commit 7b077d1eabfdf51f9fdae755da35502445538ca9. Direktadress: https://more-maskiner-jjexhcomv-mhnsti-coder.vercel.app. Fast branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app.
 - Kvarvarande kontroll: flersidigt Projektunderlag bör testas för att bekräfta att loggan också syns på varje sida. Den ensidiga PDF:en är användartestad och godkänd.
 - Ingen Production-deploy, main-ändring, PR-merge, aliasändring, databas-/RLS-ändring eller Edge Function-ändring har gjorts.
+
+
+## Superuser – administrationslyft pågående – 2026-12-06
+
+Arbetet är avgränsat till global Superuser; företagsadministratörer och vanliga användare ska inte påverkas.
+
+Genomfört i arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`:
+- Superuser-menyn är grupperad i Systemadministration, Hjälp och Mitt konto.
+- Superuserpanelen har fått en kompakt systemöversikt med antal företag, konton, aktiva och inaktiverade konton.
+- Användarkort har fått en separat raderingsåtgärd med bekräftelsesteg.
+- Raderingsåtgärden är avsiktligt spärrad för konton med företagskopplingar. Serverfunktionen kontrollerar detta på nytt och nekar borttagning med HTTP 409, så klienten kan inte kringgå skyddet.
+- Superuser-konton och det inloggade superuser-kontot skyddas av befintliga serverkontroller.
+- CSS och automatiska regressionstester har uppdaterats.
+
+Ändringscommits:
+- `066fd505a8c03ca06a9883d089157c8d837a11c0` – Superuser-menyn
+- `b9663a27d54f0e34473e28efceb6c2ecde9fa216` – panelöversikt och raderingsgränssnitt
+- `c2f6d5745fd22012fc5dd82c6653efe2a6bdc0d3` – serverskydd vid kontoradering
+- `e103cd227858d5121a53805fd7f2e01af8f79e09` – styling
+- `33ebe4c28addc94b8b3074c8dd8df006cb183e75` – menytest
+- `f457300a028c66989f30cf7631a28de503857c3d` – paneltest
+
+Vid dokumentationstillfället kör GitHub Actions för de senaste commitsen fortfarande. CI-resultat ska kontrolleras innan arbetet markeras verifierat. Ingen Vercel Preview har skapats och ingen produktionsrelease, Supabase-migration eller Edge Function-deploy har gjorts.
+
+Kvar i detta lyft:
+- Verifiera CI för aktuell HEAD.
+- Kontrollera att bortkoppling av företagsmedlemskap har ett säkert och begripligt flöde innan radering av företagsanslutna användare erbjuds.
+- Överväg separat förbättrad informationshierarki för företagsformulär, inbjudan, versionshistorik och feedback.
+- Testa hela panelen i Preview och på iPhone när en Preview finns tillgänglig.
