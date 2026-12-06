@@ -2149,3 +2149,38 @@ VIKTIGT: Företagsspärrsfunktionen är pausad tills separat Supabase-miljö/mig
 - Kodcommits: `5a5445c69c1cced71ce1b08d83a1293b968a5156` (AdminMenu) och `caecfc815ea49405a1350592a3830a244bed9299` (test).
 - Vercel Preview för senaste commit startad: `dpl_EZiBKqHte1fTWomRhJn6dx8C2NqT`. Vänta in READY innan användartest.
 - Ingen databasändring, Supabase-deploy eller Production-ändring ingår.
+
+
+## Företagsadministratör – utökad medlemsadministration – 7 december 2026
+
+Överenskommen behörighetsmodell:
+- Företagets administratör får se alla medlemmar.
+- Administratör får bjuda in vanliga medarbetare.
+- Administratör får ändra namn på vanliga medarbetare.
+- Administratör får ändra en medarbetare till administratör (befordra). När personen väl är administratör får en annan företagsadministratör inte längre ändra eller ta bort den personen.
+- Administratör får ta bort vanliga medarbetare.
+- Administratör får skicka lösenordsåterställning till vanliga medarbetare.
+- Administratör får inte ändra/ta bort annan administratör eller ägaren.
+- Endast ägaren får hantera befintliga administratörer och bjuda in nya administratörer.
+- Företagets uppgifter och själva företaget hanteras centralt av Global Superuser, inte av företagets administratörer.
+
+Kodändringar i branch `byggkalk-boxar-och-fristaende-fonster-dorrar`:
+- `src/CompanyMembersPanel.jsx`: namnredigering per medarbetare, rollval för administratör så att en vanlig medarbetare kan befordras, återställning/borttagning endast när målrollen är tillåten. Ägare behåller möjlighet att hantera admin- och medlemsrader men inte ägarraden.
+- `src/style.css`: styling för inline namnredigering.
+- `supabase/functions/company-member-password-reset/index.ts`: serverkontroll så administratörer endast kan återställa lösenord för vanliga medarbetare; ägarkontot blockeras.
+- Ny migration `20261207120000_company_admin_member_management.sql`: begränsar UPDATE till `role` och `full_name`; RLS förhindrar att administratörer ändrar eller tar bort andra administratörer/ägaren. Ägaren behåller hantering av admin- och medlemsrader.
+- Regressionstester uppdaterade i `src/companyMembersPrivileges.test.mjs` och `src/companyInviteSecurity.test.mjs`.
+
+Commits:
+- `56cfa3e36d71aba4ee959a42c6ea188a1225b1d6` – medlemsadministration UI
+- `b10133eaf8580a8d0dab0490736e4a628ce1de3b` – lösenordsreset serverkontroll
+- `5c715ae9f74c4315997adb808eac80cad22a79a7` – RLS-regressionstest
+- `05943300a9c09e68f93a305699d31ea6ef97a137` – lösenordsreset-regressionstest
+- `cc0976c81fcc5f925b8ab8ab0e8e5eb8c3753862` – RLS-migration
+- `9a7ab5baa4c83f1d67f99c91e6e9a39c730c200a` – namnredigeringsstyling
+
+VIKTIGT FÖR DRIFTSÄTTNING:
+- Migrationen är endast committad i GitHub och är **inte applicerad** på Supabase.
+- Den aktiva databasen har därför ännu inte fått de nya RLS-reglerna och kolumnprivilegierna. Visa inte denna version som färdig för skarp användning och testa inte borttagning/rolländring förrän migreringen är applicerad i en separat verifierad stagingmiljö.
+- Edge Function `company-member-password-reset` är uppdaterad i källkod men **inte deployad**. Deploy kräver separat beslut eftersom aktivt Supabase-projekt tidigare identifierats som produktionsmiljön.
+- Ingen databasändring, Edge Function-deploy, Production-frontend-deploy eller ändring av `main` har gjorts.
