@@ -1010,3 +1010,14 @@ Före varje ändring:
 - Korrigeringscommit `d2f03a87cbf490f4792a2ea9021c8923e3f5d850`; testcommit `7b077d1eabfdf51f9fdae755da35502445538ca9`.
 - Nästa steg: kontrollera CI för kod och test, skapa/inspektera Preview för aktuell branch-HEAD och låt användaren testa PDF:en igen. Testa både en- och flersidigt underlag. Markera inte uppgiften som klar förrän användaren ser loggan i den faktiska PDF-filen.
 - Ingen databas/RLS/Edge Function, `main`, PR-merge eller Production har ändrats.
+
+
+## Senaste överlämning – Projektunderlagets PDF-logga verifierad – 6 december 2026
+
+- Användaren har testat den korrigerade Preview-versionen på iPhone och bekräftat med skärmbild att ByggKalk-loggan nu syns nere till höger i den faktiska PDF-filen från Projektunderlag. Den ensidiga PDF:en är därmed praktiskt godkänd.
+- Orsaken till felet var att första försöket använde fel bildresurs. Slutlig implementation använder samma BYGGKALK_LOGO_JPEG från src/byggkalkLogo.js och samma JPEG-data-URL som de PDF-exporter där loggan redan fungerade.
+- Kodcommit: d2f03a87cbf490f4792a2ea9021c8923e3f5d850. Regressionstestcommit: 7b077d1eabfdf51f9fdae755da35502445538ca9.
+- Vercel Preview är READY: deployment dpl_8v4YNjFKWCfcm5jTGYLWR3e5bTdQ. Direktadress https://more-maskiner-jjexhcomv-mhnsti-coder.vercel.app. Fast branch-alias https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app.
+- GitHub Actions run #1099 (ID 47696320628) är SUCCESS för tidigare dokumentations-HEAD 95363beacb0cdfa596cac914232a44e0e11fdc4c. STATUS.md och denna överlämning uppdateras nu i två separata dokumentationscommits; kontrollera aktuell branch-HEAD efter dessa commits.
+- En enda kompletterande manuell kontroll återstår för denna punkt: skapa ett Projektunderlag som omfattar flera PDF-sidor och kontrollera att loggan syns nere till höger på varje sida. Ändra inte implementationen om inte testet visar ett konkret fel.
+- Nästa session: läs STATUS.md och HANDOVER-NEXT-CHAT.md från aktuell branch-HEAD innan något arbete påbörjas. Fortsätt endast på byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen Production-deploy, main-ändring, PR-merge, aliasändring, databas-/RLS-ändring eller Edge Function-ändring utan separat uttryckligt godkännande.
