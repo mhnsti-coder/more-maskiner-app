@@ -55,6 +55,9 @@ Deno.serve(async (req) => {
     return reply({ error: "Endast företagets ägare eller administratör får skicka Interninfo-notiser." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: companyStatus, error: statusError } = await admin.from("companies").select("is_blocked").eq("id", body.companyId).maybeSingle();
+  if (statusError || !companyStatus) return reply({ error: "Kunde inte kontrollera företagets status." }, 500, origin);
+  if (companyStatus.is_blocked) return reply({ error: "Företaget är spärrat. Interninfo-notiser kan inte skickas." }, 403, origin);
   const { data: post, error: postError } = await admin.from("interninfo_posts")
     .select("id,company_id,title,author_id,recipient_user_ids").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
   if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
