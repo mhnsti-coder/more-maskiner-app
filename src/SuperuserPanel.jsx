@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity} from 'lucide-react';
+import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const roleLabel={admin:'Administratör',member:'Medarbetare'};
@@ -14,6 +14,7 @@ function SuperuserPanelContent({onClose}){
  const [selected,setSelected]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
  const [presence,setPresence]=useState([]),[presenceLoading,setPresenceLoading]=useState(true),[presenceError,setPresenceError]=useState('');
+ const [feedback,setFeedback]=useState([]),[feedbackLoading,setFeedbackLoading]=useState(true),[feedbackError,setFeedbackError]=useState('');
  const presenceRequestInFlight=useRef(false);
  const createCompanyDetailsRef=useRef(null);
  const [version,setVersion]=useState(''),[releaseTitle,setReleaseTitle]=useState(''),[description,setDescription]=useState('');
@@ -38,6 +39,13 @@ function SuperuserPanelContent({onClose}){
   else setReleaseRows(Array.isArray(data)?data:[]);
   setReleaseLoading(false);
  };
+ const loadFeedback=async()=>{
+  setFeedbackLoading(true);setFeedbackError('');
+  const {data,error}=await supabase.from('app_feedback').select('id,company_id,user_id,message,created_at').order('created_at',{ascending:false}).limit(100);
+  if(error){setFeedbackError(error.message);setFeedback([]);}
+  else setFeedback(Array.isArray(data)?data:[]);
+  setFeedbackLoading(false);
+ };
  const loadPresence=async()=>{
   if(presenceRequestInFlight.current)return;
   presenceRequestInFlight.current=true;
@@ -55,7 +63,7 @@ function SuperuserPanelContent({onClose}){
   try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(Array.isArray(data.users)?data.users:[]);setCompanies(Array.isArray(companyData.companies)?companyData.companies:[]);}
   catch(e){setError(e.message);}
   setLoading(false);
-  await Promise.all([loadReleases(),loadPresence()]);
+  await Promise.all([loadReleases(),loadPresence(),loadFeedback()]);
  };
  useEffect(()=>{load();},[]);
  const filtered=useMemo(()=>users.filter(u=>{const hasCompany=(u.memberships||[]).length>0;const matchesFilter=userFilter==='all'||(userFilter==='companies'&&hasCompany)||(userFilter==='unassigned'&&!hasCompany);const q=query.toLowerCase();return matchesFilter&&((u.email||'').toLowerCase().includes(q)||(u.full_name||'').toLowerCase().includes(q));}),[users,query,userFilter]);
@@ -122,7 +130,8 @@ function SuperuserPanelContent({onClose}){
    </article>})}
   </section></details>
   {error&&<p className="auth-error">{error}</p>}{notice&&<p className="auth-notice">{notice}</p>}
-  <p className="members-note">Endast global superuser kan hantera konton och företagskopplingar. Företagsroller kan inte ge eller ta bort superuser-status.</p>
+  <details className="admin-collapsible"><summary><span><MessageSquare size={18}/> Feedback ({feedback.length})</span><small>Synpunkter från alla företag och användare</small></summary><section className="admin-history"><div className="admin-section-title"><b>Senaste feedback</b><button className="icon-button" onClick={loadFeedback} disabled={feedbackLoading} title="Uppdatera"><RefreshCw size={16}/></button></div>{feedbackLoading?<p>Hämtar feedback…</p>:feedback.length?feedback.map(row=>{const author=users.find(user=>user.id===row.user_id);const company=companies.find(item=>item.id===row.company_id);return <article className="release-row" key={row.id}><div className="superuser-user-head"><div><b>{author?.full_name||author?.email||'Användare'}</b><small>{company?.name||'Okänt företag'} · {row.created_at?new Date(row.created_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'Datum saknas'}</small></div></div><p className="feedback-message">{row.message}</p></article>}):<p>Ingen feedback har skickats ännu.</p>}{feedbackError&&<p className="auth-error">Kunde inte hämta feedback: {feedbackError}</p>}</section></details>
+  <p className="members-note">Endast global superuser kan hantera konton, företagskopplingar och läsa inskickad feedback. Företagsroller kan inte ge eller ta bort superuser-status.</p>
  </section></div>;
 }
 
