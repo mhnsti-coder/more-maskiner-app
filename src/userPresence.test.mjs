@@ -56,8 +56,8 @@ test('presence company names come from the already fetched company lookup, not a
 
 
 test('Superuser account list displays the latest successful sign-in or never-logged-in state', () => {
-  assert.match(admin, /last_sign_in_at: user\\.last_sign_in_at/, 'the Superuser endpoint supplies Supabase Auth last sign-in data');
+  assert.ok(admin.includes('last_sign_in_at: user.last_sign_in_at'), 'the Superuser endpoint supplies Supabase Auth last sign-in data');
   assert.match(panel, /Senast inloggad:/, 'the account list labels the sign-in timestamp');
-  assert.match(panel, /user\\.last_sign_in_at/, 'the account list reads the supplied timestamp');
+  assert.ok(panel.includes('user.last_sign_in_at'), 'the account list reads the supplied timestamp');
   assert.match(panel, /Aldrig inloggad/, 'accounts without a successful sign-in are identified');
 });
