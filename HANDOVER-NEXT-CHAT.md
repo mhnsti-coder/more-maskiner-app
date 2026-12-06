@@ -903,3 +903,6 @@ Före varje ändring:
 
 
 - Byggkontroll: den första Preview-byggningen för kontoknappsflytten fångade ett JSX-wrapperfel. Det är korrigerat genom en uttrycklig wrapper i toppfältet; en ny Preview-byggning ska verifieras innan testlänk lämnas till användaren.
+
+
+- Uppföljande kodgranskning förenklade toppfältets JSX till ett enda villkorat tillstånd: Superuser-menyn visas för global Superuser, medan övriga kontoknappar visas i alternativt läge. Detta ersätter de tidigare separata villkorsblocken och ska verifieras i nästa Preview-build.
