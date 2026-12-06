@@ -81,6 +81,17 @@ function App({company,session,onSignOut,onChangePassword}){
   const [isSuperuser,setIsSuperuser]=useState(false);
   const [memberPreview,setMemberPreview]=useState(false);
   const effectiveCompany = memberPreview ? { ...company, role: 'member' } : company;
+  useEffect(()=>{
+    if(!showAccountMenu&&!showSuperuserMenu)return;
+    const closeMenusOnOutsideClick=event=>{
+      if(!event.target.closest('.superuser-menu-wrap')){
+        setShowAccountMenu(false);
+        setShowSuperuserMenu(false);
+      }
+    };
+    document.addEventListener('pointerdown',closeMenusOnOutsideClick);
+    return()=>document.removeEventListener('pointerdown',closeMenusOnOutsideClick);
+  },[showAccountMenu,showSuperuserMenu]);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
