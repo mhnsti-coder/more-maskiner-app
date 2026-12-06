@@ -842,3 +842,15 @@ Före varje ändring:
 - Commit `8223576fc328be06cd02cc40e621f0ae11f073a2` lade till etiketten; commit `309b0a6f4651911ca26f8cc9a3aec6cb3b092dec` lade till inline-styling.
 - Detta ändrar endast presentationen. Global superuser-behörighet eller företagsmedlemskap ändras inte. Ingen Supabase- eller Production-åtgärd gjord.
 - Behöver verifieras i Preview efter ny frontend-build.
+
+
+## Superuser – senaste inloggning – 6 december 2026
+
+- Krav: endast global Superuser ska kunna se om/när ett användarkonto senast loggade in.
+- `src/SuperuserPanel.jsx` visar nu **Senast inloggad** i varje konto-kort under **Användarkonton**. Värdet formateras enligt svensk lokal tid. Saknat `last_sign_in_at` visas som **Aldrig inloggad**.
+- Datakällan fanns redan: `list_users` i den aktiva Supabase-funktionen `superuser-admin` (version 17) returnerar `last_sign_in_at` från Supabase Auth Admin API. Den deployade versionen kontrollerar global Superuser via `is_superuser()`. Ingen Edge Function- eller databasändring krävs.
+- Detta visar senaste lyckade inloggning, inte alla historiska inloggningstillfällen. Den befintliga närvarolistan är separat och visar aktiva/nyligen aktiva sessioner.
+- Kodändring: `src/SuperuserPanel.jsx` commit `133489e31f920e16aa8c7c3d5eb107f1d027c0e8`. Testjustering: `src/userPresence.test.mjs` commit `7ca07608a694c7256dd0342dbde1b67fc3817208`.
+- CI-run 1025 och Vercel Preview för samma commit var under körning vid senaste kontroll. Hämta slutresultat och kontrollera att Preview är READY på exakt denna SHA.
+- Manuellt acceptanstest återstår: öppna Superuser → Användarkonton och kontrollera ett konto med tidigare inloggning samt ett konto utan `last_sign_in_at`. Bekräfta även att företagsadministratörer inte har någon motsvarande vy.
+- Ingen migration, live SQL, Edge Function-deploy, `main`-ändring eller Production-åtgärd får göras utan separat uttryckligt godkännande.
