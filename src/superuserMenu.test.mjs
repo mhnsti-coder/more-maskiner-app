@@ -6,7 +6,7 @@ const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 
 test('global Superuser actions are grouped in a role-specific dropdown', () => {
-  assert.match(main, /!memberPreview&&isSuperuser&&<div className="superuser-menu-wrap"/);
+  assert.match(main, /isSuperuser&&!memberPreview \? <div className="superuser-menu-wrap"/);
   assert.match(main, /aria-haspopup="menu"/);
   assert.match(main, /Superuserpanel/);
   assert.match(main, /Adminverktyg/);
