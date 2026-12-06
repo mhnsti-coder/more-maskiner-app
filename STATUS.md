@@ -1975,3 +1975,17 @@ Före varje ändring:
 - Preview innehåller den ändrade kalkylvyn. Dokumentationscommits har tillkommit efter kodbuilden, men påverkar inte appkoden.
 - Praktiskt acceptanstest på mobil återstår: öppna båda startsidesboxarna och kontrollera att Staket endast visar staketfält och Fasad & panel endast visar panel/lockläktsfält, samt prova PDF från båda.
 - Ingen Production-deploy, `main`-ändring, PR-merge, databasändring eller Edge Function-deploy har gjorts.
+
+
+## Projektunderlag – ByggKalk-logga i PDF – 6 december 2026
+
+- Användaren upptäckte att PDF-exporten i boxen **Projektarkiv / Projektunderlag** saknade ByggKalk-loggan nere till höger. Loggan finns redan i PDF-exporterna från andra boxar.
+- Orsaken verifierades i koden: `src/ProjectsWorkspace.jsx` skapar projekt-PDF:en separat och importerade inte den befintliga bildresursen `BYGGKALK_PDF_MARK`.
+- Projektunderlagets PDF-export använder nu samma befintliga loggresurs som Fönster & dörrar och placerar den nere till höger på **varje sida** efter att samtliga sidor skapats.
+- Övriga PDF-exporter, innehåll, beräkningar, sidhuvud och projektdata har inte ändrats.
+- Regressionstest tillagt i `src/ProjectsWorkspace.test.mjs` för import av loggan och placering på varje sida.
+- Kodcommit: `c5970e78ad6239c526b2f7df07b4a118846a4b78`. Testcommit: `eb85e0dc30217f7ff6729bd863bf3128eee202fd`.
+- Vercel Preview för testcommit är **READY**: deployment `dpl_3wHB1z8cEuJMvSsfSeSsZrj4LxsG`. Preview: https://more-maskiner-58kfovxsq-mhnsti-coder.vercel.app. Fast branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- GitHub Actions run #1093 (ID `47695816602`) kör fortfarande vid dokumentationstillfället; slutlig CI-status ska fyllas i efter kontroll.
+- Praktiskt test återstår: skapa Projektunderlag med en sida och ett flersidigt underlag och kontrollera att loggan syns nere till höger på varje sida.
+- Ändringen är frontend/PDF-export och regressionstest. Ingen databas, RLS, Edge Function, `main`, PR-merge, Production-deploy eller Production-alias har ändrats.
