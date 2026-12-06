@@ -1948,3 +1948,12 @@ Före varje ändring:
 - Senaste dokumentationsuppdatering ligger på arbetsgrenen. Denna avstämning dokumenterar att praktiskt användartest nu också är godkänt.
 - Nästa session kan fortsätta från branch `byggkalk-boxar-och-fristaende-fonster-dorrar`. Kontrollera aktuell branch-HEAD och läs denna fil samt `STATUS.md` före nya ändringar.
 - Ingen Production-deploy, `main`-ändring, PR-merge, aliasändring eller databas-/RLS-ändring har gjorts i denna menyjustering.
+
+
+## Meny – manual och borttagen frågeknapp – 6 december 2026
+
+- Användarmanualen öppnas nu från kontomenyn för medarbetare och företagsadministratörer via menyvalet **Manual**.
+- Global Superuser får samma menyval i Superuser-menyn.
+- Den fristående hjälpknappen med frågetecken i toppfältet är borttagen. Manualen använder den befintliga HelpPanel-komponenten.
+- Endast frontend och regressionstest ändras. Ingen databas, RLS, Edge Function, `main` eller Production påverkas.
+- Verifiera CI och Preview för den nya branch-HEAD innan ändringen lämnas till testarna.
