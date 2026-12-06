@@ -142,7 +142,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
         <button className="auth-primary" disabled={busy}><Mail size={16}/> {busy ? 'Skickar…' : 'Bjud in'}</button>
       </form></>}
       {error && <p className="auth-error">{error}</p>}{message && <p className="auth-notice">{message}</p>}
-      <p className="members-note">Nya användare får en inbjudan via e-post. Den som redan har ett ByggKalk-konto läggs till direkt och får inget nytt inbjudningsmejl.</p>
+      <p className="members-note">Nya användare får en inbjudan via e-post. Den som redan har ett ByggKalk-konto läggs till direkt och får inget nytt inbjudningsmejl. Företagsadministratörer kan hantera medarbetare, medan endast ägaren kan ändra eller ta bort administratörer.</p>
     </section>
   </div>;
 }
