@@ -1126,3 +1126,12 @@ Verifiering:
 - Ingen Supabase-migration har applicerats, ingen Edge Function har deployats och Production är orörd.
 
 VIKTIGT: Företagsspärrsfunktionen är pausad tills separat Supabase-miljö/migration har verifierats. Kör inte migreringen mot Production utan uttryckligt godkännande.
+
+
+## Superuser Edge Function deploy – 7 december 2026
+- Efter uttryckligt godkännande deployades endast `superuser-admin` till aktiva Supabase-projektet `gjjtavsxpznxcuzfoqfq` (More-maskiner).
+- Deployad källkod: GitHub blob `3d07eec6bef3dd4e60b74a6a4b042ea67214af61` på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Supabase-funktionens version efter deploy: **18**, status **ACTIVE**, verify_jwt=true.
+- Ändringen ersätter direkt PostgREST-läsning av `private.superuser_accounts` med befintlig RPC `list_active_superuser_ids` i skyddskontrollen.
+- Ingen databas-migration kördes. Inga andra Edge Functions deployades. Ingen frontend/Production deployment gjordes i samband med detta steg.
+- Nästa verifiering: användaren laddar om Superuser-panelen och kontrollerar att varningen `Kunde inte kontrollera superuser-skyddet` är borta samt att listning, inaktivering och bortkoppling fungerar.
