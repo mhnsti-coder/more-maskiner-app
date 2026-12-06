@@ -1850,3 +1850,13 @@ Före varje ändring:
 - Ändring i `src/SuperuserPanel.jsx`: commit `133489e31f920e16aa8c7c3d5eb107f1d027c0e8`. Regressionstest i `src/userPresence.test.mjs`: slutlig testjustering commit `7ca07608a694c7256dd0342dbde1b67fc3817208`.
 - Slutlig GitHub Actions CI för commit `3d68841cfb73f58ffa491f3b5b1bc6f6e51e1594` godkändes i körning #1028: `npm install`, samtliga `npm test`, `npm run build` och `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts` passerade. En tidigare Deno-kontroll hittade en dubblerad `email`-egenskap i enbart TypeScript-typdefinitionen; den dubblerade deklarationen har tagits bort utan runtime- eller deployändring.
 - Ingen databasändring, ingen Edge Function-deploy, ingen `main`-ändring och ingen Production-åtgärd har gjorts.
+
+
+## Feedback från användare – 6 december 2026
+
+- En enkel **Lämna feedback**-knapp finns tillgänglig för alla inloggade användare, oavsett företagsroll (administratör eller medarbetare).
+- Användaren skriver en fri text och skickar. Företag, användar-ID och tid registreras automatiskt.
+- Inskickad feedback visas i en egen lista i Superuser-panelen. Företagsadministratörer kan inte läsa den samlade feedbacken.
+- Databastabell och RLS-policy finns som migration `20261206100000_create_app_feedback.sql`. Migrationen är incheckad men har inte körts i live-Supabase.
+- Automatiska regressionstester täcker gränssnittskopplingen och policyavsikten. CI och Preview måste verifieras innan funktionen kan testas praktiskt.
+- Ingen live-migration, Supabase-ändring, Production-publicering eller `main`-ändring har gjorts.
