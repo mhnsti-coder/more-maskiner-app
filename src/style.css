@@ -274,3 +274,5 @@
 }
 
 .member-name-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.member-name-edit input{min-width:120px;max-width:190px;padding:7px 9px;background:#101112;color:#f4f4f5;border:1px solid #555;border-radius:7px}.member-name-edit .secondary-btn{padding:7px 9px;font-size:12px}
+
+.members-empty-state{padding:14px 0 4px;color:#b8b8ba}.members-empty-state>b{display:block;color:#f1f1f2;font-size:15px;margin-bottom:5px}.members-empty-state p{margin:0 0 12px;font-size:13px;line-height:1.5}.members-capabilities{display:flex;flex-wrap:wrap;gap:7px}.members-capabilities span{display:inline-flex;padding:7px 10px;border:1px solid #454548;border-radius:8px;background:#242426;color:#dedee0;font-size:12px}
