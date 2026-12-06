@@ -189,3 +189,5 @@
 @media(max-width:620px){.superuser-menu{width:218px}.superuser-menu-trigger{padding:10px 11px}}
 
 .superuser-menu-divider{height:1px;background:#3b3c3f;margin:4px 7px}
+
+.superuser-account-actions{display:contents}
