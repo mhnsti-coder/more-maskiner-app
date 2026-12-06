@@ -100,7 +100,7 @@ export default function AuthGate({ children }) {
       if (!mounted) return;
       if (event === 'PASSWORD_RECOVERY') setAuthFlow('set-password');
       setSession(nextSession);
-      if (!nextSession) { setMemberships([]); setCompany(null); }
+      if (!nextSession) { setMemberships([]); setCompany(null); setBlockedCompany(null); }
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
