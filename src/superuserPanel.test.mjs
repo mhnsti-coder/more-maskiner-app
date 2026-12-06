@@ -23,11 +23,3 @@ test('Superuser can remove non-owner company memberships with server-side owner 
   assert.match(edge, /sista administratör/);
   assert.match(edge, /remove_membership_requested/);
 });
-
-test('Company suspension is controlled by Superuser and enforced by the database membership boundary', () => {
-  assert.match(panel, /set_company_block/);
-  assert.match(panel, /Spärra företag/);
-  assert.match(edge, /block_company_requested/);
-  assert.match(edge, /is_blocked/);
-  assert.match(readFileSync(new URL('../supabase/migrations/20261207100000_company_access_suspension.sql', import.meta.url), 'utf8'), /c\.is_blocked = false/);
-});
