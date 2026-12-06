@@ -1871,3 +1871,13 @@ Före varje ändring:
 - Supabase Security Advisor gav inga nya fynd för `app_feedback`. Befintliga varningar/fynd gäller andra objekt och tidigare inställningar i projektet.
 - CI för branch-HEAD `c8ef108150e4cf670170e5526d118f1205a42550` avslutades med **SUCCESS**. Vercel Preview är **READY** på samma SHA.
 - Kvar för full acceptans: praktiskt skicka feedback med ett vanligt medarbetarkonto och ett administratörskonto samt kontrollera att endast Superuser ser listan.
+
+
+## Superuser – kompakt verktygsmeny i toppfältet – 6 december 2026
+
+- Användaren godkände att samla de globala Superuser-funktionerna i en meny eftersom toppfältet blivit trångt på mobil.
+- I src/main.jsx visas nu en enda **Superuser**-knapp för globala Superuser-konton. Menyn innehåller **Superuserpanel**, **Adminverktyg** och **Testa medarbetarläge**.
+- För att inte påverka andra konton visas den befintliga separata **Admin**-knappen fortsatt för vanliga företagsadministratörer. När Superuser testar medarbetarläget finns **Tillbaka till admin** kvar.
+- Menyn har separat responsiv styling i src/style.css; inga databaser, behörigheter eller Supabase-objekt ändras.
+- Regressionstest tillagt i src/superuserMenu.test.mjs.
+- Implementerat på arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ändringen är inte produktionssatt. CI och Preview ska verifieras innan användaren testar.
