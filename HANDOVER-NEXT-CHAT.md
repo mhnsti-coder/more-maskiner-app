@@ -1186,3 +1186,11 @@ VIKTIGT FÖR DRIFTSÄTTNING:
 ### Förtydligande – medlemsbehörigheter
 - Medlemslistan visar nu också en kort förklaring: administratörer hanterar medarbetare, endast ägaren hanterar administratörer.
 - Commit: `bd92e861c569d000398ccc10a2f4f943d9ada7d8`.
+
+
+### UI-förtydligande – inga medarbetare att administrera
+- Administratörens funktioner ska inte försvinna bara för att företaget ännu saknar vanliga medarbetare.
+- Medlemsvyn visar nu ett tomt läge med synliga funktioner: ändra namn, ändra behörighet, återställa lösenord och ta bort medarbetare. Dessa beskrivs som tillgängliga åtgärder när medarbetare finns; de är inte riktade mot administratörens eget konto.
+- Inbjudningsformuläret är fortsatt synligt och aktivt.
+- Regressionstest tillagt för tomt medlemsläge.
+- Commits: `e8029ee0714596eb195a75df2f926ebabf264306`, `2005a2f11482ca13877ebc8ff8bf1ae4e200d449`, `2dc3839f6fe349e0a27422dfcdb65118879b4f1f`.
