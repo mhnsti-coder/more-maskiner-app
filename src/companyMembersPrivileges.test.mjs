@@ -16,3 +16,14 @@ test('membership policy prevents ordinary role edits from changing owner members
   assert.ok(migration.includes("company_members.role = 'member'"));
   assert.ok(migration.includes('private.is_company_owner(company_members.company_id)'));
 });
+
+test('Company admins may manage only member rows, never other admins or the owner', () => {
+  const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
+  const policy = readFileSync(new URL('../supabase/migrations/20261207120000_company_admin_member_management.sql', import.meta.url), 'utf8');
+  assert.match(panel, /company\.role === 'admin' && member\.role === 'member'/);
+  assert.match(panel, /Ändra namn/);
+  assert.match(policy, /company_members\.role = 'member'/);
+  assert.match(policy, /private\.is_company_owner/);
+  assert.match(policy, /grant update \(role, full_name\)/);
+  assert.match(policy, /Company admins can remove memberships/);
+});
