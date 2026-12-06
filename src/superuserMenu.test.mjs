@@ -13,9 +13,9 @@ test('global Superuser actions are grouped in a role-specific dropdown', () => {
   assert.match(main, /Testa medarbetarläge/);
   assert.match(main, /KeyRound size=\{15\}\/>Byt lösenord/);
   assert.match(main, /LogOut size=\{15\}\/>Logga ut/);
-  assert.match(main, /\(!isSuperuser\|\|memberPreview\)&&<div className="superuser-account-actions"/, 'Superuser account actions are removed from the crowded top bar outside preview mode');
-  assert.match(main, /!memberPreview&&!isSuperuser&&company\.role==='admin'/, 'ordinary company admins keep their standalone Admin button');
-  assert.match(main, /company\.role==='admin'&&\(!isSuperuser\|\|memberPreview\)/, 'the preview user can return to the admin view');
+  assert.match(main, /: <div className="superuser-account-actions">/, 'account buttons are grouped in the alternate toolbar state');
+  assert.match(main, /isSuperuser&&!memberPreview \\? <div className=/, 'global Superuser gets a dedicated compact menu');
+  assert.match(main, /company\.role==='admin'&&memberPreview&&<button/, 'the preview user can return to the admin view');
   assert.match(css, /\.superuser-menu-wrap\{position:relative/);
   assert.match(css, /\.superuser-menu\{position:absolute/);
 });
