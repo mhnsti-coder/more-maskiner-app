@@ -27,3 +27,13 @@ test('Company admins may manage only member rows, never other admins or the owne
   assert.match(policy, /grant update \(role, full_name\)/);
   assert.match(policy, /Company admins can remove memberships/);
 });
+
+test('Admin capabilities remain visible when the company has no employees to manage', () => {
+  const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /members\.length === 0/);
+  assert.match(panel, /Inga medarbetare ännu/);
+  assert.match(panel, /Ändra namn/);
+  assert.match(panel, /Ändra behörighet/);
+  assert.match(panel, /Återställ lösenord/);
+  assert.match(panel, /Ta bort medarbetare/);
+});
