@@ -316,9 +316,20 @@ Deno.serve(async (req) => {
     const { data: previousMemberships, error: existingError } = await admin.from("company_members")
       .select("company_id,role").eq("user_id", userId);
     if (existingError) return reply({ error: "Kunde inte kontrollera befintliga företagskopplingar." }, 500, origin);
-    const removedCompanyIds = (previousMemberships || [])
-      .filter((membership) => membership.company_id !== companyId)
-      .map((membership) => membership.company_id);
+    const removedRows = (previousMemberships || []).filter((membership) => membership.company_id !== companyId);
+    if (removedRows.some((membership) => membership.role === "owner")) return reply({
+      error: "Användaren är ägare till ett befintligt företag och kan inte flyttas bort. Ägarskapet måste överlåtas separat först.",
+    }, 409, origin);
+    for (const membership of removedRows.filter((row) => row.role === "admin")) {
+      const { count, error: countError } = await admin.from("company_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("company_id", membership.company_id).in("role", ["owner", "admin"]);
+      if (countError) return reply({ error: "Kunde inte kontrollera administratörerna i ett av företagen." }, 500, origin);
+      if ((count || 0) <= 1) return reply({
+        error: "Användaren är sista administratör/ägare i ett av företagen. Utse en ersättare innan användaren flyttas.",
+      }, 409, origin);
+    }
+    const removedCompanyIds = removedRows.map((membership) => membership.company_id);
     const currentMembership = (previousMemberships || []).find((membership) => membership.company_id === companyId);
     const auditError = await audit("change_membership_requested", userId, {
       company_id: companyId, role, previous_company_ids: (previousMemberships || []).map((membership) => membership.company_id),
@@ -358,7 +369,7 @@ Deno.serve(async (req) => {
     if (existing.role === "admin") {
       const { count, error: adminCountError } = await admin.from("company_members")
         .select("user_id", { count: "exact", head: true })
-        .eq("company_id", companyId).eq("role", "admin");
+        .eq("company_id", companyId).in("role", ["owner", "admin"]);
       if (adminCountError) return reply({ error: "Kunde inte kontrollera företagets administratörer." }, 500, origin);
       if ((count || 0) <= 1) return reply({
         error: "Användaren är företagets sista administratör. Lägg först till eller utse en annan administratör.",
