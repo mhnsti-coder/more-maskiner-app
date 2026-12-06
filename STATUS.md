@@ -1839,3 +1839,14 @@ Före varje ändring:
 - Commit `8223576fc328be06cd02cc40e621f0ae11f073a2` lade till etiketten; commit `309b0a6f4651911ca26f8cc9a3aec6cb3b092dec` lade till inline-styling.
 - Detta ändrar endast presentationen. Global superuser-behörighet eller företagsmedlemskap ändras inte. Ingen Supabase- eller Production-åtgärd gjord.
 - Behöver verifieras i Preview efter ny frontend-build.
+
+
+## Superuser – senaste inloggning i användarkontolistan – 6 december 2026
+
+- Superusers användarkontolista visar nu **Senast inloggad** för varje konto. Tidsstämpeln visas i svensk datum-/tidsformatering.
+- Konton där Supabase Auth saknar `last_sign_in_at` visas som **Aldrig inloggad**.
+- Fältet fanns redan i `list_users`-svaret från `superuser-admin`. Den aktiva Supabase Edge Function-versionen är 17 och den deployade källkoden returnerar `last_sign_in_at: user.last_sign_in_at`. Ingen backendändring eller Edge Function-deploy behövdes.
+- Detta är senaste lyckade inloggning, inte en fullständig historik över varje inloggning. Den separata närvarolistan fortsätter visa aktuellt/nära aktivt sessionsläge.
+- Ändring i `src/SuperuserPanel.jsx`: commit `133489e31f920e16aa8c7c3d5eb107f1d027c0e8`. Regressionstest i `src/userPresence.test.mjs`: slutlig testjustering commit `7ca07608a694c7256dd0342dbde1b67fc3817208`.
+- GitHub Actions CI för commit `7ca07608a694c7256dd0342dbde1b67fc3817208` och motsvarande Vercel Preview var ännu under körning vid denna dokumentationsuppdatering. Kontrollera slutstatus innan funktionen betraktas som automatiskt verifierad.
+- Ingen databasändring, ingen Edge Function-deploy, ingen `main`-ändring och ingen Production-åtgärd har gjorts.
