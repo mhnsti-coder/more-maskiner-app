@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X} from 'lucide-react';
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening} from './projectStore.js';
 import {jsPDF} from './pdfExport.js';
-import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
+import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
@@ -52,7 +52,7 @@ export default function ProjectsWorkspace({company,session}){
    const pageCount=pdf.getNumberOfPages();
    for(let page=1;page<=pageCount;page++){
     pdf.setPage(page);
-    pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,280,12,12);
+    pdf.addImage('data:image/jpeg;base64,'+BYGGKALK_LOGO_JPEG,'JPEG',180,279,14,14);
    }
    pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
