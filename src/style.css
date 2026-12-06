@@ -176,3 +176,14 @@
 .feedback-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .feedback-message{white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd!important;margin:12px 0 0!important}
 @media(max-width:560px){.feedback-modal{padding:17px}.feedback-actions>*{flex:1}}
+
+
+/* Global Superuser: samla egna verktyg i en kompakt meny */
+.superuser-menu-wrap{position:relative;display:inline-flex;flex-shrink:0}
+.superuser-menu-trigger{gap:7px}
+.superuser-menu-trigger[aria-expanded="true"]{border-color:#b83d42;color:#fff;background:#302022}
+.superuser-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:224px;padding:6px;background:#1d1e20;border:1px solid #48494c;border-radius:10px;box-shadow:0 12px 32px #0009;display:grid;gap:3px}
+.superuser-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;border:0;border-radius:7px;background:transparent;color:#e8e8e8;text-align:left;font-size:13px;font-weight:600;white-space:nowrap}
+.superuser-menu button:hover,.superuser-menu button:focus-visible{background:#302123;color:#ff8585;outline:none}
+.superuser-menu button svg{color:#ef777b;flex-shrink:0}
+@media(max-width:620px){.superuser-menu{width:218px}.superuser-menu-trigger{padding:10px 11px}}
