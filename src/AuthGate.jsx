@@ -8,6 +8,7 @@ export default function AuthGate({ children }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [memberships, setMemberships] = useState([]);
   const [company, setCompany] = useState(null);
+  const [blockedCompany, setBlockedCompany] = useState(null);
   const [companyLoading, setCompanyLoading] = useState(false);
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
@@ -34,22 +35,25 @@ export default function AuthGate({ children }) {
   if (!presenceSessionKey.current && typeof crypto !== 'undefined' && crypto.randomUUID) presenceSessionKey.current = crypto.randomUUID();
 
   const loadMemberships = useCallback(async (userId, keepCompanyId = null) => {
-    if (!userId) { setMemberships([]); setCompany(null); return; }
+    if (!userId) { setMemberships([]); setCompany(null); setBlockedCompany(null); return; }
     setCompanyLoading(true);
     const { data, error: loadError } = await requireSupabase()
       .from('company_members')
-      .select('company_id, role, company:companies(id, name)')
+      .select('company_id, role, company:companies(id, name, is_blocked, blocked_reason)')
       .eq('user_id', userId)
       .order('created_at', { ascending: true });
     if (loadError) {
       setError('Kunde inte hämta företagstillhörighet: ' + loadError.message);
       setMemberships([]); setCompany(null);
     } else {
-      const rows = (data || []).map(row => ({
+      const allRows = (data || []).map(row => ({
         companyId: row.company_id,
         role: row.role,
         company: Array.isArray(row.company) ? row.company[0] : row.company,
       })).filter(row => row.company?.id);
+      const rows = allRows.filter(row => !row.company.is_blocked);
+      const blocked = allRows.find(row => row.company.is_blocked) || null;
+      setBlockedCompany(rows.length ? null : blocked ? { ...blocked.company, role: blocked.role } : null);
       setMemberships(rows);
       const selected = rows.find(row => row.companyId === keepCompanyId) || rows[0] || null;
       setCompany(selected ? { ...selected.company, role: selected.role } : null);
@@ -233,6 +237,8 @@ export default function AuthGate({ children }) {
   </section></div></>;
 
   if (companyLoading) return <><ViewportDiagnostics/><div className="auth-screen"><div className="auth-loading">Hämtar företag…</div></div></>;
+  if (blockedCompany) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>FÖRETAGETS ÅTKOMST ÄR SPÄRRAD</small></div></div><div className="auth-icon"><Building2/></div><h1>Företaget är spärrat</h1><p>Åtkomsten till {blockedCompany.name} är tillfälligt avstängd av systemadministrationen.</p>{blockedCompany.blocked_reason&&<p><b>Orsak:</b> {blockedCompany.blocked_reason}</p>}<p>Kontakta företagets ansvariga eller ByggKalks support om du har frågor. Företagets information finns kvar.</p><button className="auth-link" onClick={signOut}>Logga ut</button></section></div></>;
+
   if (memberships.length === 0) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card">
     <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
     <div className="auth-icon"><Building2/></div><h1>Skapa företagets arbetsyta</h1>
