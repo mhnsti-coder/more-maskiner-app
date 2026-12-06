@@ -2089,3 +2089,12 @@ Nästa steg:
 2. Kontrollera Vercel Preview build, men verifiera först om Preview använder separat Supabase-projekt.
 3. Om separat staging finns: applicera migrationen där, deploya Edge Functions endast till staging och testa spärr/häv spärr, befintliga företagsdata, användare med flera företag, ägare, sista administratör, inbjudan, lösenordsreset, Interninfo-push och närvaro.
 4. Production ska förbli orörd tills användaren uttryckligen godkänner en separat produktionsplan.
+
+
+### Verifieringsnotering – 7 december 2026
+- Senaste kodcommit före denna notering: `d75f0761e3aa7671e1aafcae798dfe94a5970cb9`.
+- Vercel Preview deployment `dpl_46bebmTXGZvT9seBNQCx5qHEVuhV` är **READY**. URL: https://more-maskiner-p2yg76pku-mhnsti-coder.vercel.app. Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app.
+- Vercel buildlogg bekräftar `npm run build` / `vite build` slutförd. Varning kvarstår om stort JS-chunk (över 500 kB); bygget lyckades.
+- GitHub Actions API returnerade inga workflow runs för aktuell HEAD. Automatiska Node-tester är därför inte verifierade i CI. Testfall finns i `src/superuserPanel.test.mjs`, men behöver köras separat.
+- **Viktigt:** migration `20261207100000_company_access_suspension.sql` är endast committad, inte applicerad. Kontrollera om Vercel Preview använder en separat Supabase-databas innan runtime-test. Testa inte nya Superuser-företagsfunktioner mot en databas där migreringen inte är applicerad.
+- Ingen Supabase-migration eller Edge Function har deployats. Ingen Production-ändring har gjorts.
