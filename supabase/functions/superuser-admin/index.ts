@@ -278,6 +278,9 @@ Deno.serve(async (req) => {
       const { data: links, error: linksError } = await admin.from("company_members")
         .select("company_id,role").eq("user_id", userId as string);
       if (linksError) throw new Error("Kunde inte kontrollera användarens företagsansvar.");
+      if ((links || []).length > 0) return reply({
+        error: "Användaren är fortfarande kopplad till ett företag. Ta bort företagskopplingen innan kontot raderas.",
+      }, 409, origin);
 
     } catch (error) { return reply({ error: errorMessage(error) }, 500, origin); }
     const auditError = await audit("delete_user_requested", userId as string);
