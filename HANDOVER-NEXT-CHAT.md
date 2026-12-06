@@ -900,3 +900,6 @@ Före varje ändring:
 - Övriga användarroller behåller befintlig placering och funktion.
 - Regressionstestet utökas för menyvalen och borttagningen av kontoknapparna från Superuser-toppfältet.
 - Endast frontend, ingen Supabase- eller produktionsändring. Ny Preview och CI-verifiering återstår.
+
+
+- Byggkontroll: den första Preview-byggningen för kontoknappsflytten fångade ett JSX-wrapperfel. Det är korrigerat genom en uttrycklig wrapper i toppfältet; en ny Preview-byggning ska verifieras innan testlänk lämnas till användaren.
