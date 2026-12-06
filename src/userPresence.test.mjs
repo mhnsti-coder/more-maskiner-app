@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(new URL('../supabase/migrations/20261204020000_superuser_presence.sql', import.meta.url), 'utf8');
 const edge = readFileSync(new URL('../supabase/functions/user-presence/index.ts', import.meta.url), 'utf8');
+const admin = readFileSync(new URL('../supabase/functions/superuser-admin/index.ts', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
 const panel = readFileSync(new URL('./SuperuserPanel.jsx', import.meta.url), 'utf8');
 
@@ -51,4 +52,12 @@ test('Superuser panel distinguishes active and recently active users', () => {
 test('presence company names come from the already fetched company lookup, not an array relation', () => {
   assert.match(edge, /company\?\.name \|\| "Inget företag"/);
   assert.doesNotMatch(edge, /member\?\.companies\?\.name/);
+});
+
+
+test('Superuser account list displays the latest successful sign-in or never-logged-in state', () => {
+  assert.match(admin, /last_sign_in_at: user\\.last_sign_in_at/, 'the Superuser endpoint supplies Supabase Auth last sign-in data');
+  assert.match(panel, /Senast inloggad:/, 'the account list labels the sign-in timestamp');
+  assert.match(panel, /user\\.last_sign_in_at/, 'the account list reads the supplied timestamp');
+  assert.match(panel, /Aldrig inloggad/, 'accounts without a successful sign-in are identified');
 });
