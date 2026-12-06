@@ -337,6 +337,18 @@ Deno.serve(async (req) => {
       .select("role").eq("company_id", companyId).eq("user_id", userId).maybeSingle();
     if (existingError) return reply({ error: "Kunde inte kontrollera medlemskapet." }, 500, origin);
     if (!existing) return reply({ error: "Användaren är inte medlem i företaget." }, 404, origin);
+    if (existing.role === "owner") return reply({
+      error: "Företagsägaren kan inte kopplas bort. Överlåt först ägarskapet med en separat ägaröverföring.",
+    }, 409, origin);
+    if (existing.role === "admin") {
+      const { count, error: adminCountError } = await admin.from("company_members")
+        .select("user_id", { count: "exact", head: true })
+        .eq("company_id", companyId).eq("role", "admin");
+      if (adminCountError) return reply({ error: "Kunde inte kontrollera företagets administratörer." }, 500, origin);
+      if ((count || 0) <= 1) return reply({
+        error: "Användaren är företagets sista administratör. Lägg först till eller utse en annan administratör.",
+      }, 409, origin);
+    }
     const auditError = await audit("remove_membership_requested", userId, { company_id: companyId, previous_role: existing.role });
     if (auditError) return reply({ error: "Borttagningen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { error } = await admin.from("company_members").delete().eq("user_id", userId).eq("company_id", companyId);
