@@ -868,3 +868,15 @@ Före varje ändring:
 - **Viktigt:** migrationen är endast incheckad i repot. Den har INTE körts i live-Supabase. Feedbackinskick kan därför inte fungera i den befintliga Preview förrän användaren uttryckligen godkänner att migrationen körs mot Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
 - Ingen Edge Function-deploy, `main`-ändring, PR-merge, Production-deploy eller aliasändring har gjorts.
 - Nästa steg: verifiera CI/Preview-build från branchens nya HEAD. Därefter krävs separat uttryckligt klartecken för att köra migrationen i Supabase. När migrationen är godkänd: testa med både administratörs- och medarbetarkonto att de kan skicka feedback, och kontrollera att endast Superuser kan läsa listan.
+
+
+### Uppföljning – feedbackmigration applicerad 6 december 2026
+
+- Användaren gav uttryckligt klartecken att köra feedbackmigrationen i Supabase.
+- Applicerad migration: `create_app_feedback`, Supabase-version `20261206005633`, projekt `gjjtavsxpznxcuzfoqfq`.
+- Verifikation av databasen: `public.app_feedback` finns, RLS är aktiverat. Insert-policy kräver `auth.uid() = user_id` och medlemskap i angivet företag (eller Superuser). Select-policy kräver `public.is_superuser()`.
+- Privilegier verifierade: authenticated har INSERT och SELECT (radåtkomst styrs av RLS); anon saknar INSERT/SELECT; authenticated saknar UPDATE/DELETE. Ingen feedbackdata fanns att migrera eller radera.
+- Security Advisor rapporterade inga fynd på `app_feedback`. Övriga befintliga varningar gäller andra objekt/funktioner eller Auth-konfiguration.
+- GitHub Actions CI för branch-HEAD `c8ef108150e4cf670170e5526d118f1205a42550` är **SUCCESS**. Vercel Preview deployment `dpl_EshfCJpppAVcQiTK3CBTxZZGU5j3` är **READY** och aliaset pekar på samma branch/SHA: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Ingen Production-deploy, PR-merge, main-ändring eller aliasändring har gjorts.
+- Återstående acceptanstest är praktiskt: skicka från både vanlig medarbetare och administratör; kontrollera att båda kan skicka och att endast global Superuser kan läsa feedbacklistan.
