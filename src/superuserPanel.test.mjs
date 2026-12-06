@@ -23,3 +23,9 @@ test('Superuser can remove non-owner company memberships with server-side owner 
   assert.match(edge, /sista administratör/);
   assert.match(edge, /remove_membership_requested/);
 });
+
+test('Admin menu uses dark readable form fields and a bounded mobile scroll container', () => {
+  assert.match(css, /\.admin-modal \.company-profile-field input[\s\S]*?background:#111213/);
+  assert.match(css, /\.modal-backdrop:has\(\.admin-modal\)/);
+  assert.match(css, /max-height:calc\(100dvh/);
+});
