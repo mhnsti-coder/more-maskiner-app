@@ -44,7 +44,7 @@ export default function AuthGate({ children }) {
       .order('created_at', { ascending: true });
     if (loadError) {
       setError('Kunde inte hämta företagstillhörighet: ' + loadError.message);
-      setMemberships([]); setCompany(null);
+      setMemberships([]); setCompany(null); setBlockedCompany(null);
     } else {
       const allRows = (data || []).map(row => ({
         companyId: row.company_id,
