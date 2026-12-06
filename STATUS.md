@@ -1860,3 +1860,14 @@ Före varje ändring:
 - Databastabell och RLS-policy finns som migration `20261206100000_create_app_feedback.sql`. Migrationen är incheckad men har inte körts i live-Supabase.
 - Automatiska regressionstester täcker gränssnittskopplingen och policyavsikten. CI och Preview måste verifieras innan funktionen kan testas praktiskt.
 - Ingen live-migration, Supabase-ändring, Production-publicering eller `main`-ändring har gjorts.
+
+
+### Uppföljning – feedback aktiverad i Supabase
+
+- Användaren godkände uttryckligen att feedbackmigrationen körs mot Supabase-projektet.
+- Migrationen `create_app_feedback` är nu applicerad i projektet `gjjtavsxpznxcuzfoqfq`. Supabase registrerade version `20261206005633`.
+- Efterkontroll bekräftar att `public.app_feedback` finns med RLS aktiverat och exakt två policies: aktiva företagsmedlemmar får skicka för egen användare; endast global Superuser får läsa.
+- Privilegiekontroll: `authenticated` har INSERT/SELECT (SELECT filtreras av RLS); `anon` saknar båda; UPDATE och DELETE saknas för authenticated.
+- Supabase Security Advisor gav inga nya fynd för `app_feedback`. Befintliga varningar/fynd gäller andra objekt och tidigare inställningar i projektet.
+- CI för branch-HEAD `c8ef108150e4cf670170e5526d118f1205a42550` avslutades med **SUCCESS**. Vercel Preview är **READY** på samma SHA.
+- Kvar för full acceptans: praktiskt skicka feedback med ett vanligt medarbetarkonto och ett administratörskonto samt kontrollera att endast Superuser ser listan.
