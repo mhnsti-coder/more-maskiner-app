@@ -23,6 +23,8 @@ export default function CompanyMembersPanel({ company, onClose }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [actionBusy, setActionBusy] = useState('');
+  const [editingMemberId, setEditingMemberId] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
 
   const loadMembers = async () => {
     setLoading(true);
@@ -41,8 +43,23 @@ export default function CompanyMembersPanel({ company, onClose }) {
 
   useEffect(() => { loadMembers(); }, [company.id]);
 
+  const canManageTarget = member => member.role !== 'owner' && (company.role === 'owner' || (company.role === 'admin' && member.role === 'member'));
+
+  const startNameEdit = member => { if (!canManageTarget(member)) return; setEditingMemberId(member.user_id); setNameDraft(member.full_name || member.fullName); setError(''); setMessage(''); };
+
+  const saveMemberName = async member => {
+    const nextName = nameDraft.trim();
+    if (!canManageTarget(member) || !nextName || nextName.length > 120) return;
+    setActionBusy(member.user_id); setError(''); setMessage('');
+    const { error: updateError } = await supabase.from('company_members')
+      .update({ full_name: nextName }).eq('company_id', company.id).eq('user_id', member.user_id);
+    if (updateError) setError('Namnet kunde inte uppdateras: ' + updateError.message);
+    else { setMessage('Namnet har uppdaterats.'); setEditingMemberId(''); await loadMembers(); }
+    setActionBusy('');
+  };
+
   const updateRole = async (member, nextRole) => {
-    if (company.role !== 'owner' || !['member','admin'].includes(nextRole) || member.role === 'owner') return;
+    if (!canManageTarget(member) || !['member','admin'].includes(nextRole) || (company.role === 'admin' && nextRole !== 'admin')) return;
     setActionBusy(member.user_id); setError(''); setMessage('');
     const { error: updateError } = await supabase.from('company_members')
       .update({ role: nextRole }).eq('company_id', company.id).eq('user_id', member.user_id);
@@ -52,7 +69,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
   };
 
   const sendPasswordReset = async member => {
-    if (!['owner', 'admin'].includes(company.role) || actionBusy) return;
+    if (!canManageTarget(member) || actionBusy) return;
     if (!window.confirm('Skicka en lösenordsåterställningslänk till ' + member.fullName + '?')) return;
     setActionBusy(member.user_id); setError(''); setMessage('');
     const { data, error: resetError } = await supabase.functions.invoke('company-member-password-reset', {
@@ -67,7 +84,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
   };
 
   const removeMember = async member => {
-    const canRemove = member.role !== 'owner' && (company.role === 'owner' || member.role === 'member');
+    const canRemove = canManageTarget(member);
     if (!canRemove || !window.confirm('Vill du ta bort ' + member.fullName + ' från företaget?')) return;
     setActionBusy(member.user_id); setError(''); setMessage('');
     const { error: removeError } = await supabase.from('company_members').delete()
@@ -98,7 +115,24 @@ export default function CompanyMembersPanel({ company, onClose }) {
     <section className="members-modal" onClick={event => event.stopPropagation()}>
       <div className="modal-head"><div><span className="eyebrow">FÖRETAG</span><h2><Users size={20}/> Medlemmar</h2><p>{company.name}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>
       <section className="members-list"><h3>Företagets användare</h3>
-        {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => <div className="member-row" key={member.user_id}><span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span><div className="member-row-info"><b>{member.fullName}</b><small>{roleLabel(member.role)}</small></div><div className="member-row-actions">{['owner','admin'].includes(company.role) && <button type="button" className="member-reset-button" title={'Skicka lösenordsåterställning till ' + member.fullName} aria-label={'Skicka lösenordsåterställning till ' + member.fullName} disabled={!!actionBusy} onClick={() => sendPasswordReset(member)}><KeyRound size={15}/><span>{actionBusy === member.user_id ? 'Skickar…' : 'Återställ lösenord'}</span></button>}{company.role === 'owner' && member.role !== 'owner' && <select aria-label={'Behörighet för ' + member.fullName} value={member.role} disabled={!!actionBusy} onChange={event => updateRole(member,event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select>}{member.role !== 'owner' && (company.role === 'owner' || member.role === 'member') && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={!!actionBusy} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}</div></div>)}
+        {loading ? <p className="muted">Hämtar medlemmar…</p> : members.map(member => {
+          const canManage = canManageTarget(member);
+          return <div className="member-row" key={member.user_id}>
+            <span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span>
+            <div className="member-row-info">
+              {editingMemberId === member.user_id
+                ? <div className="member-name-edit"><input aria-label={'Namn för ' + member.fullName} value={nameDraft} maxLength="120" onChange={event => setNameDraft(event.target.value)} /><button type="button" className="secondary-btn" disabled={!!actionBusy || !nameDraft.trim()} onClick={() => saveMemberName(member)}>Spara</button><button type="button" className="icon-button" disabled={!!actionBusy} onClick={() => setEditingMemberId('')} aria-label="Avbryt namnändring"><X size={15}/></button></div>
+                : <b>{member.fullName}</b>}
+              <small>{roleLabel(member.role)}</small>
+            </div>
+            <div className="member-row-actions">
+              {canManage && <button type="button" className="member-reset-button" title={'Skicka lösenordsåterställning till ' + member.fullName} aria-label={'Skicka lösenordsåterställning till ' + member.fullName} disabled={!!actionBusy} onClick={() => sendPasswordReset(member)}><KeyRound size={15}/><span>{actionBusy === member.user_id ? 'Skickar…' : 'Återställ lösenord'}</span></button>}
+              {canManage && editingMemberId !== member.user_id && <button type="button" className="member-reset-button" disabled={!!actionBusy} onClick={() => startNameEdit(member)}>Ändra namn</button>}
+              {canManage && (company.role === 'owner' || member.role === 'member') && <select aria-label={'Behörighet för ' + member.fullName} value={member.role} disabled={!!actionBusy} onChange={event => updateRole(member,event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select>}
+              {canManage && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={!!actionBusy} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}
+            </div>
+          </div>;
+        })}
       </section>
       {['owner','admin'].includes(company.role)&&<><form className="member-invite-form" onSubmit={invite}>
         <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
