@@ -272,3 +272,5 @@
   .admin-modal .company-profile-grid{grid-template-columns:1fr;gap:11px}
   .admin-modal .admin-status{padding:15px}
 }
+
+.member-name-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.member-name-edit input{min-width:120px;max-width:190px;padding:7px 9px;background:#101112;color:#f4f4f5;border:1px solid #555;border-radius:7px}.member-name-edit .secondary-btn{padding:7px 9px;font-size:12px}
