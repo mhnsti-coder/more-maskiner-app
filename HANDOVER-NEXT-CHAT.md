@@ -957,3 +957,12 @@ Före varje ändring:
 - Senaste dokumentationsuppdatering ligger på arbetsgrenen. Denna avstämning dokumenterar att praktiskt användartest nu också är godkänt.
 - Nästa session kan fortsätta från branch `byggkalk-boxar-och-fristaende-fonster-dorrar`. Kontrollera aktuell branch-HEAD och läs denna fil samt `STATUS.md` före nya ändringar.
 - Ingen Production-deploy, `main`-ändring, PR-merge, aliasändring eller databas-/RLS-ändring har gjorts i denna menyjustering.
+
+
+## Senaste UI-ändring – manual i menyn – 6 december 2026
+
+- Manualen nås via **Manual** i den gemensamma kontomenyn för medarbetare och företagsadministratörer.
+- Global Superuser har **Manual** i Superuser-menyn.
+- Den separata frågetecken-/Hjälp-knappen i toppfältet är borttagen. Menyvalet öppnar befintliga `HelpPanel` med instruktionerna.
+- Ändringen är frontend-only. Ingen databas/RLS/Edge Function, `main` eller Production får påverkas.
+- Kontrollera aktuell branch-HEAD, CI och Preview innan manuell verifiering.
