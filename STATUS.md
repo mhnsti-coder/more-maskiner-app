@@ -1989,3 +1989,14 @@ Före varje ändring:
 - GitHub Actions run #1093 (ID `47695816602`) kör fortfarande vid dokumentationstillfället; slutlig CI-status ska fyllas i efter kontroll.
 - Praktiskt test återstår: skapa Projektunderlag med en sida och ett flersidigt underlag och kontrollera att loggan syns nere till höger på varje sida.
 - Ändringen är frontend/PDF-export och regressionstest. Ingen databas, RLS, Edge Function, `main`, PR-merge, Production-deploy eller Production-alias har ändrats.
+
+
+## Korrigering – PDF-logga i Projektunderlag – 6 december 2026
+
+- Användaren testade den första loggåtgärden och bekräftade att loggan fortfarande inte syntes. Den första ändringen använde fel bildresurs (`BYGGKALK_PDF_MARK`), trots att bildformatet angavs som JPEG.
+- Jämförelse med fungerande PDF-export i `src/pdfExport.js` visade att övriga boxar använder `BYGGKALK_LOGO_JPEG` från `src/byggkalkLogo.js`, inbäddad som `data:image/jpeg;base64,` + bilddata.
+- Projektunderlagets PDF använder nu exakt samma loggresurs och samma inbäddningsmetod som de fungerande PDF-exporterna. Loggan placeras på varje sida nere till höger med samma mått/position som övriga rapport-PDF:er.
+- Regressionstestet har uppdaterats så att det kontrollerar rätt gemensamma loggresurs och inbäddningsmetod.
+- Korrigeringscommit: `d2f03a87cbf490f4792a2ea9021c8923e3f5d850`. Testcommit: `7b077d1eabfdf51f9fdae755da35502445538ca9`.
+- Den korrigerade versionen måste byggas och testas i Preview innan den lämnas för nytt praktiskt test. Första försöket är uttryckligen inte godkänt av användaren.
+- Ingen databas, RLS, Edge Function, `main` eller Production har ändrats.
