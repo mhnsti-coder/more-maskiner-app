@@ -976,3 +976,11 @@ Före varje ändring:
 - Ändringen är frontend-only. Inga beräkningsformler, databasobjekt, RLS-policyer, Edge Functions eller sparade kalkyler ändras.
 - Kodcommit: `635e42965367717f025f224be125c8796fc3d605` (kalkylvy). Testcommit: `aee5857f9975e5fdf69f7fdf6836679f77779817`.
 - CI och Vercel Preview för slutlig branch-HEAD ska verifieras innan testaren får den uppdaterade versionen. Ingen `main`, PR-merge eller Production-publicering får göras utan separat uttryckligt godkännande.
+
+### Verifiering – separerade staket- och fasadvyer – 6 december 2026
+
+- GitHub Actions CI är **SUCCESS** för kodcommit `635e42965367717f025f224be125c8796fc3d605` (run #1086, ID `47688361758`) och testcommit `aee5857f9975e5fdf69f7fdf6836679f77779817` (run #1087, ID `47688379588`).
+- Vercel Preview för kodcommit `635e42965367717f025f224be125c8796fc3d605` är **READY**: deployment `dpl_6QCYZW3TTLL5j5nGhyRtT6CMCE5T`. Den använder den befintliga fasta Preview-aliasen `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app`.
+- Preview innehåller den ändrade kalkylvyn. Dokumentationscommits har tillkommit efter kodbuilden, men påverkar inte appkoden.
+- Praktiskt acceptanstest på mobil återstår: öppna båda startsidesboxarna och kontrollera att Staket endast visar staketfält och Fasad & panel endast visar panel/lockläktsfält, samt prova PDF från båda.
+- Ingen Production-deploy, `main`-ändring, PR-merge, databasändring eller Edge Function-deploy har gjorts.
