@@ -984,3 +984,17 @@ Före varje ändring:
 - Preview innehåller den ändrade kalkylvyn. Dokumentationscommits har tillkommit efter kodbuilden, men påverkar inte appkoden.
 - Praktiskt acceptanstest på mobil återstår: öppna båda startsidesboxarna och kontrollera att Staket endast visar staketfält och Fasad & panel endast visar panel/lockläktsfält, samt prova PDF från båda.
 - Ingen Production-deploy, `main`-ändring, PR-merge, databasändring eller Edge Function-deploy har gjorts.
+
+
+## Projektunderlag – ByggKalk-logga i PDF – 6 december 2026
+
+- Användaren testade appen och rapporterade att ByggKalk-loggan saknades nere till höger i PDF:en från **Projektunderlag**. Användaren förtydligade att loggan redan finns i PDF:erna från övriga boxar.
+- Felsökning bekräftade att `ProjectsWorkspace.jsx` bygger projekt-PDF:en separat. Till skillnad från `OpeningsSurvey.jsx` importerade den inte `BYGGKALK_PDF_MARK` och hade ingen bildlogga i sidfoten.
+- Åtgärd i `src/ProjectsWorkspace.jsx`: importerar den befintliga `BYGGKALK_PDF_MARK` från `src/byggkalkPdfMark.js`. Efter att PDF:ens alla sidor byggts loopar exporten igenom varje sida och lägger loggan nere till höger med placering `x=183, y=280, bredd=12, höjd=12 mm` på A4.
+- Övriga PDF-exporter och loggplaceringar har inte ändrats. Projekt-PDF:ens innehåll, fasadbilder, öppningsmarkeringar och beställningssammanställning är oförändrade.
+- Regressionstest i `src/ProjectsWorkspace.test.mjs` kontrollerar att projekt-PDF:en importerar loggresursen och lägger till den på varje sida.
+- Kodcommit `c5970e78ad6239c526b2f7df07b4a118846a4b78`; testcommit `eb85e0dc30217f7ff6729bd863bf3128eee202fd`. Aktuell branch efter dessa commits: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Vercel Preview deployment `dpl_3wHB1z8cEuJMvSsfSeSsZrj4LxsG` är **READY** för testcommit `eb85e0dc30217f7ff6729bd863bf3128eee202fd`. Direkt URL: https://more-maskiner-58kfovxsq-mhnsti-coder.vercel.app. Fast Preview-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- GitHub Actions run #1093, ID `47695816602`, var fortfarande **in_progress** när denna notering skrevs. Kontrollera slutstatus innan ändringen anges som CI-godkänd.
+- Nästa steg: användaren testar PDF från Projektunderlag på mobil. Kontrollera både PDF med en sida och ett underlag som får flera sidor; loggan ska synas nere till höger på varje sida. Rapportera tillbaka eventuella layoutproblem.
+- Ingen `main`-ändring, PR-merge, Production-deploy, Production-aliasändring, databas-/RLS-ändring eller Edge Function-ändring har gjorts.
