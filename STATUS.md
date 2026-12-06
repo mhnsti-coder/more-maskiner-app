@@ -2041,3 +2041,51 @@ Kvar i detta lyft:
 - Kontrollera att bortkoppling av företagsmedlemskap har ett säkert och begripligt flöde innan radering av företagsanslutna användare erbjuds.
 - Överväg separat förbättrad informationshierarki för företagsformulär, inbjudan, versionshistorik och feedback.
 - Testa hela panelen i Preview och på iPhone när en Preview finns tillgänglig.
+
+
+## Superuser – företagskopplingar och företagsavstängning – 7 december 2026
+
+Arbetet är gjort i app-repot `mhnsti-coder/more-maskiner-app`, endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+
+Genomfört i kod:
+- Superuser-panelens användarkort visar företagskopplingar och har nu åtgärden **Koppla bort** för medlemskap som inte är ägarroller.
+- Serveråtgärden `remove_membership` kontrollerar medlemskapet igen, loggar åtgärden och nekar bortkoppling av företagsägare.
+- En administratör kan inte kopplas bort om personen är företagets sista administratör/ägare. Kontroll görs server-side.
+- Även funktionen **Byt företag** skyddar befintliga ägarroller och sista administratör/ägare i de företag som användaren lämnar.
+- Superuser-panelen har åtgärderna **Spärra företag** och **Häv spärr**. Spärr kräver en orsak (högst 500 tecken), loggas i Superuser-audit och sparar status, tidpunkt och vem som spärrade.
+- AuthGate visar ett spärrmeddelande för användare vars samtliga företagskopplingar är spärrade. Spärrade företag filtreras bort från användarens aktiva företagsval.
+- Versionshanterad migration `20261207100000_company_access_suspension.sql` lägger till `is_blocked`, `blocked_at`, `blocked_reason`, `blocked_by` med standardvärde som lämnar befintliga företag aktiva. Den ändrar `private.is_company_member` och `private.can_manage_company` så att spärrade företag inte ger åtkomst via RLS. Medlemmar får fortfarande läsa företagets namn/status så att AuthGate kan visa spärrorsaken.
+- Edge Functions för företagsinbjudan, lösenordsåterställning, Interninfo-push och närvaro kontrollerar företagsstatus innan åtgärder som annars använder service role.
+- Regressionstester har lagts till/utökats för bortkoppling, skydd för ägare/sista administratör och företagsavstängning.
+
+Säkerhetsbegränsningar:
+- Företagsägare kan inte kopplas bort ännu. En separat och uttrycklig ägaröverföring krävs först.
+- En sista administratör kan inte kopplas bort eller flyttas från företaget.
+- Företagsspärren är avsedd att stoppa RLS-skyddad företagsdata och relevanta Edge Functions. Alla användarflöden behöver ändå verifieras i en separat Preview-databas innan funktionen kan anses produktionsklar.
+- Nya fält i Superuser-listan kräver att migreringen är applicerad i den databas som Preview använder.
+
+Viktigt om miljöer:
+- Migreringen är endast committad i GitHub. Den är **inte applicerad** på någon Supabase-databas.
+- Ingen Edge Function har deployats.
+- Ingen Production-ändring, `main`-ändring, PR-merge eller produktionssättning har gjorts.
+- Kontrollera Vercel Preview och GitHub Actions för aktuell HEAD. Om Preview pekar mot samma Supabase-projekt som Production ska den nya panelen inte användartestas förrän separat stagingdatabas är ansluten och migreringen har applicerats där.
+
+Viktiga commits i denna arbetsserie:
+- `0edb0e61973d2c950819618f01704093963f5426` – bortkopplingsknapp i Superuser-panelen
+- `de126f687a7a25a82565c53fdae9a62a8b6903f7` – serverkontroll för ägare/sista administratör
+- `6ce2613b74eff2bc3610b23e78c1bbe8977a00fe` – regressionstest
+- `c0585fd3e804017d0309f5d47cb0d1b095580042` – företagsstatusmigration
+- `3a842f6b6624125a28dad8c5891eb1134c784263` – företagsstatus i Superuser-panelen
+- `c6fc719a62e24b2dfe3ef0f347a714555e402c31` – serveråtgärd för spärr/häv spärr
+- `efc943b8a9bec25109e73179c98c20dd66dfa378` – spärrmeddelande i AuthGate
+- `e22ceb268d24c055b17eeb17c8f23b72af64333f`, `fd05330207d0d64c3db226cc8e6b7cffa4ffb235`, `fcec1ef4b541216cc99b27b873ae7c509936f463`, `e5473a012b3e8052c0c5d02d50870a90e91edbeb` – Edge Function-kontroller
+- `1e15386e31ed4eb3220b2ec9c0a34c1522794a4d` – skydd för företagsflytt
+- `39d1a0f16ae547f5770e9a1edb96d451a74932f7` – skydd mot inbjudan/flytt till spärrat företag
+- `eb97ba0767908c98e5676c27501bee2cae8b06da` – styling
+- `de219b0fb96f31b15be5cbd2a696b98582c5c8e6` – testutökning
+
+Nästa steg:
+1. Kontrollera att GitHub Actions kör och passerar för senaste branch-HEAD.
+2. Kontrollera Vercel Preview build, men verifiera först om Preview använder separat Supabase-projekt.
+3. Om separat staging finns: applicera migrationen där, deploya Edge Functions endast till staging och testa spärr/häv spärr, befintliga företagsdata, användare med flera företag, ägare, sista administratör, inbjudan, lösenordsreset, Interninfo-push och närvaro.
+4. Production ska förbli orörd tills användaren uttryckligen godkänner en separat produktionsplan.
