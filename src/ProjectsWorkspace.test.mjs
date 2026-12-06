@@ -6,3 +6,10 @@ test('clicking an existing facade marker does not bubble into placement of a new
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   assert.match(source, /className="opening-pin"[^>]*onClick=\{e=>e\.stopPropagation\(\)\}/);
 });
+
+
+test('project PDF includes the ByggKalk logo in the lower-right corner on every page', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /import \{ BYGGKALK_PDF_MARK \} from '\.\/byggkalkPdfMark\.js';/);
+  assert.match(source, /const pageCount=pdf\.getNumberOfPages\(\);[\s\S]*?for\(let page=1;page<=pageCount;page\+\+\)\{[\s\S]*?pdf\.setPage\(page\);[\s\S]*?pdf\.addImage\(BYGGKALK_PDF_MARK,'JPEG',183,280,12,12\);/);
+});
