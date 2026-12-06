@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const home = readFileSync(new URL('./HomeScreen.jsx', import.meta.url), 'utf8');
+const fenceCalculator = readFileSync(new URL('./FenceCladdingCalculator.jsx', import.meta.url), 'utf8');
 const homeStyles = readFileSync(new URL('./legacy.css', import.meta.url), 'utf8');
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
@@ -250,4 +251,16 @@ test('Interninfo admin read receipts are protected by company-admin RLS', () => 
   assert.match(interninfoAdminReceiptMigration, /private\.can_manage_company\(p\.company_id\)/);
   assert.match(interninfoAdminReceiptMigration, /for select/i);
   assert.match(interninfo, /setReadReceipts\(receipts\)/);
+});
+
+
+test('Staket and Fasad & panel open as separate fixed calculation modes', () => {
+  assert.match(home, /\['fence','Staket',[\s\S]*?'fence'\]/);
+  assert.match(home, /\['fence','Fasad & panel',[\s\S]*?'cladding'\]/);
+  assert.match(fenceCalculator, /const mode=initialMode==='cladding'\?'cladding':'fence'/);
+  assert.match(fenceCalculator, /<h2>Indata<\/h2>/);
+  assert.doesNotMatch(fenceCalculator, /Välj beräkning|setMode\('fence'\)|setMode\('cladding'\)/);
+  assert.match(fenceCalculator, /calculateFence\(fence\)/);
+  assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
+  assert.match(fenceCalculator, /Skapa PDF-underlag/);
 });
