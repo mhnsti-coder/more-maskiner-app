@@ -1927,3 +1927,11 @@ Före varje ändring:
 - `src/main.jsx` skickar inte längre oläst-antal till startsidan. Regressionstestet i `src/appStructure.test.mjs` uppdaterat så att det verifierar menyn som enda startsidesväg till Interninfo.
 - Frontend-only. Ingen databas-, RLS- eller behörighetsändring.
 - Ny CI och Vercel Preview ska verifieras för aktuell branch-HEAD innan praktiskt test. Ingen Production-publicering eller `main`-ändring.
+
+
+## Stäng kontomenyer vid klick utanför – 6 december 2026
+
+- Användaren påpekade att konto-/Superuser-menyerna bara stängdes genom att trycka på menyknappen igen.
+- `src/main.jsx` har nu en gemensam `pointerdown`-lyssnare när någon av dropdown-menyerna är öppen. Klick utanför menyernas wrapper stänger både konto- och Superuser-menyn. Lyssnaren tas bort vid stängning/avmontering.
+- Regressionstest i `src/superuserMenu.test.mjs` verifierar att lyssnaren installeras och städas bort.
+- Endast frontend. Ny CI och Preview ska verifieras; ingen Production-publicering, databasändring eller `main`-ändring.
