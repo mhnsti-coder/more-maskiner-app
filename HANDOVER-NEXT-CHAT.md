@@ -855,3 +855,16 @@ Före varje ändring:
 - Vercel Preview deployment `dpl_9WdeWuf6NQCECf8mKtNAttzVaEe4` är **READY**, branch och SHA matchar ovan. Den valda testaliasen `https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app` pekar på denna Preview (`target: null`).
 - Manuellt acceptanstest återstår: öppna Superuser → Användarkonton och kontrollera ett konto med tidigare inloggning samt ett konto utan `last_sign_in_at`. Bekräfta även att företagsadministratörer inte har någon motsvarande vy.
 - Ingen migration, live SQL, Edge Function-deploy, `main`-ändring eller Production-åtgärd får göras utan separat uttryckligt godkännande.
+
+
+## Feedback från användare – 6 december 2026
+
+- Ny enkel feedbackfunktion i arbetsgrenen: alla inloggade användare, både administratörer och vanliga medarbetare, kan öppna **Lämna feedback**, skriva fri text och skicka.
+- Appen registrerar automatiskt `company_id`, `user_id` och `created_at`. Meddelandet begränsas till 4 000 tecken.
+- Global Superuser får en separat **Feedback**-lista i Superuser-panelen. Vanliga företagsadministratörer och medarbetare har ingen läsrätt till den globala listan.
+- Ny frontendkomponent: `src/FeedbackPanel.jsx`.
+- Ny databasmigration: `supabase/migrations/20261206100000_create_app_feedback.sql`. Den skapar `public.app_feedback`, index och RLS. Endast aktiva företagsmedlemmar (eller Superuser) får infoga feedback för aktuell användare; endast global Superuser får läsa. Ingen UPDATE/DELETE-behörighet ges.
+- Regressionstest: `src/feedback.test.mjs`.
+- **Viktigt:** migrationen är endast incheckad i repot. Den har INTE körts i live-Supabase. Feedbackinskick kan därför inte fungera i den befintliga Preview förrän användaren uttryckligen godkänner att migrationen körs mot Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Ingen Edge Function-deploy, `main`-ändring, PR-merge, Production-deploy eller aliasändring har gjorts.
+- Nästa steg: verifiera CI/Preview-build från branchens nya HEAD. Därefter krävs separat uttryckligt klartecken för att köra migrationen i Supabase. När migrationen är godkänd: testa med både administratörs- och medarbetarkonto att de kan skicka feedback, och kontrollera att endast Superuser kan läsa listan.
