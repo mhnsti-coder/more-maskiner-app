@@ -1897,3 +1897,13 @@ Före varje ändring:
 
 
 - Uppföljande kodgranskning förenklade toppfältets JSX till ett enda villkorat tillstånd: Superuser-menyn visas för global Superuser, medan övriga kontoknappar visas i alternativt läge. Detta ersätter de tidigare separata villkorsblocken och ska verifieras i nästa Preview-build.
+
+
+## Gemensam kontomeny för medarbetare och företagsadministratörer – 6 december 2026
+
+- Användaren godkände att införa samma rullgardinsprincip som Superuser-menyn även för vanliga användare och företagsadministratörer.
+- I toppfältet ersätts den fristående Feedback-knappen för icke-Superuser med **Meny**.
+- Menyn innehåller **Feedback**, **Interninfo**, **Byt lösenord** och **Logga ut**. Företagsadministratörer får dessutom **Administrera företaget**.
+- Interninfo-menyn visar olästa antal när sådana finns, återanvänder befintlig unread-räkning och öppnar den befintliga Interninfo-vyn.
+- Global Superuser behåller sin befintliga separata Feedback-knapp och Superuser-meny; vid medarbetarpreview används den vanliga kontomenyn.
+- Frontend-only: ingen databas-, RLS- eller behörighetsändring. Regressionstest uppdaterat. Preview/CI ska verifieras innan användartest.
