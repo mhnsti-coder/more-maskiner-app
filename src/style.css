@@ -194,3 +194,22 @@
 
 .account-menu{min-width:230px}
 .account-menu-count{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#b83d42;color:#fff;font-size:11px;font-weight:700}
+
+
+/* Superuser – tydligare systemöversikt och kontoåtgärder */
+.superuser-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 22px}
+.superuser-overview article{min-width:0;padding:14px 15px;border:1px solid #383a3d;border-radius:11px;background:linear-gradient(145deg,#242527,#1a1b1d)}
+.superuser-overview span,.superuser-overview small{display:block;color:#a6a6a6;font-size:12px}
+.superuser-overview strong{display:block;margin:5px 0;font-size:25px;line-height:1.1;color:#fff}
+.superuser-overview small{font-size:11px}
+.superuser-menu-organized{width:252px;padding:9px}
+.superuser-menu-label{padding:8px 10px 3px;color:#929292;font-size:9px;font-weight:800;letter-spacing:.13em}
+.superuser-menu-organized button{padding:10px}
+.superuser-user-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.danger-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #803b3e;border-radius:8px;background:#351d20;color:#ff999b;font-size:12px;font-weight:700}
+.danger-btn:disabled{opacity:.42;cursor:not-allowed}
+.superuser-delete-hint{display:block;margin-top:7px;color:#d4a0a0;font-size:11px}
+.superuser-delete-confirm{margin:12px 0;padding:13px;border:1px solid #854246;border-radius:9px;background:#2b1c1e}
+.superuser-delete-confirm p{margin:6px 0 12px;color:#c5a5a5;font-size:12px}
+.superuser-delete-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:650px){.superuser-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.superuser-user-actions{width:100%}.superuser-user-actions button{flex:1}}
