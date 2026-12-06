@@ -2197,3 +2197,5 @@ VIKTIGT FÖR DRIFTSÄTTNING:
 - Inbjudningsformuläret är fortsatt synligt och aktivt.
 - Regressionstest tillagt för tomt medlemsläge.
 - Commits: `e8029ee0714596eb195a75df2f926ebabf264306`, `2005a2f11482ca13877ebc8ff8bf1ae4e200d449`, `2dc3839f6fe349e0a27422dfcdb65118879b4f1f`.
+
+- Förtydligat tomläget ytterligare: åtgärderna visas som synliga men inaktiverade knappar tills det finns medarbetare att rikta dem mot. Inbjudan är fortsatt aktiv. Senaste UI-commits: `56059d1f822d85c8c9558d75737754fc0c965d7b` och `ac00333b53eed71be5dc1a9745203fc59ef28c6e`.
