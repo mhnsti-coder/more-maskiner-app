@@ -311,8 +311,9 @@ Deno.serve(async (req) => {
       return reply({ error: "Ogiltig företagskoppling eller roll." }, 400, origin);
     const { response } = await requireUser(userId);
     if (response) return response;
-    const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
+    const { data: company, error: companyError } = await admin.from("companies").select("id,is_blocked").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    if (company.is_blocked) return reply({ error: "Företaget är spärrat. Användaren kan inte kopplas till det just nu." }, 409, origin);
     const { data: previousMemberships, error: existingError } = await admin.from("company_members")
       .select("company_id,role").eq("user_id", userId);
     if (existingError) return reply({ error: "Kunde inte kontrollera befintliga företagskopplingar." }, 500, origin);
