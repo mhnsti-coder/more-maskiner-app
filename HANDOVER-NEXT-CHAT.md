@@ -935,7 +935,7 @@ Före varje ändring:
 - **Byt lösenord** är borttagen från det vanliga toppfältet. Funktionen finns kvar i kontomenyn. Logga ut-ikonen finns kvar direkt i toppfältet; admin-/återgångsknapparna är oförändrade. Superuser har kvar lösenordsbyte och utloggning i sin särskilda meny.
 - `src/main.jsx` skickar inte längre oläst-antal till startsidan. Regressionstestet i `src/appStructure.test.mjs` uppdaterat så att det verifierar menyn som enda startsidesväg till Interninfo.
 - Frontend-only. Ingen databas-, RLS- eller behörighetsändring.
-- Ny CI och Vercel Preview ska verifieras för aktuell branch-HEAD innan praktiskt test. Ingen Production-publicering eller `main`-ändring.
+- CI och Vercel Preview verifierades enligt slutavstämningen nedan; användaren har även praktiskt godkänt beteendet. Ingen Production-publicering eller `main`-ändring.
 
 
 ## Stäng kontomenyer vid klick utanför – 6 december 2026
@@ -944,3 +944,16 @@ Före varje ändring:
 - `src/main.jsx` har nu en gemensam `pointerdown`-lyssnare när någon av dropdown-menyerna är öppen. Klick utanför menyernas wrapper stänger både konto- och Superuser-menyn. Lyssnaren tas bort vid stängning/avmontering.
 - Regressionstest i `src/superuserMenu.test.mjs` verifierar att lyssnaren installeras och städas bort.
 - Endast frontend. Ny CI och Preview ska verifieras; ingen Production-publicering, databasändring eller `main`-ändring.
+
+
+## Slutavstämning – gemensam kontomeny och förenklad startsida – 6 december 2026
+
+- Användaren har praktiskt testat den senaste Preview-versionen på mobil och bekräftat: **”Funkar klockrent.”** Det omfattar den gemensamma kontomenyn, att klick utanför stänger menyn samt den förenklade startsidan.
+- Startsidan har ingen separat stor Interninfo-ruta längre. Interninfo och olästa-antal nås via **Meny**.
+- **Byt lösenord** finns endast i kontomenyn för vanliga medlemmar och företagsadministratörer. Utloggning ligger kvar som separat ikon i toppfältet. Superuser har kvar sin särskilda meny.
+- Konto- och Superuser-dropdown stängs när användaren trycker utanför menyn. `pointerdown`-lyssnaren tas bort när menyerna stängs eller komponenten avmonteras.
+- Regressionstestet för klick-utanför finns i `src/superuserMenu.test.mjs`. CI för commit `6dd98c5dc704ee25ca52c8abd24d4823423f74dd` avslutades med **SUCCESS**, GitHub Actions run **#1078** (`47592446488`). Vercel Preview deployment `dpl_4CCk7SbkLLH9SKAv85G5nUfvMMVx` är **READY**.
+- Fast Preview-adress: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Senaste dokumentationsuppdatering ligger på arbetsgrenen. Denna avstämning dokumenterar att praktiskt användartest nu också är godkänt.
+- Nästa session kan fortsätta från branch `byggkalk-boxar-och-fristaende-fonster-dorrar`. Kontrollera aktuell branch-HEAD och läs denna fil samt `STATUS.md` före nya ändringar.
+- Ingen Production-deploy, `main`-ändring, PR-merge, aliasändring eller databas-/RLS-ändring har gjorts i denna menyjustering.
