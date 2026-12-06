@@ -966,3 +966,13 @@ Före varje ändring:
 - Den separata frågetecken-/Hjälp-knappen i toppfältet är borttagen. Menyvalet öppnar befintliga `HelpPanel` med instruktionerna.
 - Ändringen är frontend-only. Ingen databas/RLS/Edge Function, `main` eller Production får påverkas.
 - Kontrollera aktuell branch-HEAD, CI och Preview innan manuell verifiering.
+
+## Staket och Fasad & panel – separerade vyer – 6 december 2026
+
+- Användaren såg att startsidans boxar **Staket** och **Fasad & panel** öppnade samma kalkylator med två valbara lägen, vilket skapade onödig dubblering.
+- `src/FenceCladdingCalculator.jsx` använder nu det läge som startsidans respektive kort redan skickar in: **Staket** öppnar endast staketberäkningen och **Fasad & panel** öppnar endast panel med lockläkt. Växlarna mellan beräkningstyperna är borttagna.
+- Rubriken i indatakortet är nu **Indata** med en beskrivning anpassad till valt läge. Befintliga indatafält, beräkningsfunktioner, resultat, spill, inköpsförslag och PDF-underlag är bevarade.
+- `src/appStructure.test.mjs` har ett regressionstest som kontrollerar att startsidans kort skickar rätt läge, att kalkylvyn inte längre erbjuder växling och att båda befintliga beräkningsfunktionerna samt PDF-underlaget finns kvar.
+- Ändringen är frontend-only. Inga beräkningsformler, databasobjekt, RLS-policyer, Edge Functions eller sparade kalkyler ändras.
+- Kodcommit: `635e42965367717f025f224be125c8796fc3d605` (kalkylvy). Testcommit: `aee5857f9975e5fdf69f7fdf6836679f77779817`.
+- CI och Vercel Preview för slutlig branch-HEAD ska verifieras innan testaren får den uppdaterade versionen. Ingen `main`, PR-merge eller Production-publicering får göras utan separat uttryckligt godkännande.
