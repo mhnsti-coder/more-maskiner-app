@@ -15,3 +15,11 @@ test('Superuser dashboard shows account metrics and safe account deletion contro
   assert.match(css, /\.superuser-overview/);
   assert.match(css, /\.superuser-delete-confirm/);
 });
+
+test('Superuser can remove non-owner company memberships with server-side owner and last-admin protection', () => {
+  assert.match(panel, /remove_membership/);
+  assert.match(panel, /Koppla bort/);
+  assert.match(edge, /Företagsägaren kan inte kopplas bort/);
+  assert.match(edge, /sista administratör/);
+  assert.match(edge, /remove_membership_requested/);
+});
