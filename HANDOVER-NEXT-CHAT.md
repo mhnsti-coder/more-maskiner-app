@@ -998,3 +998,15 @@ Före varje ändring:
 - GitHub Actions run #1093, ID `47695816602`, var fortfarande **in_progress** när denna notering skrevs. Kontrollera slutstatus innan ändringen anges som CI-godkänd.
 - Nästa steg: användaren testar PDF från Projektunderlag på mobil. Kontrollera både PDF med en sida och ett underlag som får flera sidor; loggan ska synas nere till höger på varje sida. Rapportera tillbaka eventuella layoutproblem.
 - Ingen `main`-ändring, PR-merge, Production-deploy, Production-aliasändring, databas-/RLS-ändring eller Edge Function-ändring har gjorts.
+
+
+## Viktig korrigering – ByggKalk-loggan saknades fortfarande i Projektunderlagets PDF – 6 december 2026
+
+- Användaren testade första Preview-versionen efter den tidigare loggåtgärden och meddelade att loggan **fortfarande inte kom med**. Den tidigare ändringen ska alltså inte betraktas som fungerande eller användargodkänd.
+- Felsökning jämförde projekt-PDF:en med PDF-exporten i `src/pdfExport.js`, där loggan redan fungerar.
+- Orsak: den första implementationen använde fel bildkonstant (`BYGGKALK_PDF_MARK` från `byggkalkPdfMark.js`). De fungerande boxarnas PDF-exporter använder i stället `BYGGKALK_LOGO_JPEG` från `byggkalkLogo.js` och bygger data-URL med prefixet `data:image/jpeg;base64,`.
+- Korrigerat `src/ProjectsWorkspace.jsx` så att Projektunderlagets PDF använder exakt samma JPEG-resurs och inbäddningsmetod som `pdfExport.js`. Loggan placeras på varje sida nere till höger, med samma position/storlek som övriga PDF-rapporter (`right-14, y=279, 14×14 mm`).
+- Uppdaterat `src/ProjectsWorkspace.test.mjs` så att testet kontrollerar importen av `BYGGKALK_LOGO_JPEG` och den exakta data-URL-/addImage-metoden.
+- Korrigeringscommit `d2f03a87cbf490f4792a2ea9021c8923e3f5d850`; testcommit `7b077d1eabfdf51f9fdae755da35502445538ca9`.
+- Nästa steg: kontrollera CI för kod och test, skapa/inspektera Preview för aktuell branch-HEAD och låt användaren testa PDF:en igen. Testa både en- och flersidigt underlag. Markera inte uppgiften som klar förrän användaren ser loggan i den faktiska PDF-filen.
+- Ingen databas/RLS/Edge Function, `main`, PR-merge eller Production har ändrats.
