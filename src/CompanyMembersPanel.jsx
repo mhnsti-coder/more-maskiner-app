@@ -116,7 +116,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       <div className="modal-head"><div><span className="eyebrow">FÖRETAG</span><h2><Users size={20}/> Medlemmar</h2><p>{company.name}</p></div><button className="icon-button" onClick={onClose}><X/></button></div>
       <section className="members-list"><h3>Företagets användare</h3>
         {loading ? <p className="muted">Hämtar medlemmar…</p> : members.length === 0
-          ? <div className="members-empty-state"><b>Inga medarbetare ännu</b><p>När medarbetare har bjudits in kan du hantera dem här.</p><div className="members-capabilities"><span>Ändra namn</span><span>Ändra behörighet</span><span>Återställ lösenord</span><span>Ta bort medarbetare</span></div></div>
+          ? <div className="members-empty-state"><b>Inga medarbetare ännu</b><p>När medarbetare har bjudits in kan du hantera dem här.</p><div className="members-capabilities"><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra namn</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra behörighet</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Återställ lösenord</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ta bort medarbetare</button></div></div>
           : members.map(member => {
           const canManage = canManageTarget(member);
           return <div className="member-row" key={member.user_id}>
