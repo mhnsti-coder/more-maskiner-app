@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
+import {Search,UserPlus,RefreshCw,Shield,Building2,X,ChevronDown,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
 import {supabase} from './supabase.js';
 
 const roleLabel={admin:'Administratör',member:'Medarbetare'};
@@ -182,7 +182,7 @@ function SuperuserPanelContent({onClose}){
         <small>Senast inloggad</small>
         <b>{formatLastSignIn(user.last_sign_in_at)}</b>
        </span>
-       <span className="superuser-compact-chevron"><X size={15}/></span>
+       <span className="superuser-compact-chevron"><ChevronDown size={16}/></span>
       </button>
       {isExpanded&&<article className="superuser-account-card superuser-account-detail">
        <header className="superuser-account-card-head">
