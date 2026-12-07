@@ -31,6 +31,12 @@ import { adaptMaterialRules } from './materialRules.js';
 import './style.css';
 import './legacy.css';
 
+const isInterninfoRecipient = (post,userId,isSuperuser=false) => {
+  if(post.author_id===userId)return false;
+  if(post.recipient_scope==='selected')return (post.recipient_user_ids||[]).includes(userId);
+  if(post.recipient_scope==='superuser')return isSuperuser;
+  return true;
+};
 const fmt = (n, d=2) => Number.isFinite(Number(n)) ? new Intl.NumberFormat('sv-SE',{maximumFractionDigits:d}).format(Number(n)) : '–';
 const money = n => `${fmt(n,2)} kr`;
 const toNum = v => v === '' ? '' : Number(String(v).replace(',','.'));
@@ -147,9 +153,9 @@ function App({company,session,onSignOut,onChangePassword}){
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
   const [globalUnreadInterninfoCount,setGlobalUnreadInterninfoCount]=useState(0);
   const refreshUnreadInterninfo=async()=>{
-    const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+    const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id,recipient_scope,recipient_user_ids').eq('company_id',company.id);
     if(postsError){setUnreadInterninfoCount(0);return;}
-    const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+    const recipients=(posts||[]).filter(post=>isInterninfoRecipient(post,session.user.id,isSuperuser));
     if(!recipients.length){setUnreadInterninfoCount(0);return;}
     const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
     if(receiptsError){setUnreadInterninfoCount(0);return;}
@@ -161,10 +167,10 @@ function App({company,session,onSignOut,onChangePassword}){
   useEffect(()=>{
     let alive=true;
     const loadUnread=async()=>{
-      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
+      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id,recipient_scope,recipient_user_ids').eq('company_id',company.id);
       if(!alive)return;
       if(postsError){setUnreadInterninfoCount(0);return;}
-      const recipients=(posts||[]).filter(post=>post.author_id!==session.user.id);
+      const recipients=(posts||[]).filter(post=>isInterninfoRecipient(post,session.user.id,isSuperuser));
       if(!recipients.length){setUnreadInterninfoCount(0);return;}
       const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',recipients.map(post=>post.id));
       if(!alive)return;
@@ -177,7 +183,7 @@ function App({company,session,onSignOut,onChangePassword}){
     const onFocus=()=>loadUnread();
     window.addEventListener('focus',onFocus);
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
-  },[company.id,session.user.id]);
+  },[company.id,session.user.id,isSuperuser]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
@@ -190,10 +196,10 @@ function App({company,session,onSignOut,onChangePassword}){
     if(!isSuperuser)return;
     let alive=true;
     const loadGlobalUnread=async()=>{
-      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id');
+      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id,recipient_scope,recipient_user_ids');
       if(!alive)return;
       if(postsError){setGlobalUnreadInterninfoCount(0);return;}
-      const incoming=(posts||[]).filter(post=>post.author_id!==session.user.id);
+      const incoming=(posts||[]).filter(post=>isInterninfoRecipient(post,session.user.id,isSuperuser));
       if(!incoming.length){setGlobalUnreadInterninfoCount(0);return;}
       const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',incoming.map(post=>post.id));
       if(!alive)return;
