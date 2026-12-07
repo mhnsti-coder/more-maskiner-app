@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {supabase} from './supabase.js';
 import {Eye,RefreshCw,ChevronDown,Image as ImageIcon,FileText,Lock} from 'lucide-react';
 
-export default function CompanyInsight({companies}){
+export default function CompanyInsight({companies,onEnterCompany}){
  const [companyId,setCompanyId]=useState('');
  const [projects,setProjects]=useState([]);
  const [calculations,setCalculations]=useState([]);
@@ -37,6 +37,7 @@ export default function CompanyInsight({companies}){
   <section className="admin-history">
    <div className="company-insight-warning"><Lock size={16}/><span>Endast läsning. Inget kan ändras, skapas eller raderas här. Varje insynstillfälle loggas.</span></div>
    <label>Välj företag<select value={companyId} onChange={e=>chooseCompany(e.target.value)}><option value="">Välj företag</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+   {companyId&&<button type="button" className="auth-primary" disabled={!loaded||loading||!companies.find(c=>c.id===companyId)} onClick={()=>onEnterCompany?.(companies.find(c=>c.id===companyId))}><Eye size={16}/> Öppna företagsmiljön – endast läsning</button>}
    {loading&&<p>Hämtar företagsdata…</p>}
    {error&&<p className="auth-error">{error}</p>}
    {loaded&&!loading&&<div className="company-insight-overview">
