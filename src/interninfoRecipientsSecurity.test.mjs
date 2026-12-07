@@ -43,7 +43,7 @@ test('Attachment metadata and private Storage reads inherit the parent post reci
 });
 
 test('Push requires a company manager, the post author, and only eligible recipients', () => {
-  assert.ok(push.includes('["owner", "admin"].includes(membership.role)'));
+  assert.ok(push.includes('["owner", "admin"].includes(membership?.role || "")'));
   assert.ok(push.includes('post.author_id !== authData.user.id'));
   assert.ok(push.includes('post.recipient_user_ids'));
   assert.ok(push.includes('scope === "superuser"'));
