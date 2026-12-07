@@ -293,3 +293,20 @@ using (
       )
   )
 );
+
+
+-- Service-role-only recipient lookup used by the push function. The account
+-- registry remains private; no authenticated client can enumerate Superusers.
+create or replace function public.list_active_superuser_ids()
+returns table(user_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select a.user_id
+  from private.superuser_accounts a
+  where a.active = true;
+$$;
+revoke all on function public.list_active_superuser_ids() from public, anon, authenticated;
+grant execute on function public.list_active_superuser_ids() to service_role;
