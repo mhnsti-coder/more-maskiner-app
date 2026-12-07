@@ -1,3 +1,37 @@
+# Senaste överlämning – 7 december 2026, CI grön
+
+## Verifierat nuläge
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- HEAD: `73abfc3467686651586f3b385e709b01cdace415`
+- CI run `47915699161` / workflow #1372: **SUCCESS**.
+- Godkända steg: `npm install`, `npm test`, `npm run build`, Deno typecheck.
+- Senaste testfelet var ett syntaxfel orsakat av bokstavliga tecknen `\n` i `src/appStructure.test.mjs`. Det är korrigerat i `73abfc3`. Den senaste ändringen rörde endast testfilen.
+- CI-grönt är inte samma sak som godkänd manuell Preview-testning. Användaren kontrollerar Vercel Preview; verifiera deploymentens SHA mot aktuell HEAD innan testresultat tillskrivs denna version.
+
+## Nästa steg – ingen ny utveckling innan avstämning
+1. Invändta användarens kontroll av Vercel Preview för aktuell HEAD.
+2. Gör gemensam slutkontroll av PDF-knappar och PDF-inköpslistor, inklusive Materialåtgång och relevanta kalkylboxar.
+3. Kontrollera att vald trallbrädlängd följer med till inköpslista/PDF och att rekommendationen har ByggKalk-röd markering.
+4. Kontrollera Interninfo: olästräknare, mottagarval, utfällbar mottagarlista, läst/oläst-status, bilagor och behörighetsavgränsning.
+5. Kontrollera berörda vyer på mobil och dator. Skilj tydligt mellan automatiskt CI-test och faktiskt manuellt test i Preview.
+6. Om den gemensamma kontrollen är godkänd: frys versionen för testpiloternas cirka veckolånga testperiod. Gör inga önskemålsändringar under perioden; åtgärda endast allvarliga fel.
+7. Samla testpiloternas faktiska observationer innan nästa utvecklingsomgång.
+
+## Dokumentationsdisciplin
+- `STATUS.md` är aktuell status, verifieringar, kvarstående arbete och skyddsregler.
+- `HANDOVER-NEXT-CHAT.md` är historik, beslut, tekniska förutsättningar och exakt arbetsordning för nästa chat.
+- `ANVANDARMANUAL.md` och `src/HelpPanel.jsx` ska beskriva samma användarfunktioner och behörigheter. Ändra båda samtidigt när användarflöde eller behörighet ändras.
+- Äldre statusnoteringar längre ned i dokumenten är historik. De kan innehålla äldre HEAD/CI-status och ska inte förväxlas med denna senaste avstämning.
+
+## Oförändrade skyddsregler
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande.
+- Gör inga nya Supabase-migrationer eller Edge Function-deployments utan uttryckligt godkännande.
+- Ändra inte mer kod enbart för att fortsätta förbättra efter grön CI. Nästa beslut tas efter Preview-kontrollen.
+
+---
+
 # ByggKalk – överlämning till nästa chat
 
 Senast sammanställd: 2026-12-03
