@@ -1921,3 +1921,10 @@ Ingen merge till `main`, ingen Production-deploy och inga oombedda ändringar.
 - Måste verifieras i Preview på mobil och dator innan testpilotversionen fryses.
 
 - Förtydligande: även Fönster & dörrar (`src/OpeningsSurvey.jsx`) har fått sin PDF-knapp flyttad till den nedre åtgärdsytan och röd primärstil. Den övre dubblerade PDF-knappen är borttagen. Boxen autosparar, så där finns ingen manuell Spara-knapp att placera PDF-knappen under.
+
+
+## Global Interninfo – mottagarlistan (7 december 2026)
+- Felorsak hittad i `src/GlobalInterninfo.jsx`: ”Utvalda mottagare” var en vanlig visningstext i en div, inte en klickbar kontroll. Nu är den en knapp som öppnar/stänger mottagarlistan.
+- Visar mottagare, företag och lässtatus. Ny RLS-migration behövs eftersom Global Superuser kan vara avsändare utan att vara medlem i mottagarföretaget; policyn begränsas till läskvitton för egna inlägg.
+- Commits: `f0c4be4de47b355674bd61ffae75ffab9a0e9b3b` (frontend), `91011fdb44ef025948a700ac05af554fdea9a225` (migration).
+- Migrationen är ännu inte applicerad och aktuell Vercel Preview är inte verifierad. Kontrollera båda innan funktionen betraktas som klar. Ingen main/Production-ändring.
