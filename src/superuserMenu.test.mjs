@@ -11,6 +11,7 @@ test('global Superuser and company accounts use role-specific dropdown menus', (
   assert.match(main, /Superuserpanel/);
   assert.match(main, /Adminverktyg/);
   assert.match(main, /Testa medarbetarläge/);
+  assert.match(main, /setActive\('interninfo'\).*Interninfo/, 'global Superuser can open Interninfo from the Superuser menu');
   assert.match(main, /SYSTEMADMINISTRATION/);
   assert.match(main, /MITT KONTO/);
   assert.match(main, /KeyRound size=\{15\}\/>Byt lösenord/);
