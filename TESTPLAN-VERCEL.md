@@ -235,3 +235,13 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - Ett extra närvarotest passerar (5/5 i den riktade testfilen).
 - GitHub Actions CI kör nu även Deno type-check efter Node-tester och Vite-bygge.
 - Senaste förberedda commit: `7870f42c3550dca1d3b7ea009883c68047d13951`.
+
+
+## Preview-test – Global Superuser Företagsinsyn – 7 december 2026
+
+- Preview för kod-HEAD `1d697cb9c6fc7b9388faa4cedab235a24cdb4541` är inte verifierad.
+- Senaste kända blockerande Vercel-svar är Hobby-kvotfelet `api-deployments-free-per-day` (HTTP 402; `retryAfter 86400`). Kontrollera aktuell status innan ny deployment.
+- Utgå inte från att en misslyckad deployment automatiskt ligger i kö. Om Vercel inte startar en ny Preview efter kvotens återställning behöver deployment triggas på nytt för arbetsgrenen.
+- När Preview finns: testa företagval, startsida, Projektarkiv, Sparade beräkningar, projekt-/beräkningsdetaljer, bilder/öppningsmarkeringar, svenska fältetiketter, audit-loggning och fungerande avslut till Superuser-panelen.
+- Testa uttryckligen att insynsläget är skrivskyddat; CI SUCCESS ersätter inte detta manuella test.
+- `main` och Production ska inte användas eller ändras i denna verifiering.
