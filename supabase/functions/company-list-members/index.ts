@@ -72,6 +72,10 @@ Deno.serve(async (req) => {
     return reply({ error: "Du saknar behörighet att visa företagets användare." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: company, error: companyError } = await admin.from("companies")
+    .select("is_blocked").eq("id", companyId).maybeSingle();
+  if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+  if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat." }, 403, origin);
   const { data: memberships, error: membersError } = await admin.from("company_members")
     .select("user_id, role, created_at, full_name")
     .eq("company_id", companyId)
