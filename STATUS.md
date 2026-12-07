@@ -2718,3 +2718,15 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 5. Testa bilageuppladdning, öppning och borttagning av egna inlägg.
 6. Kontrollera läskvitton, oläst-status och faktisk pushleverans.
 7. Kontrollera att administratörens moderering och läskvitton fortsatt fungerar.
+
+
+## Interninfo – medlemsutskick, CI och testmiljö – 7 december 2026
+
+- Senaste arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste verifierade HEAD vid dokumentation: `353b4a00f48a148df16db751e9b538464c1360d6`.
+- GitHub Actions Byggkalk CI: run `47872720974` – SUCCESS. `npm test` (166 tester), `npm run build` och Deno typecheck för samtliga Edge Functions passerade.
+- Rättade tre inaktuella Interninfo-assertions i `src/appStructure.test.mjs` och ett JSX-syntaxfel i `src/Interninfo.jsx`.
+- Supabase testprojekt `gjjtavsxpznxcuzfoqfq`: migration `20261207190000_interninfo_member_sending.sql` applicerad.
+- Edge Function `interninfo-push` uppdaterad till version 7; `verify_jwt=true`.
+- Vercel Preview: befintlig READY-deployment är fortfarande gammal commit `4854dfaed0dd4ed66ec5d7bccc14c1ac36e57e13`. Ny deployment för aktuell HEAD kunde inte startas: Vercel API returnerade HTTP 402 `api-deployments-free-per-day`, retry efter 24 timmar. Ingen Production-deployment eller promotion har gjorts.
+- Kvar före godkänd testleverans: ny Vercel Preview för aktuell HEAD, därefter manuell end-to-end-verifiering av medlemsutskick, mottagaravgränsning, bilagor, läskvitton, push och radering.
