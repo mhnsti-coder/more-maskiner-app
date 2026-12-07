@@ -81,8 +81,9 @@ Deno.serve(async (req) => {
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: company, error: companyError } = await admin.from("companies")
-    .select("id").eq("id", companyId).maybeSingle();
+    .select("id,is_blocked").eq("id", companyId).maybeSingle();
   if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+  if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat. Inbjudningar kan inte skickas förrän spärren hävs." }, 403, origin);
 
   let target: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null = null;
   for (let page = 1; page <= 100; page++) {
