@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     callerClient.rpc("is_superuser"),
   ]);
   const isGlobalSuperuser = !superuserError && superuserFlag === true;
-  const isCompanyManager = !membershipError && Boolean(membership) && ["owner", "admin"].includes(membership.role);
+  const isCompanyManager = !membershipError && ["owner", "admin"].includes(membership?.role || "");
   if (!isCompanyManager && !isGlobalSuperuser)
     return reply({ error: "Endast företagets administratör eller Global Superuser får skicka Interninfo-notiser." }, 403, origin);
 
