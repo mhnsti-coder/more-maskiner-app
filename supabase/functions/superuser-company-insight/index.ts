@@ -26,7 +26,7 @@ Deno.serve(async(req)=>{
  if(authError||!authData?.user)return reply({error:"Du måste vara inloggad."},401,origin);
  const {data:allowed,error:roleError}=await callerClient.rpc("is_superuser");
  if(roleError||allowed!==true)return reply({error:"Endast global superuser har åtkomst."},403,origin);
- let body:{action?:string;companyId?:string;projectId?:string};
+ let body:{action?:string;companyId?:string;projectId?:string;calculationId?:string};
  try{body=await req.json();}catch{return reply({error:"Ogiltig begäran."},400,origin);}
  const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  const audit=async(companyId:string,projectId:string|null,action:string)=>{
