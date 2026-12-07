@@ -2765,3 +2765,11 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - Återstår: kontrollera placering, mobilvy och PDF-export i aktuell Vercel Preview innan versionen fryses.
 
 - Även Fönster & dörrar har nu en enda röd PDF-knapp längst ned; den dubblerade knappen i toppverktygsraden är borttagen. Funktionen autosparar och har därför ingen separat Spara-knapp.
+
+
+## Global Interninfo – utfällbar mottagarlista, 7 december 2026
+- Åtgärdat i arbetsgrenen: texten ”Utvalda mottagare” i Global Superuser-vyn är nu en riktig knapp som fäller ut mottagarlistan.
+- Listan visar valda mottagare, företagstillhörighet samt Läst/Inte läst. Samma vy hanterar även Alla mottagare och Endast Superuser.
+- Global Superuser är avsändare av de globala utskicken; därför tillåter ny migration `20261207213000_global_interninfo_author_receipts.sql` avsändaren att läsa läskvitton för sina egna inlägg utan krav på företagsmedlemskap. Policyn ger inte åtkomst till andras inlägg.
+- Kodcommit: `f0c4be4de47b355674bd61ffae75ffab9a0e9b3b`. Migreringscommit: `91011fdb44ef025948a700ac05af554fdea9a225`.
+- Återstår: applicera migrationen i delad Supabase-testmiljö, invänta aktuell Vercel Preview och testa utfällning samt läskvitton på mobil. Ingen Production/main-ändring.
