@@ -3,6 +3,13 @@ import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Ac
 import {supabase} from './supabase.js';
 
 const roleLabel={admin:'Administratör',member:'Medarbetare'};
+const formatLastSignIn=value=>{
+ if(!value)return 'Aldrig inloggad';
+ const date=new Date(value), now=new Date();
+ const dateKey=d=>[d.getFullYear(),d.getMonth(),d.getDate()].join('-');
+ const day=dateKey(date)===dateKey(now)?'Idag':dateKey(date)===dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))?'Igår':date.toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
+ return day+' '+date.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+};
 function SuperuserPanelContent({onClose}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('companies'),[newCompanyName,setNewCompanyName]=useState('');
