@@ -1196,3 +1196,42 @@ VIKTIGT FÖR DRIFTSÄTTNING:
 - Commits: `e8029ee0714596eb195a75df2f926ebabf264306`, `2005a2f11482ca13877ebc8ff8bf1ae4e200d449`, `2dc3839f6fe349e0a27422dfcdb65118879b4f1f`.
 
 - Förtydligat tomläget ytterligare: åtgärderna visas som synliga men inaktiverade knappar tills det finns medarbetare att rikta dem mot. Inbjudan är fortsatt aktiv. Senaste UI-commits: `56059d1f822d85c8c9558d75737754fc0c965d7b` och `ac00333b53eed71be5dc1a9745203fc59ef28c6e`.
+
+
+## Aktuell fortsättning – Admin / Medlemmar – 7 december 2026
+
+Fortsättningen gäller endast Adminmenyns medlemsadministration. Arbeta på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar` i `mhnsti-coder/more-maskiner-app`. PR #2 ska förbli öppen och omördad.
+
+### Senaste användarobservation
+Användaren visade medlemsvyn för Testbolag AB. Listan innehöll endast ett administratörskonto med visningsnamnet ”Medlem a591e061”. Inga åtgärder syntes under kontot.
+
+### Överenskommen funktion
+- Administratörens eget konto får inte ändras, få ny behörighet, lösenordsåterställas via medlemslistan eller tas bort.
+- Ändå ska funktionerna vara synliga som inaktiverade knappar när det inte finns någon vanlig medarbetare att hantera: Ändra namn, Ändra behörighet, Återställ lösenord och Ta bort medarbetare.
+- Bjud in medarbetare ska alltid vara synlig och aktiv för owner/admin enligt tidigare behörighetsregler.
+- När hanterbara medarbetare finns ska respektive åtgärd visas för rätt person enligt tidigare rollregler.
+- Tekniska UUID:n får aldrig användas som användarnamn. Visa fullständigt namn, annars e-postadress, annars neutralt ”Användare”.
+
+### Senaste kodändringar
+- `src/CompanyMembersPanel.jsx`: medlemslistan använder nu `company-list-members`; namn visas från serverns display_name/full_name/e-postreserv och aldrig från UUID. Inaktiverade adminåtgärder visas även när det finns en medlemsrad men ingen hanterbar medarbetare.
+- Ny `supabase/functions/company-list-members/index.ts`: autentiserar anropet, verifierar att anroparen är owner/admin i företaget och hämtar namn/e-post från Auth för företagets medlemsrader.
+- Nytt test: `src/companyMembersDirectory.test.mjs`.
+- Commits i ordning:
+  - `0757aa65cdc70540fd4ab6a595fe9f6f4eb1c532`
+  - `9f7bd4015fb4f1a416eda2742cda267e022c563c`
+  - `42a68c36f6753e30e20f80f35e524784875ea7e6`
+  - `e5bbb520b91b40e1d7de92d69a881c196b6e5815`
+
+### Nästa steg – gör i denna ordning
+1. Kontrollera aktuell branch HEAD och att alla fyra commits ligger på rätt gren.
+2. Kör regressionstester och build/CI. Markera inget som godkänt innan faktisk körning är grön.
+3. Granska den nya Edge Function-koden och kontrollera att den endast lämnar ut medlemsuppgifter till owner/admin i rätt företag.
+4. Innan praktiskt test: fastställ om Vercel Preview använder separat Supabase-projekt. Den aktiva Supabase-miljön är delad/live och ska behandlas som produktion.
+5. Deploya inte `company-list-members` eller andra Edge Functions utan uttryckligt godkännande. Kör inte migration `20261207120000_company_admin_member_management.sql` utan uttryckligt godkännande och verifierad staging.
+6. Ingen ändring i `main`, ingen PR-merge, ingen Production-deployment.
+
+### Övriga skyddsregler
+- Migration `20261207120000_company_admin_member_management.sql` är fortfarande inte applicerad.
+- Edge Function `company-member-password-reset` är fortfarande inte deployad.
+- Ny `company-list-members` är endast committad i arbetsgrenen, inte deployad.
+- Ingen Supabase-migration eller Edge Function har deployats i denna fortsättning.
