@@ -1800,3 +1800,35 @@ Read-only-kontroll av projektet gjjtavsxpznxcuzfoqfq bekräftade att projektet �
 - Ändra inte main, Production eller andra Supabase-funktioner/migrationer i samband med detta.
 - Vercel Preview och manuell testning är inte bekräftade bara för att CI passerat.
 - Ingen ny merge följer automatiskt av grön CI.
+
+
+## Supabase-testmiljö aktiverad – överlämning 7 december 2026
+
+### Bekräftat genomfört
+- Användaren godkände driftsättning i det delade Supabase-testprojektet More-maskiner (`gjjtavsxpznxcuzfoqfq`).
+- Migration `global_interninfo_routing` är applicerad och synlig i migrationshistoriken (version `20261207164103`).
+- Edge Function `interninfo-push` är aktiv i **version 6**, JWT-verifiering fortsatt aktiverad.
+- Den service-role-skyddade funktionen `public.list_active_superuser_ids()` finns och behörigheterna är verifierade: service_role kan anropa; authenticated kan inte.
+- GitHub Actions #1316 (ID `47869362903`) SUCCESS för commit `82978d8d3c76cd682484f43012bb872da873a8d6`. Senare branch HEAD är `ebb427a9e8cee2245df312cd9223d426386861f3`, en tom CI-triggercommit med samma filträd.
+
+### Vercel – blockerat av dagskvot
+- Försök att skapa Preview för repo `mhnsti-coder/more-maskiner-app`, branch `byggkalk-boxar-och-fristaende-fonster-dorrar`, SHA `ebb427a9e8cee2245df312cd9223d426386861f3` avvisades av Vercel med HTTP 402: `api-deployments-free-per-day`.
+- Vercel anger att kvoten kan försökas igen om 24 timmar.
+- Ingen Preview för den aktuella SHA:n är verifierad. Ingen Production-deployment eller promotion har gjorts.
+
+### Nästa steg
+1. Försök skapa Vercel Preview igen när kvoten återställts, med exakt branch och SHA ovan.
+2. Öppna Preview och verifiera att appen laddar mot rätt Supabase-projekt.
+3. Testa med separata konton:
+   - Företag → Alla: företagets medlemmar och Superuser kan läsa.
+   - Företag → en eller flera valda: bara valda kan läsa; Superuser får inte åtkomst om inte vald.
+   - Företag → Endast Superuser: avsändare och Superuser kan läsa.
+   - Global Superuser → valda medarbetare i olika företag.
+   - Global Superuser → alla aktiva företag; spärrade företag ska uteslutas.
+   - Bilagor, läskvitton, oläst räknare och faktisk pushleverans.
+4. Rapportera varje test som godkänt/underkänt; markera inte funktionen färdig förrän dessa manuella kontroller är gjorda.
+
+### Viktiga gränser
+- Supabase-backend är aktiverad i delad testmiljö men frontend/hela flödet är inte manuellt verifierat ännu.
+- Production är orörd. Ingen merge till main.
+- Fortsätt endast på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
