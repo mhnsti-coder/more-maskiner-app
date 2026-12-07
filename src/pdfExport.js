@@ -3,6 +3,62 @@ import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
 export { jsPDF };
 
 const pdfLabels = {
+  // Takberäkning
+  mode:'Beräkningssätt', dimensions:'Mått', ridge:'Nocklängd', slope:'Takfot till nock',
+  batten:'Bärläktens längd', strapping:'Ströläktens längd', loose:'Råspontens längd', board:'Råspontluckans längd',
+  tilesPerM2:'Takpannor per m²', tileCount:'Antal takpannor', palletExact:'Exakt antal pallar',
+  excelPalletsRounded1:'Antal pallar enligt Excel (avrundat till en decimal)',
+  purchasePallets:'Antal pallar att köpa', ridgeCount:'Antal nockpannor',
+  totalLpm:'Total löpmeter', pieces:'Antal längder', pieceLengthM:'Längd per del',
+  coverageM2PerPiece:'Täckning per del', coverageM2:'Täckning per skiva',
+  // Trall
+  long:'Långsida', short:'Kortsida', areaFromDimensionsM2:'Yta enligt mått',
+  areaMismatch:'Avvikelse mellan angiven yta och mått', boardsPerM:'Brädor per meter',
+  rows:'Rader', boardLengthM:'Brädlängd', runs:'Antal längder',
+  boardsPerCoveringMeter:'Brädor per täckande meter', boardCount:'Antal brädor',
+  joists:'Antal bjälkar', excelScrews:'Skruv enligt Excel', recommendedScrews:'Rekommenderat antal skruv',
+  ccMm:'Centrumavstånd', screwDimension:'Skruvdimension', screwsPerM2:'Skruv per m²',
+  // Reglar, stomme och panel
+  stock:'Inköpslängd', selection:'Vald dimension / c/c', length:'Längd',
+  height:'Höjd', gable:'Gavel', isGable:'Är gavel', hasSyll:'Har syll',
+  hasHammarband:'Har hammarband', hasBarlina:'Har bärlina',
+  surfaces:'Ytor', label:'Benämning', count:'Antal', width:'Bredd',
+  wallLengthM:'Väggens längd', wallHeightM:'Väggens höjd',
+  boardWidthMm:'Panelbrädans bredd', gapMm:'Mellanrum',
+  coveredWidthMm:'Total täckbredd', endAdjustmentMm:'Justering vid ändarna',
+  jointCount:'Antal skarvar', wastePercent:'Spillpåslag',
+  totalAreaM2:'Total yta', totalTheoreticalLpm:'Teoretisk total löpmeter',
+  totalExcelLpm:'Total löpmeter enligt Excel', totalExcelPieces:'Antal längder enligt Excel',
+  totalExcelWithWaste:'Total mängd inklusive spill', totalStandingStuds:'Antal stående reglar',
+  recommendedPurchaseCount:'Rekommenderat antal inköpslängder',
+  standingStudCount:'Antal stående reglar', ratePerM2:'Åtgång per m²',
+  theoreticalLpm:'Teoretisk löpmeter', excelLpm:'Löpmeter enligt Excel',
+  excelPieces:'Antal längder enligt Excel', excelWithWaste:'Antal längder inklusive spill',
+  recommendedPieces:'Rekommenderat antal längder',
+  structureLpm:'Kompletterande konstruktionsvirke',
+  additionalTimber:'Övrigt kompletterande virke',
+  totalPieces:'Totalt antal delar', totalLpm:'Total löpmeter',
+  // Fönster, dörrar, smyg och foder
+  kind:'Typ', widthDm:'Bredd', heightDm:'Höjd', trimWidth:'Foderbredd',
+  trimWidthMm:'Foderbredd', totalDm:'Total längd i decimeter',
+  revealLpm:'Smygens längd', excelTrimLpm:'Foder enligt Excel',
+  recommendedTrimLpm:'Rekommenderad fodermängd',
+  trimAllowanceMPerUnit:'Fodertillägg per enhet',
+  windowRows:'Antal fönsterrader', doorRows:'Antal dörrrader',
+  // Material och generella beräkningsfält
+  item:'Dimension / material', group:'Virkesgrupp', value:'Värde',
+  excelLpm:'Löpmeter enligt Excel', excelBoards:'Antal brädor enligt Excel',
+  recommendedLpm:'Rekommenderad löpmeter', recommendedBoards:'Rekommenderat antal brädor',
+  excelSheets:'Antal skivor enligt Excel', recommendedSheets:'Rekommenderat antal skivor',
+  excelBlocks:'Antal block enligt Excel', recommendedBlocks:'Rekommenderat antal block',
+  excelKg:'Vikt enligt Excel', recommendedKg:'Rekommenderad vikt',
+  excelQuantity:'Antal enligt Excel', recommendedCount:'Rekommenderat antal',
+  mortarKg:'Åtgång bruk', jointType:'Fogtyp', concreteLitres:'Betongvolym i liter',
+  verticalRebarLpm:'Längsgående armering', horizontalRebarLpm:'Tvärgående armering',
+  purchaseUnit:'Inköpsenhet', theoretical:'Teoretisk mängd',
+  wasteAmount:'Spillmängd', withWaste:'Mängd inklusive spill',
+  formula:'Beräkningsprincip', sourceRule:'Beräkningsprincip',
+
   area:'Yta', item:'Dimension', group:'Virke', waste:'Spill', length:'Längd',
   type:'Materialtyp', kind:'Typ', value:'Värde', excelLpm:'Beräknad löpmeter', excelBoards:'Beräknat antal brädor', boardLengthM:'Brädlängd', recommendedLpm:'Rekommenderad löpmeter', recommendedBoards:'Rekommenderat antal brädor',
   lengthM:'Längd', heightM:'Höjd', wallLengthM:'Väggens längd', wallHeightM:'Väggens höjd',
@@ -32,6 +88,9 @@ const pdfValue = (key,value) => {
   if (key==='group') return ({ohyvlat:'Ohyvlat virke',hyvlat:'Hyvlat virke',spontat:'Spontat virke',panel:'Panel'}[String(value).toLowerCase()] || String(value));
   if (key==='type') return ({material:'Material',boards:'Brädor',boardAndBatten:'Panel med lockläkt',fence:'Staket'}[String(value)] || String(value));
   if (key==='kind') return ({boards:'Brädor',battens:'Lockläkt',material:'Material'}[String(value)] || String(value));
+  if (key==='mode') return ({area:'Yta',dimensions:'Mått'}[String(value)] || String(value));
+  if (key==='type') return ({fence:'Staket',boardAndBatten:'Panel med lockläkt',material:'Material'}[String(value)] || String(value));
+  if (key==='kind') return ({window:'Fönster',door:'Dörr',boards:'Brädor',battens:'Lockläkt',material:'Material'}[String(value)] || String(value));
   return String(value);
 };
 
