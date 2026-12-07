@@ -13,7 +13,7 @@ const formatLastSignIn=value=>{
 };
 function SuperuserPanelContent({onClose,onEnterCompany}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
- const [companyOverview,setCompanyOverview]=useState([]),[companyOverviewLoading,setCompanyOverviewLoading]=useState(false),[companyOverviewLoaded,setCompanyOverviewLoaded]=useState(false),[companyOverviewError,setCompanyOverviewError]=useState('');
+ const [companyOverview,setCompanyOverview]=useState([]),[selectedOverviewCompanyId,setSelectedOverviewCompanyId]=useState(''),[companyOverviewLoading,setCompanyOverviewLoading]=useState(false),[companyOverviewLoaded,setCompanyOverviewLoaded]=useState(false),[companyOverviewError,setCompanyOverviewError]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [editingCompanyId,setEditingCompanyId]=useState('');
