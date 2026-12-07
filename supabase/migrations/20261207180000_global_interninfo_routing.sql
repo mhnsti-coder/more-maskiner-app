@@ -190,3 +190,44 @@ with check (
   user_id = (select auth.uid())
   and (private.is_company_member(company_id) or public.is_superuser())
 );
+
+
+-- Superuser may upload attachment metadata and objects for global posts in any
+-- company. The parent post must exist and be authored by the caller.
+drop policy if exists "Interninfo managers can add attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo managers and superusers can add attachment metadata"
+on public.interninfo_attachments for insert to authenticated
+with check (
+  (private.can_manage_company(company_id) or public.is_superuser())
+  and object_path like company_id::text || '/' || post_id::text || '/%'
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_attachments.post_id
+      and p.company_id = interninfo_attachments.company_id
+      and p.author_id = (select auth.uid())
+  )
+);
+
+drop policy if exists "Interninfo managers can upload attachments" on storage.objects;
+create policy "Interninfo managers and superusers can upload attachments"
+on storage.objects for insert to authenticated
+with check (
+  bucket_id = 'interninfo-attachments'
+  and case
+    when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+     and split_part(name,'/',2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    then (
+      private.can_manage_company(split_part(name,'/',1)::uuid)
+      or (
+        public.is_superuser()
+        and exists (
+          select 1 from public.interninfo_posts p
+          where p.id = split_part(name,'/',2)::uuid
+            and p.company_id = split_part(name,'/',1)::uuid
+            and p.author_id = (select auth.uid())
+        )
+      )
+    )
+    else false
+  end
+);
