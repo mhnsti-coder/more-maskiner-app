@@ -4,7 +4,7 @@ export { jsPDF };
 
 const pdfLabels = {
   // Takberäkning
-  mode:'Beräkningssätt', dimensions:'Mått', ridge:'Nocklängd', slope:'Takfot till nock',
+  mode:'Beräkningssätt', dimensions:'Mått', dimension:'Dimension', areaM2:'Yta (m²)', rowsByLength:'Rader per brädlängd', ridge:'Nocklängd', slope:'Takfot till nock',
   batten:'Bärläktens längd', strapping:'Ströläktens längd', loose:'Råspontens längd', board:'Råspontluckans längd',
   tilesPerM2:'Takpannor per m²', tileCount:'Antal takpannor', palletExact:'Exakt antal pallar',
   excelPalletsRounded1:'Antal pallar enligt Excel (avrundat till en decimal)',
@@ -86,11 +86,9 @@ const pdfValue = (key,value) => {
     return number;
   }
   if (key==='group') return ({ohyvlat:'Ohyvlat virke',hyvlat:'Hyvlat virke',spontat:'Spontat virke',panel:'Panel'}[String(value).toLowerCase()] || String(value));
-  if (key==='type') return ({material:'Material',boards:'Brädor',boardAndBatten:'Panel med lockläkt',fence:'Staket'}[String(value)] || String(value));
-  if (key==='kind') return ({boards:'Brädor',battens:'Lockläkt',material:'Material'}[String(value)] || String(value));
+  if (key==='type') return ({material:'Material',boards:'Brädor',boardAndBatten:'Panel med lockläkt',fence:'Staket',window:'Fönster',door:'Dörr'}[String(value)] || String(value));
+  if (key==='kind') return ({boards:'Brädor',battens:'Lockläkt',material:'Material',window:'Fönster',door:'Dörr'}[String(value)] || String(value));
   if (key==='mode') return ({area:'Yta',dimensions:'Mått'}[String(value)] || String(value));
-  if (key==='type') return ({fence:'Staket',boardAndBatten:'Panel med lockläkt',material:'Material'}[String(value)] || String(value));
-  if (key==='kind') return ({window:'Fönster',door:'Dörr',boards:'Brädor',battens:'Lockläkt',material:'Material'}[String(value)] || String(value));
   return String(value);
 };
 
