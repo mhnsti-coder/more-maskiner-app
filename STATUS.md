@@ -2295,3 +2295,17 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - Ändrade filer: `src/SuperuserPanel.jsx`, `src/style.css`, `src/superuserAccountCards.test.mjs`.
 - Commits: `80110fce5f026b0695aad817cad6a8badc344798`, `912ef3180d1642159358684565b1ef0ff7bd6318`, `70d0abac8aa589ee23ead4bc3b21392ffbb64c3c`.
 - Endast arbetsgrenen ändrad; ingen deployment eller merge.
+
+
+## Tillfällig åtkomstspärr för företag – förberedd i arbetsgrenen
+
+- Global Superuser får i Hantera befintliga företag se status Aktivt/Spärrat och använda Spärra företag eller Häv spärr.
+- Spärrning kräver en orsak. Superuser bekräftar åtgärden innan den genomförs. Orsak, tidpunkt och ansvarigt superuser-konto sparas på företagsraden.
+- När spärren hävs rensas spärrmetadata. Inga användarkonton, medlemskap, roller, behörigheter eller företagsdata raderas eller inaktiveras.
+- AuthGate visar ett tydligt spärrmeddelande för vanliga användare. Superuser kan fortfarande nå den globala administrationen.
+- Företagets RLS-hjälpfunktioner private.is_company_member och private.can_manage_company nekar företagsdata när is_blocked=true.
+- Serverfunktionerna för inbjudan, medlemslistning, lösenordsåterställning, Interninfo-push och närvarouppdatering kontrollerar också spärrstatus eftersom de använder service role.
+- Migrationen 20261207100000_company_access_suspension.sql har gjorts idempotent för constrainten och är fortfarande endast committad i GitHub.
+- Regressionstest finns i src/companyAccessSuspension.test.mjs.
+
+**Viktigt:** Migrationen är inte applicerad. Edge Functions är inte deployade med dessa ändringar. Ingen databas, Production, main eller PR-merge har ändrats. Test/build/Preview är ännu inte verifierade för denna ändring. Preview får inte testas mot den nya spärrfunktionen förrän migrationsmiljön är identifierad och migreringen har godkänts separat.
