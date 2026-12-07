@@ -185,6 +185,7 @@ function SuperuserPanelContent({onClose}){
        <span className="superuser-compact-chevron"><ChevronDown size={16}/></span>
       </button>
       {isExpanded&&<article className="superuser-account-card superuser-account-detail">
+       <button type="button" className="superuser-detail-close" onClick={()=>setExpandedUserId('')}><ChevronDown size={15}/> Tillbaka till användarlistan</button>
        <header className="superuser-account-card-head">
         <div className="superuser-account-identity">
          <span className="superuser-account-avatar" aria-hidden="true">{displayName.slice(0,1).toUpperCase()}</span>
