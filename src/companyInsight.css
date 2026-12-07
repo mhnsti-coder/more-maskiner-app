@@ -60,3 +60,17 @@
  .company-insight-overview .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .company-insight-project{align-items:flex-start}
 }
+
+
+/* Tvinga vänsterlinjering även om överordnade adminregler centrerar text */
+.company-insight>summary,
+.company-insight>summary>span,
+.company-insight>summary>small{
+ text-align:left;
+}
+.company-insight>summary>span,
+.company-insight>summary>small{
+ align-self:stretch;
+}
+.company-insight>summary>span{justify-content:flex-start}
+.company-insight>summary>small{margin-left:28px}
