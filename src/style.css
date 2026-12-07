@@ -368,3 +368,8 @@
  .superuser-pagination>div{gap:6px}
  .superuser-pagination>div>button{padding:7px 8px;font-size:10px}
 }
+
+
+.superuser-detail-close{display:inline-flex;align-items:center;gap:7px;min-height:38px;margin:0 0 14px;padding:7px 11px;border:1px solid #55585c;border-radius:8px;background:#26292c;color:#f0f0f0;font-size:12px;font-weight:700;cursor:pointer}
+.superuser-detail-close svg{transform:rotate(180deg)}
+.superuser-detail-close:hover{background:#34383c;border-color:#777}
