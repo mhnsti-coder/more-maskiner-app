@@ -1531,3 +1531,34 @@ Global Superuser ska först välja ett företag och därefter gå in i företage
 
 **Verifieringsgräns:** Kodändringarna är committade och CI är grön för HEAD. Edge Function version 3 är aktiv. Frontend Preview och manuell end-to-end-verifiering återstår.
 
+
+
+## Mobil- och dialoggranskning – förbättringslista – 7 december 2026
+
+En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter har genomförts på branch HEAD `fa1ed32961a9174528ff6dd219fb3bb0c4cf5814`. Detta är kodgranskning, inte manuell verifiering i webbläsare eller på fysisk iPhone/Android.
+
+### Bekräftade önskemål från användartest
+- [ ] Superuser-panelen ska öppnas med samtliga expanderbara sektioner stängda som standard. Användaren ska själv öppna önskad sektion.
+- [ ] Hjälp/manualen ska alltid kunna stängas. Stängningsknappen ska vara synlig och åtkomlig även på små mobilskärmar.
+- [ ] Hjälp/manualens innehåll ska kunna scrollas hela vägen, utan att nedersta innehåll eller stängningskontroll hamnar utanför skärmen.
+- [ ] Lägg till tydliga installationsinstruktioner för att lägga ByggKalk på hemskärmen/startskärmen för iPhone (Safari) och Android (Chrome). Kontrollera instruktionerna mot aktuell webbläsarversion och appens PWA-stöd.
+
+### Resultat från statisk kodgranskning – punkter att kontrollera och åtgärda vid behov
+- [ ] Gör en gemensam genomgång av samtliga dialoger och överlägg: Sparade beräkningar, Hjälp/manual, Feedback, Företagsmedlemmar, Superuser, Adminmeny samt redigeringsdialogen för fönster/dörr-markeringar.
+- [ ] Kontrollera att varje dialog har en tydlig stängningsknapp, fungerande stängning via avsedd bakgrundsklick/avbryt-funktion och att inget innehåll kan blockera stängning.
+- [ ] Kontrollera mobilhöjd, safe-area (notch/statusfält och nederkant), intern scrollning, sticky headers och tangentbordets påverkan på formulär i samtliga dialoger.
+- [ ] Hjälpdialogen använder en flex-layout med separat scrollområde för innehållet. Verifiera särskilt på iPhone att dialoghuvud/stängningsknapp förblir åtkomligt och att innehållet kan scrollas till slutet.
+- [ ] Superuser-dialogens CSS innehåller flera senare överstyrningar av backdrop och dialogens scroll-/touch-beteende. Gå igenom reglerna som en helhet och förenkla vid behov så att de inte motverkar varandra.
+- [ ] Admin-, Superuser- och medlemsdialogerna har separata CSS-regler för höjd och scrollning. Verifiera att de beter sig konsekvent på små skärmar.
+- [ ] Fönster/dörr-redigeraren är ett eget överlägg inne i dokumentationsflödet. Kontrollera att den får plats på små skärmar, att formulärfält och åtgärdsknappar går att nå och att dialogen kan stängas utan att förlora oavsiktliga ändringar.
+- [ ] Kontrollera även mobilmeny, företagsmenyer, expanderbara sektioner och andra paneler som inte använder den gemensamma modal-klassen.
+- [ ] Kontrollera liggande/stående läge, korta skärmhöjder, iOS Safari och Android Chrome. Kontrollera också att sidans bakomliggande innehåll inte scrollar när en modal är öppen.
+
+### Rekommenderad testordning när Preview finns
+1. Öppna och stäng varje dialog på mobil; prova både stängningsknapp och eventuell avbryt-/bakgrundsstängning.
+2. Öppna långa dialoger och scrolla från första till sista raden; kontrollera att stängningsknappen alltid går att nå.
+3. Öppna formulär, fokusera fält så att tangentbordet visas, scrolla till knapparna och stäng dialogen.
+4. Upprepa på iPhone Safari och Android Chrome, både stående och liggande.
+5. Kontrollera att inga flöden lämnar appen i ett låst läge eller kräver omladdning.
+
+**Status:** Granskningen har identifierat kontrollpunkter och registrerat användarens förbättringsönskemål. Inga kodändringar eller runtime-tester har gjorts som del av denna granskning. Punkterna ska verifieras och därefter markeras som åtgärdade först efter faktisk testning.
