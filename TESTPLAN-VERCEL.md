@@ -245,3 +245,34 @@ Read-only-jämförelse mellan migrationsfilerna på arbetsgrenen och Supabase re
 - När Preview finns: testa företagval, startsida, Projektarkiv, Sparade beräkningar, projekt-/beräkningsdetaljer, bilder/öppningsmarkeringar, svenska fältetiketter, audit-loggning och fungerande avslut till Superuser-panelen.
 - Testa uttryckligen att insynsläget är skrivskyddat; CI SUCCESS ersätter inte detta manuella test.
 - `main` och Production ska inte användas eller ändras i denna verifiering.
+
+
+## 11. Senaste ändringar – tillägg 2026-12-07
+
+Dessa kontroller ska utföras i en Preview som verifierats mot aktuell arbetsgrens-HEAD. Senaste kända HEAD vid tillägget är `77eb9d4385afd934bd0da419a9572a5266df0739`.
+
+### PDF och inköpslistor
+- [ ] Kontrollera att Materialåtgångs PDF innehåller en tydlig inköpslista.
+- [ ] Kontrollera inköpslistor i samtliga relevanta beräkningsboxars PDF-exporter.
+- [ ] Kontrollera att mängder, enheter och rekommenderade inköpslängder stämmer med respektive beräkningsresultat.
+- [ ] Kontrollera trall: vald brädlängd ska styra antal brädor och inköpsraden i PDF:en.
+
+### Trall – val och visuell rekommendation
+- [ ] Kontrollera att alternativet med minst spill är förvalt och tydligt markerat.
+- [ ] Kontrollera att rekommendationsmarkeringarna använder ByggKalk-rött, inte grönt.
+- [ ] Välj en annan brädlängd med radioknappen och kontrollera att valet uppdaterar resultat/inköpslista/PDF.
+
+### Interninfo – mottagare och läskvitton
+- [ ] Kontrollera att mottagarvalet för alla visar **Alla medlemmar i företaget**, utan synlig hänvisning till Superuser.
+- [ ] Kontrollera att hjälptexten under publicering och publiceringsbekräftelsen inte nämner Global Superuser för det allmänna mottagarvalet.
+- [ ] Skicka ett riktat inlägg och kontrollera att avsändaren kan fälla ut mottagarlistan.
+- [ ] Kontrollera att listan visar vilka som fått meddelandet och status **Läst** respektive **Inte läst**.
+- [ ] Kontrollera att läskvitto uppdateras efter att mottagaren öppnat/läst inlägget.
+- [ ] Kontrollera att mottagaren ser korrekt olästräknare och att den minskar/försvinner när inlägget lästs.
+- [ ] Kontrollera både riktade inlägg och inlägg till alla medlemmar med separata testkonton.
+
+### Slutkontroll och testpilotperiod
+- [ ] Bekräfta att Preview motsvarar aktuell arbetsgrens-HEAD innan testning.
+- [ ] Gör gemensam slutavstämning med användaren.
+- [ ] Om allt godkänns: frys versionen under testpiloternas testperiod (cirka en vecka). Gör inga önskemålsuppdateringar under perioden; åtgärda endast allvarliga fel.
+- [ ] Samla testpiloternas återkoppling innan nästa utvecklingsomgång.
