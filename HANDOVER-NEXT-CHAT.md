@@ -1741,3 +1741,62 @@ Företagsadministratörer ska fortsatt vara begränsade till det egna företaget
 - Ingen kod, databas, migration, RLS-policy eller Edge Function ändrades vid dokumentationsuppdateringen.
 - Innan implementation: kartlägg befintliga kommunikationskomponenter, tabeller, pushfunktioner och behörighetsregler i aktuell ByggKalk-gren. Ändra inte Supabase-schema eller Edge Functions utan separat uttryckligt godkännande.
 - Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main` eller Production.
+
+
+## Global Interninfo för Superuser – implementation och nästa steg – 7 december 2026
+
+### Kodläge
+- Repo: mhnsti-coder/more-maskiner-app
+- Endast arbetsgren: byggkalk-boxar-och-fristaende-fonster-dorrar
+- Aktuell kod-HEAD vid överlämningen: e977f6881189bd3f758160eaf83bd54671f4e01e
+- GitHub Actions **Byggkalk CI #1313** (ID 47868495004) är SUCCESS för exakt HEAD.
+- npm test, npm run build och Deno typecheck för samtliga Edge Functions passerade.
+- main och Production är orörda.
+
+### Funktioner som nu finns i källkoden
+- Superuser-menyn öppnar en separat samlad Interninfo-vy.
+- Superuser-vyn hämtar företagslista och medlemsregister via den befintliga superuser-admin-funktionen.
+- Global Superuser kan skicka till alla aktiva företag eller välja en eller flera personer från olika företag.
+- Mottagarlistan visar medarbetarens namn och företag.
+- Företagets Interninfo har mottagarvalet **Endast Superuser**.
+- Företagets **Alla** ska inkludera Global Superuser.
+- Enskilda och gruppadresserade meddelanden är privata och ska inte synas för Superuser om denne inte uttryckligen är mottagare.
+- Global inkorg visar företagsinlägg adresserade till Alla, inlägg adresserade till Endast Superuser samt Superusers egna utskick.
+- Bilagor, läskvitton, olästa markeringar och pushmottagare följer mottagarreglerna.
+- Globala utskick skapas som ett företagsinlägg per företag, så befintlig företagskoppling och privat filstruktur behålls.
+
+### Viktiga filer
+- src/GlobalInterninfo.jsx
+- src/Interninfo.jsx
+- src/main.jsx
+- src/style.css
+- supabase/migrations/20261207180000_global_interninfo_routing.sql
+- supabase/functions/interninfo-push/index.ts
+- src/interninfoGlobalRouting.test.mjs
+- src/interninfoPushRecipients.test.mjs
+- src/interninfoRecipientsSecurity.test.mjs
+
+### Supabase – viktigt, ännu ej driftsatt
+Read-only-kontroll av projektet gjjtavsxpznxcuzfoqfq bekräftade att projektet är ACTIVE_HEALTHY och att befintliga Interninfo-migrationer finns. Den nya migrationen 20261207180000_global_interninfo_routing.sql finns ännu inte i Supabase migrationshistorik.
+- Ny migration är endast committad i appens arbetsgren.
+- Aktiv interninfo-push i Supabase är fortfarande version 5; den nya källkoden är inte deployad.
+- Ingen migration eller Edge Function har applicerats/deployats i denna arbetsomgång.
+- **Vänta på separat driftsättningsbeslut innan migrationen eller funktionen deployas.** Ändringarna påverkar RLS, Storage och push, så de ska driftsättas tillsammans och testas som en enhet.
+
+### Nästa arbetsordning
+1. Kontrollera att branch HEAD fortfarande är e977f688... eller senare och att CI är grön.
+2. Granska migrationsfilen en sista gång mot aktuell live-schema/migrationshistorik.
+3. När driftsättning är godkänd: applicera migrationen på rätt Supabase-projekt.
+4. Deploya nya interninfo-push-koden till samma projekt.
+5. Skapa/verifiera Vercel Preview som matchar aktuell app-HEAD.
+6. Testa alla mottagarscenarier med separata användarkonton. Börja med integritetsfallen: enskilt och flera valda ska **inte** synas för Superuser; Alla och Endast Superuser ska synas.
+7. Testa globalt utskick till vald medarbetare i olika företag och till alla aktiva företag.
+8. Testa bilagor, läskvitton, oläst antal och faktisk pushleverans.
+9. Kontrollera att spärrade företag inte får globala utskick.
+
+### Säkerhetsgränser
+- Ingen global Superuser-inkorg får läsa enskilda eller gruppadresserade poster utan uttrycklig mottagarbehörighet.
+- Behörigheten måste ligga i RLS och Storage-policyer, inte bara i frontend.
+- Ändra inte main, Production eller andra Supabase-funktioner/migrationer i samband med detta.
+- Vercel Preview och manuell testning är inte bekräftade bara för att CI passerat.
+- Ingen ny merge följer automatiskt av grön CI.
