@@ -2730,3 +2730,29 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - Edge Function `interninfo-push` uppdaterad till version 7; `verify_jwt=true`.
 - Vercel Preview: befintlig READY-deployment är fortfarande gammal commit `4854dfaed0dd4ed66ec5d7bccc14c1ac36e57e13`. Ny deployment för aktuell HEAD kunde inte startas: Vercel API returnerade HTTP 402 `api-deployments-free-per-day`, retry efter 24 timmar. Ingen Production-deployment eller promotion har gjorts.
 - Kvar före godkänd testleverans: ny Vercel Preview för aktuell HEAD, därefter manuell end-to-end-verifiering av medlemsutskick, mottagaravgränsning, bilagor, läskvitton, push och radering.
+
+
+## Aktuell status – 2026-12-07, tillägg
+
+### Senaste arbetsläge
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste HEAD vid denna notering: `77eb9d4385afd934bd0da419a9572a5266df0739`.
+- Senaste ändringar gäller PDF-inköpslistor, trallens valbara brädlängd, Interninfo-räknare/läskvitton/mottagarlista samt förtydligade mottagartermer.
+- `ANVANDARMANUAL.md` är uppdaterad så att det allmänna mottagarvalet benämns **Alla medlemmar i företaget**.
+- UI-texten för det allmänna mottagarvalet och publiceringsbekräftelsen är ändrad så att Global Superuser inte nämns. Detta är endast text; behörighets- och mottagarlogik har inte ändrats i den senaste textjusteringen.
+- Trallens rekommenderade brädlängd markeras tydligare med ByggKalk-röd i stället för grönt. Den valda längden ska styra inköpslistan och PDF:en.
+- Interninfo har utökats med utfällbar mottagarlista för avsändaren/admin: mottagare, vilka som läst och vilka som ännu inte läst.
+
+### Preview och verifiering
+- Vercel har tidigare blockerat nya Preview-builds med Hobby-kvotens `build-rate-limit`.
+- Ingen Vercel Preview har ännu verifierats för senaste HEAD `77eb9d4`. Skapa inte upprepade deployments eller försök kringgå kvotgränsen.
+- GitHub Actions hade ingen rapporterad workflow-körning för den senaste dokumentations-/textändrings-HEAD vid senaste kontroll.
+- Ändringarna är incheckade på arbetsgrenen. De är inte därmed manuellt verifierade i Preview.
+- `main` och Production är orörda. Ingen merge eller produktionspublicering är godkänd.
+
+### Samlad kontroll före testpiloternas testperiod
+- När Vercel tillåter en Preview: verifiera att deploymentens SHA är exakt aktuell arbetsgrens-HEAD.
+- Kontrollera Interninfo: olästräknare, avsändarens läskvitton, utfällbar lista med mottagare/läst/oläst och korrekt mottagartext utan synlig Superuser-information i det allmänna alternativet.
+- Kontrollera trallens röda rekommendationsmarkering och att valt alternativ följer med till PDF/inköpslista.
+- Kontrollera inköpslista i Materialåtgång och relevanta övriga PDF-exporter.
+- Kör därefter en gemensam slutavstämning. Om allt fungerar fryses versionen under testpiloternas testperiod; inga önskemålsändringar görs förrän testarna återkommer. Endast allvarliga fel motiverar undantag.
