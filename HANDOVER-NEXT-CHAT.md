@@ -1911,3 +1911,11 @@ Read-only-kontroll av projektet gjjtavsxpznxcuzfoqfq bekräftade att projektet �
 5. Samla testpiloternas faktiska fel och önskemål innan nästa utvecklingsomgång.
 
 Ingen merge till `main`, ingen Production-deploy och inga oombedda ändringar.
+
+
+## Senaste tillägg – PDF-knapp (2026-12-07)
+- Användarönskemål: Skapa PDF ska ligga längst ned i resultatdelen, direkt under Spara, inte i resultatets övre högra hörn eller i sidhuvudet.
+- Knappen ska vara ByggKalk-röd och ha samma placering i alla kalkylboxar.
+- Genomfört i gemensamma kalkylboxar (`src/main.jsx`) samt Staket/Fasad & panel (`src/FenceCladdingCalculator.jsx`). Gemensam styling i `src/style.css`.
+- Fönster & dörrar är en separat dokumentationsfunktion med eget PDF-flöde och egna arbetsåtgärder; den har inte ändrats i denna justering.
+- Måste verifieras i Preview på mobil och dator innan testpilotversionen fryses.
