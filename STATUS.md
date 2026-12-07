@@ -2538,3 +2538,52 @@ En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter ha
 
 ### Dokumentationsstatus
 - Denna avstämning uppdateras efter kod-HEAD ovan. Dokumentationscommits ändrar inte appfunktionalitet men flyttar arbetsgrenens HEAD; kontrollera därför CI för den nya dokumentations-HEAD:en.
+
+
+---
+
+## Aktuell avstämning – 7 december 2026, kl. 17 – ersätter äldre statusuppgifter där de skiljer sig
+
+### GitHub och CI
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Aktiv arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Aktuell HEAD före denna dokumentationsuppdatering: `bbcfa4e8d9acd9fd821d0a14fe698dae2a72a76d`.
+- GitHub Actions **Byggkalk CI**, run **#1291** (ID `47858223595`), är **SUCCESS** för exakt denna HEAD.
+- Senaste relevanta commits i arbetsgrenen:
+  - `584799cec3ce8aeea021c0d4f5add1e955949c26`: företagskortet görs klickbart som hel yta.
+  - `fb5c232adac05cb25b2f3ab523794022e08c72ab`: Interninfo återställs i Superuser-menyn.
+  - `bbcfa4e8d9acd9fd821d0a14fe698dae2a72a76d`: CI-test/assertion som täcker Interninfo-åtkomsten i Superuser-menyn.
+- PR #2 är redan mergad sedan 5 december 2026. Gör ingen ny merge och ändra inte `main` utan uttryckligt godkännande.
+
+### Vercel Preview – viktig verifieringsgräns
+- Senaste hittade Preview för arbetsgrenen är **READY**, deployment `dpl_2jejm726uzijQbstw5X1uKeiCR2E`.
+- URL: https://more-maskiner-yorzt69xy-mhnsti-coder.vercel.app
+- Den Preview-deploymenten byggdes från commit `fb5c232adac05cb25b2f3ab523794022e08c72ab`, inte från aktuell HEAD `bbcfa4e...`.
+- Därför är Preview **inte verifierad för aktuell HEAD**. CI är grön för aktuell HEAD, men det betyder inte att den senaste koden är publicerad i Preview.
+- Ingen Production-deployment har gjorts som del av denna avstämning.
+
+### Genomfört och verifierat
+- **Företagsspärr:** användaren har manuellt spärrat ett testföretag, försökt logga in med företagets användare och bekräftat att åtkomsten nekades. Därefter hävdes spärren och inloggning/åtkomst fungerade normalt igen. Funktionen är därmed manuellt testad och godkänd. Den tidigare felrättningen för behörighet vid uppdatering av spärrstatus är genomförd.
+- **Interninfo i Superuser-menyn:** återställd i kod och täcks av grön CI på aktuell HEAD. Manuell verifiering av att öppna Interninfo i aktuell Preview samt faktisk push-leverans är inte dokumenterad som genomförd.
+- **Klickbara företagskort:** ändringen finns i arbetsgrenen. Manuell kontroll mot Preview för aktuell HEAD återstår.
+
+### Global Superuser – företagsinsyn
+- Målet är att Superuser väljer ett företag och öppnar företagets riktiga arbetsmiljö med normal meny/navigering.
+- Projektarkiv och Sparade beräkningar ska öppnas därifrån i skrivskyddat läge.
+- Tydlig markering ska visas: `FÖRETAGSINSYN – ENDAST LÄSNING`.
+- Ingen skapa-, ändra- eller radera-funktion får vara tillgänglig. Insyn och öppning av poster ska revisionsloggas.
+- Kod för företagsinsyn finns i arbetsgrenen, men fullständig manuell end-to-end-verifiering i Preview är fortfarande öppen. Grön CI ersätter inte detta test.
+
+### Nästa steg
+1. Skapa eller verifiera en Vercel Preview som matchar exakt aktuell HEAD `bbcfa4e...`; kontrollera att deploymenten blir READY och att commit-SHA stämmer.
+2. I Preview: kontrollera att Superuser-menyn visar och öppnar Interninfo.
+3. Verifiera faktisk push-leverans separat; skilj mellan tillstånd/behörighet, prenumeration och att en notis verkligen når enheten.
+4. Kontrollera att hela företagskortet går att klicka och öppnar rätt företag.
+5. Testa företagsinsynens företagsscope, Projektarkiv, Sparade beräkningar, detaljer, skrivskydd, revisionsloggning och återgång till Superuser-panelen.
+6. Företagsspärren är redan manuellt godkänd; gör inte om testet genom att spärra ett annat företag utan att det behövs.
+
+### Säkerhets- och arbetsregler
+- Arbeta vidare enbart på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main`, Production, Supabase-schema, migrationer eller Edge Functions utan separat uttryckligt godkännande.
+- Håll isär kod committad, CI godkänd, Preview READY och manuellt testad funktion. Skriv aldrig att en funktion är verifierad om endast CI eller kodgranskning är gjord.
+- Denna dokumentationsuppdatering ändrar inte appfunktionalitet.
