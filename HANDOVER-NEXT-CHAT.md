@@ -1377,3 +1377,24 @@ Användaren har godkänt att implementera en enkel spärr för ett helt företag
 - Ingen PR-merge, ändring i `main` eller produktionsändring har gjorts.
 - Den tidigare identifierade Supabase-miljön `gjjtavsxpznxcuzfoqfq` är delad/live. Den får inte användas för testspärr. Separat Preview-databas är ännu inte verifierad.
 - Inget av stegen ovan ger tillstånd att applicera migration eller deploya. Sådana åtgärder kräver användarens separata uttryckliga godkännande.
+
+
+## Preview-miljön kontrollerad – får inte testas mot nuvarande databas – 7 december 2026
+
+### Faktiskt verifierat
+- Vercel-projekt: `more-maskiner-app`.
+- `VITE_SUPABASE_URL` är konfigurerad för både `preview` och `production` i samma miljövariabelpost; ingen separat Preview-/branch-override finns.
+- Variabelns avlästa URL är `https://gjjtavsxpznxcuzfoqfq.supabase.co`.
+- Supabase-projektet `gjjtavsxpznxcuzfoqfq` (More-maskiner) rapporterar `ACTIVE_HEALTHY` och är den delade/live-miljö som tidigare identifierats.
+- Därmed använder Vercel Preview och Production samma Supabase-projekt. **Det är inte säkert att prova spärrning av testbolaget i nuvarande Preview**, eftersom åtgärden skulle påverka live-databasen.
+- Ett separat Supabase-projekt `iddgzjgsaafrwzjujyxj` finns i projektlistan men är `INACTIVE`. Migrationslistan kunde inte hämtas på grund av anslutningstimeout. Det är inte verifierat som en användbar testmiljö.
+- Senaste funna Vercel Preview för arbetsgrenen är byggd från commit `41f4c8ec738b90c77a69fb3a43c9357f571d6972`, äldre än CI-verifierade kod-HEAD `621109a2c374bf3b351b56e1c27df1e9d39dd3a6`. Aktuell kod är alltså inte heller bekräftad i en ny Preview-deployment.
+
+### Beslut och nästa steg
+1. Låt testbolaget och dess användare vara helt orörda i nuvarande miljö.
+2. Återaktivera eller skapa en separat Supabase-testdatabas och verifiera att den är aktiv samt har rätt ByggKalk-schema.
+3. Konfigurera Vercel Preview att använda testdatabasens URL och anon/publishable key; Production ska behålla nuvarande live-URL och nyckel.
+4. Verifiera env-mål och projekt-ID igen innan någon deployment eller spärrtest.
+5. Deploya migrations- och Edge Function-ändringarna endast till testmiljön efter uttryckligt godkännande, och genomför därefter testet med testbolaget/användaren.
+
+Ingen Vercel-konfiguration, Supabase-databas, migration eller Edge Function ändrades vid denna kontroll. Ingen deployment, merge eller produktionsåtgärd gjordes.
