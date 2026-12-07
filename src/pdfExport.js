@@ -3,6 +3,18 @@ import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
 export { jsPDF };
 
 const pdfLabels = {
+  virkesgrupp:'Virkesgrupp', virkeslangd:'Virkeslängd', spill:'Spillpåslag', ytor:'Ytor',
+  yta:'Yta', langd:'Längd', hojd:'Höjd', dimensionEllerCc:'Dimension / c/c-avstånd', gavel:'Gavel',
+  takpannetyp:'Takpannetyp', berakningssatt:'Beräkningssätt', nocklangd:'Nocklängd', takfotTillNock:'Takfot till nock',
+  takarea:'Takarea', valdaInkopslangder:'Valda inköpslängder', strolakt:'Ströläkt', barlakt:'Bärläkt',
+  raspont:'Råspont', raspontlucka:'Råspontlucka', rekommenderadLangd:'Rekommenderad brädlängd',
+  spillForValdLangd:'Beräknat spill för vald längd', antalBjalkar:'Antal bjälkar',
+  centrumavstand:'Centrumavstånd', skruv:'Skruv', totalYta:'Total yta',
+  beraknadLopmeter:'Beräknad löpmeter', rekommenderadeInkopslangder:'Rekommenderade inköpslängder',
+  antalTakpannor:'Antal takpannor', helaPallar:'Hela pallar att köpa', nockpannor:'Nockpannor',
+  strolaktLopmeter:'Ströläkt, löpmeter', barlaktLopmeter:'Bärläkt, löpmeter',
+  totalSmyg:'Total smyg', beraknatFoder:'Beräknat foder', rekommenderatFoder:'Rekommenderat foder',
+  fonsterOchDorrar:'Fönster och dörrar', rad:'Rad', typ:'Typ', bredd:'Bredd', antal:'Antal', foderbredd:'Foderbredd',
   // Takberäkning
   mode:'Beräkningssätt', dimensions:'Mått', dimension:'Dimension', areaM2:'Yta (m²)', rowsByLength:'Rader per brädlängd', ridge:'Nocklängd', slope:'Takfot till nock',
   batten:'Bärläktens längd', strapping:'Ströläktens längd', loose:'Råspontens längd', board:'Råspontluckans längd',
