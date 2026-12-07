@@ -8,7 +8,7 @@ const pdfLabels = {
   takpannetyp:'Takpannetyp', berakningssatt:'Beräkningssätt', nocklangd:'Nocklängd', takfotTillNock:'Takfot till nock',
   takarea:'Takarea', valdaInkopslangder:'Valda inköpslängder', strolakt:'Ströläkt', barlakt:'Bärläkt',
   raspont:'Råspont', raspontlucka:'Råspontlucka', rekommenderadLangd:'Rekommenderad brädlängd',
-  spillForValdLangd:'Beräknat spill för vald längd', antalBjalkar:'Antal bjälkar',
+  spillForValdLangd:'Beräknat spill för vald längd', valdBrädlängd:'Vald brädlängd', antalBjalkar:'Antal bjälkar',
   centrumavstand:'Centrumavstånd', skruv:'Skruv', totalYta:'Total yta',
   beraknadLopmeter:'Beräknad löpmeter', rekommenderadeInkopslangder:'Rekommenderade inköpslängder',
   antalTakpannor:'Antal takpannor', helaPallar:'Hela pallar att köpa', nockpannor:'Nockpannor',
