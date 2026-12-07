@@ -26,7 +26,7 @@ const pdfValue = (key,value) => {
     if (['wastePercent','waste'].includes(key)) return number+' %';
     if (['theoreticalLpm','wasteLpm','totalWithWasteLpm','recommendedLpm','excelLpm'].includes(key)) return number+' löpm';
     if (['pieces','boardCount','jointCount','recommendedStockLengths','recommendedBoards','excelBoards','quantity','count'].includes(key)) return number+' st';
-    if (key==='area') return number+' m²';
+    if (['area','areaM2'].includes(key)) return number+' m²';
     return number;
   }
   if (key==='group') return ({ohyvlat:'Ohyvlat virke',hyvlat:'Hyvlat virke',spontat:'Spontat virke',panel:'Panel'}[String(value).toLowerCase()] || String(value));
@@ -42,16 +42,16 @@ const fmt = value => {
   return String(value);
 };
 
-function flatten(value, prefix='', depth=0, output=[]) {
+function flatten(value, prefix='', depth=0, output=[], valueKey='') {
   if (depth > 4 || value === null || value === undefined) return output;
   if (Array.isArray(value)) {
-    value.forEach((item,index)=>flatten(item, prefix ? prefix+' · '+(index+1) : String(index+1), depth+1, output));
+    value.forEach((item,index)=>flatten(item, prefix ? prefix+' · '+(index+1) : String(index+1), depth+1, output, valueKey));
   } else if (typeof value === 'object') {
     Object.entries(value).forEach(([key,item])=>{
       if (['id','created_at','updated_at','createdAt','updatedAt'].includes(key) || typeof item === 'function') return;
-      flatten(item, prefix ? prefix+' / '+pdfLabel(key) : pdfLabel(key), depth+1, output);
+      flatten(item, prefix ? prefix+' / '+pdfLabel(key) : pdfLabel(key), depth+1, output, key);
     });
-  } else output.push([prefix || 'Uppgift',pdfValue(prefix.split(' / ').pop(),value)]);
+  } else output.push([prefix || 'Uppgift',pdfValue(valueKey,value)]);
   return output;
 }
 
