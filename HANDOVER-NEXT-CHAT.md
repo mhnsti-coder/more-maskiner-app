@@ -1235,3 +1235,7 @@ Användaren visade medlemsvyn för Testbolag AB. Listan innehöll endast ett adm
 - Edge Function `company-member-password-reset` är fortfarande inte deployad.
 - Ny `company-list-members` är endast committad i arbetsgrenen, inte deployad.
 - Ingen Supabase-migration eller Edge Function har deployats i denna fortsättning.
+
+- Extra robusthet: om `company-list-members` ännu inte är deployad i Preview använder klienten en tillfällig säkerhetsbegränsad reservfråga mot `company_members`. För den inloggade användarens egen rad kan Auth-sessionens namn/e-post visas; övriga rader utan sparat namn visas neutralt som ”Användare”. UUID visas aldrig. Detta gör att medlemslistan inte försvinner enbart för att Edge Function ännu inte är deployad.
+- Reservvägen är tillfällig och ger inte e-postuppslag för andra medlemmar. Fullständiga namn/e-post för samtliga medlemsrader kräver att den skyddade `company-list-members` är deployad i rätt testmiljö.
+- Reservvägens klientkod commit: `810a842a8d6922f4c8fcfbc335940b3e845e8944`.
