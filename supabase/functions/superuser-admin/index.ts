@@ -198,9 +198,17 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "list_companies") {
-    const { data, error } = await admin.from("companies")
+    let { data, error } = await admin.from("companies")
       .select("id,name,organization_number,street_address,postal_code,city,phone,email,is_blocked,blocked_at,blocked_reason,blocked_by")
       .order("name");
+    // The feature remains dormant but does not break the existing Superuser list
+    // until the separately approved database migration has been applied.
+    if (error && /is_blocked|blocked_at|blocked_reason|blocked_by|column .* does not exist/i.test(error.message || "")) {
+      const fallback = await admin.from("companies")
+        .select("id,name,organization_number,street_address,postal_code,city,phone,email").order("name");
+      data = (fallback.data || []).map((company) => ({ ...company, is_blocked: false, blocked_at: null, blocked_reason: null, blocked_by: null }));
+      error = fallback.error;
+    }
     if (error) return reply({ error: "Kunde inte hämta företag." }, 500, origin);
     return reply({ companies: data || [] }, 200, origin);
   }
