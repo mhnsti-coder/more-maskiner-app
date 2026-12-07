@@ -2587,3 +2587,35 @@ En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter ha
 - Ändra inte `main`, Production, Supabase-schema, migrationer eller Edge Functions utan separat uttryckligt godkännande.
 - Håll isär kod committad, CI godkänd, Preview READY och manuellt testad funktion. Skriv aldrig att en funktion är verifierad om endast CI eller kodgranskning är gjord.
 - Denna dokumentationsuppdatering ändrar inte appfunktionalitet.
+
+
+## Nytt krav – Interninfo för Global Superuser – 7 december 2026
+
+Användaren har förtydligat hur Interninfo ska fungera mellan företag och Global Superuser. Detta är ett beslutat produktkrav och ska tas med i kommande implementation. Det är **inte implementerat eller testat** genom denna dokumentationsuppdatering.
+
+### Global Superusers samlade Interninfo
+- Global Superuser ska ha en samlad Interninfo-vy som visar information som publicerats för **Alla** i respektive företag.
+- Global Superuser ska även kunna ta emot meddelanden som användare uttryckligen skickar med mottagaren **Endast Superuser**.
+- Superuser ska inte automatiskt få privata meddelanden som skickas till en enskild medarbetare eller en avgränsad grupp.
+- Superuser ska kunna skicka Interninfo till:
+  1. en enskild medarbetare i valfritt företag,
+  2. flera särskilt utvalda medarbetare, även från olika företag,
+  3. alla medarbetare i samtliga företag,
+  4. samt se sina egna skickade meddelanden/historik.
+- Vid mottagarval för Superuser ska medarbetarens namn och företagstillhörighet visas tydligt.
+- Samma grundläggande innehållsfunktion ska finnas kvar: rubrik, meddelande och bilagor.
+
+### Mottagarregler – avgörande integritetsgräns
+- **Enskild mottagare:** endast den valda medarbetaren får meddelandet. Superuser får inte kopia eller åtkomst via sin samlade Interninfo.
+- **Flera utvalda mottagare:** endast de uttryckligen valda personerna får meddelandet. Superuser får inte kopia eller åtkomst om Superuser inte uttryckligen är mottagare.
+- **Alla:** alla medarbetare i företaget samt Global Superuser ska få meddelandet. För Superuser ska detta innebära att informationen visas i den samlade Interninfo-vyn.
+- **Endast Superuser:** en särskild mottagarkategori ska finnas så att en användare kan skicka information direkt till Global Superuser utan att övriga medarbetare eller företagets vanliga mottagargrupper får meddelandet.
+- Företagets vanliga administratörer ska fortsatt vara begränsade till att skicka inom sitt eget företag. Den globala mottagarfunktionen gäller Global Superuser.
+
+### Behörighet, synlighet och verifiering
+- Företagsmeddelanden och privata/avgränsade meddelanden ska hållas åtskilda. Superusers samlade vy får inte bli en generell läsrättighet till alla enskilda meddelanden.
+- Mottagarscope ska upprätthållas i backend/databasbehörighet, inte enbart döljas i gränssnittet.
+- Pushnotiser ska följa samma mottagarregler som själva meddelandet.
+- Historik och olästa markeringar ska följa faktisk mottagarbehörighet.
+- Testa separat: enskild mottagare, flera valda mottagare, Alla, Endast Superuser, Superusers globala utskick samt att Superuser inte ser privata meddelanden.
+- Ingen implementation, databasändring, migration eller Edge Function har gjorts i samband med att detta krav dokumenterats. Innan implementation krävs separat planering av företagsisolering, mottagarmodell, RLS och pushflöde.
