@@ -1239,3 +1239,11 @@ Användaren visade medlemsvyn för Testbolag AB. Listan innehöll endast ett adm
 - Extra robusthet: om `company-list-members` ännu inte är deployad i Preview använder klienten en tillfällig säkerhetsbegränsad reservfråga mot `company_members`. För den inloggade användarens egen rad kan Auth-sessionens namn/e-post visas; övriga rader utan sparat namn visas neutralt som ”Användare”. UUID visas aldrig. Detta gör att medlemslistan inte försvinner enbart för att Edge Function ännu inte är deployad.
 - Reservvägen är tillfällig och ger inte e-postuppslag för andra medlemmar. Fullständiga namn/e-post för samtliga medlemsrader kräver att den skyddade `company-list-members` är deployad i rätt testmiljö.
 - Reservvägens klientkod commit: `810a842a8d6922f4c8fcfbc335940b3e845e8944`.
+
+
+### Förtydligande av namnvisning – 7 december 2026
+Användarens krav är nu uttryckligt: om efternamn saknas ska förnamnet visas. E-postadress ska endast användas om det inte finns något namn alls. Ett ensamt förnamn är alltså ett giltigt visningsnamn, inte ett skäl att falla tillbaka till e-post eller tekniskt ID.
+- `company-list-members` prioriterar sparat medlemsnamn, därefter Auth-profilens full_name, därefter sammansatt för-/efternamn från first_name/given_name och last_name/family_name, därefter enbart förnamn, e-post och sist ”Användare”.
+- Klientens reservväg har motsvarande stöd för förnamn när efternamn saknas.
+- Regressionstestet har utökats för att kontrollera förnamnsfälten och att ensamt förnamn godtas.
+- Commits: `92c6f1fc6ee75c9cec97ff093ae51684184941ed` (serverns namnlogik), `400614460513e8ca5df192df498d891e32822ac1` (klientens reservlogik), `390534820f8834ebf3e663fbb8cd65a76bb36b11` (första testuppdateringen; ersatt av korrigerat test), `cf5ca6958e30a7eed78535aaba2d7a232ccfb672` (korrigerat regressionstest).
