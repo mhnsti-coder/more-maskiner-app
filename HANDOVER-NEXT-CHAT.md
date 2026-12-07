@@ -1295,3 +1295,11 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - Ändrade filer: `src/SuperuserPanel.jsx`, `src/style.css`, `supabase/functions/superuser-admin/index.ts`, `src/superuserAccountCards.test.mjs`.
 - Senaste relevanta commits: `9c6bcc37842988d9acc90d880f8fbf7cb46ee317` (serverfilter/paginering), `81473c4145a7e471c606d86a84eb77ffd6aa8c9f` (request types), `91e808c0c48307570d2f20615ddd450a9275be1e` (frontend state), `ee7a429e02003792f9d8bc8768b3d7233ecd8645` (tidvisning), `db694b8282726b909df880a434ae2c425084053e` (kompakt katalog UI), `c02c00880a200cc47d3e232f9e96a73bd829459e` (CSS), `66fbc599881180c2d1f4eb827aedcdc61f7d8b77` (default filter), `922c08cabd87d0d4a09cf21dedeae9c8e18b9271` och `a1fedc08fe666ba31d6210c811a23c765297c7d0` (test), `6a228a700e98ef5af0a7e279022dc82b34d3fb00` (expand indicator), `3753037f1f5b3d6d9c4a7b956ae4ba316b859052` (testassertion).
 - Allt ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Supabase deploy, migration, PR-merge, main-ändring eller produktionsdeployment har gjorts. Tester/build för senaste HEAD är ännu inte verifierade; den tidigare CI-körningen av äldre HEAD misslyckades på ett gammalt testassertion och får inte räknas som godkännande av den nya ändringen.
+
+## Superuser – enklare stängning av kontodetalj – 7 december 2026
+- När en användare expanderas kan samma kompakta användarrad tryckas igen för att fälla ihop detaljen.
+- Eftersom den kompakta raden kan hamna utanför synligt område när detaljen är lång finns nu även en tydlig knapp högst upp i detaljvyn: ”Tillbaka till användarlistan”. Den stänger detaljen utan att ändra användarkontot.
+- Regressionstest tillagt för återgångskontrollen.
+- Ändrade filer: `src/SuperuserPanel.jsx`, `src/style.css`, `src/superuserAccountCards.test.mjs`.
+- Commits: `80110fce5f026b0695aad817cad6a8badc344798`, `912ef3180d1642159358684565b1ef0ff7bd6318`, `70d0abac8aa589ee23ead4bc3b21392ffbb64c3c`.
+- Endast arbetsgrenen ändrad; ingen deployment eller merge.
