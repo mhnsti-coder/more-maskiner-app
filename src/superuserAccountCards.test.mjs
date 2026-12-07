@@ -11,7 +11,7 @@ test('Superuser account directory is compact, searchable and paginated', () => {
   assert.match(panel, /Sök namn, e-post eller företag/);
   assert.match(panel, /Visar .* av \{userTotal\} användare/);
   assert.match(panel, /Sida \{userPage\} av \{totalUserPages\}/);
-  assert.match(panel, /loadUsers\(page,search,filter\)/);
+  assert.match(panel, /loadUsers\(page,appliedQuery,userFilter\)/);
   assert.match(panel, /data\.total!==undefined\?Number\(data\.total\):\(Array\.isArray\(data\.users\)\?data\.users\.length:0\)/);
   assert.match(panel, /formatLastSignIn\(user\.last_sign_in_at\)/);
   assert.match(panel, /user\.memberships\.map/);
@@ -31,8 +31,8 @@ test('Last login is presented as last registered login, not online presence', ()
 
 test('Risky superuser actions remain inside the selected user detail view', () => {
   assert.match(panel, /expandedUserId===user\.id/);
-  assert.match(panel, /Inaktivera kontot för \{accountLabel\}/);
-  assert.match(panel, /Radera kontot för \{accountLabel\} permanent/);
+  assert.match(panel, /\{banned\?'Aktivera':'Inaktivera'\} kontot för \{accountLabel\}/);
+  assert.match(panel, /Radera kontot för \{accountLabel\} permanent\?/);
   assert.match(panel, /Koppla bort \{displayName\} från \{companyName\}/);
   assert.match(panel, /Flytta till annat företag/);
   assert.match(panel, /Detta ersätter användarens nuvarande företagskopplingar/);
