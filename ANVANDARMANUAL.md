@@ -63,7 +63,7 @@ Alla medarbetare och administratörer kan skicka interninfo.
 2. Välj **Ny information**.
 3. Skriv rubrik och meddelande. Bifoga vid behov bilder, materialspecifikationer, PDF eller Office-dokument (max 8 filer, 15 MB per fil).
 4. Välj mottagare:
-   - **Alla medlemmar i företaget + Superuser** – hela företaget får meddelandet och Global Superuser får också en kopia.
+   - **Alla medlemmar i företaget** – hela företaget får meddelandet.
    - **Välj en eller flera medlemmar** – endast avsändaren och de valda personerna får läsa meddelandet.
    - **Endast Superuser** – meddelandet går till avsändaren och Global Superuser.
 5. Tryck på **Publicera**. Mottagarna kan öppna bilagorna och markera meddelandet som läst.
