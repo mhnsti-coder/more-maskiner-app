@@ -12,6 +12,8 @@ test('Member list uses a protected server lookup for profile names and email fal
   assert.match(listFunction, /auth\.getUser\(token\)/);
   assert.match(listFunction, /\["owner", "admin"\]\.includes\(callerMembership\.role\)/);
   assert.match(listFunction, /auth\.admin\.getUserById/);
+  assert.match(listFunction, /metadata\.full_name/);
+  assert.match(listFunction, /fullName \|\| metadataName/);
   assert.match(listFunction, /metadata\.first_name/);
   assert.match(listFunction, /metadata\.given_name/);
   assert.match(listFunction, /composedName \|\| firstName \|\| email \|\| "Användare"/);
