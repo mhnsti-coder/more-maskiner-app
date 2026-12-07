@@ -231,3 +231,65 @@ with check (
     else false
   end
 );
+
+
+-- Fail closed for older cached clients that omit recipient_scope while sending
+-- a non-empty selected-recipient array. Such a post must never become "all".
+alter table public.interninfo_posts
+  drop constraint if exists interninfo_posts_recipient_scope_payload_check;
+alter table public.interninfo_posts
+  add constraint interninfo_posts_recipient_scope_payload_check
+  check (
+    (recipient_scope = 'selected' and cardinality(recipient_user_ids) > 0)
+    or (recipient_scope in ('all','superuser') and cardinality(recipient_user_ids) = 0)
+  );
+
+-- Keep read-receipt UPDATE/DELETE constrained to posts the caller can actually see.
+drop policy if exists "Users can update own visible Interninfo reads" on public.interninfo_reads;
+create policy "Users can update own visible Interninfo reads"
+on public.interninfo_reads for update to authenticated
+using (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_reads.post_id
+      and (
+        p.author_id = (select auth.uid())
+        or (p.recipient_scope = 'all' and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'selected' and (select auth.uid()) = any(p.recipient_user_ids)
+            and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'superuser' and public.is_superuser())
+      )
+  )
+)
+with check (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_reads.post_id
+      and (
+        p.author_id = (select auth.uid())
+        or (p.recipient_scope = 'all' and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'selected' and (select auth.uid()) = any(p.recipient_user_ids)
+            and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'superuser' and public.is_superuser())
+      )
+  )
+);
+drop policy if exists "Users can remove own visible Interninfo reads" on public.interninfo_reads;
+create policy "Users can remove own visible Interninfo reads"
+on public.interninfo_reads for delete to authenticated
+using (
+  user_id = (select auth.uid())
+  and exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_reads.post_id
+      and (
+        p.author_id = (select auth.uid())
+        or (p.recipient_scope = 'all' and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'selected' and (select auth.uid()) = any(p.recipient_user_ids)
+            and (private.is_company_member(p.company_id) or public.is_superuser()))
+        or (p.recipient_scope = 'superuser' and public.is_superuser())
+      )
+  )
+);
