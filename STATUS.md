@@ -2619,3 +2619,52 @@ Användaren har förtydligat hur Interninfo ska fungera mellan företag och Glob
 - Historik och olästa markeringar ska följa faktisk mottagarbehörighet.
 - Testa separat: enskild mottagare, flera valda mottagare, Alla, Endast Superuser, Superusers globala utskick samt att Superuser inte ser privata meddelanden.
 - Ingen implementation, databasändring, migration eller Edge Function har gjorts i samband med att detta krav dokumenterats. Innan implementation krävs separat planering av företagsisolering, mottagarmodell, RLS och pushflöde.
+
+
+## Global Interninfo för Superuser – implementation i arbetsgrenen – 7 december 2026
+
+### Genomfört i kod
+- Ny vy src/GlobalInterninfo.jsx är kopplad till Superuser-menyn. Den visar den samlade Interninfo som Global Superuser har rätt att se och den egna skickade historiken.
+- Superuser kan skicka till alla aktiva företag eller välja en eller flera medarbetare från olika företag. Mottagarlistan visar namn och företagstillhörighet.
+- Vanliga företagsadministratörer har fått mottagarvalet **Endast Superuser**.
+- Vanliga företagsutskick till **Alla** är definierade att nå företagets medlemmar och Global Superuser.
+- Enskilda och gruppadresserade inlägg visas inte för Superuser om Superuser inte uttryckligen är mottagare. Detta skydd ligger i databasens RLS-policyer, inte bara i gränssnittet.
+- Bilagor, läsmarkeringar och pushutskick har anpassats till mottagarscopet. Global Superusers pushprenumeration kan registreras för samtliga aktiva företag.
+- Superusers olästa antal uppdateras även när läskvitton ändras.
+
+### Ändrade och nya filer
+- src/GlobalInterninfo.jsx – global inkorg, mottagarregister, globala utskick, bilagor och pushinställningar.
+- src/Interninfo.jsx – mottagarvalet Endast Superuser, scope-persistens och korrekt mottagarvisning.
+- src/main.jsx – koppling från Superuser-menyn, global vy och global oläst-räknare.
+- src/style.css – mobilanpassning av global mottagarlista.
+- supabase/migrations/20261207180000_global_interninfo_routing.sql – ny framåtmigration för mottagarscope, RLS för inlägg/läskvitton/bilagor/Storage samt pushprenumerationer.
+- supabase/functions/interninfo-push/index.ts – pushmottagare följer all/selected/superuser och tillåter Global Superuser.
+- Nya/uppdaterade tester: src/interninfoGlobalRouting.test.mjs, src/interninfoPushRecipients.test.mjs, src/interninfoRecipientsSecurity.test.mjs.
+
+### GitHub och CI
+- Repo: mhnsti-coder/more-maskiner-app
+- Arbetsgren: byggkalk-boxar-och-fristaende-fonster-dorrar
+- Kod-HEAD för denna implementation: e977f6881189bd3f758160eaf83bd54671f4e01e.
+- GitHub Actions **Byggkalk CI #1313**, run ID 47868495004, är **SUCCESS** för exakt denna HEAD.
+- npm test, npm run build och Deno-kontrollen av samtliga Edge Functions passerade.
+- Ingen ändring har gjorts i main eller Production.
+
+### Viktig driftsättningsgräns – ännu inte aktiverat i Supabase
+- Migrationsfilen finns i arbetsgrenen men är **inte applicerad** på det delade Supabase-projektet More-maskiner (gjjtavsxpznxcuzfoqfq).
+- Den aktiva Supabase Edge Function interninfo-push är fortfarande version **5**. Den nya pushkoden i arbetsgrenen är inte deployad.
+- Därför är den nya globala mottagarhanteringen ännu inte aktiv i den delade testmiljön.
+- Ingen Supabase-migration eller Edge Function har deployats i denna arbetsomgång.
+- Ingen Vercel Preview för HEAD e977f688... är verifierad och ingen Production-deployment har gjorts.
+
+### Kvar före manuell verifiering
+Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas med separata konton:
+1. Företagsadministratör skickar till **Alla** – medlemmarna i företaget och Superuser får meddelandet.
+2. Företagsadministratör skickar till en person – endast vald person får det; Superuser får inte åtkomst.
+3. Företagsadministratör skickar till flera personer – endast valda får det; Superuser får inte åtkomst.
+4. Företagsadministratör skickar **Endast Superuser** – endast avsändaren och Global Superuser kan läsa.
+5. Global Superuser skickar till en person eller flera personer i olika företag.
+6. Global Superuser skickar till alla aktiva företag.
+7. Kontrollera bilagor, läsmarkeringar, oläst antal och faktisk pushleverans för respektive mottagarscope.
+8. Kontrollera att spärrade företag inte ingår i globala utskick.
+
+**Status:** Kod och automatiska tester är klara för aktuell branch-HEAD. Funktionen är inte driftsatt eller manuellt end-to-end-testad. Applicera inte migrationen eller deploya Edge Function förrän separat driftsättningsbeslut är bekräftat.
