@@ -276,3 +276,10 @@ Dessa kontroller ska utföras i en Preview som verifierats mot aktuell arbetsgre
 - [ ] Gör gemensam slutavstämning med användaren.
 - [ ] Om allt godkänns: frys versionen under testpiloternas testperiod (cirka en vecka). Gör inga önskemålsuppdateringar under perioden; åtgärda endast allvarliga fel.
 - [ ] Samla testpiloternas återkoppling innan nästa utvecklingsomgång.
+
+
+## Tillägg till slutkontroll – PDF-knapp
+- Kontrollera att Skapa PDF ligger direkt under Spara i alla gemensamma kalkylboxar.
+- Kontrollera att knappen är röd, fullbredd och inte längre finns i resultatets övre del eller sidhuvudet.
+- Kontrollera även Staket och Fasad & panel.
+- Testa PDF-exporten i varje relevant box samt mobil layout.
