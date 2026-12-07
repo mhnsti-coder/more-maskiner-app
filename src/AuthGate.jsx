@@ -8,6 +8,8 @@ export default function AuthGate({ children }) {
   const [authLoading, setAuthLoading] = useState(true);
   const [memberships, setMemberships] = useState([]);
   const [company, setCompany] = useState(null);
+  const [blockedCompany, setBlockedCompany] = useState(null);
+  const [isSuperuser, setIsSuperuser] = useState(false);
   const [companyLoading, setCompanyLoading] = useState(false);
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
@@ -36,11 +38,20 @@ export default function AuthGate({ children }) {
   const loadMemberships = useCallback(async (userId, keepCompanyId = null) => {
     if (!userId) { setMemberships([]); setCompany(null); return; }
     setCompanyLoading(true);
-    const { data, error: loadError } = await requireSupabase()
+    let { data, error: loadError } = await requireSupabase()
       .from('company_members')
-      .select('company_id, role, company:companies(id, name)')
+      .select('company_id, role, company:companies(id, name, is_blocked, blocked_at, blocked_reason)')
       .eq('user_id', userId)
       .order('created_at', { ascending: true });
+    // Keep the existing app usable before the separately approved schema migration.
+    // Once the columns exist, the same query returns the suspension status.
+    if (loadError && /is_blocked|blocked_at|blocked_reason|column .* does not exist/i.test(loadError.message || '')) {
+      const fallback = await requireSupabase().from('company_members')
+        .select('company_id, role, company:companies(id, name)')
+        .eq('user_id', userId).order('created_at', { ascending: true });
+      data = fallback.data;
+      loadError = fallback.error;
+    }
     if (loadError) {
       setError('Kunde inte hämta företagstillhörighet: ' + loadError.message);
       setMemberships([]); setCompany(null); setBlockedCompany(null);
@@ -53,7 +64,11 @@ export default function AuthGate({ children }) {
       const rows = allRows;
       setMemberships(rows);
       const selected = rows.find(row => row.companyId === keepCompanyId) || rows[0] || null;
-      setCompany(selected ? { ...selected.company, role: selected.role } : null);
+      const selectedCompany = selected ? { ...selected.company, role: selected.role } : null;
+      setCompany(selectedCompany);
+      setBlockedCompany(selectedCompany?.is_blocked ? selectedCompany : null);
+      const { data: superuserResult, error: superuserError } = await requireSupabase().rpc('is_superuser');
+      setIsSuperuser(!superuserError && superuserResult === true);
       setError('');
     }
     setCompanyLoading(false);
@@ -104,7 +119,7 @@ export default function AuthGate({ children }) {
 
   useEffect(() => {
     if (session?.user?.id) loadMemberships(session.user.id);
-    else { setMemberships([]); setCompany(null); }
+    else { setMemberships([]); setCompany(null); setBlockedCompany(null); setIsSuperuser(false); }
   }, [session?.user?.id, loadMemberships]);
 
   useEffect(() => {
@@ -234,6 +249,7 @@ export default function AuthGate({ children }) {
   </section></div></>;
 
   if (companyLoading) return <><ViewportDiagnostics/><div className="auth-screen"><div className="auth-loading">Hämtar företag…</div></div></>;
+  if (blockedCompany && !isSuperuser) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card"><div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div><div className="auth-icon"><Building2/></div><h1>Företaget är tillfälligt spärrat</h1><p>Åtkomsten till {blockedCompany.name} är tillfälligt pausad. Företagets uppgifter och användarkonton finns kvar och blir tillgängliga igen när spärren hävs.</p>{blockedCompany.blocked_reason&&<p><b>Orsak:</b> {blockedCompany.blocked_reason}</p>}<button className="auth-primary" onClick={signOut}>Logga ut</button></section></div></>;
   if (memberships.length === 0) return <><ViewportDiagnostics/><div className="auth-screen"><section className="auth-card">
     <div className="auth-brand"><span>BK</span><div><b>BYGGKALK</b><small>BYGGFÖRETAGETS VERKTYG</small></div></div>
     <div className="auth-icon"><Building2/></div><h1>Skapa företagets arbetsyta</h1>
