@@ -74,3 +74,32 @@
 }
 .company-insight>summary>span{justify-content:flex-start}
 .company-insight>summary>small{margin-left:28px}
+
+
+/* Företagsinsyn ska följa samma tvåkolumnsrad som övriga Superuser-kort */
+.company-insight>summary{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);
+ align-items:center;
+ column-gap:18px;
+ row-gap:0;
+ text-align:left;
+}
+.company-insight>summary>span{
+ align-self:center;
+ justify-content:flex-start;
+ min-width:0;
+}
+.company-insight>summary>small{
+ align-self:center;
+ margin:0;
+ min-width:0;
+ text-align:left;
+}
+@media(max-width:600px){
+ .company-insight>summary{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  column-gap:12px;
+ }
+ .company-insight>summary>small{font-size:11px}
+}
