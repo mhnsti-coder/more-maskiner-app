@@ -1880,3 +1880,34 @@ Read-only-kontroll av projektet gjjtavsxpznxcuzfoqfq bekräftade att projektet �
 - `interninfo-push` aktiv version 7, JWT-verifiering på.
 - Vercel Preview för aktuell HEAD blockerad av HTTP 402 `api-deployments-free-per-day` (24 h). Den befintliga READY-previewn pekar fortfarande på äldre commit `4854dfaed0dd4ed66ec5d7bccc14c1ac36e57e13` och får inte betraktas som aktuell.
 - Nästa steg: skapa Preview när Vercel-kvoten tillåter, verifiera att den byggs från HEAD ovan och kör därefter hela manuella testlistan för Interninfo. Ingen Production eller main har ändrats.
+
+
+## Senaste överlämningstillägg – 2026-12-07
+
+### Aktuell gren och HEAD
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Senaste HEAD: `77eb9d4385afd934bd0da419a9572a5266df0739`
+- Arbeta vidare endast på denna arbetsgren. Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande.
+
+### Senaste ändringar att känna till
+- PDF: inköpslista har lagts till för Materialåtgång och byggts ut för relevanta beräkningsboxar. Trallens valda brädlängd ska styra inköpslistan/PDF.
+- Trall: brädlängder kan väljas med radioknappar; minsta spill är rekommenderat standardval. Rekommendationsmarkeringarna har ändrats från grönt till ByggKalk-rött.
+- Interninfo: olästräknare har förtydligats; avsändaren kan se läskvitton; mottagar-/läskvitto-listan kan fällas ut och visar vem som fått, läst respektive inte läst meddelandet.
+- Interninfo allmänt mottagarval har texten **Alla medlemmar i företaget**. Texten under publicering och publiceringsbekräftelsen nämner inte Global Superuser. Ändringen är avsiktligt endast text; ändra inte behörighetslogik som del av den här justeringen.
+- `ANVANDARMANUAL.md` har motsvarande ändring av mottagartexten.
+
+### Preview / CI
+- Senaste HEAD `77eb9d4` saknar ännu verifierad Vercel Preview. Vercel har tidigare svarat med `build-rate-limit` på grund av Hobby-kvoten.
+- Ingen aktuell GitHub Actions-körning rapporterades för senaste HEAD vid senaste kontroll.
+- Vänta på att Vercel tillåter build. Gör inte upprepade onödiga deploymentförsök och kringgå inte kvotgränsen.
+- När Preview finns: kontrollera deploymentens SHA mot `77eb9d4` eller senare aktuell HEAD innan testning.
+
+### Nästa steg och beslutad arbetsmetod
+1. Invändta Preview för aktuell HEAD.
+2. Verifiera trallens rekommendationsfärg/val, PDF-inköpslistor och Interninfo-mottagare/läskvitton.
+3. Gör en sista gemensam avstämning med användaren.
+4. Om godkänt: frys versionen och låt testpiloterna använda den ungefär en vecka. Inga fler uppdateringar under testperioden om inte ett allvarligt fel upptäcks.
+5. Samla testpiloternas faktiska fel och önskemål innan nästa utvecklingsomgång.
+
+Ingen merge till `main`, ingen Production-deploy och inga oombedda ändringar.
