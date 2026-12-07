@@ -2227,3 +2227,7 @@ Utifrån användarens skärmbild konstaterades två konkreta brister i medlemsvy
 - Den tidigare migrationen `20261207120000_company_admin_member_management.sql` är fortfarande endast committad och inte applicerad. Testa inte rolländring, namnändring eller borttagning mot den delade/live-databasen innan en separat stagingmiljö och migration är godkända.
 - Ingen ändring i `main`, ingen PR-merge och ingen Production-deployment har gjorts.
 - Kör och kontrollera regressionstester/CI för senaste arbetsgrens-HEAD innan ändringen markeras som verifierad. Manuell kontroll i Preview återstår.
+
+- Extra robusthet: om `company-list-members` ännu inte är deployad i Preview använder klienten en tillfällig säkerhetsbegränsad reservfråga mot `company_members`. För den inloggade användarens egen rad kan Auth-sessionens namn/e-post visas; övriga rader utan sparat namn visas neutralt som ”Användare”. UUID visas aldrig. Detta gör att medlemslistan inte försvinner enbart för att Edge Function ännu inte är deployad.
+- Reservvägen är tillfällig och ger inte e-postuppslag för andra medlemmar. Fullständiga namn/e-post för samtliga medlemsrader kräver att den skyddade `company-list-members` är deployad i rätt testmiljö.
+- Reservvägens klientkod commit: `810a842a8d6922f4c8fcfbc335940b3e845e8944`.
