@@ -1435,3 +1435,38 @@ Användaren har förtydligat att pilotföretaget och den enda testanvändaren fi
 - Håll ändringar inom arbetsgrenen. Ingen merge till `main` och ingen Production-deployment utan separat uttryckligt beslut.
 - Var tydlig med skillnaden mellan kod som är committad, CI-verifierad, deployad och manuellt testad.
 - Radera inte eller ändra andra användare/företag. För detta test ska endast pilotföretagets spärrstatus ändras och sedan återställas.
+
+
+# ÖVERLÄMNING – företags-spärr testad och godkänd – 7 december 2026
+
+## Slutligt testresultat
+Företagsspärren är nu manuellt verifierad av användaren i ByggKalk Preview. Testbolag AB spärrades och testanvändaren fick den avsedda spärrvyn med texten ”Företaget är tillfälligt spärrat”, företagets namn och orsaken ”Testar spärren.”. Användaren hävde därefter spärren och bekräftade att allt återgick till det normala.
+
+Detta verifierar:
+1. Global Superuser kan spärra pilotföretaget.
+2. Spärrstatus sparas korrekt.
+3. Testanvändaren kan inte komma vidare in i företagets appmiljö/data och får ett tydligt meddelande.
+4. Spärren kan hävas.
+5. Åtkomsten återställs utan att konton, medlemskap, roller eller företagsdata behöver återskapas.
+
+**Teststatus: GODKÄND.** Testbolag AB lämnades aktivt efter testet.
+
+## Fel som hittades och rättades
+Första spärrförsöket gav 400 från Edge Function. Loggspårningen visade att auditloggningen lyckades men att PATCH mot `public.companies` nekades med 403 / SQLSTATE `42501`. Orsaken var att `service_role` saknade UPDATE-behörighet för spärrkolumnerna.
+
+Rättningen applicerades på Supabase-projektet `gjjtavsxpznxcuzfoqfq` genom migrationen `grant_service_role_company_suspension_update`:
+
+```sql
+grant update (is_blocked, blocked_at, blocked_reason, blocked_by, updated_at)
+on table public.companies to service_role;
+```
+
+Därefter verifierades kolumnbehörigheten för samtliga spärrfält med `has_column_privilege`. Det efterföljande manuella testet lyckades både vid spärrning och hävning.
+
+## Viktig miljögräns
+Vercel Preview och Production använder fortfarande samma Supabase-projekt `gjjtavsxpznxcuzfoqfq`. Testet avsåg pilotföretaget Testbolag AB; spärren hävdes och företaget är aktivt igen. ByggKalk är fortsatt i utvecklings-/testfas och detta test ska inte beskrivas som en skarp lansering. Planera framtida tester med hänsyn till den delade databasen.
+
+## Nästa steg
+- Företagsspärren behöver inte längre stå som väntande manuell verifiering; den är godkänd.
+- Fortsätt med övriga kvarvarande tester i `TESTPLAN-VERCEL.md` och uppdatera status först när respektive test faktiskt genomförts.
+- Ingen merge till `main` eller skarp produktionsrelease följer automatiskt av detta godkända funktionstest.
