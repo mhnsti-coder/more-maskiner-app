@@ -27,7 +27,8 @@ export default function Interninfo({company,session,onBack}){
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [members,setMembers]=useState([]),[recipientMode,setRecipientMode]=useState('all'),[selectedRecipients,setSelectedRecipients]=useState([]);
  const [pushState,setPushState]=useState('checking');
- const canPublish=company.role==='admin';
+ const canPublish=true;
+ const isAdmin=company.role==='admin';
  const load=useCallback(async()=>{
   setLoading(true);setError('');
   const {data:postRows,error:postError}=await supabase.from('interninfo_posts')
@@ -35,7 +36,7 @@ export default function Interninfo({company,session,onBack}){
    .eq('company_id',company.id).order('created_at',{ascending:false}).limit(100);
   if(postError){setError('Kunde inte hämta Interninfo. Kontrollera att databasmigreringen är installerad. '+postError.message);setPosts([]);setLoading(false);return;}
   const rows=postRows||[];setPosts(rows);
-  if(canPublish){
+  {
    const {data:memberRows,error:memberError}=await supabase.from('company_members').select('user_id,full_name,role').eq('company_id',company.id).order('created_at',{ascending:true});
    if(memberError)setError('Kunde inte hämta mottagarlistan: '+memberError.message);
    else setMembers((memberRows||[]).map(m=>({id:m.user_id,name:m.full_name?.trim()||'Medarbetare',role:m.role})));
@@ -43,7 +44,7 @@ export default function Interninfo({company,session,onBack}){
   const ids=rows.map(p=>p.id);
   if(ids.length){
    const receiptQuery=supabase.from('interninfo_reads').select('post_id,user_id,read_at').in('post_id',ids);
-   if(!canPublish)receiptQuery.eq('user_id',session.user.id);
+   if(!isAdmin)receiptQuery.eq('user_id',session.user.id);
    const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
     receiptQuery,
     supabase.from('interninfo_attachments').select('id,post_id,company_id,object_path,file_name,mime_type,file_size').in('post_id',ids)
@@ -59,7 +60,7 @@ export default function Interninfo({company,session,onBack}){
    setAttachments(grouped);
   }else{setReads(new Set());setReadReceipts({});setAttachments({});}
   setLoading(false);
- },[company.id,session.user.id,canPublish]);
+ },[company.id,session.user.id,isAdmin]);
  useEffect(()=>{load();},[load]);
  useEffect(()=>{
   const channel=supabase.channel('interninfo-company-'+company.id)
@@ -210,7 +211,7 @@ export default function Interninfo({company,session,onBack}){
    {pushState!=='unsupported'&&<button className="secondary-btn" disabled={busy||pushState==='checking'||!VAPID_PUBLIC_KEY} onClick={togglePush}>{pushState==='on'?'Stäng av':'Aktivera'}</button>}
   </div>
   {notice&&<p className="auth-notice">{notice}</p>}{error&&<p className="auth-error">{error}</p>}
-  {showCompose&&canPublish&&<form className="interninfo-compose" onSubmit={publish}>
+  {showCompose&&<form className="interninfo-compose" onSubmit={publish}>
    <h2>Publicera information</h2>
    <label>Rubrik<input required maxLength="160" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Vad behöver medarbetarna veta?"/></label>
    <label>Meddelande<textarea rows="6" maxLength="12000" value={body} onChange={e=>setBody(e.target.value)} placeholder="Skriv informationen här…"/></label>
@@ -222,12 +223,12 @@ export default function Interninfo({company,session,onBack}){
    <div className="interninfo-compose-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowCompose(false);setFiles([])}} disabled={busy}>Avbryt</button><button className="primary-btn" disabled={busy||!title.trim()||(recipientMode==='selected'&&selectedRecipients.length===0)}><Send size={15}/>{busy?'Publicerar…':'Publicera'}</button></div>
    <small>{recipientMode==='all'?'Publiceras till alla medlemmar i '+company.name+' samt Global Superuser.':recipientMode==='superuser'?'Meddelandet visas endast för Global Superuser och dig som avsändare.':'Visas endast för de valda mottagarna.'}</small>
   </form>}
-  {loading?<div className="interninfo-empty">Hämtar företagets information…</div>:posts.length===0?<div className="interninfo-empty"><MessageSquare size={30}/><b>Ingen information publicerad ännu</b><span>{canPublish?'Publicera det första meddelandet till företagets medlemmar.':'Här visas information från företagets administratörer.'}</span></div>:<div className="interninfo-list">{posts.map(post=><article className={'interninfo-post '+(!reads.has(post.id)?'is-unread':'')} key={post.id} onClick={()=>markRead(post.id)}>
-   <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{post.author_id===session.user.id?<span className="interninfo-read-status">Publicerat av dig</span>:!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{canPublish&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
+  {loading?<div className="interninfo-empty">Hämtar företagets information…</div>:posts.length===0?<div className="interninfo-empty"><MessageSquare size={30}/><b>Ingen information publicerad ännu</b><span>'Här kan företagets medlemmar dela information och bilagor.'</span></div>:<div className="interninfo-list">{posts.map(post=><article className={'interninfo-post '+(!reads.has(post.id)?'is-unread':'')} key={post.id} onClick={()=>markRead(post.id)}>
+   <div className="interninfo-post-top"><div><span className="interninfo-date"><Clock size={13}/>{new Date(post.created_at).toLocaleString('sv-SE')}</span>{post.author_id===session.user.id?<span className="interninfo-read-status">Publicerat av dig</span>:!reads.has(post.id)&&<span className="interninfo-unread">Oläst</span>}</div>{(isAdmin||post.author_id===session.user.id)&&<button className="icon-button interninfo-delete" title="Ta bort inlägg" disabled={busy} onClick={e=>{e.stopPropagation();remove(post);}}><Trash2 size={16}/></button>}</div>
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
    {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={e=>{e.stopPropagation();openAttachment(file)}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
    <div className="interninfo-post-foot">{post.author_id===session.user.id?'':reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
-   {canPublish&&post.recipient_scope!=='superuser'&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
+   {isAdmin&&post.recipient_scope!=='superuser'&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
   </article>)}</div>}
  </div>;
 }
