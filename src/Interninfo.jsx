@@ -40,7 +40,7 @@ export default function Interninfo({company,session,onBack}){
    const {data:memberRows,error:memberError}=await supabase.from('company_members').select('user_id,full_name,role').eq('company_id',company.id).order('created_at',{ascending:true});
    if(memberError)setError('Kunde inte hämta mottagarlistan: '+memberError.message);
    else setMembers((memberRows||[]).map(m=>({id:m.user_id,name:m.full_name?.trim()||'Medarbetare',role:m.role})));
-  }else setMembers([]);
+  }
   const ids=rows.map(p=>p.id);
   if(ids.length){
    const receiptQuery=supabase.from('interninfo_reads').select('post_id,user_id,read_at').in('post_id',ids);
