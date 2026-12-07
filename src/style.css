@@ -435,3 +435,8 @@
 .interninfo-recipient-details .is-unread{color:#ff9b9b}
 .interninfo-recipient-details p{margin:5px 0;color:#aaa;font-size:12px}
 @media(max-width:520px){.trall-length-recommendation{align-items:flex-start;flex-direction:column;gap:6px}.best-pill{margin:3px 4px}.interninfo-recipient-toggle{align-items:flex-start}.interninfo-recipient-toggle>span:last-child{font-size:11px}}
+
+
+/* Gemensam PDF-åtgärd längst ned i resultatet i alla kalkylboxar */
+.pdf-action-row{display:flex;width:100%;margin-top:18px}
+.pdf-action-row .primary-btn{width:100%;min-height:48px}
