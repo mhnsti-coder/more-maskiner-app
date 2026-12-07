@@ -2329,3 +2329,29 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - Senaste Vercel Preview-deployment som hittades för arbetsgrenen byggdes från commit `41f4c8ec738b90c77a69fb3a43c9357f571d6972`, inte från nuvarande CI-verifierade HEAD `621109a2c374bf3b351b56e1c27df1e9d39dd3a6` eller dokumentationscommits därefter.
 - **Beslut: testa inte företagsspärren i nuvarande Preview.** Att spärra testbolaget där skulle påverka den delade/live-databasen. Testbolaget och användaren ska lämnas orörda tills en separat aktiv testdatabas och en Preview-konfiguration som pekar dit är etablerade och verifierade.
 - Nästa säkra steg är att återaktivera/etablera en separat Supabase-testmiljö, kontrollera dess schema och migrationer, konfigurera Vercel Preview att använda just den miljön och först därefter deploya/testa där efter separat godkännande. Ingen databas, migration, Edge Function eller Vercel-konfiguration ändrades under kontrollen.
+
+
+## Korrigerad test- och lanseringsstatus – 7 december 2026
+
+### Produktens faktiska fas
+- ByggKalk är fortfarande under utveckling och testas före lansering.
+- Ingen skarp produktionslansering har skett och inga riktiga kundföretag använder tjänsten.
+- Det finns ett pilotföretag med en testanvändare. Det är detta testkonto/testföretag som används vid Preview-verifiering.
+- Vercel Preview är testmiljön som användaren arbetar i. Ordet ”delad/live-databas” i tidigare anteckningar avser en teknisk miljödelning mellan Vercel Preview och Production, inte att ByggKalk har lanserats eller har skarpa kunder.
+
+### Faktiskt driftsättningsläge för företags-spärren
+- Migrationen `20261207100000_company_access_suspension.sql` har applicerats på Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Följande Edge Functions är deployade och ACTIVE i samma Supabase-projekt: `superuser-admin` (v19), `company-invite-member` (v9), `company-list-members` (v3), `company-member-password-reset` (v7), `interninfo-push` (v5) och `user-presence` (v5).
+- Befintliga företag får `is_blocked=false` som standard. Inget företag har spärrats och inga testanvändare eller medlemskap har ändrats genom detta arbete.
+- Vercel Preview för arbetsgrenen är publicerad och READY: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Preview och Vercel Production har enligt tidigare verifierad miljökonfiguration samma Supabase-projekt-ID. Eftersom ingen skarp lansering eller några riktiga kunder finns ska detta beskrivas som en teknisk miljödelning under testfasen – inte som en aktiv kundproduktion.
+
+### Nästa steg
+1. Använd pilotföretaget och dess enda testanvändare för att verifiera företags-spärren i Preview.
+2. Före själva spärråtgärden: kontrollera att Preview visar den avsedda arbetsgrenen och pilotföretaget.
+3. Spärra pilotföretaget med en tydlig testorsak och kontrollera att testanvändaren får spärrmeddelandet och nekas företagsåtkomst.
+4. Kontrollera att Global Superuser fortfarande kan öppna administrationen.
+5. Häv spärren och kontrollera att testanvändaren återfår åtkomsten och att företagets data/medlemskap finns kvar.
+6. Dokumentera utfallet efter varje kontroll. Gör inga andra konto- eller företagsändringar.
+
+Denna avstämning ersätter de tidigare formuleringarna som antydde att ByggKalk redan var lanserad eller hade riktiga kunder. Den ändrar inte den tekniska uppgiften att Preview och Production pekar mot samma Supabase-projekt.
