@@ -18,6 +18,7 @@ export default function GlobalInterninfo({session,onBack}){
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[pushState,setPushState]=useState('checking');
 
  const companyById=useMemo(()=>new Map(companies.map(company=>[company.id,company])),[companies]);
+ const activeCompanies=useMemo(()=>companies.filter(company=>!company.is_blocked),[companies]);
  const invokeSuperuser=async payload=>{
   const {data,error}=await supabase.functions.invoke('superuser-admin',{body:payload});
   if(error)throw error;
@@ -28,7 +29,8 @@ export default function GlobalInterninfo({session,onBack}){
   setDirectoryLoading(true);setError('');
   try{
    const companyResult=await invokeSuperuser({action:'list_companies'});
-   const activeCompanies=(companyResult.companies||[]).filter(company=>!company.is_blocked);
+   const allCompanies=companyResult.companies||[];
+   const activeCompanies=allCompanies.filter(company=>!company.is_blocked);
    const first=await invokeSuperuser({action:'list_users',page:1,perPage:50,query:'',filter:'all'});
    const users=Array.isArray(first.users)?[...first.users]:[];
    const totalPages=Math.max(1,Number(first.totalPages)||1);
@@ -49,7 +51,7 @@ export default function GlobalInterninfo({session,onBack}){
      });
     }
    }
-   setCompanies(activeCompanies);setDirectory(entries);
+   setCompanies(allCompanies);setDirectory(entries);
   }catch(e){setError('Kunde inte hämta företags- och mottagarlistan: '+(e.message||'Försök igen.'));}
   setDirectoryLoading(false);
  },[]);
@@ -89,7 +91,7 @@ export default function GlobalInterninfo({session,onBack}){
    if(alive)setPushState(!error&&(data||[]).length>0?'on':'off');
   }).catch(()=>{if(alive)setPushState('off');});
   return()=>{alive=false;};
- },[session.user.id,companies.length]);
+ },[session.user.id,activeCompanies.length]);
 
  const markRead=async postId=>{
   if(reads.has(postId))return;
@@ -123,7 +125,7 @@ export default function GlobalInterninfo({session,onBack}){
  };
  const togglePush=async()=>{
   if(!VAPID_PUBLIC_KEY){setError('Pushnotiser är ännu inte konfigurerade för appen.');return;}
-  if(!companies.length){setError('Företagslistan är inte färdigladdad.');return;}
+  if(!activeCompanies.length){setError('Företagslistan är inte färdigladdad.');return;}
   setBusy(true);setError('');setNotice('');
   try{
    const registration=await navigator.serviceWorker.ready;
@@ -140,7 +142,7 @@ export default function GlobalInterninfo({session,onBack}){
     }
     const json=subscription.toJSON();
     if(!json.endpoint||!json.keys?.p256dh||!json.keys?.auth)throw new Error('Enheten lämnade ofullständiga pushuppgifter.');
-    const rows=companies.map(company=>({company_id:company.id,user_id:session.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_secret:json.keys.auth}));
+    const rows=activeCompanies.map(company=>({company_id:company.id,user_id:session.user.id,endpoint:json.endpoint,p256dh:json.keys.p256dh,auth_secret:json.keys.auth}));
     const {error}=await supabase.from('interninfo_push_subscriptions').upsert(rows,{onConflict:'user_id,company_id,endpoint'});
     if(error)throw error;
     setPushState('on');setNotice('Globala Interninfo-notiser är aktiverade för företagen.');
@@ -152,10 +154,10 @@ export default function GlobalInterninfo({session,onBack}){
   e.preventDefault();setBusy(true);setError('');setNotice('');
   const cleanTitle=title.trim(),cleanBody=body.trim();
   if(!cleanTitle){setError('Skriv en rubrik.');setBusy(false);return;}
-  if(directoryLoading||!companies.length){setError('Mottagarlistan är inte färdigladdad.');setBusy(false);return;}
+  if(directoryLoading||!activeCompanies.length){setError('Mottagarlistan är inte färdigladdad.');setBusy(false);return;}
   let targets=[];
   if(recipientMode==='all'){
-   targets=companies.map(company=>({companyId:company.id,companyName:company.name,recipientIds:[],scope:'all'}));
+   targets=activeCompanies.map(company=>({companyId:company.id,companyName:company.name,recipientIds:[],scope:'all'}));
   }else{
    const chosen=directory.filter(entry=>selectedRecipients.includes(entry.key));
    const byCompany=new Map();
@@ -204,7 +206,7 @@ export default function GlobalInterninfo({session,onBack}){
   </section>
   <button className="home-back" onClick={onBack}><ArrowLeft size={15}/> Till startsidan</button>
   <div className="interninfo-summary"><b>{posts.length} inlägg</b><span>{unread} olästa för dig</span></div>
-  <div className="interninfo-push-settings"><div><b>Pushnotiser</b><small>{pushState==='on'?'Globala Interninfo-notiser aktiverade på den här enheten':pushState==='unsupported'?'Den här webbläsaren stöder inte pushnotiser':!VAPID_PUBLIC_KEY?'Väntar på appens pushkonfiguration':'Få notis när ett företag skickar till Alla eller Endast Superuser'}</small></div>{pushState!=='unsupported'&&<button className="secondary-btn" disabled={busy||pushState==='checking'||!VAPID_PUBLIC_KEY||directoryLoading} onClick={togglePush}>{pushState==='on'?'Stäng av':'Aktivera'}</button>}</div>
+  <div className="interninfo-push-settings"><div><b>Pushnotiser</b><small>{pushState==='on'?'Globala Interninfo-notiser aktiverade på den här enheten':pushState==='unsupported'?'Den här webbläsaren stöder inte pushnotiser':!VAPID_PUBLIC_KEY?'Väntar på appens pushkonfiguration':'Få notis när ett företag skickar till Alla eller Endast Superuser'}</small></div>{pushState!=='unsupported'&&<button className="secondary-btn" disabled={busy||pushState==='checking'||!VAPID_PUBLIC_KEY||directoryLoading||!activeCompanies.length} onClick={togglePush}>{pushState==='on'?'Stäng av':'Aktivera'}</button>}</div>
   {notice&&<p className="auth-notice">{notice}</p>}{error&&<p className="auth-error">{error}</p>}
   {showCompose&&<form className="interninfo-compose" onSubmit={publish}>
    <h2>Publicera information</h2>
