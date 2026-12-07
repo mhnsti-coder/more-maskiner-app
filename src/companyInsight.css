@@ -19,3 +19,44 @@
 .company-insight-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--border,#3b3f43);border-radius:10px;background:#101214;color:#e5e5e5;font-size:.82rem}
 .company-insight-section .page-heading{margin:22px 0}
 @media(max-width:640px){.company-insight-shell{padding:10px}.company-insight-section{padding:14px}.company-insight-banner{padding:14px}.company-insight-topbar{align-items:flex-start}.company-insight-topbar .secondary-btn{width:100%;justify-content:center}}
+
+
+/* Företagsinsyn – harmoniserad panel och mobil layout */
+.company-insight{width:100%;min-width:0}
+.company-insight>summary{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:5px;padding:17px 18px
+}
+.company-insight>summary>span{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35}
+.company-insight>summary>small{display:block;margin-left:28px;max-width:100%;font-size:12px;line-height:1.45}
+.company-insight>.admin-history{padding:16px 18px 18px;margin:0}
+.company-insight-warning{
+ display:flex;align-items:flex-start;gap:9px;padding:13px 14px;margin:0 0 17px;
+ border:1px solid rgba(231,91,96,.28);border-left:3px solid #d93434;
+ border-radius:9px;background:rgba(220,70,76,.07);color:#c9c9cb;
+ font-size:13px;line-height:1.5
+}
+.company-insight-warning svg{flex:0 0 auto;margin-top:2px;color:#ef8585}
+.company-insight>.admin-history>label{
+ display:flex;flex-direction:column;align-items:stretch;gap:7px;
+ width:100%;margin:0;color:#d0d0d2;font-size:13px;font-weight:600
+}
+.company-insight>.admin-history>label select{
+ display:block;width:100%;min-width:0;max-width:none;margin:0;padding:12px 13px;
+ border:1px solid #45474a;border-radius:9px;background:#111213;color:#f4f4f5;
+ font:inherit;font-weight:400
+}
+.company-insight .auth-primary{margin-top:14px}
+.company-insight-overview{margin-top:18px}
+.company-insight-overview .field-grid{gap:10px}
+.company-insight-overview .release-row{min-width:0}
+.company-insight-project{margin:0;padding:13px 14px}
+.company-insight-detail{padding:12px 14px;border:1px solid #343638;border-top:0;border-radius:0 0 10px 10px;background:#171819}
+@media(max-width:600px){
+ .company-insight>summary{padding:15px}
+ .company-insight>summary>small{margin-left:28px}
+ .company-insight>.admin-history{padding:14px}
+ .company-insight-warning{font-size:12px;padding:11px 12px}
+ .company-insight-overview .field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .company-insight-project{align-items:flex-start}
+}
