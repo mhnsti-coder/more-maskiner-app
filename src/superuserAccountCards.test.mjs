@@ -37,3 +37,9 @@ test('Risky superuser actions remain inside the selected user detail view', () =
   assert.match(panel, /Flytta till annat företag/);
   assert.match(panel, /Detta ersätter användarens nuvarande företagskopplingar/);
 });
+
+test('Expanded account details have an explicit return-to-list control', () => {
+  assert.match(panel, /Tillbaka till användarlistan/);
+  assert.match(panel, /onClick=\{\(\)=>setExpandedUserId\(''\)\}/);
+  assert.match(styles, /\.superuser-detail-close/);
+});
