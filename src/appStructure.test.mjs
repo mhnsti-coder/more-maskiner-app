@@ -235,12 +235,12 @@ test('Interninfo unread count is shown in the account menu and refreshed for the
   assert.match(main, /account-menu-count/);
   assert.match(main, /refreshUnreadInterninfo/);
   assert.match(main, /interninfo-home-/);
-  assert.match(main, /author_id!==session\.user\.id/);
+  assert.match(main, /filter\(post=>isInterninfoRecipient\(post,session\.user\.id,isSuperuser\)\)/);
 });
 
 test('Interninfo admin can inspect recipient read receipts while members only read their own', () => {
   assert.match(interninfo, /readReceipts/);
-  assert.match(interninfo, /Läst av/);
+  assert.match(interninfo, /har läst/);\n  assert.match(interninfo, /Inte läst/);\n  assert.match(interninfo, /interninfo-recipient-toggle/);
   assert.match(interninfo, /if\(!isAdmin\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
   assert.match(interninfo, /post\.author_id===session\.user\.id/);
 });
@@ -263,5 +263,5 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
   assert.doesNotMatch(fenceCalculator, /Välj beräkning|setMode\('fence'\)|setMode\('cladding'\)/);
   assert.match(fenceCalculator, /calculateFence\(fence\)/);
   assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
-  assert.match(fenceCalculator, /Skapa PDF-underlag/);
+  assert.match(fenceCalculator, /pdf-action-row/);\n  assert.match(fenceCalculator, /Skapa PDF/);
 });
