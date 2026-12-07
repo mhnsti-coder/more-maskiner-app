@@ -219,7 +219,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
-  if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>setActiveCompanyInsight(null)}/>;
+  if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>{setActiveCompanyInsight(null);setShowSuperuser(true);}}/>;
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu?'open':''}`}>
