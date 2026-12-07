@@ -243,7 +243,8 @@ test('Interninfo admin can inspect recipient read receipts while members only re
   assert.match(interninfo, /har läst/);
   assert.match(interninfo, /Inte läst/);
   assert.match(interninfo, /interninfo-recipient-toggle/);
-  assert.match(interninfo, /const receiptQuery=supabase\.from\('interninfo_reads'\)\.select\('post_id,user_id,read_at'\)\.in\('post_id',ids\)/);\n  assert.match(interninfo, /filter\(r=>r\.user_id===session\.user\.id\)/);
+  assert.match(interninfo, /const receiptQuery=supabase\.from\('interninfo_reads'\)\.select\('post_id,user_id,read_at'\)\.in\('post_id',ids\)/);
+  assert.match(interninfo, /filter\(r=>r\.user_id===session\.user\.id\)/);
   assert.match(interninfo, /post\.author_id===session\.user\.id/);
 });
 
