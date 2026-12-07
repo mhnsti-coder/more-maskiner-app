@@ -43,11 +43,25 @@ export default function CompanyMembersPanel({ company, onClose }) {
       const currentUser = authData?.user;
       setMembers((fallbackRows || []).map(row => {
         const ownAccount = row.user_id === currentUser?.id;
-        const metadataName = typeof currentUser?.user_metadata?.full_name === 'string'
-          ? currentUser.user_metadata.full_name.trim()
-          : '';
+        const metadata = currentUser?.user_metadata || {};
+        const metadataName = typeof metadata.full_name === 'string' ? metadata.full_name.trim() : '';
+        const firstName = typeof metadata.first_name === 'string'
+          ? metadata.first_name.trim()
+          : typeof metadata.given_name === 'string'
+            ? metadata.given_name.trim()
+            : typeof metadata.firstName === 'string'
+              ? metadata.firstName.trim()
+              : '';
+        const lastName = typeof metadata.last_name === 'string'
+          ? metadata.last_name.trim()
+          : typeof metadata.family_name === 'string'
+            ? metadata.family_name.trim()
+            : typeof metadata.lastName === 'string'
+              ? metadata.lastName.trim()
+              : '';
+        const composedName = [firstName, lastName].filter(Boolean).join(' ');
         const ownEmail = ownAccount && typeof currentUser?.email === 'string' ? currentUser.email.trim() : '';
-        const fullName = row.full_name?.trim() || (ownAccount ? metadataName || ownEmail : '') || 'Användare';
+        const fullName = row.full_name?.trim() || (ownAccount ? metadataName || composedName || firstName || ownEmail : '') || 'Användare';
         return { ...row, fullName };
       }));
       setLoading(false); return;
