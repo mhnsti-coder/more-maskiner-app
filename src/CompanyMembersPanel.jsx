@@ -32,8 +32,25 @@ export default function CompanyMembersPanel({ company, onClose }) {
       body: { companyId: company.id },
     });
     if (memberError || data?.error) {
-      setError(data?.error || await functionErrorMessage(memberError, 'Kunde inte hämta medlemmar.'));
-      setMembers([]); setLoading(false); return;
+      // Keep the member list usable in Preview before the new server function is deployed.
+      const { data: fallbackRows, error: fallbackError } = await supabase.from('company_members')
+        .select('user_id, role, created_at, full_name').eq('company_id', company.id).order('created_at');
+      if (fallbackError) {
+        setError('Kunde inte hämta medlemmar: ' + fallbackError.message);
+        setMembers([]); setLoading(false); return;
+      }
+      const { data: authData } = await supabase.auth.getUser();
+      const currentUser = authData?.user;
+      setMembers((fallbackRows || []).map(row => {
+        const ownAccount = row.user_id === currentUser?.id;
+        const metadataName = typeof currentUser?.user_metadata?.full_name === 'string'
+          ? currentUser.user_metadata.full_name.trim()
+          : '';
+        const ownEmail = ownAccount && typeof currentUser?.email === 'string' ? currentUser.email.trim() : '';
+        const fullName = row.full_name?.trim() || (ownAccount ? metadataName || ownEmail : '') || 'Användare';
+        return { ...row, fullName };
+      }));
+      setLoading(false); return;
     }
     setMembers((data?.members || []).map(row => ({
       ...row,
