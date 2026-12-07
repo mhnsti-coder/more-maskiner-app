@@ -58,6 +58,23 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 ## Projektarkiv
 Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag.
 
+## Installera ByggKalk på hemskärmen
+
+### iPhone
+1. Öppna ByggKalk i webbläsaren Safari.
+2. Tryck på **Dela** (fyrkanten med pilen uppåt).
+3. Välj **Lägg till på hemskärmen**. Om valet inte syns, bläddra i delningsmenyn och kontrollera att du använder Safari.
+4. Bekräfta med **Lägg till**.
+5. Öppna ByggKalk från ikonen på hemskärmen.
+
+### Android
+1. Öppna ByggKalk i webbläsaren Chrome.
+2. Tryck på menyn med tre punkter.
+3. Välj **Installera app** eller **Lägg till på startskärmen**. Texten kan variera beroende på telefon och Chrome-version.
+4. Följ instruktionerna och öppna sedan ByggKalk från appikonen.
+
+Om installationsvalet inte visas, kontrollera att du använder Safari på iPhone respektive Chrome på Android och att sidan har laddats färdigt.
+
 ## Aktivera pushnotiser
 1. Öppna ByggKalk på mobilen och logga in.
 2. **iPhone:** Lägg först ByggKalk på hemskärmen och öppna appen från ikonen. Pushnotiser fungerar inte när ByggKalk bara används i en vanlig Safari-flik.
