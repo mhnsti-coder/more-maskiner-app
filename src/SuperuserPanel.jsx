@@ -105,6 +105,20 @@ function SuperuserPanelContent({onClose}){
  const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;const created=await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');if(created){setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});if(createCompanyDetailsRef.current)createCompanyDetailsRef.current.open=false;}};
  const startEditCompany=company=>{setEditingCompanyId(company.id);setEditingCompanyDetails({name:company.name||'',organization_number:company.organization_number||'',street_address:company.street_address||'',postal_code:company.postal_code||'',city:company.city||'',phone:company.phone||'',email:company.email||''});};
  const saveCompany=async e=>{e.preventDefault();if(!editingCompanyId)return;const saved=await act('update_company',{companyId:editingCompanyId,...Object.fromEntries(Object.entries(editingCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företagsuppgifterna har uppdaterats.');if(saved)setEditingCompanyId('');};
+ const toggleCompanyBlock=async company=>{
+  const blocked=Boolean(company.is_blocked);
+  let reason='';
+  if(blocked){if(!window.confirm(`Häv spärren för ${company.name}? Företagets tidigare användare och data blir tillgängliga igen.`))return;}
+  else{
+   reason=window.prompt(`Ange orsak till att ${company.name} spärras (visas för företagets användare):`,'');
+   if(reason===null)return;
+   reason=reason.trim();
+   if(!reason){setError('Du måste ange en orsak innan företaget spärras.');return;}
+   if(reason.length>500){setError('Orsaken får vara högst 500 tecken.');return;}
+   if(!window.confirm(`Spärra ${company.name}? Företagets användare förlorar åtkomst till företagets data tills spärren hävs. Inget raderas.`))return;
+  }
+  await act('set_company_block',{companyId:company.id,blocked:!blocked,reason},blocked?'Företagets spärr har hävts.':'Företaget har spärrats.');
+ };
 
  const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;const saved=await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Användaren har flyttats. Den nya företagskopplingen är aktiv och tidigare företagskopplingar är borttagna.');if(saved){setSelected('');setCompanyChoice('');setRoleChoice('member');}};
  const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
@@ -138,9 +152,9 @@ function SuperuserPanelContent({onClose}){
    <div className="field-grid"><label>Telefon<input type="tel" value={newCompanyDetails.phone} onChange={e=>setNewCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" value={newCompanyDetails.email} onChange={e=>setNewCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
    <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
   </form></details>
-  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Hantera befintliga företag ({companies.length})</span><small>Ändra företagsnamn och kontaktuppgifter</small></summary><section className="admin-history">
+  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Hantera befintliga företag ({companies.length})</span><small>Företagsuppgifter och tillfällig åtkomstspärr</small></summary><section className="admin-history">
    {companies.length===0?<p>Inga företag finns registrerade.</p>:companies.map(company=><article className="release-row" key={company.id}>
-    <div className="superuser-user-head"><div><b>{company.name}</b><small>{[company.street_address,company.postal_code,company.city].filter(Boolean).join(', ')||'Ingen adress registrerad'} · {company.phone||'Inget telefonnummer'}</small></div><button type="button" className="secondary-btn" disabled={busy} onClick={()=>startEditCompany(company)}>Redigera</button></div>
+    <div className="superuser-user-head"><div><b>{company.name}</b><small>{[company.street_address,company.postal_code,company.city].filter(Boolean).join(', ')||'Ingen adress registrerad'} · {company.phone||'Inget telefonnummer'}</small><small>{company.is_blocked?`SPÄRRAT${company.blocked_at?` · sedan ${new Date(company.blocked_at).toLocaleString('sv-SE')}`:''}`:'Aktivt företag'}</small>{company.is_blocked&&company.blocked_reason&&<small>Orsak: {company.blocked_reason}</small>}</div><div className="field-grid"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>toggleCompanyBlock(company)}>{company.is_blocked?'Häv spärr':'Spärra företag'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>startEditCompany(company)}>Redigera</button></div></div>
     {editingCompanyId===company.id&&<form className="member-invite-form company-profile-form" onSubmit={saveCompany}>
      <label>Företagsnamn<input required maxLength="160" value={editingCompanyDetails.name} onChange={e=>setEditingCompanyDetails(p=>({...p,name:e.target.value}))}/></label>
      <label>Organisationsnummer<input maxLength="32" value={editingCompanyDetails.organization_number} onChange={e=>setEditingCompanyDetails(p=>({...p,organization_number:e.target.value}))}/></label>
