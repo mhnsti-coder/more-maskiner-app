@@ -156,7 +156,9 @@ function App({company,session,onSignOut,onChangePassword}){
     };
     loadGlobalUnread();
     const channel=supabase.channel('interninfo-global-unread-'+session.user.id)
-      .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts'},loadGlobalUnread).subscribe();
+      .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts'},loadGlobalUnread)
+      .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_reads',filter:'user_id=eq.'+session.user.id},loadGlobalUnread)
+      .subscribe();
     const onFocus=()=>loadGlobalUnread();
     window.addEventListener('focus',onFocus);
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
