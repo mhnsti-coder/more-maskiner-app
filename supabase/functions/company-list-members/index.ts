@@ -81,12 +81,27 @@ Deno.serve(async (req) => {
   const members = await Promise.all((memberships || []).map(async (membership) => {
     const { data, error } = await admin.auth.admin.getUserById(membership.user_id);
     const user = error ? null : data?.user;
-    const metadataName = typeof user?.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name.trim()
-      : "";
+    const metadata = user?.user_metadata || {};
+    const metadataName = typeof metadata.full_name === "string" ? metadata.full_name.trim() : "";
+    const firstName = typeof metadata.first_name === "string"
+      ? metadata.first_name.trim()
+      : typeof metadata.given_name === "string"
+        ? metadata.given_name.trim()
+        : typeof metadata.firstName === "string"
+          ? metadata.firstName.trim()
+          : "";
+    const lastName = typeof metadata.last_name === "string"
+      ? metadata.last_name.trim()
+      : typeof metadata.family_name === "string"
+        ? metadata.family_name.trim()
+        : typeof metadata.lastName === "string"
+          ? metadata.lastName.trim()
+          : "";
     const fullName = typeof membership.full_name === "string" ? membership.full_name.trim() : "";
     const email = typeof user?.email === "string" ? user.email.trim() : "";
-    const displayName = fullName || metadataName || email || "Användare";
+    // A first name is a valid display name on its own when no surname is available.
+    const composedName = [firstName, lastName].filter(Boolean).join(" ");
+    const displayName = fullName || metadataName || composedName || firstName || email || "Användare";
     return {
       user_id: membership.user_id,
       role: membership.role,
