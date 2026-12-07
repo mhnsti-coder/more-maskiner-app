@@ -153,70 +153,101 @@ function SuperuserPanelContent({onClose}){
   </section></details>
   <details className="admin-collapsible" open><summary><span><UserPlus size={18}/> Bjud in användare till företag</span><small>Välj företagsroll vid inbjudan</small></summary><form className="member-invite-form" onSubmit={invite}><label>Företag<select required value={inviteCompany} onChange={e=>setInviteCompany(e.target.value)}><option value="">Välj företag</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>Roll<select required value={inviteRole} onChange={e=>setInviteRole(e.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label><label>Namn<input value={fullName} onChange={e=>setFullName(e.target.value)} maxLength="120" placeholder="För- och efternamn"/></label><label>E-post<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="namn@foretag.se"/></label><button className="auth-primary" disabled={busy||!email.trim()||!inviteCompany}><UserPlus size={16}/> Skicka inbjudan</button></form></details>
   <details className="admin-collapsible"><summary><span><History size={18}/> Versionshistorik</span><small>Senast publicerade uppdateringar</small></summary><section className="admin-history"><div className="admin-section-title"><b>Senast publicerat</b><button className="icon-button" onClick={loadReleases} disabled={releaseLoading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>{releaseLoading?<p>Hämtar versionshistorik…</p>:releaseRows.length?releaseRows.map(row=><article className="release-row" key={row.id}><div><b>Version {row.version} · {row.title}</b><small>{row.created_at?new Date(row.created_at).toLocaleDateString('sv-SE'):'Datum saknas'}</small></div><p>{row.description||'Ingen beskrivning.'}</p></article>):<p>Det finns ännu inga publicerade versionsposter.</p>}{releaseError&&<p className="auth-error">Kunde inte läsa versionshistoriken: {releaseError}</p>}</section></details>
-  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Användarkonton ({users.length})</span><small>Öppna för att söka och hantera</small></summary><section className="admin-history"><div className="admin-section-title"><b>Konton</b><button className="icon-button" onClick={load} disabled={loading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>
-   <div className="superuser-filter-row"><button type="button" onClick={()=>setUserFilter("companies")}>Med företag</button><button type="button" onClick={()=>setUserFilter("unassigned")}>Utan företag</button><button type="button" onClick={()=>setUserFilter("all")}>Alla</button></div><div className="search-box"><Search size={16}/><input placeholder="Sök på namn eller e-post" value={query} onChange={e=>setQuery(e.target.value)}/></div>
-   {loading?<p>Hämtar konton…</p>:filtered.length===0?<p>Inga konton matchar sökningen.</p>:filtered.map(user=>{
-    const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());
-    const displayName=user.full_name||'Namnlöst konto';
-    const accountLabel=user.email||displayName;
-    return <article className="superuser-account-card" key={user.id}>
-     <header className="superuser-account-card-head">
-      <div className="superuser-account-identity">
-       <span className="superuser-account-avatar" aria-hidden="true">{displayName.slice(0,1).toUpperCase()}</span>
-       <div className="superuser-account-details">
-        <b>{displayName}</b>
-        {user.is_superuser&&<span className="superuser-account-role">Global Superuser</span>}
-        <span className="superuser-account-email">{user.email||'Ingen e-postadress registrerad'}</span>
-        <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat konto':'Aktivt konto'}</span>
-        <small>Senast inloggad: {user.last_sign_in_at?new Date(user.last_sign_in_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'Aldrig inloggad'}</small>
-       </div>
-      </div>
-     </header>
-     <section className="superuser-account-actions-block" aria-label={'Kontoåtgärder för '+accountLabel}>
-      <b className="superuser-subsection-label">Kontoåtgärder</b>
-      <div className="superuser-account-actions">
-       <button type="button" className="secondary-btn" disabled={busy||user.is_superuser} onClick={()=>{setAccountActionTarget(accountActionTarget===user.id?'':user.id);setDeleteTarget('');setMembershipActionTarget('');}}><Power size={14}/>{banned?'Aktivera konto':'Inaktivera konto'}</button>
-       <button type="button" className="danger-btn" disabled={busy||user.is_superuser||(user.memberships||[]).length>0} onClick={()=>{setDeleteTarget(deleteTarget===user.id?'':user.id);setAccountActionTarget('');setMembershipActionTarget('');}}>Radera konto</button>
-      </div>
-      {accountActionTarget===user.id&&<div className="superuser-inline-confirm">
-       <b>{banned?'Aktivera':'Inaktivera'} kontot för {accountLabel}?</b>
-       <p>{banned?'Användaren får åter möjlighet att logga in.':'Användaren kommer inte längre att kunna logga in.'}</p>
-       <div><button type="button" className="secondary-btn" disabled={busy} onClick={async()=>{await toggle(user);setAccountActionTarget('');}}>{banned?'Ja, aktivera kontot':'Ja, inaktivera kontot'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setAccountActionTarget('')}>Avbryt</button></div>
-      </div>}
-      {deleteTarget===user.id&&<div className="superuser-inline-confirm is-danger">
-       <b>Radera kontot för {accountLabel} permanent?</b>
-       <p>Kontot tas bort från ByggKalk. Åtgärden kan inte ångras.</p>
-       <div><button type="button" className="danger-btn" disabled={busy} onClick={()=>removeUser(user)}>Ja, radera kontot</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setDeleteTarget('')}>Avbryt</button></div>
-      </div>}
-      {(user.memberships||[]).length>0&&<small className="superuser-account-delete-hint">Kontot kan raderas först när alla företagskopplingar har tagits bort.</small>}
-     </section>
-     <section className="superuser-account-memberships" aria-label={'Företagskopplingar för '+accountLabel}>
-      <b className="superuser-subsection-label">Företagskopplingar <span>{(user.memberships||[]).length}</span></b>
-      {(user.memberships||[]).length===0?<p className="superuser-no-membership">Ingen företagskoppling.</p>:user.memberships.map(m=>{
-       const membershipKey=user.id+':'+m.company_id;
-       const companyName=m.company_name||'Okänt företag';
-       return <div className="superuser-membership-card" key={m.company_id}>
-        <div><b>{companyName}</b><small>{roleLabel[m.role]||m.role}{m.role==='owner'?' · Ägare':''}</small></div>
-        {m.role!=='owner'&&<button type="button" className="membership-remove-btn" disabled={busy} onClick={()=>{setMembershipActionTarget(membershipActionTarget===membershipKey?'':membershipKey);setAccountActionTarget('');setDeleteTarget('');}}>Koppla bort</button>}
-        {membershipActionTarget===membershipKey&&<div className="superuser-inline-confirm is-danger">
-         <b>Koppla bort {displayName} från {companyName}?</b>
-         <p>Användaren förlorar sin koppling till detta företag.</p>
-         <div><button type="button" className="danger-btn" disabled={busy} onClick={async()=>{await removeMembership(user,m);setMembershipActionTarget('');}}>Ja, koppla bort</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setMembershipActionTarget('')}>Avbryt</button></div>
+  <details className="admin-collapsible"><summary><span><Building2 size={18}/> Användarkonton ({userTotal})</span><small>Sök och öppna ett konto för hantering</small></summary><section className="admin-history">
+   <div className="admin-section-title"><b>Användarkatalog</b><button className="icon-button" onClick={()=>loadUsers(userPage,appliedQuery,userFilter).catch(e=>setError(e.message))} disabled={loading||busy} title="Uppdatera"><RefreshCw size={16}/></button></div>
+   <form className="superuser-catalog-search" onSubmit={applyUserSearch}><div className="search-box"><Search size={16}/><input placeholder="Sök namn, e-post eller företag" value={query} onChange={e=>setQuery(e.target.value)}/></div><button type="submit" className="secondary-btn" disabled={loading}>Sök</button></form>
+   <div className="superuser-filter-row">
+    <button type="button" className={userFilter==='all'?'is-selected':''} onClick={()=>changeUserFilter('all')}>Alla</button>
+    <button type="button" className={userFilter==='active'?'is-selected':''} onClick={()=>changeUserFilter('active')}>Aktiva</button>
+    <button type="button" className={userFilter==='disabled'?'is-selected':''} onClick={()=>changeUserFilter('disabled')}>Inaktiverade</button>
+    <button type="button" className={userFilter==='unassigned'?'is-selected':''} onClick={()=>changeUserFilter('unassigned')}>Utan företag</button>
+   </div>
+   {loading?<p>Hämtar användare…</p>:users.length===0?<p>Inga användare matchar sökningen.</p>:<div className="superuser-user-list">
+    {users.map(user=>{
+     const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());
+     const displayName=user.full_name||'Namnlöst konto';
+     const accountLabel=user.email||displayName;
+     const companySummary=(user.memberships||[]).length?user.memberships.map(m=>m.company_name||'Okänt företag').join(', '):'Inget företag';
+     const isExpanded=expandedUserId===user.id;
+     return <div className="superuser-user-entry" key={user.id}>
+      <button type="button" className={'superuser-user-compact-row'+(isExpanded?' is-expanded':'')} aria-expanded={isExpanded} onClick={()=>{setExpandedUserId(isExpanded?'':user.id);setSelected('');setAccountActionTarget('');setDeleteTarget('');setMembershipActionTarget('');}}>
+       <span className="superuser-compact-avatar">{displayName.slice(0,1).toUpperCase()}</span>
+       <span className="superuser-compact-main">
+        <b>{displayName}{user.is_superuser?' · Global Superuser':''}</b>
+        <span>{user.email||'Ingen e-postadress registrerad'}</span>
+        <small>{companySummary}{(user.memberships||[]).length?' · '+user.memberships.map(m=>roleLabel[m.role]||m.role).join(', '):''}</small>
+       </span>
+       <span className="superuser-compact-meta">
+        <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat':'Aktivt'}</span>
+        <small>Senast inloggad</small>
+        <b>{formatLastSignIn(user.last_sign_in_at)}</b>
+       </span>
+       <span className="superuser-compact-chevron"><X size={15}/></span>
+      </button>
+      {isExpanded&&<article className="superuser-account-card superuser-account-detail">
+       <header className="superuser-account-card-head">
+        <div className="superuser-account-identity">
+         <span className="superuser-account-avatar" aria-hidden="true">{displayName.slice(0,1).toUpperCase()}</span>
+         <div className="superuser-account-details">
+          <b>{displayName}</b>
+          {user.is_superuser&&<span className="superuser-account-role">Global Superuser</span>}
+          <span className="superuser-account-email">{user.email||'Ingen e-postadress registrerad'}</span>
+          <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat konto':'Aktivt konto'}</span>
+          <small>Senast inloggad: {formatLastSignIn(user.last_sign_in_at)}</small>
+         </div>
+        </div>
+       </header>
+       <section className="superuser-account-actions-block" aria-label={'Kontoåtgärder för '+accountLabel}>
+        <b className="superuser-subsection-label">Kontoåtgärder</b>
+        <div className="superuser-account-actions">
+         <button type="button" className="secondary-btn" disabled={busy||user.is_superuser} onClick={()=>{setAccountActionTarget(accountActionTarget===user.id?'':user.id);setDeleteTarget('');setMembershipActionTarget('');}}><Power size={14}/>{banned?'Aktivera konto':'Inaktivera konto'}</button>
+         <button type="button" className="danger-btn" disabled={busy||user.is_superuser||(user.memberships||[]).length>0} onClick={()=>{setDeleteTarget(deleteTarget===user.id?'':user.id);setAccountActionTarget('');setMembershipActionTarget('');}}>Radera konto</button>
+        </div>
+        {accountActionTarget===user.id&&<div className="superuser-inline-confirm">
+         <b>{banned?'Aktivera':'Inaktivera'} kontot för {accountLabel}?</b>
+         <p>{banned?'Användaren får åter möjlighet att logga in.':'Användaren kommer inte längre att kunna logga in.'}</p>
+         <div><button type="button" className="secondary-btn" disabled={busy} onClick={async()=>{await toggle(user);setAccountActionTarget('');}}>{banned?'Ja, aktivera kontot':'Ja, inaktivera kontot'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setAccountActionTarget('')}>Avbryt</button></div>
         </div>}
-       </div>;
-      })}
-     </section>
-     <section className="superuser-account-move">
-      <button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setSelected(selected===user.id?'':user.id);setCompanyChoice('');setRoleChoice('member');setAccountActionTarget('');setDeleteTarget('');setMembershipActionTarget('');}}><Building2 size={14}/>{selected===user.id?'Stäng företagsbyte':'Flytta till annat företag'}</button>
-      {selected===user.id&&<form className="member-invite-form" onSubmit={addMembership}>
-       <p className="superuser-move-warning">Detta ersätter användarens nuvarande företagskopplingar med den nya kopplingen.</p>
-       <label>Nytt företag<select required value={companyChoice} onChange={e=>setCompanyChoice(e.target.value)}><option value="">Välj företag</option>{companies.map(company=><option key={company.id} value={company.id}>{company.name}</option>)}</select></label>
-       <label>Roll<select value={roleChoice} onChange={e=>setRoleChoice(e.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label>
-       <button className="auth-primary" disabled={busy||!companyChoice}><Link2 size={15}/> Bekräfta företagsbyte</button>
-      </form>}
-     </section>
-    </article>;
-   })}
+        {deleteTarget===user.id&&<div className="superuser-inline-confirm is-danger">
+         <b>Radera kontot för {accountLabel} permanent?</b>
+         <p>Kontot tas bort från ByggKalk. Åtgärden kan inte ångras.</p>
+         <div><button type="button" className="danger-btn" disabled={busy} onClick={()=>removeUser(user)}>Ja, radera kontot</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setDeleteTarget('')}>Avbryt</button></div>
+        </div>}
+        {(user.memberships||[]).length>0&&<small className="superuser-account-delete-hint">Kontot kan raderas först när alla företagskopplingar har tagits bort.</small>}
+       </section>
+       <section className="superuser-account-memberships" aria-label={'Företagskopplingar för '+accountLabel}>
+        <b className="superuser-subsection-label">Företagskopplingar <span>{(user.memberships||[]).length}</span></b>
+        {(user.memberships||[]).length===0?<p className="superuser-no-membership">Ingen företagskoppling.</p>:user.memberships.map(m=>{
+         const membershipKey=user.id+':'+m.company_id;
+         const companyName=m.company_name||'Okänt företag';
+         return <div className="superuser-membership-card" key={m.company_id}>
+          <div><b>{companyName}</b><small>{roleLabel[m.role]||m.role}{m.role==='owner'?' · Ägare':''}</small></div>
+          {m.role!=='owner'&&<button type="button" className="membership-remove-btn" disabled={busy} onClick={()=>{setMembershipActionTarget(membershipActionTarget===membershipKey?'':membershipKey);setAccountActionTarget('');setDeleteTarget('');}}>Koppla bort</button>}
+          {membershipActionTarget===membershipKey&&<div className="superuser-inline-confirm is-danger">
+           <b>Koppla bort {displayName} från {companyName}?</b>
+           <p>Användaren förlorar sin koppling till detta företag.</p>
+           <div><button type="button" className="danger-btn" disabled={busy} onClick={async()=>{await removeMembership(user,m);setMembershipActionTarget('');}}>Ja, koppla bort</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setMembershipActionTarget('')}>Avbryt</button></div>
+          </div>}
+         </div>;
+        })}
+       </section>
+       <section className="superuser-account-move">
+        <button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setSelected(selected===user.id?'':user.id);setCompanyChoice('');setRoleChoice('member');setAccountActionTarget('');setDeleteTarget('');setMembershipActionTarget('');}}><Building2 size={14}/>{selected===user.id?'Stäng företagsbyte':'Flytta till annat företag'}</button>
+        {selected===user.id&&<form className="member-invite-form" onSubmit={addMembership}>
+         <p className="superuser-move-warning">Detta ersätter användarens nuvarande företagskopplingar med den nya kopplingen.</p>
+         <label>Nytt företag<select required value={companyChoice} onChange={e=>setCompanyChoice(e.target.value)}><option value="">Välj företag</option>{companies.map(company=><option key={company.id} value={company.id}>{company.name}</option>)}</select></label>
+         <label>Roll<select value={roleChoice} onChange={e=>setRoleChoice(e.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label>
+         <button className="auth-primary" disabled={busy||!companyChoice}><Link2 size={15}/> Bekräfta företagsbyte</button>
+        </form>}
+       </section>
+      </article>}
+     </div>;
+    })}
+   </div>}
+   <div className="superuser-pagination">
+    <span>Visar {userTotal===0?0:(userPage-1)*25+1}–{Math.min(userPage*25,userTotal)} av {userTotal} användare</span>
+    <div><button type="button" className="secondary-btn" disabled={loading||userPage<=1} onClick={()=>changeUserPage(userPage-1)}>Föregående</button><b>Sida {userPage} av {totalUserPages}</b><button type="button" className="secondary-btn" disabled={loading||userPage>=totalUserPages} onClick={()=>changeUserPage(userPage+1)}>Nästa</button></div>
+   </div>
   </section></details>
   {error&&<p className="auth-error">{error}</p>}{notice&&<p className="auth-notice">{notice}</p>}
   <details className="admin-collapsible"><summary><span><MessageSquare size={18}/> Feedback ({feedback.length})</span><small>Synpunkter från alla företag och användare</small></summary><section className="admin-history"><div className="admin-section-title"><b>Senaste feedback</b><button className="icon-button" onClick={loadFeedback} disabled={feedbackLoading} title="Uppdatera"><RefreshCw size={16}/></button></div>{feedbackLoading?<p>Hämtar feedback…</p>:feedback.length?feedback.map(row=>{const author=users.find(user=>user.id===row.user_id);const company=companies.find(item=>item.id===row.company_id);return <article className="release-row" key={row.id}><div className="superuser-user-head"><div><b>{author?.full_name||author?.email||'Användare'}</b><small>{company?.name||'Okänt företag'} · {row.created_at?new Date(row.created_at).toLocaleString('sv-SE',{dateStyle:'short',timeStyle:'short'}):'Datum saknas'}</small></div></div><p className="feedback-message">{row.message}</p></article>}):<p>Ingen feedback har skickats ännu.</p>}{feedbackError&&<p className="auth-error">Kunde inte hämta feedback: {feedbackError}</p>}</section></details>
