@@ -4,7 +4,7 @@ import {supabase} from './supabase.js';
 
 const roleLabel={admin:'Administratör',member:'Medarbetare'};
 function SuperuserPanelContent({onClose}){
- const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState('');
+ const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('companies'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [editingCompanyId,setEditingCompanyId]=useState('');
@@ -58,15 +58,37 @@ function SuperuserPanelContent({onClose}){
   finally{presenceRequestInFlight.current=false;setPresenceLoading(false);}
  };
  useEffect(()=>{loadPresence();const timer=setInterval(loadPresence,15000);return()=>clearInterval(timer);},[]);
+ const loadUsers=async(page=userPage,search=appliedQuery,filter=userFilter)=>{
+  const data=await invoke('list_users',{page,perPage:25,query:search,filter});
+  setUsers(Array.isArray(data.users)?data.users:[]);
+  setUserTotal(Number(data.total)||0);
+  setUserPage(Number(data.page)||page);
+  setExpandedUserId('');
+ };
  const load=async()=>{
   setLoading(true);setError('');
-  try{const [data,companyData]=await Promise.all([invoke('list_users'),invoke('list_companies')]);setUsers(Array.isArray(data.users)?data.users:[]);setCompanies(Array.isArray(companyData.companies)?companyData.companies:[]);}
+  try{const [,companyData]=await Promise.all([loadUsers(1,appliedQuery,userFilter),invoke('list_companies')]);setCompanies(Array.isArray(companyData.companies)?companyData.companies:[]);}
   catch(e){setError(e.message);}
   setLoading(false);
   await Promise.all([loadReleases(),loadPresence(),loadFeedback()]);
  };
  useEffect(()=>{load();},[]);
- const filtered=useMemo(()=>users.filter(u=>{const hasCompany=(u.memberships||[]).length>0;const matchesFilter=userFilter==='all'||(userFilter==='companies'&&hasCompany)||(userFilter==='unassigned'&&!hasCompany);const q=query.toLowerCase();return matchesFilter&&((u.email||'').toLowerCase().includes(q)||(u.full_name||'').toLowerCase().includes(q));}),[users,query,userFilter]);
+ const applyUserSearch=async event=>{
+  event.preventDefault();setLoading(true);setError('');setAppliedQuery(query.trim());setUserPage(1);
+  try{await loadUsers(1,query.trim(),userFilter);}catch(e){setError(e.message);}
+  setLoading(false);
+ };
+ const changeUserFilter=async filter=>{
+  setUserFilter(filter);setUserPage(1);setLoading(true);setError('');
+  try{await loadUsers(1,appliedQuery,filter);}catch(e){setError(e.message);}
+  setLoading(false);
+ };
+ const changeUserPage=async page=>{
+  setLoading(true);setError('');
+  try{await loadUsers(page,appliedQuery,userFilter);}catch(e){setError(e.message);}
+  setLoading(false);
+ };
+ const totalUserPages=Math.max(1,Math.ceil(userTotal/25));
  const act=async(action,values,success)=>{
   setBusy(true);setError('');setNotice('');
   try{await invoke(action,values);setNotice(success);await load();setBusy(false);return true;}
