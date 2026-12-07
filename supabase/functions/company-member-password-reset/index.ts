@@ -71,6 +71,10 @@ Deno.serve(async (req) => {
     return reply({ error: "Endast företagsägare och administratörer får skicka återställningslänkar." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: company, error: companyError } = await admin.from("companies")
+    .select("is_blocked").eq("id", companyId).maybeSingle();
+  if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+  if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat. Lösenordsåterställning via företaget är pausad." }, 403, origin);
   const { data: targetMembership, error: targetMembershipError } = await admin.from("company_members")
     .select("user_id,role").eq("company_id", body.companyId).eq("user_id", userId).maybeSingle();
   if (targetMembershipError) return reply({ error: "Kunde inte kontrollera medarbetarens företagskoppling." }, 500, origin);
