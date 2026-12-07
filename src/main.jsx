@@ -94,8 +94,8 @@ function buildPurchaseRows(tool,input,result){
     add('Bjälkar',result.joists,'st','c/c '+result.ccMm+' mm');
     add('Trallskruv',result.recommendedScrews,'st');
   }else if(tool==='trim'){
-    result.rows?.forEach(row=>{add((row.kind==='door'?'Dörrfoder':'Fönsterfoder')+' '+fmt(row.trimWidthMm,0)+' mm',Math.ceil(row.recommendedTrimLpm/(Number(input.stockLength)||3.6)),'st','beräknat från fodermängd');});
-    add('Smyg',Math.ceil(result.revealLpm/(Number(input.stockLength)||3.6)),'st','sammanlagd längd, kontrollera vald lagerlängd');
+    add('Foder',result.recommendedTrimLpm,'löpmeter','inklusive beräknat tillägg');
+    add('Smyg',result.revealLpm,'löpmeter','sammanlagd längd');
   }else if(tool==='fence'){
     add('Staketbrädor',result.boards?.recommendedStockLengths||result.boards?.recommendedPurchaseCount||result.boards?.pieces,'st','dimension enligt beräkningen');
     add('Lockläkt',result.battens?.recommendedStockLengths||result.battens?.recommendedPurchaseCount||result.battens?.pieces,'st');
