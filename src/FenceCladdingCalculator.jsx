@@ -35,7 +35,7 @@ export default function FenceCladdingCalculator({initialMode='fence',companyName
         </>}
         <p className="formula-note">Beräkningen avser stående material. Spill redovisas separat. Inköpsförslaget är en avrundning av löpmeter till vald inköpslängd, inte en kapoptimering.</p>
       </section>
-      <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div><button className="secondary-btn" onClick={exportPdf} disabled={!!result.error}>Skapa PDF-underlag</button></div>
+      <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div></div>
         {result.error?<div className="warning-box">{result.error}</div>:<>
           <div className="metric-grid">
             <Metric label={mode==='fence'?'Antal staketbrädor':'Antal panelbrädor'} value={fmt(result.boardCount)+' st'}/>
@@ -47,6 +47,7 @@ export default function FenceCladdingCalculator({initialMode='fence',companyName
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
           <p className="formula-note">{result.formula}</p>
         </>}
+        <div className="pdf-action-row"><button className="primary-btn" onClick={exportPdf} disabled={!!result.error}>Skapa PDF</button></div>
       </section>
     </div>
   </div>;
