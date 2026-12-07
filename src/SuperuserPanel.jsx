@@ -68,7 +68,7 @@ function SuperuserPanelContent({onClose}){
  const loadUsers=async(page=userPage,search=appliedQuery,filter=userFilter)=>{
   const data=await invoke('list_users',{page,perPage:25,query:search,filter});
   setUsers(Array.isArray(data.users)?data.users:[]);
-  setUserTotal(Number(data.total)||0);
+  setUserTotal(Number.isFinite(Number(data.total))&&data.total!==undefined?Number(data.total):(Array.isArray(data.users)?data.users.length:0));
   setUserPage(Number(data.page)||page);
   setExpandedUserId('');
  };
