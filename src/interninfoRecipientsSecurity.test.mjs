@@ -42,9 +42,9 @@ test('Attachment metadata and private Storage reads inherit the parent post reci
   assert.ok(migration.includes("split_part(name,'/',2)::uuid"));
 });
 
-test('Push requires a company manager, the post author, and only eligible recipients', () => {
-  assert.ok(push.includes('["owner", "admin"].includes(membership?.role || "")'));
-  assert.ok(push.includes('post.author_id !== authData.user.id'));
+test('Push permits any company member as author and only notifies eligible recipients', () => {
+  assert.ok(push.includes("const isCompanyMember = !membershipError && Boolean(membership)"));
+  assert.ok(push.includes("post.author_id !== authData.user.id && !isGlobalSuperuser") || push.includes("post.author_id !== authData.user.id"));
   assert.ok(push.includes('post.recipient_user_ids'));
   assert.ok(push.includes('scope === "superuser"'));
   assert.ok(push.includes('scope === "selected"'));
@@ -78,4 +78,14 @@ test('Forward migration repairs all four live read-receipt operations', () => {
   assert.ok(forward.includes('drop policy if exists "Users can mark own Interninfo reads"'));
   assert.ok(forward.includes('drop policy if exists "Users can update own Interninfo receipts"'));
   assert.ok(forward.includes('drop policy if exists "Users can remove own Interninfo receipts"'));
+});
+
+
+test('All company members can compose Interninfo and select recipients', () => {
+  const forward = readFileSync(new URL('../supabase/migrations/20261207190000_interninfo_member_sending.sql', import.meta.url), 'utf8');
+  assert.ok(forward.includes('private.is_company_member(company_id)'));
+  assert.ok(forward.includes('create policy "Company members can publish addressed Interninfo"'));
+  assert.ok(ui.includes('const canPublish=true'));
+  assert.ok(ui.includes('{showCompose&&<form className="interninfo-compose"'));
+  assert.ok(ui.includes('recipientMode'));
 });
