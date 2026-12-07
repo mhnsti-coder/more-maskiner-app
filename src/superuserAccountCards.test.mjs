@@ -12,6 +12,7 @@ test('Superuser account directory is compact, searchable and paginated', () => {
   assert.match(panel, /Visar .* av \{userTotal\} användare/);
   assert.match(panel, /Sida \{userPage\} av \{totalUserPages\}/);
   assert.match(panel, /loadUsers\(page,search,filter\)/);
+  assert.match(panel, /data\.total!==undefined\?Number\(data\.total\):\(Array\.isArray\(data\.users\)\?data\.users\.length:0\)/);
   assert.match(panel, /formatLastSignIn\(user\.last_sign_in_at\)/);
   assert.match(panel, /user\.memberships\.map/);
   assert.match(adminFunction, /admin\.auth\.admin\.listUsers\(\{ page: authPage, perPage: 1000 \}\)/);
