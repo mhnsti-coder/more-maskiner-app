@@ -112,7 +112,7 @@ function flatten(value, prefix='', depth=0, output=[], valueKey='') {
   return output;
 }
 
-export async function downloadReportPdf({companyName,title,subtitle='',sections=[],filename='byggkalk-underlag'}) {
+export async function downloadReportPdf({companyName,title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
   const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const left=16, right=194, bottom=278;
   let y=18;
@@ -132,6 +132,25 @@ export async function downloadReportPdf({companyName,title,subtitle='',sections=
   const titleLines=pdf.splitTextToSize(String(title||'ByggKalk-underlag'),right-left);
   pdf.text(titleLines,left,y);y+=titleLines.length*8+2;
   if(subtitle){pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(80,80,80);const lines=pdf.splitTextToSize(String(subtitle),right-left);pdf.text(lines,left,y);y+=lines.length*5+4;}
+  if(purchaseRows.length){
+    if(y>bottom-24){pdf.addPage();pageHeader();y=20;}
+    pdf.setFillColor(145,35,42);pdf.rect(left,y-5,3,8,'F');
+    pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(35,35,35);
+    pdf.text('INKÖPSLISTA',left+6,y);y+=8;
+    pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(90,90,90);
+    pdf.text('MATERIAL',left,y);pdf.text('MÄNGD ATT KÖPA',right,y,{align:'right'});y+=3;
+    pdf.setDrawColor(190,190,190);pdf.line(left,y,right,y);y+=2;
+    for(const [label,value] of purchaseRows){
+      const labelLines=pdf.splitTextToSize(String(label),105);
+      const valueLines=pdf.splitTextToSize(String(value),right-left-110);
+      const height=Math.max(labelLines.length,valueLines.length)*5+3;
+      if(y+height>bottom){pdf.addPage();pageHeader();y=20;}
+      pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(35,35,35);pdf.text(labelLines,left,y+3);
+      pdf.setFont('helvetica','bold');pdf.setTextColor(145,35,42);pdf.text(valueLines,right,y+3,{align:'right'});
+      pdf.setDrawColor(232,232,232);pdf.line(left,y+height-1,right,y+height-1);y+=height;
+    }
+    y+=7;
+  }
   for(const section of sections){
     if(y>bottom-16){pdf.addPage();pageHeader();y=20;}
     pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(35,35,35);
