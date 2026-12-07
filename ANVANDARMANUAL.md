@@ -55,6 +55,21 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 - Öppna Sparade beräkningar för att hitta företagets sparade kalkyler.
 - Välj Skapa PDF för att spara eller skriva ut ett beräkningsunderlag.
 
+## Interninfo – meddelanden inom företaget
+
+Alla medarbetare och administratörer kan skicka interninfo.
+
+1. Öppna **Interninfo** från menyn.
+2. Välj **Ny information**.
+3. Skriv rubrik och meddelande. Bifoga vid behov bilder, materialspecifikationer, PDF eller Office-dokument (max 8 filer, 15 MB per fil).
+4. Välj mottagare:
+   - **Alla medlemmar i företaget + Superuser** – hela företaget får meddelandet och Global Superuser får också en kopia.
+   - **Välj en eller flera medlemmar** – endast avsändaren och de valda personerna får läsa meddelandet.
+   - **Endast Superuser** – meddelandet går till avsändaren och Global Superuser.
+5. Tryck på **Publicera**. Mottagarna kan öppna bilagorna och markera meddelandet som läst.
+
+Administratörer kan dessutom följa läskvitton och hantera företagets inlägg. En medarbetare kan inte ändra eller ta bort andra personers inlägg. Meddelanden som skickas till utvalda personer är privata; Global Superuser får inte automatiskt läsa dem.
+
 ## Projektarkiv
 Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag.
 
