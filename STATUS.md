@@ -1,3 +1,19 @@
+# Senaste avstämning – 7 december 2026, CI grön
+
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Senaste kod-HEAD vid avstämningen: `73abfc3467686651586f3b385e709b01cdace415`
+- GitHub Actions: run `47915699161` (workflow run #1372) – **SUCCESS**.
+- Samtliga CI-steg godkända: `npm install`, `npm test`, `npm run build` och Deno typecheck för Supabase Edge Functions.
+- Den senaste CI-felorsaken var en bokstavlig escaped newline i `src/appStructure.test.mjs`, som gav syntaxfel när testfilen laddades. Den är rättad i commit `73abfc3`. Ändringen avser testfilen; ingen ny appfunktionalitet lades till i den rättningen.
+- Senaste CI-gröna status betyder inte att funktionerna är manuellt verifierade i Vercel Preview.
+- Vercel Preview kontrolleras av användaren. Kontrollera att Preview pekar på aktuell HEAD innan manuell testning; äldre Preview-deployments får inte räknas som aktuell version.
+- Nästa steg: användarens Preview-kontroll, därefter gemensam slutavstämning av PDF/inköpslistor, trallens valda brädlängd och Interninfo/läskvitton.
+- Beslutad testpilotplan: om Preview-kontrollen är godkänd fryses versionen och testpiloterna använder den cirka en vecka. Inga önskemålsändringar under testperioden; endast allvarliga fel motiverar undantag.
+- Skyddsregler gäller fortsatt: arbeta endast på arbetsgrenen. Ändra inte `main`, mergea inte PR och gör ingen Production-publicering utan uttryckligt godkännande. Inga ytterligare kodändringar bara för att CI är grön.
+
+---
+
 # Byggkalk 0.9.5 – status
 
 ## Aktuell produktomfattning
