@@ -1347,3 +1347,33 @@ Användaren har godkänt att implementera en enkel spärr för ett helt företag
 - Den befintliga Supabase-miljön har tidigare identifierats som delad/live. Verifiera separat staging innan någon migration/deploy.
 - Kör tester/build och granska hela diffen innan Preview-verifiering. Rapportera inte grönt innan faktisk körning.
 - Kontrollera särskilt att AuthGate superuser-undantag fungerar som tänkt, att den gamla schemavägen fungerar före migration, och att alla Edge Functions som läser/skriver företagsdata via service role har täckts.
+
+
+## Avstämning – företags-spärr och CI – 7 december 2026
+
+### Senaste verifierade kodläge
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell HEAD: `621109a2c374bf3b351b56e1c27df1e9d39dd3a6` – ”Align Superuser regression tests with current account detail UI”.
+- GitHub Actions **Byggkalk CI**, run **#1234**, ID `47775919664`: **success** på exakt denna HEAD.
+- Godkända CI-steg: `npm install`, `npm test`, `npm run build`, Deno setup samt typkontroll av samtliga Supabase Edge Functions med `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts`.
+- Två gamla assertioner i `src/superuserAccountCards.test.mjs` uppdaterades eftersom de inte längre motsvarade aktuell UI-text/funktionsanrop. Därefter passerade hela CI-kedjan.
+
+### Vad grönt CI betyder – och inte betyder
+- Det bekräftar att automatiska tester, Vite-build och Deno-kontrollen passerar för aktuell arbetsgrens-HEAD.
+- Det bekräftar **inte** att företags-spärren är testad manuellt i Preview, att databasmigrationen är applicerad eller att Edge Functions är deployade.
+- Vercels separata kontroll har tidigare visat `build-rate-limit` (kvotbegränsning). Det ska hållas isär från GitHub Actions CI och innebär att Preview-deployment inte är verifierad.
+
+### Nästa arbetssteg – före Preview-test
+1. Granska spärrkoden och säkerhetsvägarna, inklusive AuthGate-superuser-undantag, auditlogg och alla service-role-funktioner som kan läsa/ändra företagsdata.
+2. Kontrollera Vercels Preview-miljövariabler och jämför `VITE_SUPABASE_URL` med produktionens. Fastställ projekt-ID för båda. Preview får inte användas för spärrtest om den pekar på samma Supabase-projekt som produktionen.
+3. Om separat testprojekt finns: dokumentera vilket Supabase-projekt Preview använder och planera migration/deploy dit först efter separat uttryckligt godkännande.
+4. Testa med testföretag och testkonto: spärra, verifiera nekad åtkomst och tydligt meddelande, kontrollera att Global Superuser fortfarande når administrationen, häv spärren och verifiera återställd åtkomst.
+
+### Säkerhetsgränser – fortfarande oförändrade
+- Migrationen `20261207100000_company_access_suspension.sql` är endast committad, inte applicerad.
+- De spärrrelaterade Edge Function-ändringarna är inte deployade.
+- Ingen ny Vercel-deployment har gjorts i denna avstämning.
+- Ingen PR-merge, ändring i `main` eller produktionsändring har gjorts.
+- Den tidigare identifierade Supabase-miljön `gjjtavsxpznxcuzfoqfq` är delad/live. Den får inte användas för testspärr. Separat Preview-databas är ännu inte verifierad.
+- Inget av stegen ovan ger tillstånd att applicera migration eller deploya. Sådana åtgärder kräver användarens separata uttryckliga godkännande.
