@@ -416,3 +416,22 @@
  .global-interninfo-recipients label>small{grid-column:2;text-align:left;max-width:none}
  .global-interninfo-page .interninfo-actions{flex-wrap:wrap}
 }
+
+/* ByggKalk: tydligt rekommenderat materialval och Interninfo-mottagare */
+.best-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;margin:0 6px;border-radius:6px;background:#4a2022;border:1px solid #a9363b;color:#ffb5b5;font-size:11px;font-weight:800;white-space:nowrap}
+.trall-length-recommendation{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:18px 0 12px;padding:13px 14px;border:1px solid #8e3035;border-left:4px solid #e33131;border-radius:9px;background:#28191b}
+.trall-length-recommendation .best-pill{margin:0;background:#512326;border-color:#bd3b42;color:#ffd0d0}
+.trall-length-recommendation>b{font-size:18px;color:#fff}
+.trall-length-recommendation>small{color:#e5b7b7}
+.interninfo-recipient-toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:0;border:0;background:transparent;color:#eee;text-align:left;cursor:pointer}
+.interninfo-recipient-toggle>span:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.interninfo-recipient-toggle>span:last-child{flex-shrink:0;color:#ff9999;font-weight:700}
+.interninfo-recipient-toggle small{color:#aaa;font-size:11px}
+.interninfo-recipient-details{display:grid;gap:0;margin-top:10px;padding-top:7px;border-top:1px solid #383838}
+.interninfo-recipient-details>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #303030;color:#ddd;font-size:12px}
+.interninfo-recipient-details>div:last-child{border-bottom:0}
+.interninfo-recipient-details small{font-size:11px;font-weight:700}
+.interninfo-recipient-details .is-read{color:#9ed6a8}
+.interninfo-recipient-details .is-unread{color:#ff9b9b}
+.interninfo-recipient-details p{margin:5px 0;color:#aaa;font-size:12px}
+@media(max-width:520px){.trall-length-recommendation{align-items:flex-start;flex-direction:column;gap:6px}.best-pill{margin:3px 4px}.interninfo-recipient-toggle{align-items:flex-start}.interninfo-recipient-toggle>span:last-child{font-size:11px}}
