@@ -3,7 +3,7 @@ import {Search,UserPlus,RefreshCw,Shield,Building2,X,ChevronDown,Power,Link2,His
 import {supabase} from './supabase.js';
 import CompanyInsight from './CompanyInsight.jsx';
 
-const roleLabel={admin:'Administratör',member:'Medarbetare'};
+const roleLabel={owner:'Ägare',admin:'Administratör',member:'Medarbetare'};
 const formatLastSignIn=value=>{
  if(!value)return 'Aldrig inloggad';
  const date=new Date(value), now=new Date();
@@ -13,6 +13,7 @@ const formatLastSignIn=value=>{
 };
 function SuperuserPanelContent({onClose,onEnterCompany}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
+ const [companyOverview,setCompanyOverview]=useState([]),[companyOverviewLoading,setCompanyOverviewLoading]=useState(false),[companyOverviewLoaded,setCompanyOverviewLoaded]=useState(false),[companyOverviewError,setCompanyOverviewError]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [editingCompanyId,setEditingCompanyId]=useState('');
@@ -72,6 +73,27 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
   setUserTotal(Number.isFinite(Number(data.total))&&data.total!==undefined?Number(data.total):(Array.isArray(data.users)?data.users.length:0));
   setUserPage(Number(data.page)||page);
   setExpandedUserId('');
+ };
+ const loadCompanyOverview=async()=>{
+  setCompanyOverviewLoading(true);setCompanyOverviewError('');
+  try{
+   const first=await invoke('list_users',{page:1,perPage:50,query:'',filter:'all'});
+   const allUsers=Array.isArray(first.users)?[...first.users]:[];
+   const totalPages=Math.max(1,Number(first.totalPages)||1);
+   for(let page=2;page<=totalPages;page++){
+    const result=await invoke('list_users',{page,perPage:50,query:'',filter:'all'});
+    if(Array.isArray(result.users))allUsers.push(...result.users);
+   }
+   const grouped=companies.map(company=>{
+    const members=allUsers.flatMap(user=>(user.memberships||[]).filter(m=>m.company_id===company.id).map(m=>({
+     id:user.id,full_name:m.full_name||user.full_name||'',email:user.email||'',role:m.role,
+     banned_until:user.banned_until||null,last_sign_in_at:user.last_sign_in_at||null,is_superuser:Boolean(user.is_superuser)
+    }))).sort((a,b)=>(a.full_name||a.email).localeCompare(b.full_name||b.email,'sv'));
+    return {...company,members};
+   });
+   setCompanyOverview(grouped);setCompanyOverviewLoaded(true);
+  }catch(e){setCompanyOverviewError(e?.message||'Kunde inte hämta företagsöversikten.');}
+  finally{setCompanyOverviewLoading(false);}
  };
  const load=async()=>{
   setLoading(true);setError('');
@@ -154,6 +176,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
    <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
   </form></details>
   <CompanyInsight companies={companies} onEnterCompany={onEnterCompany}/>
+  <details className="admin-collapsible" onToggle={event=>{if(event.currentTarget.open&&!companyOverviewLoaded&&!companyOverviewLoading)loadCompanyOverview();}}><summary><span><Building2 size={18}/> Företagsöversikt</span><small>Alla företag och deras kopplade användare – endast läsning</small></summary><section className="admin-history"><div className="admin-section-title"><b>Företag och användare</b><button type="button" className="icon-button" onClick={loadCompanyOverview} disabled={companyOverviewLoading} title="Uppdatera översikten"><RefreshCw size={16}/></button></div><p className="members-note">En samlad, skrivskyddad översikt. Här visas varje företag med samtliga kopplade användare, deras företagsroll och kontostatus.</p>{companyOverviewLoading?<p>Hämtar företag och användare…</p>:companyOverviewError?<p className="auth-error">{companyOverviewError}</p>:!companyOverviewLoaded?<p>Öppna översikten för att hämta uppgifterna.</p>:companyOverview.length===0?<p>Inga företag finns registrerade.</p>:companyOverview.map(company=><article className="release-row" key={company.id}><div className="superuser-user-head"><div><b>{company.name}</b><small>{company.members.length} {company.members.length===1?'användare':'användare'} · {company.is_blocked?'Företaget är spärrat':'Företaget är aktivt'}</small></div></div>{company.members.length===0?<p className="superuser-no-membership">Inga användare är kopplade till företaget.</p>:company.members.map(member=>{const disabled=Boolean(member.banned_until&&new Date(member.banned_until)>new Date());return <div className="superuser-user-head" key={company.id+':'+member.id} style={{padding:'9px 0',borderTop:'1px solid #343638'}}><div><b>{member.full_name||member.email||'Namnlöst konto'}</b><small>{member.email}{member.is_superuser?' · Global superuser':''}</small><small>{roleLabel[member.role]||member.role}</small></div><span className={disabled?'presence-recent':'presence-active'}>{disabled?'Inaktiverat konto':'Aktivt konto'}</span></div>;})}</article>)}</section></details>
   <details className="admin-collapsible"><summary><span><Building2 size={18}/> Hantera befintliga företag ({companies.length})</span><small>Företagsuppgifter och tillfällig åtkomstspärr</small></summary><section className="admin-history">
    {companies.length===0?<p>Inga företag finns registrerade.</p>:companies.map(company=><article className="release-row" key={company.id}>
     <div className="superuser-user-head"><div><b>{company.name}</b><small>{[company.street_address,company.postal_code,company.city].filter(Boolean).join(', ')||'Ingen adress registrerad'} · {company.phone||'Inget telefonnummer'}</small><small>{company.is_blocked?`SPÄRRAT${company.blocked_at?` · sedan ${new Date(company.blocked_at).toLocaleString('sv-SE')}`:''}`:'Aktivt företag'}</small>{company.is_blocked&&company.blocked_reason&&<small>Orsak: {company.blocked_reason}</small>}</div><div className="field-grid"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>toggleCompanyBlock(company)}>{company.is_blocked?'Häv spärr':'Spärra företag'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>startEditCompany(company)}>Redigera</button></div></div>
