@@ -2199,3 +2199,31 @@ VIKTIGT FÖR DRIFTSÄTTNING:
 - Commits: `e8029ee0714596eb195a75df2f926ebabf264306`, `2005a2f11482ca13877ebc8ff8bf1ae4e200d449`, `2dc3839f6fe349e0a27422dfcdb65118879b4f1f`.
 
 - Förtydligat tomläget ytterligare: åtgärderna visas som synliga men inaktiverade knappar tills det finns medarbetare att rikta dem mot. Inbjudan är fortsatt aktiv. Senaste UI-commits: `56059d1f822d85c8c9558d75737754fc0c965d7b` och `ac00333b53eed71be5dc1a9745203fc59ef28c6e`.
+
+
+## Medlemslistan – synliga adminåtgärder och riktiga användarnamn – 7 december 2026
+
+Utifrån användarens skärmbild konstaterades två konkreta brister i medlemsvyn:
+
+1. När företaget bara har ett administratörskonto visades inga hanteringsfunktioner, eftersom tomläget tidigare bara visades när medlemslistan var helt tom. Eget administratörskonto ska inte kunna ändras eller tas bort, men funktionerna ska ändå vara synliga som inaktiverade knappar.
+2. Medlemsnamnet visades som exempelvis `Medlem a591e061`. Orsaken var att klienten ersatte tomt `full_name` med en del av användarens tekniska UUID.
+
+### Genomförda kodändringar på arbetsgrenen
+- `src/CompanyMembersPanel.jsx` visar nu de inaktiverade funktionerna även när medlemslistan innehåller enbart konton som administratören inte får hantera. Det gäller Ändra namn, Ändra behörighet, Återställ lösenord och Ta bort medarbetare.
+- Texten förklarar att det egna administratörskontot inte kan ändras eller tas bort. Inbjudningsformuläret är fortsatt synligt och aktivt.
+- Den tekniska UUID-reserven är borttagen från medlemslistan. Gränssnittet använder serverns `display_name`, därefter sparat namn, e-postadress och sist det neutrala värdet ”Användare”. Inga delar av användar-ID visas som namn.
+- Ny skyddad Edge Function `supabase/functions/company-list-members/index.ts` hämtar medlemsrader och kompletterar namn med Auth-profilens `user_metadata.full_name` eller e-postadress. Funktionen verifierar inloggning och kräver att anroparen är owner eller admin i det aktuella företaget.
+- Nytt regressionstest `src/companyMembersDirectory.test.mjs` täcker skyddad medlemslistning, namn-/e-postreserv och synliga inaktiverade adminåtgärder när inga hanterbara medarbetare finns.
+
+### Commits
+- `0757aa65cdc70540fd4ab6a595fe9f6f4eb1c532` – byt från direkt medlemsfråga med UUID-reserv till skyddad medlemslistning.
+- `9f7bd4015fb4f1a416eda2742cda267e022c563c` – ny Edge Function för medlemslista och namn-/e-postuppslag.
+- `42a68c36f6753e30e20f80f35e524784875ea7e6` – visa adminåtgärder som inaktiverade när bara icke-hanterbara konton finns.
+- `e5bbb520b91b40e1d7de92d69a881c196b6e5815` – regressionstest för medlemsnamn och adminfunktionernas tomläge.
+
+### Viktigt före praktiskt test
+- Edge Function `company-list-members` är endast tillagd i GitHub-arbetsgrenen. Den är **inte deployad** till Supabase. Medlemslistan kan därför inte fungera med den nya serverhämtningen förrän funktionen finns i den miljö Preview använder.
+- Ingen Supabase-migration har körts och ingen Edge Function har deployats.
+- Den tidigare migrationen `20261207120000_company_admin_member_management.sql` är fortfarande endast committad och inte applicerad. Testa inte rolländring, namnändring eller borttagning mot den delade/live-databasen innan en separat stagingmiljö och migration är godkända.
+- Ingen ändring i `main`, ingen PR-merge och ingen Production-deployment har gjorts.
+- Kör och kontrollera regressionstester/CI för senaste arbetsgrens-HEAD innan ändringen markeras som verifierad. Manuell kontroll i Preview återstår.
