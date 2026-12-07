@@ -118,7 +118,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       <section className="members-list"><h3>Företagets användare</h3>
         {loading ? <p className="muted">Hämtar medlemmar…</p> : members.length === 0
           ? <div className="members-empty-state"><b>Inga medarbetare ännu</b><p>När medarbetare har bjudits in kan du hantera dem här.</p><div className="members-capabilities"><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra namn</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra behörighet</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Återställ lösenord</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ta bort medarbetare</button></div></div>
-          : members.map(member => {
+          : <>{members.map(member => {
           const canManage = canManageTarget(member);
           return <div className="member-row" key={member.user_id}>
             <span className="member-avatar">{member.fullName.slice(0,1).toUpperCase()}</span>
@@ -135,7 +135,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
               {canManage && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={!!actionBusy} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}
             </div>
           </div>;
-        })}
+        })}{!members.some(canManageTarget) && <div className="members-empty-state"><b>Inga medarbetare att administrera ännu</b><p>Ditt eget administratörskonto kan inte ändras eller tas bort här. När det finns medarbetare blir åtgärderna tillgängliga.</p><div className="members-capabilities"><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra namn</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ändra behörighet</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Återställ lösenord</button><button type="button" disabled title="Blir tillgängligt när det finns medarbetare">Ta bort medarbetare</button></div></div>}</>}
       </section>
       {['owner','admin'].includes(company.role)&&<><form className="member-invite-form" onSubmit={invite}>
         <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
