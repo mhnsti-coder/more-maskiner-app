@@ -2763,3 +2763,5 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - Knappen använder ByggKalk-röd primärstil och full bredd.
 - Samma placering har införts i Staket och Fasad & panel.
 - Återstår: kontrollera placering, mobilvy och PDF-export i aktuell Vercel Preview innan versionen fryses.
+
+- Även Fönster & dörrar har nu en enda röd PDF-knapp längst ned; den dubblerade knappen i toppverktygsraden är borttagen. Funktionen autosparar och har därför ingen separat Spara-knapp.
