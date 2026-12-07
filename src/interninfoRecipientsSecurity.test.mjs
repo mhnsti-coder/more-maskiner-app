@@ -46,7 +46,9 @@ test('Push requires a company manager, the post author, and only eligible recipi
   assert.ok(push.includes('["owner", "admin"].includes(membership.role)'));
   assert.ok(push.includes('post.author_id !== authData.user.id'));
   assert.ok(push.includes('post.recipient_user_ids'));
-  assert.ok(push.includes('addressedIds.includes(userId)'));
+  assert.ok(push.includes('scope === "superuser"'));
+  assert.ok(push.includes('scope === "selected"'));
+  assert.ok(push.includes('addressedIds'));
   assert.ok(push.includes('.in("user_id", recipientIds)'));
 });
 
