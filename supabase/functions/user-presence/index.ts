@@ -87,6 +87,10 @@ Deno.serve(async (req) => {
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
     return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
   if (body.action === "heartbeat" && body.companyId) {
+    const { data: company, error: companyError } = await admin.from("companies")
+      .select("is_blocked").eq("id", body.companyId).maybeSingle();
+    if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat." }, 403, origin);
     const { data: membership, error: membershipError } = await callerClient.from("company_members")
       .select("user_id").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle();
     if (membershipError || !membership) return reply({ error: "Du tillhör inte det valda företaget." }, 403, origin);
