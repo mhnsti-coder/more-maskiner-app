@@ -2319,3 +2319,13 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - **CI är grönt för exakt aktuell HEAD.** Detta verifierar automatiska tester, produktionsbuild och Deno-typkontroll, men är inte en manuell Preview-verifiering.
 - Vercels separata kontroll har tidigare rapporterat `build-rate-limit`/kvotfel. Det är inte ett CI-testfel och innebär inte att en ny Preview har byggts eller verifierats.
 - Nästa steg: granska spärrimplementationen och verifiera Preview-projektets Supabase-anslutning. Ingen migration har applicerats, ingen spärrrelaterad Edge Function har deployats, ingen ny Vercel-deployment har gjorts, och ingen PR har mergats eller `main` ändrats.
+
+
+## Preview-miljö kontrollerad – spärrtest stoppat av säkerhetsskäl – 7 december 2026
+
+- Vercel-projektet `more-maskiner-app` har en `VITE_SUPABASE_URL`-variabel som gäller både `preview` och `production` (ingen separat branch-override). Den avlästa URL:en pekar på Supabase-projektet `gjjtavsxpznxcuzfoqfq` (`More-maskiner`).
+- Supabase-projektet `gjjtavsxpznxcuzfoqfq` är `ACTIVE_HEALTHY` och är den befintliga delade/live-miljön. Preview använder alltså samma databas som produktion.
+- Ett annat Supabase-projekt `iddgzjgsaafrwzjujyxj` finns, men dess status är `INACTIVE`; migrationslistan gick inte att läsa på grund av timeout. Det är inte verifierat som en färdig ByggKalk-testmiljö och kan inte användas för test nu.
+- Senaste Vercel Preview-deployment som hittades för arbetsgrenen byggdes från commit `41f4c8ec738b90c77a69fb3a43c9357f571d6972`, inte från nuvarande CI-verifierade HEAD `621109a2c374bf3b351b56e1c27df1e9d39dd3a6` eller dokumentationscommits därefter.
+- **Beslut: testa inte företagsspärren i nuvarande Preview.** Att spärra testbolaget där skulle påverka den delade/live-databasen. Testbolaget och användaren ska lämnas orörda tills en separat aktiv testdatabas och en Preview-konfiguration som pekar dit är etablerade och verifierade.
+- Nästa säkra steg är att återaktivera/etablera en separat Supabase-testmiljö, kontrollera dess schema och migrationer, konfigurera Vercel Preview att använda just den miljön och först därefter deploya/testa där efter separat godkännande. Ingen databas, migration, Edge Function eller Vercel-konfiguration ändrades under kontrollen.
