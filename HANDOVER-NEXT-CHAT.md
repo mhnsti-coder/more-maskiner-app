@@ -1268,3 +1268,16 @@ För att namnvisningen ska fungera i Preview måste `company-list-members` deplo
 - Ingen SQL, migration, användaruppgift eller databasrad ändrades. Ingen annan Edge Function deployades. Ingen frontend-deployment, PR-merge eller ändring i `main` gjordes.
 - Funktionens driftsättning är bekräftad som ACTIVE, men fullständig änd-till-änd-verifiering via inloggad app återstår. Be användaren uppdatera Preview och öppna Medlemmar igen; förväntat namn är `Test Testsson`.
 - Korrigerad källkod commit: `b1f672d1b8af5b39b4c48977bf7978d501b6cce5`. Deployment version 2.
+## Superuser – tydligare och säkrare användarhantering – 7 december 2026
+Utifrån användarens skärmbild har användarlistan i Superuser byggts om för bättre överblick och minskad risk att klicka på fel konto.
+- Varje användare visas nu i ett separat, tydligt avgränsat kort med avatarinitial, namn, e-post, kontostatus och senaste inloggning.
+- Kontoåtgärderna är samlade under rubriken Kontoåtgärder. Knapparna heter uttryckligen Inaktivera konto/Aktivera konto och Radera konto.
+- Inaktivering/aktivering kräver nu en bekräftelse som visar vilket konto som påverkas.
+- Radering kräver fortsatt separat bekräftelse med kontots e-postadress/identitet och kan endast ske när användaren saknar företagskopplingar. Global Superuser kan inte inaktiveras eller raderas.
+- Företagskopplingar visas i en separat sektion per konto, med företagsnamn och roll. Bortkoppling kräver en bekräftelse som anger både användare och företagsnamn.
+- Företagsbyte har fått den tydligare etiketten Flytta till annat företag och visar en varning om att nuvarande företagskopplingar ersätts.
+- Mobilanpassad layout ger större avstånd och staplar kontoåtgärder vertikalt för att minska feltryck.
+- Regressionstest tillagt: `src/superuserAccountCards.test.mjs`.
+- Filer ändrade: `src/SuperuserPanel.jsx`, `src/style.css`, `src/superuserAccountCards.test.mjs`.
+- Commits: `4088cf40a6a569b04da9e7a4eb1da2f8c529f17a` (panel), `1a87fc3abe686023de00f2c22fcb9eb442163398` (CSS), `c06f13e34d8c9f7a8f015acdde487e7b8009e736` (test), `3001dc7d76649beddd1b6adcbfb87083c9f2c20c` (test assertion correction).
+- Ändringarna ligger endast på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge, main-ändring eller deployment har gjorts. Tester är tillagda men inte körda.
