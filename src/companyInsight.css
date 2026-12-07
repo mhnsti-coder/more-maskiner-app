@@ -141,3 +141,10 @@
 .company-insight-selected>div>span{display:flex;flex-direction:column;gap:3px}
 .company-insight-selected>div small{color:#a7a7aa;font-size:12px}
 .company-insight-selected .auth-primary{width:100%;justify-content:center}
+
+.company-insight-shell .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.company-insight-shell .home-card{display:flex;align-items:center;gap:12px;min-height:84px;padding:18px;border:1px solid var(--border,#3a3d40);border-radius:14px;background:var(--panel,#202326);color:inherit;text-align:left}
+.company-insight-shell .home-card b{font-size:1rem}
+.company-insight-shell .home-card span{color:var(--muted,#aaa);font-size:.9rem}
+.company-insight-shell .home-card svg:last-child{margin-left:auto}
+@media(max-width:640px){.company-insight-shell .home-grid{grid-template-columns:1fr}}
