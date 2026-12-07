@@ -1,0 +1,21 @@
+.company-insight-shell{min-height:100vh;background:var(--app-bg,#111315);padding:20px}
+.company-insight-shell .main{width:100%;max-width:1100px;margin:0 auto}
+.company-insight-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.company-insight-topbar h1{color:var(--text,#f4f4f4)}
+.company-insight-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;margin:0 0 24px;border:1px solid rgba(231,91,96,.45);border-radius:16px;background:rgba(220,70,76,.08)}
+.company-insight-banner h2{display:flex;align-items:center;gap:10px;margin:6px 0 0}
+.company-insight-readonly{display:inline-flex;align-items:center;gap:7px;color:#ff9292;font-weight:700;font-size:.82rem;letter-spacing:.03em}
+.company-insight-section{margin:22px 0;padding:20px;border:1px solid var(--border,#34383c);border-radius:16px;background:var(--panel,#1b1e21)}
+.company-insight-section h2{display:flex;align-items:center;gap:9px}
+.company-insight-section .project-list-row,.company-insight-project{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:15px 16px;margin:8px 0;border:1px solid var(--border,#3b3f43);border-radius:12px;background:rgba(255,255,255,.025);color:inherit;cursor:pointer}
+.company-insight-section .project-list-row span,.company-insight-project span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.company-insight-section .project-list-row small,.company-insight-project small{color:var(--muted,#aaa);line-height:1.45}
+.company-insight-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.company-insight-photos figure{margin:0;padding:12px;border:1px solid var(--border,#3b3f43);border-radius:12px;min-width:0}
+.company-insight-photos img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:8px;background:#111}
+.company-insight-photos figcaption{font-weight:700;margin:10px 0 6px}
+.company-insight-photos small{display:block;color:var(--muted,#bbb);margin:5px 0;line-height:1.4}
+.company-insight-photos .opening-pin{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#df343b;color:#fff;border:2px solid #fff;font-size:12px;font-weight:800;pointer-events:none}
+.company-insight-json{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--border,#3b3f43);border-radius:10px;background:#101214;color:#e5e5e5;font-size:.82rem}
+.company-insight-section .page-heading{margin:22px 0}
+@media(max-width:640px){.company-insight-shell{padding:10px}.company-insight-section{padding:14px}.company-insight-banner{padding:14px}.company-insight-topbar{align-items:flex-start}.company-insight-topbar .secondary-btn{width:100%;justify-content:center}}
