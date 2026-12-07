@@ -28,15 +28,16 @@ export default function CompanyMembersPanel({ company, onClose }) {
 
   const loadMembers = async () => {
     setLoading(true);
-    const { data, error: memberError } = await supabase.from('company_members')
-      .select('user_id, role, created_at, full_name').eq('company_id', company.id).order('created_at');
-    if (memberError) {
-      setError('Kunde inte hämta medlemmar: ' + memberError.message);
+    const { data, error: memberError } = await supabase.functions.invoke('company-list-members', {
+      body: { companyId: company.id },
+    });
+    if (memberError || data?.error) {
+      setError(data?.error || await functionErrorMessage(memberError, 'Kunde inte hämta medlemmar.'));
       setMembers([]); setLoading(false); return;
     }
-    setMembers((data || []).map(row => ({
+    setMembers((data?.members || []).map(row => ({
       ...row,
-      fullName: row.full_name?.trim() || `Medlem ${row.user_id.slice(0, 8)}`,
+      fullName: row.display_name?.trim() || row.full_name?.trim() || row.email?.trim() || 'Användare',
     })));
     setLoading(false);
   };
