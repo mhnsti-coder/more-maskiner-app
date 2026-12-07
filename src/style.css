@@ -278,3 +278,52 @@
 .members-empty-state{padding:14px 0 4px;color:#b8b8ba}.members-empty-state>b{display:block;color:#f1f1f2;font-size:15px;margin-bottom:5px}.members-empty-state p{margin:0 0 12px;font-size:13px;line-height:1.5}.members-capabilities{display:flex;flex-wrap:wrap;gap:7px}.members-capabilities span{display:inline-flex;padding:7px 10px;border:1px solid #454548;border-radius:8px;background:#242426;color:#dedee0;font-size:12px}
 
 .members-capabilities button{display:inline-flex;padding:7px 10px;border:1px solid #454548;border-radius:8px;background:#242426;color:#dedee0;font-size:12px;opacity:.72;cursor:not-allowed}
+
+
+/* Superuser account list: clearly separated cards and explicit, confirmed actions */
+.superuser-account-card{
+  margin:16px 0;padding:17px;border:1px solid #45474a;border-radius:13px;
+  background:linear-gradient(145deg,#242629,#1b1c1e);box-shadow:0 5px 16px #0002;
+}
+.superuser-account-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.superuser-account-identity{display:flex;align-items:flex-start;gap:12px;min-width:0;width:100%}
+.superuser-account-avatar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:#343639;color:#f5f5f5;font-size:17px;font-weight:750}
+.superuser-account-details{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.superuser-account-details>b{color:#fff;font-size:16px;overflow-wrap:anywhere}
+.superuser-account-email{color:#c2c2c4;font-size:13px;overflow-wrap:anywhere}
+.superuser-account-status{display:inline-flex;align-items:center;margin-top:3px;padding:4px 8px;border-radius:999px;background:#183526;color:#9ce0b1;font-size:11px;font-weight:750}
+.superuser-account-status.is-disabled{background:#422629;color:#ffaaaa}
+.superuser-account-details>small{margin-top:3px;color:#929497;font-size:11px}
+.superuser-account-role{display:inline-flex;padding:3px 8px;border:1px solid #8a4448;border-radius:999px;color:#ffaaaa;font-size:11px;font-weight:750}
+.superuser-account-actions-block,.superuser-account-memberships{margin-top:16px;padding-top:13px;border-top:1px solid #3b3d40}
+.superuser-subsection-label{display:flex;align-items:center;gap:7px;margin-bottom:10px;color:#c5c6c8;font-size:12px;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
+.superuser-subsection-label>span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#36383b;color:#eee;font-size:10px}
+.superuser-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.superuser-account-actions>button{min-height:44px;width:100%}
+.superuser-inline-confirm{margin-top:12px;padding:12px;border:1px solid #56585b;border-radius:9px;background:#202326}
+.superuser-inline-confirm.is-danger{border-color:#874448;background:#2b1d20}
+.superuser-inline-confirm>b{display:block;color:#fff;font-size:13px;line-height:1.45}
+.superuser-inline-confirm>p{margin:5px 0 11px;color:#c0bfc0;font-size:12px;line-height:1.5}
+.superuser-inline-confirm>div{display:flex;gap:8px;flex-wrap:wrap}
+.superuser-inline-confirm>div>button{min-height:40px}
+.superuser-account-delete-hint{display:block;margin-top:9px;color:#d4a0a0;font-size:11px;line-height:1.45}
+.superuser-membership-card{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:11px 12px;border:1px solid #3f4245;border-radius:9px;background:#191a1c}
+.superuser-membership-card>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.superuser-membership-card>div:first-child>b{color:#f0f0f0;font-size:13px;overflow-wrap:anywhere}
+.superuser-membership-card>div:first-child>small{color:#a7a7aa;font-size:11px}
+.superuser-membership-card .membership-remove-btn{flex:0 0 auto;margin:0;padding:8px 10px;font-size:11px}
+.superuser-membership-card>.superuser-inline-confirm{flex:1 0 100%;width:100%}
+.superuser-no-membership{margin:0;color:#999;font-size:12px}
+.superuser-account-move{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:14px}
+.superuser-account-move>button{min-height:42px}
+.superuser-account-move>.member-invite-form{width:100%;margin-top:0;padding:13px;border:1px solid #414346;border-radius:9px;background:#1a1b1d}
+.superuser-move-warning{margin:0 0 10px;color:#e3c18a;font-size:12px;line-height:1.5}
+@media(max-width:600px){
+ .superuser-account-card{margin:13px 0;padding:13px}
+ .superuser-account-actions{grid-template-columns:1fr}
+ .superuser-account-actions>button{min-height:46px}
+ .superuser-membership-card{align-items:flex-start;flex-wrap:wrap}
+ .superuser-membership-card .membership-remove-btn{min-height:38px}
+ .superuser-inline-confirm>div{display:grid;grid-template-columns:1fr}
+ .superuser-inline-confirm>div>button{width:100%;min-height:44px}
+}
