@@ -62,6 +62,18 @@ Deno.serve(async(req)=>{
    }));
    return reply({project,facades},200,origin);
   }
+  if(body.action==="get_calculation_detail"){
+   if(!UUID.test(body.companyId||"")||!UUID.test(body.calculationId||""))return reply({error:"Ogiltigt företags- eller beräknings-ID."},400,origin);
+   await audit(body.companyId!,null,"view_company_calculation_insight");
+   const {data:calculation,error:calculationError}=await admin.from("build_saved_calculations").select("id,company_id,project_id,title,calculation_type,input_values,result_values,notes,created_at,updated_at").eq("id",body.calculationId).eq("company_id",body.companyId).single();
+   if(calculationError||!calculation)return reply({error:"Beräkningen kunde inte hittas för valt företag."},404,origin);
+   let projectName:string|null=null;
+   if(calculation.project_id){
+    const {data:project}=await admin.from("projects").select("name").eq("id",calculation.project_id).eq("company_id",body.companyId).maybeSingle();
+    projectName=project?.name||null;
+   }
+   return reply({calculation:{...calculation,project_name:projectName}},200,origin);
+  }
   return reply({error:"Okänd åtgärd."},400,origin);
  }catch(error){return reply({error:error instanceof Error?error.message:"Ett oväntat fel uppstod."},500,origin);}
 });
