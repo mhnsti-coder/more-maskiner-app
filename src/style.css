@@ -327,3 +327,44 @@
  .superuser-inline-confirm>div{display:grid;grid-template-columns:1fr}
  .superuser-inline-confirm>div>button{width:100%;min-height:44px}
 }
+
+
+/* Compact searchable Superuser account catalog */
+.superuser-catalog-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin:10px 0}
+.superuser-catalog-search .search-box{margin:0;min-width:0}
+.superuser-catalog-search>button{min-height:44px}
+.superuser-filter-row button.is-selected{border-color:#d93438;background:#382326;color:#fff}
+.superuser-user-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.superuser-user-entry{border:1px solid #414448;border-radius:10px;background:#202225;overflow:hidden}
+.superuser-user-compact-row{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(118px,auto) 16px;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.superuser-user-compact-row:hover,.superuser-user-compact-row.is-expanded{background:#292c30}
+.superuser-compact-avatar{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#383b3f;color:#fff;font-size:15px;font-weight:750}
+.superuser-compact-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.superuser-compact-main>b{color:#f4f4f5;font-size:13px;overflow-wrap:anywhere}
+.superuser-compact-main>span{color:#c0c1c3;font-size:11px;overflow-wrap:anywhere}
+.superuser-compact-main>small{color:#92969a;font-size:10px;overflow-wrap:anywhere}
+.superuser-compact-meta{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.superuser-compact-meta>small{color:#92969a;font-size:9px}
+.superuser-compact-meta>b{color:#d7d7d9;font-size:11px;white-space:nowrap}
+.superuser-compact-meta .superuser-account-status{font-size:10px;padding:3px 7px;margin:0}
+.superuser-compact-chevron{display:grid;place-items:center;color:#8f9296;transform:rotate(45deg)}
+.superuser-user-compact-row.is-expanded .superuser-compact-chevron{transform:rotate(0deg)}
+.superuser-account-detail{margin:0;border:0;border-top:1px solid #414448;border-radius:0;box-shadow:none;background:#191b1e}
+.superuser-pagination{display:flex;flex-direction:column;gap:9px;align-items:center;margin-top:15px;padding-top:12px;border-top:1px solid #3e4144;color:#aeb0b3;font-size:11px}
+.superuser-pagination>div{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.superuser-pagination>div>button{min-height:38px;padding:7px 11px;font-size:11px}
+.superuser-pagination>div>b{color:#eee;font-size:11px;white-space:nowrap}
+@media(max-width:600px){
+ .superuser-catalog-search{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ .superuser-catalog-search>button{padding:8px 10px}
+ .superuser-user-compact-row{grid-template-columns:34px minmax(0,1fr) 92px 13px;gap:7px;padding:10px 8px}
+ .superuser-compact-avatar{width:32px;height:32px;font-size:13px}
+ .superuser-compact-main>b{font-size:12px}
+ .superuser-compact-main>span{font-size:10px}
+ .superuser-compact-main>small{font-size:9px;line-height:1.35}
+ .superuser-compact-meta>small{font-size:8px}
+ .superuser-compact-meta>b{font-size:10px}
+ .superuser-compact-meta .superuser-account-status{font-size:9px}
+ .superuser-pagination>div{gap:6px}
+ .superuser-pagination>div>button{padding:7px 8px;font-size:10px}
+}
