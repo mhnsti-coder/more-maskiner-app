@@ -1303,3 +1303,47 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - Ändrade filer: `src/SuperuserPanel.jsx`, `src/style.css`, `src/superuserAccountCards.test.mjs`.
 - Commits: `80110fce5f026b0695aad817cad6a8badc344798`, `912ef3180d1642159358684565b1ef0ff7bd6318`, `70d0abac8aa589ee23ead4bc3b21392ffbb64c3c`.
 - Endast arbetsgrenen ändrad; ingen deployment eller merge.
+
+
+## Tillfällig företags-spärr – 7 december 2026
+
+Användaren har godkänt att implementera en enkel spärr för ett helt företag. Specialfallet att en vanlig användare tillhör flera företag ska ignoreras. Utgå från ett vanligt företagsmedlemskap per användare; Global Superuser administrerar flera företag centralt.
+
+### Beslutad funktion
+- Placering: Superuser → Hantera befintliga företag.
+- Status ska visas som Aktivt eller Spärrat.
+- Spärra företag kräver orsak och bekräftelse.
+- Spärrmetadata: is_blocked, blocked_at, blocked_reason, blocked_by.
+- Alla vanliga företagsanvändare förlorar åtkomst till företagets data medan spärren är aktiv.
+- Inget raderas och inga konton/medlemskap/roller ändras.
+- När spärren hävs återgår åtkomsten genom att spärrstatus och metadata återställs.
+- Vanliga användare får ett tydligt meddelande efter inloggning. Ingen företagsväljare eller nytt inloggningsflöde ska införas.
+- Global Superuser ska fortfarande kunna öppna Superuser-administrationen.
+
+### Kod som nu är uppdaterad på arbetsgrenen
+- supabase/migrations/20261207100000_company_access_suspension.sql: idempotent constraint, nya företagsfält och RLS-hjälpfunktioner som nekar företagsåtkomst vid spärr.
+- supabase/functions/superuser-admin/index.ts: list_companies returnerar spärrstatus och ny action set_company_block spärrar/häver spärr med auditlogg.
+- src/SuperuserPanel.jsx: status och åtgärdsknappar i befintliga företagslistan. Orsak och bekräftelse samlas in innan spärrning.
+- src/AuthGate.jsx: spärrmeddelande för vanlig användare; fallback till äldre medlemsfråga om migrationskolumnerna ännu saknas.
+- Serverkontroller av spärrstatus i company-invite-member, company-list-members, company-member-password-reset, interninfo-push och user-presence.
+- Nytt statiskt regressionstest: src/companyAccessSuspension.test.mjs.
+
+### Senaste commits för spärrfunktionen
+- aae307d75a579e8b0b107843587a302cd03465f1 – idempotent migration
+- b3c382e8d0dd1d9b7257facd6fd23703c506cd1b – Superuser backend action
+- 356516e4c750ccb0cbb8995e0e32f516718fdd28 – Superuser UI
+- 41f4c8ec738b90c77a69fb3a43c9357f571d6972 – AuthGate notice and schema fallback
+- c51c1bf398d4c33eb181dc9c1e74cf1f51dac6f2 – invite guard
+- ffc19ef198acf42168a636011667a9dac589c712 – member list guard
+- a98319af7f50d15498ff2ac3897fb8624abfecdf – password reset guard
+- 3d5d0c670f9e0e5fb16c6a342d78596c3c3ef38e – Interninfo push guard
+- 8a803fb9d338a0bc9a6de2af1ab175cc2537cc35 – presence heartbeat guard
+- 81ee26d54cdf6befe1258bd938b537a09941b0ef – regression tests
+
+### Säkerhets- och driftsättningsgränser
+- Ingen migration har applicerats.
+- Ingen Edge Function har deployats med de nya spärrkontrollerna.
+- Ingen Vercel deployment, main-ändring eller PR-merge har gjorts.
+- Den befintliga Supabase-miljön har tidigare identifierats som delad/live. Verifiera separat staging innan någon migration/deploy.
+- Kör tester/build och granska hela diffen innan Preview-verifiering. Rapportera inte grönt innan faktisk körning.
+- Kontrollera särskilt att AuthGate superuser-undantag fungerar som tänkt, att den gamla schemavägen fungerar före migration, och att alla Edge Functions som läser/skriver företagsdata via service role har täckts.
