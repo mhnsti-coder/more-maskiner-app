@@ -70,7 +70,7 @@ test('Interninfo is connected and uses company-scoped posts and personal read re
   assert.match(interninfo, /\.eq\('company_id',company\.id\)/);
   assert.match(interninfo, /interninfo_reads/);
   assert.match(interninfo, /Markera som läst/);
-  assert.match(interninfo, /canPublish=company\.role==='admin'/);
+  assert.match(interninfo, /const canPublish=true/);
 });
 
 test('Interninfo database policies isolate company posts and personal read state', () => {
@@ -116,9 +116,10 @@ test('Interninfo attachments are uploaded into company-scoped private storage an
 
 const interninfoPush = readFileSync(new URL('../supabase/functions/interninfo-push/index.ts', import.meta.url), 'utf8');
 
-test('Interninfo push sender validates the company role and removes expired subscriptions', () => {
+test('Interninfo push sender allows company members and removes expired subscriptions', () => {
   assert.match(interninfoPush, /auth\.getUser\(\)/);
-  assert.match(interninfoPush, /\["owner", "admin"\]/);
+  assert.match(interninfoPush, /isCompanyMember/);
+  assert.match(interninfoPush, /isGlobalSuperuser/);
   assert.match(interninfoPush, /VAPID_PUBLIC_KEY/);
   assert.match(interninfoPush, /VAPID_PRIVATE_KEY/);
   assert.match(interninfoPush, /status === 404 \|\| status === 410/);
@@ -240,7 +241,7 @@ test('Interninfo unread count is shown in the account menu and refreshed for the
 test('Interninfo admin can inspect recipient read receipts while members only read their own', () => {
   assert.match(interninfo, /readReceipts/);
   assert.match(interninfo, /Läst av/);
-  assert.match(interninfo, /if\(!canPublish\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
+  assert.match(interninfo, /if\(!isAdmin\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
   assert.match(interninfo, /post\.author_id===session\.user\.id/);
 });
 
