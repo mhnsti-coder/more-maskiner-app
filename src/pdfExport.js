@@ -4,7 +4,7 @@ export { jsPDF };
 
 const pdfLabels = {
   area:'Yta', item:'Dimension', group:'Virke', waste:'Spill', length:'Längd',
-  type:'Materialtyp', kind:'Typ', value:'Värde',
+  type:'Materialtyp', kind:'Typ', value:'Värde', excelLpm:'Beräknad löpmeter', excelBoards:'Beräknat antal brädor', boardLengthM:'Brädlängd', recommendedLpm:'Rekommenderad löpmeter', recommendedBoards:'Rekommenderat antal brädor',
   lengthM:'Längd', heightM:'Höjd', wallLengthM:'Väggens längd', wallHeightM:'Väggens höjd',
   boardWidthMm:'Brädans bredd', gapMm:'Mellanrum', stockLengthM:'Inköpslängd',
   boardStockLengthM:'Panelbrädans inköpslängd', battenStockLengthM:'Lockläktens inköpslängd',
