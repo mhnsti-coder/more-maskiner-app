@@ -44,7 +44,6 @@ export default function Interninfo({company,session,onBack}){
   const ids=rows.map(p=>p.id);
   if(ids.length){
    const receiptQuery=supabase.from('interninfo_reads').select('post_id,user_id,read_at').in('post_id',ids);
-   if(!isAdmin)receiptQuery.eq('user_id',session.user.id);
    const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
     receiptQuery,
     supabase.from('interninfo_attachments').select('id,post_id,company_id,object_path,file_name,mime_type,file_size').in('post_id',ids)
@@ -65,6 +64,7 @@ export default function Interninfo({company,session,onBack}){
  useEffect(()=>{
   const channel=supabase.channel('interninfo-company-'+company.id)
    .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts',filter:'company_id=eq.'+company.id},()=>load())
+   .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_reads'},()=>load())
    .subscribe();
   return()=>{supabase.removeChannel(channel)};
  },[company.id,load]);
@@ -80,7 +80,7 @@ export default function Interninfo({company,session,onBack}){
   return()=>{alive=false};
  },[company.id,session.user.id]);
  const markRead=async postId=>{
-  if(reads.has(postId))return;
+  if(reads.has(postId)||posts.find(post=>post.id===postId)?.author_id===session.user.id)return;
   const {error}=await supabase.from('interninfo_reads').upsert({post_id:postId,user_id:session.user.id},{onConflict:'post_id,user_id'});
   if(error){setError('Kunde inte uppdatera lässtatus: '+error.message);return;}
   setReads(old=>new Set([...old,postId]));
@@ -228,7 +228,7 @@ export default function Interninfo({company,session,onBack}){
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
    {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={e=>{e.stopPropagation();openAttachment(file)}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
    <div className="interninfo-post-foot">{post.author_id===session.user.id?'':reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
-   {isAdmin&&post.recipient_scope!=='superuser'&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
+   {(isAdmin||post.author_id===session.user.id)&&post.recipient_scope!=='superuser'&&(()=>{const targetIds=post.recipient_scope==='selected'?(post.recipient_user_ids||[]):members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
   </article>)}</div>}
  </div>;
 }
