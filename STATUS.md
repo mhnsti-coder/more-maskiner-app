@@ -2252,3 +2252,11 @@ En skrivskyddad kontroll av databasen för Testbolag AB visade:
 
 ### Återstående driftsättningssteg
 För att namnvisningen ska fungera i Preview måste `company-list-members` deployas till den Supabase-miljö som Preview använder. Den tillgängliga Supabase-miljön `gjjtavsxpznxcuzfoqfq` är den delade/live-miljön och ingen separat Preview-databas har verifierats. **Deploy har därför inte gjorts.** Kräver uttryckligt godkännande innan funktionen installeras där. Ingen databasändring behövs för namnuppgiften.
+### Driftsättning av medlemslistning – 7 december 2026
+- Användaren godkände uttryckligen driftsättning av enbart Edge Function `company-list-members` till Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Funktionen är nu `ACTIVE`, version 2, med `verify_jwt=true`. Endast denna Edge Function har deployats i denna åtgärd.
+- Version 1 upptäcktes vid efterkontroll ha dubbla escape-tecken i Bearer-tokenregeln och preview-origin-regeln. Koden korrigerades i GitHub och version 2 deployades omedelbart. Efterkontroll av den hämtade driftsatta källkoden visar korrekt `Bearer\s+`-matchning och korrekt escaped domänpunkt.
+- Serverfunktionen autentiserar anroparen, kräver rollen owner/admin i angivet företag och använder service-role endast server-side för medlemsrader/Auth-profiler. Den hämtar `user_metadata.full_name`, vilket enligt skrivskyddad DB-kontroll är där `Test Testsson` redan finns.
+- Ingen SQL, migration, användaruppgift eller databasrad ändrades. Ingen annan Edge Function deployades. Ingen frontend-deployment, PR-merge eller ändring i `main` gjordes.
+- Funktionens driftsättning är bekräftad som ACTIVE, men fullständig änd-till-änd-verifiering via inloggad app återstår. Be användaren uppdatera Preview och öppna Medlemmar igen; förväntat namn är `Test Testsson`.
+- Korrigerad källkod commit: `b1f672d1b8af5b39b4c48977bf7978d501b6cce5`. Deployment version 2.
