@@ -2756,3 +2756,10 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - Kontrollera trallens röda rekommendationsmarkering och att valt alternativ följer med till PDF/inköpslista.
 - Kontrollera inköpslista i Materialåtgång och relevanta övriga PDF-exporter.
 - Kör därefter en gemensam slutavstämning. Om allt fungerar fryses versionen under testpiloternas testperiod; inga önskemålsändringar görs förrän testarna återkommer. Endast allvarliga fel motiverar undantag.
+
+
+## Senaste UI-justering – PDF-knappens placering
+- PDF-knappen har flyttats från resultatets övre del till nederkanten, direkt under Spara, i de gemensamma kalkylboxarna.
+- Knappen använder ByggKalk-röd primärstil och full bredd.
+- Samma placering har införts i Staket och Fasad & panel.
+- Återstår: kontrollera placering, mobilvy och PDF-export i aktuell Vercel Preview innan versionen fryses.
