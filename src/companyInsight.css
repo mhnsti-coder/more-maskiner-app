@@ -148,3 +148,21 @@
 .company-insight-shell .home-card span{color:var(--muted,#aaa);font-size:.9rem}
 .company-insight-shell .home-card svg:last-child{margin-left:auto}
 @media(max-width:640px){.company-insight-shell .home-grid{grid-template-columns:1fr}}
+
+
+/* Företagsinsyn – riktig startsida och alltid synlig återgång */
+.company-insight-topbar{position:sticky;top:0;z-index:20;background:var(--app-bg,#111315);padding:10px 0;border-bottom:1px solid var(--border,#34383c)}
+.company-insight-actions{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.company-insight-actions .outline-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px}
+.company-insight-home .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.company-insight-home .home-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;min-height:190px;padding:20px;text-align:left}
+.company-insight-home .home-card-icon{display:flex;align-items:center;justify-content:center}
+.company-insight-home .home-card-title{font-size:1.05rem}
+.company-insight-home .home-card-desc{line-height:1.45}
+.company-insight-home .home-card-arrow{margin-top:auto}
+@media(max-width:640px){
+ .company-insight-topbar{align-items:flex-start}
+ .company-insight-actions{width:100%;justify-content:space-between}
+ .company-insight-actions .outline-btn{flex:1}
+ .company-insight-home .home-grid{grid-template-columns:1fr}
+}
