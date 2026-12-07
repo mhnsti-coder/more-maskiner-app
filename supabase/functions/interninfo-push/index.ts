@@ -49,10 +49,14 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return reply({ error: "Ogiltig begäran." }, 400, origin); }
   if (!UUID.test(body.companyId || "") || !UUID.test(body.postId || "")) return reply({ error: "Ogiltigt företags- eller inläggs-ID." }, 400, origin);
 
-  const { data: membership, error: membershipError } = await callerClient.from("company_members")
-    .select("role").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle();
-  if (membershipError || !membership || !["owner", "admin"].includes(membership.role))
-    return reply({ error: "Endast företagets ägare eller administratör får skicka Interninfo-notiser." }, 403, origin);
+  const [{ data: membership, error: membershipError }, { data: superuserFlag, error: superuserError }] = await Promise.all([
+    callerClient.from("company_members").select("role").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle(),
+    callerClient.rpc("is_superuser"),
+  ]);
+  const isGlobalSuperuser = !superuserError && superuserFlag === true;
+  const isCompanyManager = !membershipError && Boolean(membership) && ["owner", "admin"].includes(membership.role);
+  if (!isCompanyManager && !isGlobalSuperuser)
+    return reply({ error: "Endast företagets administratör eller Global Superuser får skicka Interninfo-notiser." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: company, error: companyError } = await admin.from("companies")
@@ -60,17 +64,28 @@ Deno.serve(async (req) => {
   if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
   if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat. Interninfo-utskick är pausade." }, 403, origin);
   const { data: post, error: postError } = await admin.from("interninfo_posts")
-    .select("id,company_id,title,author_id,recipient_user_ids").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
+    .select("id,company_id,title,author_id,recipient_user_ids,recipient_scope").eq("id", body.postId).eq("company_id", body.companyId).maybeSingle();
   if (postError || !post) return reply({ error: "Inlägget kunde inte hittas i företaget." }, 404, origin);
-  if (post.author_id !== authData.user.id) return reply({ error: "Endast den som publicerade inlägget kan starta dess pushutskick." }, 403, origin);
+  if (post.author_id !== authData.user.id && !isGlobalSuperuser) return reply({ error: "Endast avsändaren eller Global Superuser kan starta pushutskicket." }, 403, origin);
 
-  // Only notify active company members who are allowed to read this specific post.
-  const { data: members, error: membersError } = await admin.from("company_members")
-    .select("user_id").eq("company_id", body.companyId);
-  if (membersError) return reply({ error: "Kunde inte kontrollera företagets medlemmar." }, 500, origin);
+  // Push recipients must match the database visibility scope exactly.
+  const scope = post.recipient_scope || (Array.isArray(post.recipient_user_ids) && post.recipient_user_ids.length ? "selected" : "all");
   const addressedIds = Array.isArray(post.recipient_user_ids) ? post.recipient_user_ids : [];
-  const recipientIds = (members || []).map((member) => member.user_id)
-    .filter((userId) => userId !== authData.user.id && (addressedIds.length === 0 || addressedIds.includes(userId)));
+  const [{ data: members, error: membersError }, { data: superusers, error: superusersError }] = await Promise.all([
+    admin.from("company_members").select("user_id").eq("company_id", body.companyId),
+    scope === "all" || scope === "superuser"
+      ? admin.rpc("list_active_superuser_ids")
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  if (membersError || superusersError) return reply({ error: "Kunde inte kontrollera Interninfos mottagare." }, 500, origin);
+  const companyIds = (members || []).map((member) => member.user_id);
+  const superuserIds = (superusers || []).map((row: { user_id: string }) => row.user_id);
+  const eligibleIds = scope === "superuser"
+    ? superuserIds
+    : scope === "selected"
+      ? addressedIds
+      : [...new Set([...companyIds, ...superuserIds])];
+  const recipientIds = [...new Set(eligibleIds)].filter((userId) => userId !== authData.user.id);
   if (recipientIds.length === 0) return reply({ success: true, attempted: 0, sent: 0, failed: 0, removed: 0 }, 200, origin);
 
   const { data: subscriptions, error: subscriptionsError } = await admin.from("interninfo_push_subscriptions")
