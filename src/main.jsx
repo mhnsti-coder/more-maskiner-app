@@ -9,6 +9,7 @@ import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import SuperuserPanel from './SuperuserPanel.jsx';
 import Interninfo from './Interninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
+import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import { supabase } from './supabase.js';
@@ -80,6 +81,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [showAccountMenu,setShowAccountMenu]=useState(false);
   const [isSuperuser,setIsSuperuser]=useState(false);
   const [memberPreview,setMemberPreview]=useState(false);
+  const [activeCompanyInsight,setActiveCompanyInsight]=useState(null);
   const effectiveCompany = memberPreview ? { ...company, role: 'member' } : company;
   useEffect(()=>{
     if(!showAccountMenu&&!showSuperuserMenu)return;
@@ -216,6 +218,8 @@ function App({company,session,onSignOut,onChangePassword}){
   const exportSavedPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections:saved.map(item=>({title:item.title+' · '+item.toolName,rows:[['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],...Object.entries(item.data||{}).map(([k,v])=>[k,typeof v==='object'?JSON.stringify(v):String(v??'–')]),...Object.entries(item.result||{}).map(([k,v])=>['Resultat / '+k,typeof v==='object'?JSON.stringify(v):String(v??'–')])]})),filename:'byggkalk-sparade-berakningar'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
+
+  if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>setActiveCompanyInsight(null)}/>;
 
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu?'open':''}`}>
@@ -373,7 +377,7 @@ function App({company,session,onSignOut,onChangePassword}){
   {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {showFeedback&&<FeedbackPanel company={company} session={session} onClose={()=>setShowFeedback(false)}/>}
   {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
-  {showSuperuser&&isSuperuser&&!memberPreview&&<SuperuserPanel onClose={()=>setShowSuperuser(false)}/>}
+  {showSuperuser&&isSuperuser&&!memberPreview&&<SuperuserPanel onClose={()=>setShowSuperuser(false)} onEnterCompany={selectedCompany=>{setActiveCompanyInsight(selectedCompany);setShowSuperuser(false);}}/>}
   {showAdmin&&!memberPreview&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)} onOpenMembers={()=>{setShowAdmin(false);setMembers(true)}}/>}
   </div>
 }
