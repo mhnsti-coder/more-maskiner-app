@@ -1919,3 +1919,5 @@ Ingen merge till `main`, ingen Production-deploy och inga oombedda ändringar.
 - Genomfört i gemensamma kalkylboxar (`src/main.jsx`) samt Staket/Fasad & panel (`src/FenceCladdingCalculator.jsx`). Gemensam styling i `src/style.css`.
 - Fönster & dörrar är en separat dokumentationsfunktion med eget PDF-flöde och egna arbetsåtgärder; den har inte ändrats i denna justering.
 - Måste verifieras i Preview på mobil och dator innan testpilotversionen fryses.
+
+- Förtydligande: även Fönster & dörrar (`src/OpeningsSurvey.jsx`) har fått sin PDF-knapp flyttad till den nedre åtgärdsytan och röd primärstil. Den övre dubblerade PDF-knappen är borttagen. Boxen autosparar, så där finns ingen manuell Spara-knapp att placera PDF-knappen under.
