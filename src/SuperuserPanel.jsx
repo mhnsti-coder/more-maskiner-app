@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {Search,UserPlus,RefreshCw,Shield,Building2,X,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
 import {supabase} from './supabase.js';
 
@@ -12,7 +12,7 @@ const formatLastSignIn=value=>{
 };
 function SuperuserPanelContent({onClose}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
- const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('companies'),[newCompanyName,setNewCompanyName]=useState('');
+ const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [editingCompanyId,setEditingCompanyId]=useState('');
  const [editingCompanyDetails,setEditingCompanyDetails]=useState({name:'',organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
