@@ -169,8 +169,38 @@ Deno.serve(async (req) => {
     return reply({ success: true, company: data }, 200, origin);
   }
 
+  if (body.action === "set_company_block") {
+    const companyId = body.companyId;
+    const blocked = body.blocked;
+    const reason = String(body.reason || "").trim();
+    if (!validUuid(companyId)) return reply({ error: "Ogiltigt företags-ID." }, 400, origin);
+    if (typeof blocked !== "boolean") return reply({ error: "Ange om företaget ska spärras eller få spärren hävd." }, 400, origin);
+    if (blocked && (!reason || reason.length > 500))
+      return reply({ error: "Ange en orsak på högst 500 tecken innan företaget spärras." }, 400, origin);
+    const { data: existing, error: existingError } = await admin.from("companies")
+      .select("id,name,is_blocked,blocked_reason").eq("id", companyId).maybeSingle();
+    if (existingError || !existing) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    if (Boolean(existing.is_blocked) === blocked) return reply({ success: true, unchanged: true }, 200, origin);
+    const auditError = await audit(blocked ? "block_company_requested" : "unblock_company_requested", null, {
+      company_id: companyId, company_name: existing.name,
+      previous_reason: existing.blocked_reason || null, reason: blocked ? reason : null,
+    });
+    if (auditError) return reply({ error: "Åtgärden stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    const now = new Date().toISOString();
+    const { data, error } = await admin.from("companies").update(blocked
+      ? { is_blocked: true, blocked_at: now, blocked_reason: reason, blocked_by: caller.id, updated_at: now }
+      : { is_blocked: false, blocked_at: null, blocked_reason: null, blocked_by: null, updated_at: now })
+      .eq("id", companyId)
+      .select("id,name,is_blocked,blocked_at,blocked_reason,blocked_by")
+      .single();
+    if (error) return reply({ error: "Företagets spärrstatus kunde inte ändras: " + error.message }, 400, origin);
+    return reply({ success: true, company: data }, 200, origin);
+  }
+
   if (body.action === "list_companies") {
-    const { data, error } = await admin.from("companies").select("id,name,organization_number,street_address,postal_code,city,phone,email").order("name");
+    const { data, error } = await admin.from("companies")
+      .select("id,name,organization_number,street_address,postal_code,city,phone,email,is_blocked,blocked_at,blocked_reason,blocked_by")
+      .order("name");
     if (error) return reply({ error: "Kunde inte hämta företag." }, 500, origin);
     return reply({ companies: data || [] }, 200, origin);
   }
