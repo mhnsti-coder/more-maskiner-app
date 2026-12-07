@@ -240,7 +240,9 @@ test('Interninfo unread count is shown in the account menu and refreshed for the
 
 test('Interninfo admin can inspect recipient read receipts while members only read their own', () => {
   assert.match(interninfo, /readReceipts/);
-  assert.match(interninfo, /har läst/);\n  assert.match(interninfo, /Inte läst/);\n  assert.match(interninfo, /interninfo-recipient-toggle/);
+  assert.match(interninfo, /har läst/);
+  assert.match(interninfo, /Inte läst/);
+  assert.match(interninfo, /interninfo-recipient-toggle/);
   assert.match(interninfo, /if\(!isAdmin\)receiptQuery\.eq\('user_id',session\.user\.id\)/);
   assert.match(interninfo, /post\.author_id===session\.user\.id/);
 });
