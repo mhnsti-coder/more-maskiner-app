@@ -65,3 +65,34 @@ with check (
     else false
   end
 );
+
+-- Authors may clean up their own attachment records and stored files.
+drop policy if exists "Interninfo authors can delete attachment metadata" on public.interninfo_attachments;
+create policy "Interninfo authors can delete attachment metadata"
+on public.interninfo_attachments for delete to authenticated
+using (
+  exists (
+    select 1 from public.interninfo_posts p
+    where p.id = interninfo_attachments.post_id
+      and p.company_id = interninfo_attachments.company_id
+      and (p.author_id = (select auth.uid()) or private.can_manage_company(p.company_id))
+  )
+);
+
+drop policy if exists "Interninfo authors can delete attachments" on storage.objects;
+create policy "Interninfo authors can delete attachments"
+on storage.objects for delete to authenticated
+using (
+  bucket_id = 'interninfo-attachments'
+  and case
+    when split_part(name,'/',1) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+     and split_part(name,'/',2) ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{12}$'
+    then exists (
+      select 1 from public.interninfo_posts p
+      where p.id = split_part(name,'/',2)::uuid
+        and p.company_id = split_part(name,'/',1)::uuid
+        and (p.author_id = (select auth.uid()) or private.can_manage_company(p.company_id))
+    )
+    else false
+  end
+);
