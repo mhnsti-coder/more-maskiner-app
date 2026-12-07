@@ -6,7 +6,10 @@ const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url)
 const listFunction = readFileSync(new URL('../supabase/functions/company-list-members/index.ts', import.meta.url), 'utf8');
 
 test('Member list uses a protected server lookup for profile names and email fallback', () => {
-  assert.match(panel, /functions\.invoke\('company-list-members'/);
+  assert.match(panel, /functionsassert.match(listFunction, /metadata\.first_name/);
+  assert.match(listFunction, /metadata\.given_name/);
+  assert.match(listFunction, /composedName \|\| firstName \|\| email \|\| "Användare"/);
+  assert.match(listFunction, /first name is a valid display name on its own/);.invoke\('company-list-members'/);
   assert.match(panel, /row\.display_name\?\.trim\(\).*row\.email\?\.trim\(\).*'Användare'/);
   assert.doesNotMatch(panel, /Medlem \$\{row\.user_id\.slice/);
   assert.match(listFunction, /auth\.getUser\(token\)/);
