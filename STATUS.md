@@ -2309,3 +2309,13 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 - Regressionstest finns i src/companyAccessSuspension.test.mjs.
 
 **Viktigt:** Migrationen är inte applicerad. Edge Functions är inte deployade med dessa ändringar. Ingen databas, Production, main eller PR-merge har ändrats. Test/build/Preview är ännu inte verifierade för denna ändring. Preview får inte testas mot den nya spärrfunktionen förrän migrationsmiljön är identifierad och migreringen har godkänts separat.
+
+
+## Företagsspärr – CI verifierad – 7 december 2026
+
+- GitHub Actions workflow **Byggkalk CI**, körning **#1234** (run ID `47775919664`) är slutförd med **success** för arbetsgrenens HEAD-commit `621109a2c374bf3b351b56e1c27df1e9d39dd3a6`.
+- Samtliga steg är godkända: `npm install`, `npm test`, `npm run build`, installation av Deno och `deno check --no-lock --node-modules-dir=auto supabase/functions/*/index.ts`.
+- De två tidigare testfelen i `src/superuserAccountCards.test.mjs` berodde på föråldrade förväntningar i testerna jämfört med den nuvarande användarkatalogen. Testerna har uppdaterats för det aktuella anropet och de dynamiska knapp-/bekräftelsetexterna. Inga användarfunktioner ändrades för att passa de gamla testerna.
+- **CI är grönt för exakt aktuell HEAD.** Detta verifierar automatiska tester, produktionsbuild och Deno-typkontroll, men är inte en manuell Preview-verifiering.
+- Vercels separata kontroll har tidigare rapporterat `build-rate-limit`/kvotfel. Det är inte ett CI-testfel och innebär inte att en ny Preview har byggts eller verifierats.
+- Nästa steg: granska spärrimplementationen och verifiera Preview-projektets Supabase-anslutning. Ingen migration har applicerats, ingen spärrrelaterad Edge Function har deployats, ingen ny Vercel-deployment har gjorts, och ingen PR har mergats eller `main` ändrats.
