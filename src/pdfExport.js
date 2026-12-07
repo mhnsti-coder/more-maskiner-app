@@ -2,6 +2,39 @@ import { jsPDF } from 'jspdf';
 import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
 export { jsPDF };
 
+const pdfLabels = {
+  area:'Yta', item:'Dimension', group:'Virke', waste:'Spill', length:'Längd',
+  type:'Materialtyp', kind:'Typ', value:'Värde',
+  lengthM:'Längd', heightM:'Höjd', wallLengthM:'Väggens längd', wallHeightM:'Väggens höjd',
+  boardWidthMm:'Brädans bredd', gapMm:'Mellanrum', stockLengthM:'Inköpslängd',
+  boardStockLengthM:'Panelbrädans inköpslängd', battenStockLengthM:'Lockläktens inköpslängd',
+  battenWidthMm:'Lockläktens bredd', wastePercent:'Spillpåslag',
+  boardCount:'Antal brädor', jointCount:'Antal skarvar', coveredWidthMm:'Beräknad täckbredd',
+  endAdjustmentMm:'Justering vid ändarna', boards:'Brädor', battens:'Lockläkt',
+  pieces:'Antal delar', pieceLengthM:'Längd per del', theoreticalLpm:'Beräknad löpmeter',
+  wasteLpm:'Spill i löpmeter', totalWithWasteLpm:'Löpmeter inklusive spill',
+  recommendedStockLengths:'Rekommenderat antal inköpslängder', formula:'Beräkningsprincip',
+};
+const pdfLabel = key => pdfLabels[key] || String(key).replace(/([A-Z])/g,' $1').replace(/[_-]+/g,' ').replace(/^./,s=>s.toUpperCase());
+const pdfValue = (key,value) => {
+  if (value === null || value === undefined || value === '') return '–';
+  if (typeof value === 'boolean') return value ? 'Ja' : 'Nej';
+  if (typeof value === 'number') {
+    const number = new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(value);
+    if (['lengthM','heightM','wallLengthM','wallHeightM','stockLengthM','boardStockLengthM','battenStockLengthM','pieceLengthM','boardLengthM','length'].includes(key)) return number+' m';
+    if (['boardWidthMm','gapMm','battenWidthMm','coveredWidthMm','endAdjustmentMm','item','dimension','width','height'].includes(key)) return number+' mm';
+    if (['wastePercent','waste'].includes(key)) return number+' %';
+    if (['theoreticalLpm','wasteLpm','totalWithWasteLpm','recommendedLpm','excelLpm'].includes(key)) return number+' löpm';
+    if (['pieces','boardCount','jointCount','recommendedStockLengths','recommendedBoards','excelBoards','quantity','count'].includes(key)) return number+' st';
+    if (key==='area') return number+' m²';
+    return number;
+  }
+  if (key==='group') return ({ohyvlat:'Ohyvlat virke',hyvlat:'Hyvlat virke',spontat:'Spontat virke',panel:'Panel'}[String(value).toLowerCase()] || String(value));
+  if (key==='type') return ({material:'Material',boards:'Brädor',boardAndBatten:'Panel med lockläkt',fence:'Staket'}[String(value)] || String(value));
+  if (key==='kind') return ({boards:'Brädor',battens:'Lockläkt',material:'Material'}[String(value)] || String(value));
+  return String(value);
+};
+
 const fmt = value => {
   if (value === null || value === undefined || value === '') return '–';
   if (typeof value === 'boolean') return value ? 'Ja' : 'Nej';
@@ -16,9 +49,9 @@ function flatten(value, prefix='', depth=0, output=[]) {
   } else if (typeof value === 'object') {
     Object.entries(value).forEach(([key,item])=>{
       if (['id','created_at','updated_at','createdAt','updatedAt'].includes(key) || typeof item === 'function') return;
-      flatten(item, prefix ? prefix+' / '+key : key, depth+1, output);
+      flatten(item, prefix ? prefix+' / '+pdfLabel(key) : pdfLabel(key), depth+1, output);
     });
-  } else output.push([prefix || 'Uppgift',fmt(value)]);
+  } else output.push([prefix || 'Uppgift',pdfValue(prefix.split(' / ').pop(),value)]);
   return output;
 }
 
