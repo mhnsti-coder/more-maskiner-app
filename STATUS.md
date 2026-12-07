@@ -2273,3 +2273,17 @@ Utifrån användarens skärmbild har användarlistan i Superuser byggts om för 
 - Filer ändrade: `src/SuperuserPanel.jsx`, `src/style.css`, `src/superuserAccountCards.test.mjs`.
 - Commits: `4088cf40a6a569b04da9e7a4eb1da2f8c529f17a` (panel), `1a87fc3abe686023de00f2c22fcb9eb442163398` (CSS), `c06f13e34d8c9f7a8f015acdde487e7b8009e736` (test), `3001dc7d76649beddd1b6adcbfb87083c9f2c20c` (test assertion correction).
 - Ändringarna ligger endast på arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge, main-ändring eller deployment har gjorts. Tester är tillagda men inte körda.
+## Superuser – kompakt användarkatalog med sidindelning – 7 december 2026
+Användaren bekräftade att ”senast inloggad” betyder senaste registrerade inloggning, inte online-status.
+- Den långa listan med stora användarkort är ersatt av kompakta klickbara rader.
+- Varje rad visar namn, e-post, kontostatus (Aktivt/Inaktiverat), senast inloggad och företagstillhörighet med roll.
+- Tidsvisning använder exempelvis ”Idag 08:15”, ”Igår 17:40”, datum för äldre inloggningar eller ”Aldrig inloggad”.
+- Klick på raden expanderar detaljvyn med tidigare kontoåtgärder och företagskopplingar. Riskåtgärder ligger alltså inte direkt i den kompakta listan.
+- Sökningen omfattar namn, e-post, företagsnamn och roll. Sökning görs via Sök-knapp/Enter.
+- Filter: Alla, Aktiva, Inaktiverade och Utan företag.
+- Listan visar 25 användare per sida med Föregående/Nästa och totalantal.
+- Backend `superuser-admin` action `list_users` tar nu emot page/perPage/query/filter, gör filtrering och sidindelning server-side och returnerar endast den aktuella resultatsidan till klienten.
+- Viktig teknisk notering: Supabase Auth Admin listUsers saknar global textfilter i denna integration, så serverfunktionen går igenom Auth-sidorna (1000 poster per anrop) för att kunna söka på namn/e-post och matcha företagskopplingar. Klienten får bara 25 poster. För verkligt mycket stora volymer bör framtida optimering flytta sökindex/paginering till en särskild databastabell/RPC; det kräver separat migrationsbeslut och har inte gjorts här.
+- Ändrade filer: `src/SuperuserPanel.jsx`, `src/style.css`, `supabase/functions/superuser-admin/index.ts`, `src/superuserAccountCards.test.mjs`.
+- Senaste relevanta commits: `9c6bcc37842988d9acc90d880f8fbf7cb46ee317` (serverfilter/paginering), `81473c4145a7e471c606d86a84eb77ffd6aa8c9f` (request types), `91e808c0c48307570d2f20615ddd450a9275be1e` (frontend state), `ee7a429e02003792f9d8bc8768b3d7233ecd8645` (tidvisning), `db694b8282726b909df880a434ae2c425084053e` (kompakt katalog UI), `c02c00880a200cc47d3e232f9e96a73bd829459e` (CSS), `66fbc599881180c2d1f4eb827aedcdc61f7d8b77` (default filter), `922c08cabd87d0d4a09cf21dedeae9c8e18b9271` och `a1fedc08fe666ba31d6210c811a23c765297c7d0` (test), `6a228a700e98ef5af0a7e279022dc82b34d3fb00` (expand indicator), `3753037f1f5b3d6d9c4a7b956ae4ba316b859052` (testassertion).
+- Allt ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Supabase deploy, migration, PR-merge, main-ändring eller produktionsdeployment har gjorts. Tester/build för senaste HEAD är ännu inte verifierade; den tidigare CI-körningen av äldre HEAD misslyckades på ett gammalt testassertion och får inte räknas som godkännande av den nya ändringen.
