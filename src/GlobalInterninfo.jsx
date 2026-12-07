@@ -12,7 +12,7 @@ const vapidBytes=value=>{const normalized=value.replace(/-/g,'+').replace(/_/g,'
 const safeName=name=>name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'_').replace(/^_+|_+$/g,'').slice(-100)||'bilaga';
 
 export default function GlobalInterninfo({session,onBack}){
- const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[attachments,setAttachments]=useState({});
+ const [posts,setPosts]=useState([]),[reads,setReads]=useState(new Set()),[readReceipts,setReadReceipts]=useState({}),[expandedReceipts,setExpandedReceipts]=useState({}),[attachments,setAttachments]=useState({});
  const [companies,setCompanies]=useState([]),[directory,setDirectory]=useState([]),[loading,setLoading]=useState(true),[directoryLoading,setDirectoryLoading]=useState(true);
  const [showCompose,setShowCompose]=useState(false),[title,setTitle]=useState(''),[body,setBody]=useState(''),[recipientMode,setRecipientMode]=useState('all'),[selectedRecipients,setSelectedRecipients]=useState([]);
  const [files,setFiles]=useState([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[pushState,setPushState]=useState('checking');
@@ -65,14 +65,14 @@ export default function GlobalInterninfo({session,onBack}){
   const ids=postRows.map(post=>post.id);
   if(ids.length){
    const [{data:readRows,error:readError},{data:fileRows,error:fileError}]=await Promise.all([
-    supabase.from('interninfo_reads').select('post_id,user_id').eq('user_id',session.user.id).in('post_id',ids),
+    supabase.from('interninfo_reads').select('post_id,user_id,read_at').in('post_id',ids),
     supabase.from('interninfo_attachments').select('id,post_id,company_id,object_path,file_name,mime_type,file_size').in('post_id',ids)
    ]);
    if(readError)setError('Inläggen kunde hämtas, men lässtatus kunde inte hämtas.');
    if(fileError)setError('Bilagor kunde inte hämtas: '+fileError.message);
-   setReads(new Set((readRows||[]).map(row=>row.post_id)));
+   setReads(new Set((readRows||[]).filter(row=>row.user_id===session.user.id).map(row=>row.post_id)));\n   const receipts={};for(const row of readRows||[])(receipts[row.post_id]??=[]).push(row);setReadReceipts(receipts);
    const grouped={};for(const file of fileRows||[])(grouped[file.post_id]??=[]).push(file);setAttachments(grouped);
-  }else{setReads(new Set());setAttachments({});}
+  }else{setReads(new Set());setReadReceipts({});setAttachments({});}
   setLoading(false);
  },[session.user.id]);
  useEffect(()=>{loadDirectory();load();},[loadDirectory,load]);
@@ -225,7 +225,7 @@ export default function GlobalInterninfo({session,onBack}){
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
    {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={event=>{event.stopPropagation();openAttachment(file);}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
    <div className="interninfo-post-foot">{post.author_id===session.user.id?'':reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={event=>{event.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
-   <div className="interninfo-global-post-scope"><Users size={14}/>{post.recipient_scope==='superuser'?'Endast Superuser':post.recipient_scope==='selected'?'Utvalda mottagare':'Alla i företaget + Superuser'}</div>
+   {post.author_id===session.user.id&&(()=>{const selected=post.recipient_scope==='selected';const superuser=post.recipient_scope==='superuser';const targets=selected?directory.filter(entry=>(post.recipient_user_ids||[]).includes(entry.userId)&&entry.companyId===post.company_id):superuser?[]:directory.filter(entry=>entry.companyId===post.company_id&&entry.userId!==post.author_id);const validTargets=targets.filter(entry=>entry.userId!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(row=>row.user_id));const expanded=!!expandedReceipts[post.id];return <div className="interninfo-global-post-scope"><Users size={14}/><div className="interninfo-admin-receipts"><button type="button" className="interninfo-recipient-toggle" onClick={event=>{event.stopPropagation();setExpandedReceipts(old=>({...old,[post.id]:!old[post.id]}));}}><span><b>{superuser?'Endast Superuser':selected?'Utvalda mottagare':'Alla mottagare'}</b><small>{superuser?'Meddelandet skickades till Global Superuser':`${validTargets.length} mottagare · ${validTargets.filter(entry=>readIds.has(entry.userId)).length} har läst · ${validTargets.filter(entry=>!readIds.has(entry.userId)).length} olästa`}</small></span><span>{expanded?'Dölj':'Visa lista'} {expanded?'−':'+'}</span></button>{expanded&&<div className="interninfo-recipient-details">{superuser?<p>Global Superuser är mottagare av detta meddelande.</p>:validTargets.length===0?<p>Inga mottagare hittades.</p>:validTargets.map(entry=><div key={entry.key}><span>{entry.name} · {entry.companyName}</span><small className={readIds.has(entry.userId)?'is-read':'is-unread'}>{readIds.has(entry.userId)?'Läst':'Inte läst'}</small></div>)}</div>}</div></div>;})()}
   </article>)}</div>}
  </div>;
 }
