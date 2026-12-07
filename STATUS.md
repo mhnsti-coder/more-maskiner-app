@@ -2668,3 +2668,15 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 8. Kontrollera att spärrade företag inte ingår i globala utskick.
 
 **Status:** Kod och automatiska tester är klara för aktuell branch-HEAD. Funktionen är inte driftsatt eller manuellt end-to-end-testad. Applicera inte migrationen eller deploya Edge Function förrän separat driftsättningsbeslut är bekräftat.
+
+
+## Supabase-testmiljö aktiverad – 7 december 2026
+
+- Godkännande från användaren inhämtat för att aktivera global Interninfo i delad Supabase-testmiljö.
+- Migrationen `global_interninfo_routing` (fil `20261207180000_global_interninfo_routing.sql`) är applicerad i projektet More-maskiner, project ref `gjjtavsxpznxcuzfoqfq`.
+- Verifierat i migrationshistoriken: version `20261207164103`, namn `global_interninfo_routing`.
+- Edge Function `interninfo-push` är deployad och aktiv i version **6**, med `verify_jwt=true`.
+- SQL-kontroll verifierade att `public.list_active_superuser_ids()` finns, att service_role har EXECUTE och att authenticated inte har EXECUTE.
+- GitHub Actions #1316, run ID `47869362903`, SUCCESS för kodcommit `82978d8d3c76cd682484f43012bb872da873a8d6`. Branch fick därefter en tom CI-triggercommit `ebb427a9e8cee2245df312cd9223d426386861f3` med oförändrat träd.
+- **Vercel Preview ej skapad/verifierad.** Försök att skapa Preview för exakt branch/commit stoppades av Vercels API-kvot: HTTP 402 `api-deployments-free-per-day`, gräns nådd och retry efter 24 timmar. Ingen Production-deployment har gjorts.
+- Nästa steg: när Vercel-kvoten tillåter det, skapa Preview för `ebb427a9e8cee2245df312cd9223d426386861f3` och genomför manuella tester med separata konton. Supabase-backend är nu aktiverad, men användarflödena är ännu inte manuellt verifierade.
