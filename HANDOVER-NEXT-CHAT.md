@@ -1631,3 +1631,78 @@ En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter ha
 
 ### Dokumentationsstatus
 - Denna avstämning uppdateras efter kod-HEAD ovan. Dokumentationscommits ändrar inte appfunktionalitet men flyttar arbetsgrenens HEAD; kontrollera därför CI för den nya dokumentations-HEAD:en.
+
+
+---
+
+# Handover – aktuell arbetsöverlämning 7 december 2026
+
+## 1. Var projektet står
+ByggKalk-appen är fortfarande under utveckling och testas före lansering. Ingen skarp produktionslansering har gjorts. Fortsätt arbetet i appens befintliga GitHub-repo och på rätt arbetsgren:
+
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Senaste **funktionskod-HEAD före dokumentationsuppdateringen**: `bbcfa4e8d9acd9fd821d0a14fe698dae2a72a76d`
+- CI **Byggkalk CI #1291** är SUCCESS för denna exakta kod-HEAD.
+- Statusdokumentet uppdaterades därefter i commit `892ec386621b499289be4b58641a54298962fde6`. Den dokumentationscommiten är inte i sig bevis på att CI har körts eller passerat för den nya branch-HEAD:en; kontrollera senaste workflow-run innan nästa kodändring.
+
+## 2. Vercel – vad som faktiskt är publicerat
+Senaste hittade Preview för arbetsgrenen:
+- Status: **READY**
+- Deployment: `dpl_2jejm726uzijQbstw5X1uKeiCR2E`
+- URL: https://more-maskiner-yorzt69xy-mhnsti-coder.vercel.app
+- Byggd från commit `fb5c232adac05cb25b2f3ab523794022e08c72ab`.
+
+Viktigt: denna Preview är **inte** byggd från den senare aktuella kod-HEAD `bbcfa4e...`. Den innehåller alltså inte säkert den senaste CI-teständringen. Innan manuell testning av senaste funktionerna behöver en Preview för exakt aktuell branch-HEAD skapas/verifieras. Matcha alltid deploymentens commit-SHA mot GitHub-HEAD. Använd inte en äldre Preview som bevis för den senaste koden. Ingen Production-deployment har gjorts i denna avstämning.
+
+## 3. Senaste ändringar i appen
+- Commit `584799cec3ce8aeea021c0d4f5add1e955949c26`: företagskortet är gjort klickbart över hela kortytan.
+- Commit `fb5c232adac05cb25b2f3ab523794022e08c72ab`: Interninfo har återställts i Superuser-menyn.
+- Commit `bbcfa4e8d9acd9fd821d0a14fe698dae2a72a76d`: CI-test/assertion har lagts till för att täcka Interninfo-åtkomsten i Superuser-menyn.
+- CI run #1291 passerade för `bbcfa4e...`.
+
+## 4. Företagsspärr – manuellt test godkänt
+Detta är nu **LÖST OCH TESTAT**, inte en kvarvarande blockerare:
+1. Användaren spärrade ett testföretag.
+2. Inloggningsförsök med företagets användare nekades åtkomst till företagets app.
+3. Användaren hävde spärren.
+4. Inloggning och normal åtkomst fungerade igen.
+
+Funktionen för spärrning och återställning är därmed manuellt verifierad av användaren. Den tidigare tekniska behörighetsproblematiken för uppdatering av spärrstatus är åtgärdad. Äldre text i dokumenthistoriken som säger att spärrtestet återstår ska läsas som historisk och ersätts av denna godkända teststatus. Gör inte om testet i onödan och spärra inte andra företag.
+
+## 5. Interninfo och push – skilj på kod och faktisk leverans
+- Interninfo-menyalternativet är återställt i Superuser-koden.
+- CI på kod-HEAD `bbcfa4e...` täcker åtkomsten.
+- Manuell kontroll i Preview av att öppna Interninfo är ännu inte dokumenterad som genomförd för den senaste koden.
+- Faktisk push-leverans till en enhet är inte verifierad här. Kontrollera separat att användarens behörighet, push-prenumeration och leverans fungerar. Att push är aktiverat eller att en post publicerats bevisar inte i sig att notisen nått telefonen.
+
+## 6. Global Superuser – företagsinsyn
+Avsedd funktion:
+- Global Superuser väljer företag och öppnar företagets faktiska arbetsmiljö med normal meny/navigering.
+- Projektarkiv och Sparade beräkningar öppnas därifrån.
+- Läget ska vara strikt skrivskyddat och tydligt märkt `FÖRETAGSINSYN – ENDAST LÄSNING`.
+- Inga skapa-, ändra- eller raderaåtgärder får vara möjliga.
+- Insyn och öppning av projekt/beräkningar ska revisionsloggas.
+- Det ska gå att avsluta insynen och återgå till Superuser-panelen.
+
+Kod för företagsinsyn finns i arbetsgrenen, men fullständig manuell verifiering i Preview återstår. Testa företagsscope, startsida/meny, Projektarkiv, projektuppgifter och bilder, Sparade beräkningar med indata/resultat/anteckningar/projektreferens, skrivskydd, auditlogg och avslut. Markera inte dessa moment klara förrän de faktiskt testats.
+
+## 7. Rekommenderad arbetsordning
+1. Kontrollera branch-HEAD och senaste CI efter dokumentationscommits.
+2. Skapa/öppna en Vercel Preview som matchar exakt aktuell HEAD och kontrollera READY + commit-SHA.
+3. Verifiera Interninfo-menyn och öppning.
+4. Testa push-leverans separat på faktisk enhet.
+5. Kontrollera att företagskortet är klickbart över hela ytan och öppnar rätt företag.
+6. Genomför kvarvarande manuella tester av företagsinsynen enligt avsnitt 6.
+7. Uppdatera STATUS och HANDOVER först efter verkliga resultat; behåll historiken och lägg till ny daterad avstämning.
+
+## 8. Hårda arbetsgränser
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main` eller Production utan uttryckligt godkännande.
+- Gör inga ändringar i Supabase-schema, migrationer eller Edge Functions utan separat uttryckligt godkännande.
+- Ingen ny merge följer automatiskt av att tester blir gröna. PR #2 är redan mergad sedan 5 december 2026.
+- Var tydlig med skillnaden mellan kod committad, CI passerad, Preview READY och manuell funktion verifierad.
+- Gör inte anspråk på bakgrundsarbete. Arbete utförs när det faktiskt pågår i den aktiva sessionen; återuppta från dokumenterad branch/commit och kontrollera verkligt läge.
+
+## 9. Hemsidan är ett separat spår
+Hemsidan ligger i det separata repot `mhnsti-coder/Byggkalk-webb` och har egen arbetsgren/dokumentation. Blanda inte ihop hemsidans branch, Preview eller filer med appens status i detta dokument. Ändringar i appen innebär inte automatiskt att hemsidan är uppdaterad eller redo att lanseras.
