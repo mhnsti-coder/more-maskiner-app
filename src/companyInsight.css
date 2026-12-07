@@ -166,3 +166,53 @@
  .company-insight-actions .outline-btn{flex:1}
  .company-insight-home .home-grid{grid-template-columns:1fr}
 }
+
+
+/* Sparad beräkning i Superuser-insyn – tydliga etiketter och värden */
+.company-insight-calculation{
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:18px;
+}
+.company-insight-calculation .input-panel,
+.company-insight-calculation .result-panel{
+ min-width:0;
+ padding:22px;
+}
+.company-insight-calculation .panel-heading{
+ margin:0 0 14px;
+ padding:0 0 12px;
+ border-bottom:1px solid #343638;
+}
+.company-insight-calculation .panel-heading h3{
+ margin:0;
+ font-size:1.12rem;
+ line-height:1.35;
+}
+.company-insight-calculation .result-row{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+ align-items:start;
+ gap:16px;
+ padding:11px 0;
+ border-bottom:1px solid rgba(255,255,255,.075);
+ line-height:1.45;
+}
+.company-insight-calculation .result-row:last-child{border-bottom:0;padding-bottom:2px}
+.company-insight-calculation .result-row>span{
+ min-width:0;
+ color:#b7b9bc;
+ overflow-wrap:anywhere;
+}
+.company-insight-calculation .result-row>b{
+ min-width:0;
+ color:#f4f4f5;
+ font-weight:700;
+ text-align:right;
+ overflow-wrap:anywhere;
+}
+@media(max-width:850px){
+ .company-insight-calculation{grid-template-columns:minmax(0,1fr);gap:14px}
+ .company-insight-calculation .input-panel,
+ .company-insight-calculation .result-panel{padding:18px}
+ .company-insight-calculation .result-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+}
