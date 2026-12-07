@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {ArrowLeft,Building2,FolderOpen,FileText,Image as ImageIcon,Lock,ChevronRight,RefreshCw} from 'lucide-react';
 import {supabase} from './supabase.js';
+import './companyInsight.css';
 
 export default function CompanyInsightWorkspace({company,onExit}){
  const [projects,setProjects]=useState([]);
