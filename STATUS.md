@@ -2355,3 +2355,25 @@ Användaren bekräftade att ”senast inloggad” betyder senaste registrerade i
 6. Dokumentera utfallet efter varje kontroll. Gör inga andra konto- eller företagsändringar.
 
 Denna avstämning ersätter de tidigare formuleringarna som antydde att ByggKalk redan var lanserad eller hade riktiga kunder. Den ändrar inte den tekniska uppgiften att Preview och Production pekar mot samma Supabase-projekt.
+
+
+## Företagsspärr – manuellt pilot-test godkänt – 7 december 2026
+
+**Status: GODKÄND – spärrning och återställning verifierade i Preview av användaren.**
+
+- Pilotföretaget **Testbolag AB** spärrades från Superuser-panelen med testorsaken ”Testar spärren.”.
+- Testanvändaren kunde autentisera sig men fick därefter ByggKalks tydliga spärrvy: ”Företaget är tillfälligt spärrat”. Ingen åtkomst till företagets arbetsyta/data gavs.
+- Spärrvyn visade företagsnamn, förklaring och angiven orsak samt knappen ”Logga ut”.
+- Användaren hävde därefter spärren. Testanvändarens åtkomst återgick till det normala.
+- Testet verifierar därmed hela användarflödet: Superuser-åtgärd → sparad spärrstatus → AuthGate nekar appåtkomst och visar meddelande → spärr hävs → åtkomst återställs.
+- Inga användarkonton, medlemskap, roller eller företagsdata raderades eller behövde återskapas.
+
+### Teknisk felrättning under testet
+- Första spärrförsöket misslyckades eftersom Supabase-rollen `service_role` saknade UPDATE-behörighet för spärrkolumnerna i `public.companies`. Loggarna visade 403 / SQLSTATE `42501` vid PATCH.
+- Detta rättades med migrationen `grant_service_role_company_suspension_update`, som ger `service_role` UPDATE-behörighet enbart för `is_blocked`, `blocked_at`, `blocked_reason`, `blocked_by` och `updated_at`.
+- Behörigheten verifierades efteråt med `has_column_privilege` för samtliga fyra spärrfält. Därefter fungerade spärrningen och återställningen i det manuella testet.
+- Testbolaget lämnades aktivt efter testet.
+
+### Miljönotering
+- Vercel Preview och Production pekar fortfarande på samma Supabase-projekt `gjjtavsxpznxcuzfoqfq`. Testet genomfördes på det avsedda pilotföretaget Testbolag AB och spärren hävdes efteråt.
+- Företagsspärren är funktionellt verifierad, men Preview har fortfarande ingen separat Supabase-databas. Detta ska beaktas vid framtida tester och före skarp lansering.
