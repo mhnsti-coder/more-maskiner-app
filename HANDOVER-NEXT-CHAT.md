@@ -1562,3 +1562,25 @@ En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter ha
 5. Kontrollera att inga flöden lämnar appen i ett låst läge eller kräver omladdning.
 
 **Status:** Granskningen har identifierat kontrollpunkter och registrerat användarens förbättringsönskemål. Inga kodändringar eller runtime-tester har gjorts som del av denna granskning. Punkterna ska verifieras och därefter markeras som åtgärdade först efter faktisk testning.
+
+
+## Mobil- och dialogförbättringar – 7 december 2026
+
+### Genomfört i arbetsgrenen
+- Superuser-panelens avsnitt **Bjud in användare till företag** öppnas inte längre automatiskt. Alla överordnade utfällbara Superuser-avsnitt är stängda när panelen öppnas.
+- Hjälp & användarmanual har fått ett eget avsnitt med steg för att lägga till ByggKalk på hemskärmen på iPhone (Safari) och Android (Chrome). In-app-manualen och `ANVANDARMANUAL.md` är uppdaterade.
+- Hjälpdialogen har fått en tydligare och större stängknapp, fast synlig rubrikrad och en avgränsad intern scroll-yta. Mobilhöjd och safe-area beaktas.
+- Gemensamma mobilregler har lagts till för hjälp-, sparade beräkningar-, feedback- och medlemsdialogerna. Startsidan har inte ändrats.
+
+### Ändrade filer
+- `src/SuperuserPanel.jsx`
+- `src/HelpPanel.jsx`
+- `src/style.css`
+- `ANVANDARMANUAL.md`
+
+### Avgränsning och verifiering
+- Ändringarna är avsedda att vara visuella/UI- och manualförbättringar. Inga kalkylformler, databasobjekt, behörigheter, Supabase-migrationer eller Edge Functions har ändrats.
+- Startsidan har inte ändrats.
+- Kodändringarna är pushade till arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; `main` och Production har inte ändrats.
+- GitHub Actions CI ska kontrolleras för aktuell HEAD. Manuell kontroll på fysisk iPhone och Android återstår; koden är inte enhetsverifierad enbart genom CI.
+- Vercel Preview är inte uppdaterad eller verifierad här. Tidigare Hobby-kvotfel gäller tills ny Preview faktiskt har skapats.
