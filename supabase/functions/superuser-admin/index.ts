@@ -176,13 +176,25 @@ Deno.serve(async (req) => {
   }
 
   if (body.action === "list_users") {
-    const users = [];
-    for (let page = 1; page <= 100; page++) {
-      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+    const requestedPage = Number(body.page || 1);
+    const requestedPerPage = Number(body.perPage || 25);
+    const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const perPage = Number.isInteger(requestedPerPage) ? Math.min(50, Math.max(10, requestedPerPage)) : 25;
+    const query = String((body as Record<string, unknown>).query || "").trim().toLocaleLowerCase("sv-SE");
+    const filter = String((body as Record<string, unknown>).filter || "all");
+    if (!["all", "active", "disabled", "unassigned"].includes(filter))
+      return reply({ error: "Ogiltigt användarfilter." }, 400, origin);
+
+    // Supabase Auth Admin API exposes users in pages but does not support a
+    // global text search. Iterate server-side, filter there, and return only
+    // the requested result page to the client.
+    const allUsers = [];
+    for (let authPage = 1; authPage <= 1000; authPage++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page: authPage, perPage: 1000 });
       if (error) return reply({ error: "Kunde inte hämta användarkonton." }, 500, origin);
-      users.push(...data.users);
+      allUsers.push(...data.users);
       if (data.users.length < 1000) break;
-      if (page === 100) return reply({ error: "Kontolistan är större än säkerhetsgränsen. Kontakta systemansvarig." }, 500, origin);
+      if (authPage === 1000) return reply({ error: "Kontolistan överskrider den tillåtna gränsen." }, 500, origin);
     }
     const { data: memberships, error: memberError } = await admin.from("company_members")
       .select("user_id, company_id, role, full_name, companies(name)");
@@ -190,17 +202,37 @@ Deno.serve(async (req) => {
     const { data: superusers, error: superuserError } = await admin.rpc("list_active_superuser_ids");
     if (superuserError) return reply({ error: "Kunde inte kontrollera systemadministratörer." }, 500, origin);
     const superuserIds = new Set((superusers || []).map((row: { user_id: string }) => row.user_id));
-    return reply({ users: users.map((user) => ({
-      id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
-      created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
-      banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
-      memberships: (memberships || []).filter((row) => row.user_id === user.id).map((row) => {
-        // PostgREST kan returnera en many-to-one-relation som objekt eller array,
-        // beroende på relationens metadata. Stöd båda så att företagsnamnet alltid visas.
+    const mappedUsers = allUsers.map((user) => {
+      const userMemberships = (memberships || []).filter((row) => row.user_id === user.id).map((row) => {
         const relatedCompany = Array.isArray(row.companies) ? row.companies[0] : row.companies;
         return { ...row, company_name: relatedCompany?.name || row.company_id };
-      }),
-    })) }, 200, origin);
+      });
+      const banned = Boolean(user.banned_until && new Date(user.banned_until) > new Date());
+      return {
+        id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
+        created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
+        banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
+        memberships: userMemberships, _banned: banned,
+      };
+    });
+    const filteredUsers = mappedUsers.filter((user) => {
+      const hasCompany = user.memberships.length > 0;
+      if (filter === "active" && user._banned) return false;
+      if (filter === "disabled" && !user._banned) return false;
+      if (filter === "unassigned" && hasCompany) return false;
+      if (!query) return true;
+      const searchable = [
+        user.full_name, user.email,
+        ...user.memberships.flatMap((membership) => [membership.company_name, membership.role]),
+      ].join(" ").toLocaleLowerCase("sv-SE");
+      return searchable.includes(query);
+    });
+    const total = filteredUsers.length;
+    const totalPages = Math.max(1, Math.ceil(total / perPage));
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * perPage;
+    const users = filteredUsers.slice(start, start + perPage).map(({ _banned, ...user }) => user);
+    return reply({ users, total, page: safePage, perPage, totalPages }, 200, origin);
   }
 
   if (body.action === "invite_user") {
