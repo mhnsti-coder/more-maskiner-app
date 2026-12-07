@@ -2239,3 +2239,16 @@ Användarens krav är nu uttryckligt: om efternamn saknas ska förnamnet visas. 
 - Klientens reservväg har motsvarande stöd för förnamn när efternamn saknas.
 - Regressionstestet har utökats för att kontrollera förnamnsfälten och att ensamt förnamn godtas.
 - Commits: `92c6f1fc6ee75c9cec97ff093ae51684184941ed` (serverns namnlogik), `400614460513e8ca5df192df498d891e32822ac1` (klientens reservlogik), `390534820f8834ebf3e663fbb8cd65a76bb36b11` (första testuppdateringen; ersatt av korrigerat test), `cf5ca6958e30a7eed78535aaba2d7a232ccfb672` (korrigerat regressionstest).
+
+### Verifierad rotorsak för namnet ”Användare” – 7 december 2026
+En skrivskyddad kontroll av databasen för Testbolag AB visade:
+- Medlemsradens `company_members.full_name` är NULL för medarbetaren.
+- Samma användares Supabase Auth `raw_user_meta_data.full_name` innehåller `Test Testsson`.
+- Det finns alltså inget fel i själva namnuppgiften och ingen anledning att skriva in namnet manuellt eller ändra databasen.
+- Klientens reservväg kan inte läsa andra användares Auth-metadata, och visar därför ”Användare” när medlemsradens `full_name` är NULL.
+- Den redan committade Edge Function `company-list-members` använder däremot `auth.admin.getUserById()` och läser `user_metadata.full_name`, vilket ska ge ”Test Testsson”. Funktionen är **inte installerad i Supabase-projektet** (kontrollerat i listan över aktiva Edge Functions). Därför används reservvägen i den aktuella appen.
+- Regressionstestet har kompletterats så att det uttryckligen kontrollerar att serverfunktionen läser `metadata.full_name` och prioriterar detta före e-postreserv.
+- Testcommit: `046cfb32ac1a5283944af2cccf930f0a3c40ef00`.
+
+### Återstående driftsättningssteg
+För att namnvisningen ska fungera i Preview måste `company-list-members` deployas till den Supabase-miljö som Preview använder. Den tillgängliga Supabase-miljön `gjjtavsxpznxcuzfoqfq` är den delade/live-miljön och ingen separat Preview-databas har verifierats. **Deploy har därför inte gjorts.** Kräver uttryckligt godkännande innan funktionen installeras där. Ingen databasändring behövs för namnuppgiften.
