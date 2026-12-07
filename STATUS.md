@@ -2377,3 +2377,64 @@ Denna avstämning ersätter de tidigare formuleringarna som antydde att ByggKalk
 ### Miljönotering
 - Vercel Preview och Production pekar fortfarande på samma Supabase-projekt `gjjtavsxpznxcuzfoqfq`. Testet genomfördes på det avsedda pilotföretaget Testbolag AB och spärren hävdes efteråt.
 - Företagsspärren är funktionellt verifierad, men Preview har fortfarande ingen separat Supabase-databas. Detta ska beaktas vid framtida tester och före skarp lansering.
+
+
+## Senaste avstämning – Global Superuser Företagsinsyn – 7 december 2026
+
+### Beslutad lösning
+Global Superuser ska först välja ett företag och därefter gå in i företagets egen arbetsmiljö med företagets meny och navigering. Därifrån väljer Superuser själv Projektarkiv eller Sparade beräkningar och öppnar vald post. Det ska inte vara separata sammanfattningsvyer.
+
+- Ingen manuell medlemskoppling krävs för Global Superuser.
+- Endast det valda företagets data visas i insynsläget.
+- Insynen är strikt skrivskyddad: inga skapa-, ändra- eller raderafunktioner.
+- Varje insynstillfälle och öppning av projekt/beräkning ska revisionsloggas.
+- Befintlig funktion för att spärra/häva spärr på företag ska lämnas oförändrad.
+
+### Genomfört i arbetsgrenen
+- `src/CompanyInsightWorkspace.jsx` har byggts om till en företagsarbetsyta med egen meny, Företagsöversikt, Projektarkiv och Sparade beräkningar.
+- Projekt öppnas i en detaljvy med projektuppgifter, anteckningar, fasadbilder, markörer och öppningsdata.
+- Sparad beräkning hämtas separat via `get_calculation_detail` och visas med indata, resultat, projektreferens och anteckningar.
+- `src/companyInsight.css` har kompletterats med navigationskort/layout.
+- Supabase Edge Function `superuser-company-insight` har utökats med den auditerade läsåtgärden `get_calculation_detail`.
+
+### GitHub och CI
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Aktuell branch HEAD vid denna avstämning: `b5c7c80312cdc64f0ee1d0697f7bc79cbce4c928`
+- Föregående funktionella ändringscommit: `2bede3239257b0a19f3e87305bd544725d575b89`.
+- Typdeklarationen för `calculationId` korrigerades i `74ecbd4f63b04c0d9393977e582686d3c9e36fc7`.
+- Senaste commit `b5c7c803...` justerar navigationens CSS.
+- GitHub Actions **Byggkalk CI**, run **#1261** / ID `47808304830`, är **SUCCESS** för exakt HEAD `b5c7c803...`.
+- Föregående run #1259 misslyckades på saknad TypeScript-typ för `calculationId`; felet är korrigerat och den senare CI:n är grön.
+
+### PR och main – korrigerad historik
+- PR #2 är redan **MERGED** sedan 5 december 2026.
+- Merge-commit: `0eef5474509209cd40c70029099b735c96e0c175`.
+- De nya Företagsinsyn-commitsen har därefter lagts på arbetsgrenen. Ändra inte `main` eller gör någon ny merge utan uttryckligt beslut.
+- Detta ersätter äldre formuleringar i dokumentationen om att PR #2 fortfarande är öppen.
+
+### Supabase – faktisk driftsättning
+- Projekt: `gjjtavsxpznxcuzfoqfq` (More-maskiner).
+- Edge Function `superuser-company-insight` är ACTIVE, version **3**, `verify_jwt=true`.
+- Version 3 innehåller den korrigerade typen för `calculationId`.
+- Funktionen använder superuser-kontroll, företagsscope och revisionsloggning. Frontendens nya arbetsyta är ännu inte manuellt verifierad mot riktiga data.
+- Supabase-projektet är den befintliga delade miljön som tidigare dokumenterats. Beakta detta vid fortsatta tester; gör inga ytterligare migrationer eller Edge Function-deploys utan separat uttryckligt godkännande.
+
+### Vercel / Preview
+- Försök att skapa Preview för senaste HEAD stoppades av Vercel HTTP **402**: `api-deployments-free-per-day`, retryAfter 86400 sekunder.
+- Ingen ny Preview för `b5c7c803...` är bekräftad.
+- Ingen ny frontenddeployment har gjorts. Ge inte användaren en äldre Preview-länk som om den innehöll denna kod.
+- Ändra inte billing, plan eller projektinställningar. Vänta tills kvotspärren rimligen släppt och gör högst ett välgrundat Preview-försök.
+- Ingen Production-deployment har gjorts i denna arbetsomgång.
+
+### Nästa steg
+1. Kontrollera återigen branch HEAD och CI innan ändringar.
+2. När Vercel-kvoten tillåter: skapa Preview för exakt aktuell HEAD och kontrollera att deploymenten blir READY med matchande commit-SHA.
+3. Testa som Global Superuser: välj företag → öppna företagsmiljön → gå till Projektarkiv → öppna projekt → kontrollera alla sparade uppgifter och bilder.
+4. Testa Sparade beräkningar: öppna en beräkning och kontrollera indata, resultat, anteckningar och projektreferens.
+5. Kontrollera att alla skrivfunktioner är frånvarande/avstängda och att insynen loggas.
+6. Kontrollera att det går att avsluta insynen och återgå till Superuser-panelen.
+7. Testa att företagsspärrens befintliga funktion är oförändrad.
+
+**Verifieringsgräns:** Kodändringarna är committade och CI är grön för HEAD. Edge Function version 3 är aktiv. Frontend Preview och manuell end-to-end-verifiering återstår.
+
