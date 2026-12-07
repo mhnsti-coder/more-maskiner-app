@@ -8,6 +8,7 @@ import AdminMenu from './AdminMenu.jsx';
 import CompanyMembersPanel from './CompanyMembersPanel.jsx';
 import SuperuserPanel from './SuperuserPanel.jsx';
 import Interninfo from './Interninfo.jsx';
+import GlobalInterninfo from './GlobalInterninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
@@ -97,6 +98,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
+  const [globalUnreadInterninfoCount,setGlobalUnreadInterninfoCount]=useState(0);
   const refreshUnreadInterninfo=async()=>{
     const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id').eq('company_id',company.id);
     if(postsError){setUnreadInterninfoCount(0);return;}
@@ -137,6 +139,28 @@ function App({company,session,onSignOut,onChangePassword}){
     });
     return()=>{alive=false};
   },[]);
+  useEffect(()=>{
+    if(!isSuperuser)return;
+    let alive=true;
+    const loadGlobalUnread=async()=>{
+      const {data:posts,error:postsError}=await supabase.from('interninfo_posts').select('id,author_id');
+      if(!alive)return;
+      if(postsError){setGlobalUnreadInterninfoCount(0);return;}
+      const incoming=(posts||[]).filter(post=>post.author_id!==session.user.id);
+      if(!incoming.length){setGlobalUnreadInterninfoCount(0);return;}
+      const {data:receipts,error:receiptsError}=await supabase.from('interninfo_reads').select('post_id').eq('user_id',session.user.id).in('post_id',incoming.map(post=>post.id));
+      if(!alive)return;
+      if(receiptsError){setGlobalUnreadInterninfoCount(0);return;}
+      const readIds=new Set((receipts||[]).map(row=>row.post_id));
+      setGlobalUnreadInterninfoCount(incoming.filter(post=>!readIds.has(post.id)).length);
+    };
+    loadGlobalUnread();
+    const channel=supabase.channel('interninfo-global-unread-'+session.user.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'interninfo_posts'},loadGlobalUnread).subscribe();
+    const onFocus=()=>loadGlobalUnread();
+    window.addEventListener('focus',onFocus);
+    return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
+  },[isSuperuser,session.user.id]);
   useEffect(()=>{
     let alive=true;
     if(!supabase){setMaterialRulesError('Supabase är inte konfigurerat. Visar de inbyggda materialtabellerna.');return()=>{alive=false};}
@@ -239,10 +263,10 @@ function App({company,session,onSignOut,onChangePassword}){
         {isSuperuser&&!memberPreview ? <button className="help-trigger" onClick={()=>setShowFeedback(true)} aria-label="Lämna feedback" title="Lämna feedback"><MessageSquare size={17}/><span>Feedback</span></button> : <div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showAccountMenu} onClick={()=>setShowAccountMenu(v=>!v)}><Menu size={15}/>Meny<ChevronDown size={14}/></button>{showAccountMenu&&<div className="superuser-menu account-menu" role="menu">{!memberPreview&&company.role==='admin'&&<button role="menuitem" onClick={()=>{setShowAccountMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Administrera företaget</button>}<button role="menuitem" onClick={()=>{setShowAccountMenu(false);setShowFeedback(true)}}><MessageSquare size={15}/>Feedback</button><button role="menuitem" onClick={()=>{setShowAccountMenu(false);setShowHelp(true)}}><BookOpen size={15}/>Manual</button><button role="menuitem" onClick={()=>{setShowAccountMenu(false);setActive('interninfo')}}><Bell size={15}/>Interninfo{unreadInterninfoCount>0&&<span className="account-menu-count">{unreadInterninfoCount}</span>}</button><div className="superuser-menu-divider"/><button role="menuitem" onClick={()=>{setShowAccountMenu(false);onChangePassword()}}><KeyRound size={15}/>Byt lösenord</button><button role="menuitem" onClick={()=>{setShowAccountMenu(false);onSignOut()}}><LogOut size={15}/>Logga ut</button></div>}</div>}
         
         <button className="icon-action" aria-label="Uppdatera" title="Uppdatera" onClick={()=>window.location.reload()}><RefreshCw size={17}/></button>
-        {isSuperuser&&!memberPreview ? <div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showSuperuserMenu} onClick={()=>setShowSuperuserMenu(v=>!v)}><Shield size={15}/>Superuser<ChevronDown size={14}/></button>{showSuperuserMenu&&<div className="superuser-menu superuser-menu-organized" role="menu"><div className="superuser-menu-label">SYSTEMADMINISTRATION</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowSuperuser(true)}}><Shield size={15}/>Superuserpanel</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Adminverktyg</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setMemberPreview(true)}}><Menu size={15}/>Testa medarbetarläge</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setActive('interninfo')}}><Bell size={15}/>Interninfo{unreadInterninfoCount>0&&<span className="account-menu-count">{unreadInterninfoCount}</span>}</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">HJÄLP</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowHelp(true)}}><BookOpen size={15}/>Manual</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">MITT KONTO</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onChangePassword()}}><KeyRound size={15}/>Byt lösenord</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onSignOut()}}><LogOut size={15}/>Logga ut</button></div>}</div> : <div className="superuser-account-actions">{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&memberPreview&&<button className="outline-btn" onClick={()=>setMemberPreview(false)}>Tillbaka till admin</button>}<button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button></div>}
-        {active!=='home'&&!projectView&&!['fence','openings','interninfo'].includes(active)&&<button className="print-btn" onClick={exportCurrentPdf} disabled={!result}><Printer size={16}/> <span>Skapa PDF</span></button>}
+        {isSuperuser&&!memberPreview ? <div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showSuperuserMenu} onClick={()=>setShowSuperuserMenu(v=>!v)}><Shield size={15}/>Superuser<ChevronDown size={14}/></button>{showSuperuserMenu&&<div className="superuser-menu superuser-menu-organized" role="menu"><div className="superuser-menu-label">SYSTEMADMINISTRATION</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowSuperuser(true)}}><Shield size={15}/>Superuserpanel</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Adminverktyg</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setMemberPreview(true)}}><Menu size={15}/>Testa medarbetarläge</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setActive('superuser-interninfo')}}><Bell size={15}/>Interninfo{globalUnreadInterninfoCount>0&&<span className="account-menu-count">{globalUnreadInterninfoCount}</span>}</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">HJÄLP</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowHelp(true)}}><BookOpen size={15}/>Manual</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">MITT KONTO</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onChangePassword()}}><KeyRound size={15}/>Byt lösenord</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onSignOut()}}><LogOut size={15}/>Logga ut</button></div>}</div> : <div className="superuser-account-actions">{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&memberPreview&&<button className="outline-btn" onClick={()=>setMemberPreview(false)}>Tillbaka till admin</button>}<button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button></div>}
+        {active!=='home'&&!projectView&&!['fence','openings','interninfo','superuser-interninfo'].includes(active)&&<button className="print-btn" onClick={exportCurrentPdf} disabled={!result}><Printer size={16}/> <span>Skapa PDF</span></button>}
       </div></header>
-      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} companyName={company.name}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);setActive(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} companyName={company.name}/>:active==='superuser-interninfo'?<GlobalInterninfo session={session} onBack={()=>{setActive('home');}}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
