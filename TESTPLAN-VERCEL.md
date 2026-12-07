@@ -283,3 +283,5 @@ Dessa kontroller ska utföras i en Preview som verifierats mot aktuell arbetsgre
 - Kontrollera att knappen är röd, fullbredd och inte längre finns i resultatets övre del eller sidhuvudet.
 - Kontrollera även Staket och Fasad & panel.
 - Testa PDF-exporten i varje relevant box samt mobil layout.
+
+- Fönster & dörrar: kontrollera att endast en PDF-knapp visas, längst ned i vyn, med röd primärstil. Autosparningen ska fungera oförändrat.
