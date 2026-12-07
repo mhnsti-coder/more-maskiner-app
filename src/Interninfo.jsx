@@ -31,7 +31,7 @@ export default function Interninfo({company,session,onBack}){
  const load=useCallback(async()=>{
   setLoading(true);setError('');
   const {data:postRows,error:postError}=await supabase.from('interninfo_posts')
-   .select('id,company_id,author_id,title,body,created_at,updated_at')
+   .select('id,company_id,author_id,title,body,created_at,updated_at,recipient_scope,recipient_user_ids')
    .eq('company_id',company.id).order('created_at',{ascending:false}).limit(100);
   if(postError){setError('Kunde inte hämta Interninfo. Kontrollera att databasmigreringen är installerad. '+postError.message);setPosts([]);setLoading(false);return;}
   const rows=postRows||[];setPosts(rows);
@@ -227,7 +227,7 @@ export default function Interninfo({company,session,onBack}){
    <h2>{post.title}</h2>{post.body&&<p>{post.body}</p>}
    {(attachments[post.id]||[]).length>0&&<div className="interninfo-attachments">{attachments[post.id].map(file=><button type="button" key={file.id} className="interninfo-attachment" onClick={e=>{e.stopPropagation();openAttachment(file)}}><FileText size={16}/><span>{file.file_name}<small>{(file.file_size/1024/1024).toFixed(1)} MB</small></span><Download size={15}/></button>)}</div>}
    <div className="interninfo-post-foot">{post.author_id===session.user.id?'':reads.has(post.id)?<><Check size={14}/> Markerad som läst</>:<button className="text-button" onClick={e=>{e.stopPropagation();markRead(post.id);}}>Markera som läst</button>}</div>
-   {canPublish&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
+   {canPublish&&post.recipient_scope!=='superuser'&&(()=>{const targetIds=(post.recipient_user_ids||[]).length?post.recipient_user_ids:members.map(member=>member.id).filter(id=>id!==post.author_id);const validTargets=targetIds.filter(id=>id!==post.author_id);const receipts=readReceipts[post.id]||[];const readIds=new Set(receipts.map(receipt=>receipt.user_id));const readMembers=members.filter(member=>validTargets.includes(member.id)&&readIds.has(member.id));return <div className="interninfo-admin-receipts"><b>Läst av {readMembers.length} av {validTargets.length}</b>{readMembers.length>0&&<small>{readMembers.map(member=>member.name).join(', ')}</small>}</div>;})()}
   </article>)}</div>}
  </div>;
 }
