@@ -2491,3 +2491,50 @@ En statisk kodgranskning av huvudgränssnittet och centrala dialogkomponenter ha
 - Kodändringarna är pushade till arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; `main` och Production har inte ändrats.
 - GitHub Actions CI ska kontrolleras för aktuell HEAD. Manuell kontroll på fysisk iPhone och Android återstår; koden är inte enhetsverifierad enbart genom CI.
 - Vercel Preview är inte uppdaterad eller verifierad här. Tidigare Hobby-kvotfel gäller tills ny Preview faktiskt har skapats.
+
+
+## Avstämning – Global Superuser Företagsinsyn och Vercel Preview – 7 december 2026
+
+### Senaste kodläge
+- Aktiv arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Kod-HEAD före denna dokumentationsuppdatering: `1d697cb9c6fc7b9388faa4cedab235a24cdb4541`.
+- Senaste funktionsändringar:
+  - `adae5b39993efe939f5d06accc158b1b9332cacf`: uppdaterad `src/CompanyInsightWorkspace.jsx`; återanvänder den riktiga `HomeScreen`-komponenten och visar företagsinsynens startsida, projektarkiv och sparade beräkningar i en separat läsvy.
+  - `6694b9eeedacc7d497d3182af08de1b75e9a44e4`: avslut från företagsinsyn återför användaren till Superuser-panelen.
+  - `1d697cb9c6fc7b9388faa4cedab235a24cdb4541`: styling för företagsinsynens toppfält, läsmarkering och avslutsknapp.
+- GitHub Actions CI för kod-HEAD `1d697cb9c6fc7b9388faa4cedab235a24cdb4541` var slutförd med resultat SUCCESS: https://github.com/mhnsti-coder/more-maskiner-app/actions/runs/47827012783
+- Ingen av dessa ändringar har mergats till `main`. Production har inte ändrats.
+
+### Avsedd funktion – företagsinsyn
+- Global Superuser väljer ett företag och går in i företagets insynsläge.
+- Insynsläget ska visa företagets riktiga startsida och normala informationsstruktur, med åtkomst till Projektarkiv och Sparade beräkningar samt relevanta detaljvyer.
+- Insynen ska vara strikt skrivskyddad: inga skapa-, ändra- eller ta bort-funktioner för projekt, bilder, öppningar eller beräkningar.
+- Tydlig markering: `FÖRETAGSINSYN – ENDAST LÄSNING`.
+- En alltid åtkomlig avslutsknapp ska återföra till Superuser-panelen så att ett annat företag kan väljas.
+- Insyn ska loggas/auditeras.
+- Nuvarande implementation återanvänder `HomeScreen`, men projekt- och beräkningsvyerna är särskilda läsvyer. Det är ännu inte verifierat att hela upplevelsen motsvarar alla delar av företagets vanliga arbetsyta.
+
+### Viktiga verifieringspunkter – ej klarmarkerade
+- [ ] Kontrollera på Vercel Preview att rätt företag väljs och att företagets data visas utan sammanblandning.
+- [ ] Kontrollera att startsidan visar rätt kort och att Projektarkiv och Sparade beräkningar går att öppna.
+- [ ] Kontrollera projekt- och beräkningsdetaljer, inklusive fasadbilder och öppningsmarkeringar där sådana finns.
+- [ ] Kontrollera att avslutsknappen alltid fungerar och återgår till Superuser-panelen utan omladdning.
+- [ ] Kontrollera att inga skrivåtgärder kan utföras i insynsläget. Grönt CI är inte i sig bevis på fullständig runtime- eller säkerhetsverifiering.
+- [ ] Kontrollera att audit/loggning registreras för insynshändelser.
+- [ ] Kontrollera svenska texter i detaljvyerna; särskilt tidigare uppmärksammade fält som Area, Group, Waste, Length, Kind och Recommended Boards.
+- [ ] Bedöm efter praktiskt test om vyerna är tillräckligt lika företagets normala arbetsyta eller behöver byggas om för bättre återanvändning.
+
+### Vercel Preview – blockerad, ej kölagd
+- Senaste kända Vercel-fel: Hobby-kvot `api-deployments-free-per-day`, HTTP 402, med `retryAfter 86400`.
+- En misslyckad deployment ska inte antas ligga i automatisk kö. När kvoten återställts behöver Vercel kontrolleras och en ny Preview-deployment kan behöva triggas manuellt.
+- Ingen fungerande Preview för kod-HEAD `1d697cb9c6fc7b9388faa4cedab235a24cdb4541` är verifierad.
+- Nästa steg: kontrollera Vercel efter att kvotfönstret passerat. Om Preview inte startat automatiskt, trigga en ny deployment för arbetsgrenen.
+- `main` och Production ska lämnas orörda.
+
+### Backend och driftsäkerhet
+- Den befintliga Edge Function `superuser-company-insight` finns i grenen och användes av insynsvyn för läsning/audit. Inga nya Supabase-deployments eller migrationer gjordes i de senaste UI-commitsen.
+- Rör inte Supabase Edge Functions eller databasmigrationer utan separat uttryckligt godkännande.
+- Innan funktionen betraktas som färdig krävs verifiering av att endast läsoperationer är åtkomliga och att inga alternativa skrivvägar exponeras i insynsläget.
+
+### Dokumentationsstatus
+- Denna avstämning uppdateras efter kod-HEAD ovan. Dokumentationscommits ändrar inte appfunktionalitet men flyttar arbetsgrenens HEAD; kontrollera därför CI för den nya dokumentations-HEAD:en.
