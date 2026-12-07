@@ -11,7 +11,7 @@ const formatLastSignIn=value=>{
  const day=dateKey(date)===dateKey(now)?'Idag':dateKey(date)===dateKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-1))?'Igår':date.toLocaleDateString('sv-SE',{day:'numeric',month:'short'});
  return day+' '+date.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
 };
-function SuperuserPanelContent({onClose}){
+function SuperuserPanelContent({onClose,onEnterCompany}){
  const [users,setUsers]=useState([]),[companies,setCompanies]=useState([]),[query,setQuery]=useState(''),[appliedQuery,setAppliedQuery]=useState(''),[userPage,setUserPage]=useState(1),[userTotal,setUserTotal]=useState(0),[expandedUserId,setExpandedUserId]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
@@ -153,7 +153,7 @@ function SuperuserPanelContent({onClose}){
    <div className="field-grid"><label>Telefon<input type="tel" value={newCompanyDetails.phone} onChange={e=>setNewCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" value={newCompanyDetails.email} onChange={e=>setNewCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
    <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
   </form></details>
-  <CompanyInsight companies={companies}/>
+  <CompanyInsight companies={companies} onEnterCompany={onEnterCompany}/>
   <details className="admin-collapsible"><summary><span><Building2 size={18}/> Hantera befintliga företag ({companies.length})</span><small>Företagsuppgifter och tillfällig åtkomstspärr</small></summary><section className="admin-history">
    {companies.length===0?<p>Inga företag finns registrerade.</p>:companies.map(company=><article className="release-row" key={company.id}>
     <div className="superuser-user-head"><div><b>{company.name}</b><small>{[company.street_address,company.postal_code,company.city].filter(Boolean).join(', ')||'Ingen adress registrerad'} · {company.phone||'Inget telefonnummer'}</small><small>{company.is_blocked?`SPÄRRAT${company.blocked_at?` · sedan ${new Date(company.blocked_at).toLocaleString('sv-SE')}`:''}`:'Aktivt företag'}</small>{company.is_blocked&&company.blocked_reason&&<small>Orsak: {company.blocked_reason}</small>}</div><div className="field-grid"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>toggleCompanyBlock(company)}>{company.is_blocked?'Häv spärr':'Spärra företag'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>startEditCompany(company)}>Redigera</button></div></div>
