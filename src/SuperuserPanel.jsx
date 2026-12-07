@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Search,UserPlus,RefreshCw,Shield,Building2,X,ChevronDown,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
 import {supabase} from './supabase.js';
+import CompanyInsight from './CompanyInsight.jsx';
 
 const roleLabel={admin:'Administratör',member:'Medarbetare'};
 const formatLastSignIn=value=>{
@@ -152,6 +153,7 @@ function SuperuserPanelContent({onClose}){
    <div className="field-grid"><label>Telefon<input type="tel" value={newCompanyDetails.phone} onChange={e=>setNewCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" value={newCompanyDetails.email} onChange={e=>setNewCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
    <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
   </form></details>
+  <CompanyInsight companies={companies}/>
   <details className="admin-collapsible"><summary><span><Building2 size={18}/> Hantera befintliga företag ({companies.length})</span><small>Företagsuppgifter och tillfällig åtkomstspärr</small></summary><section className="admin-history">
    {companies.length===0?<p>Inga företag finns registrerade.</p>:companies.map(company=><article className="release-row" key={company.id}>
     <div className="superuser-user-head"><div><b>{company.name}</b><small>{[company.street_address,company.postal_code,company.city].filter(Boolean).join(', ')||'Ingen adress registrerad'} · {company.phone||'Inget telefonnummer'}</small><small>{company.is_blocked?`SPÄRRAT${company.blocked_at?` · sedan ${new Date(company.blocked_at).toLocaleString('sv-SE')}`:''}`:'Aktivt företag'}</small>{company.is_blocked&&company.blocked_reason&&<small>Orsak: {company.blocked_reason}</small>}</div><div className="field-grid"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>toggleCompanyBlock(company)}>{company.is_blocked?'Häv spärr':'Spärra företag'}</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>startEditCompany(company)}>Redigera</button></div></div>
