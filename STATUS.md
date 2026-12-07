@@ -2680,3 +2680,41 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - GitHub Actions #1316, run ID `47869362903`, SUCCESS för kodcommit `82978d8d3c76cd682484f43012bb872da873a8d6`. Branch fick därefter en tom CI-triggercommit `ebb427a9e8cee2245df312cd9223d426386861f3` med oförändrat träd.
 - **Vercel Preview ej skapad/verifierad.** Försök att skapa Preview för exakt branch/commit stoppades av Vercels API-kvot: HTTP 402 `api-deployments-free-per-day`, gräns nådd och retry efter 24 timmar. Ingen Production-deployment har gjorts.
 - Nästa steg: när Vercel-kvoten tillåter det, skapa Preview för `ebb427a9e8cee2245df312cd9223d426386861f3` och genomför manuella tester med separata konton. Supabase-backend är nu aktiverad, men användarflödena är ännu inte manuellt verifierade.
+
+
+## Interninfo – medarbetare kan skicka – 7 december 2026
+
+### Beslut och implementation i arbetsgrenen
+- Alla företagsmedlemmar ska kunna skapa och skicka Interninfo.
+- Mottagare: Alla medlemmar i företaget + Global Superuser, en eller flera utvalda medlemmar, eller Endast Superuser.
+- Person- och gruppadresserade inlägg ska förbli privata för valda mottagare och avsändaren. Global Superuser får inte automatisk insyn i sådana inlägg.
+- Medarbetare kan bifoga filer och bilder enligt befintliga filgränser (högst 8 filer, 15 MB per fil).
+- Medarbetare kan ta bort egna inlägg; administratörer behåller modereringsmöjligheten och kan se läskvitton.
+- Pushfunktionen accepterar nu en vanlig medlem som avsändare, men mottagarurvalet följer postens scope.
+- Uppdaterat både ANVANDARMANUAL.md och hjälpavsnittet i src/HelpPanel.jsx.
+
+### Ändrade filer
+- src/Interninfo.jsx
+- supabase/functions/interninfo-push/index.ts
+- supabase/migrations/20261207190000_interninfo_member_sending.sql
+- src/interninfoRecipientsSecurity.test.mjs
+- ANVANDARMANUAL.md
+- src/HelpPanel.jsx
+
+### Status – inte driftsatt eller verifierad ännu
+- Ändringarna är committade på arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar.
+- Den nya migrationen är endast i GitHub; den är inte applicerad i Supabase-testprojektet.
+- Uppdaterad Edge Function är endast i GitHub; den är inte deployad.
+- CI för aktuell HEAD och Vercel Preview behöver inväntas/kontrolleras.
+- Inga manuella tester är utförda för den nya medarbetarfunktionen.
+- main och Production är orörda.
+- En enda Global Superuser gäller fortsatt; det är användarens konto.
+
+### Testfall när Preview är tillgänglig
+1. Medarbetare skickar till Alla: andra företagsmedlemmar och Global Superuser kan läsa.
+2. Medarbetare skickar till en vald person: endast avsändare och vald mottagare kan läsa.
+3. Medarbetare skickar till flera valda: endast avsändare och valda mottagare kan läsa.
+4. Medarbetare skickar Endast Superuser: avsändare och Global Superuser kan läsa.
+5. Testa bilageuppladdning, öppning och borttagning av egna inlägg.
+6. Kontrollera läskvitton, oläst-status och faktisk pushleverans.
+7. Kontrollera att administratörens moderering och läskvitton fortsatt fungerar.
