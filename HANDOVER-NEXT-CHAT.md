@@ -1870,3 +1870,13 @@ Read-only-kontroll av projektet gjjtavsxpznxcuzfoqfq bekräftade att projektet �
 5. Testa bilageuppladdning, öppning och borttagning av egna inlägg.
 6. Kontrollera läskvitton, oläst-status och faktisk pushleverans.
 7. Kontrollera att administratörens moderering och läskvitton fortsatt fungerar.
+
+
+## Senaste status – Interninfo medlemsutskick – 7 december 2026
+
+- Arbetsgren `byggkalk-boxar-och-fristaende-fonster-dorrar`, HEAD `353b4a00f48a148df16db751e9b538464c1360d6`.
+- CI run `47872720974` SUCCESS: 166 tester, Vite build och Deno typecheck godkända.
+- Supabase testprojekt `gjjtavsxpznxcuzfoqfq`: medlemsmigreringen `20261207190000_interninfo_member_sending.sql` applicerad.
+- `interninfo-push` aktiv version 7, JWT-verifiering på.
+- Vercel Preview för aktuell HEAD blockerad av HTTP 402 `api-deployments-free-per-day` (24 h). Den befintliga READY-previewn pekar fortfarande på äldre commit `4854dfaed0dd4ed66ec5d7bccc14c1ac36e57e13` och får inte betraktas som aktuell.
+- Nästa steg: skapa Preview när Vercel-kvoten tillåter, verifiera att den byggs från HEAD ovan och kör därefter hela manuella testlistan för Interninfo. Ingen Production eller main har ändrats.
