@@ -1706,3 +1706,38 @@ Kod för företagsinsyn finns i arbetsgrenen, men fullständig manuell verifieri
 
 ## 9. Hemsidan är ett separat spår
 Hemsidan ligger i det separata repot `mhnsti-coder/Byggkalk-webb` och har egen arbetsgren/dokumentation. Blanda inte ihop hemsidans branch, Preview eller filer med appens status i detta dokument. Ändringar i appen innebär inte automatiskt att hemsidan är uppdaterad eller redo att lanseras.
+
+
+## Nytt beslutat krav – Interninfo och Global Superuser – 7 december 2026
+
+Nästa utvecklingsarbete ska inkludera en samlad Interninfo-funktion för Global Superuser. Kravet är beslutat i samtalet men är ännu inte implementerat eller testat.
+
+### Funktioner för Global Superuser
+- Superuser ska kunna läsa alla företagsinlägg som skickats till mottagarvalet **Alla**.
+- Superuser ska kunna läsa meddelanden som uttryckligen skickats till **Endast Superuser**.
+- Superuser ska **inte** kunna läsa meddelanden som skickats till en enskild medarbetare eller en särskilt utvald grupp, om Superuser inte uttryckligen ingår som mottagare.
+- Superuser ska kunna skapa och skicka Interninfo till en person i valfritt företag, flera personer i olika företag, eller alla medarbetare i samtliga företag.
+- I Superusers mottagarlista ska namn och företag visas tillsammans.
+- Superuser ska ha tillgång till sin egen skickade historik.
+- Behåll rubrik, meddelandetext och bilagor.
+
+### Mottagarval som ska finnas för vanliga användare
+1. **En eller flera utvalda personer** – endast valda mottagare får informationen; Superuser får inte automatiskt tillgång.
+2. **Alla** – samtliga medarbetare i det aktuella företaget och Global Superuser får informationen.
+3. **Endast Superuser** – direktkanal till Global Superuser. Övriga medarbetare i företaget får inte informationen.
+
+Företagsadministratörer ska fortsatt vara begränsade till det egna företagets medarbetare och mottagare. Endast Global Superuser har globalt mottagarurval över företag.
+
+### Integritets- och säkerhetskrav
+- Superusers samlade Interninfo är inte en generell administratörsinkorg för alla meddelanden. Den ska endast innehålla inlägg där Superuser är mottagare enligt reglerna ovan.
+- Enskilda och gruppadresserade meddelanden ska förbli privata för de valda mottagarna.
+- Samma mottagarregler ska styra läsbehörighet, oläst-status, historik och pushnotiser.
+- Behörigheten måste säkerställas på backend/databasnivå (inklusive RLS där relevant), inte bara genom UI-filtrering.
+- Testa alla fyra mottagarscenarier samt globalt utskick från Superuser. Kontrollera särskilt att Superuser inte kan se enskilda eller gruppadresserade meddelanden där Superuser inte är mottagare.
+
+### Arbetsstatus och avgränsning
+- Detta är ett nytt beslutat krav. Det är **inte implementerat, inte deployat och inte manuellt verifierat**.
+- Den befintliga Interninfo-menylänken i Superuser-panelen är inte i sig bevis på att den globala inkorgen eller mottagarreglerna finns.
+- Ingen kod, databas, migration, RLS-policy eller Edge Function ändrades vid dokumentationsuppdateringen.
+- Innan implementation: kartlägg befintliga kommunikationskomponenter, tabeller, pushfunktioner och behörighetsregler i aktuell ByggKalk-gren. Ändra inte Supabase-schema eller Edge Functions utan separat uttryckligt godkännande.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main` eller Production.
