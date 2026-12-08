@@ -83,7 +83,24 @@ const pdfLabels = {
   wasteLpm:'Spill i löpmeter', totalWithWasteLpm:'Löpmeter inklusive spill',
   recommendedStockLengths:'Rekommenderat antal inköpslängder', formula:'Beräkningsprincip',
 };
-const pdfLabel = key => pdfLabels[key] || String(key).replace(/([A-Z])/g,' $1').replace(/[_-]+/g,' ').replace(/^./,s=>s.toUpperCase());
+Object.assign(pdfLabels, {
+  thicknessMm:'Tjocklek', widthMm:'Bredd', m3PerLpm:'Kubikmeter per löpmeter',
+  withWasteLpm:'Löpmeter inklusive spill', totalPurchaseCount:'Totalt inköpsantal',
+  lineTotal:'Radtotal', materialTotal:'Materialtotal', packCount:'Antal förpackningar',
+  lpmPerM2:'Löpmeter per m²', purchasedLpm:'Inköpt löpmeter', baseBoards:'Grundantal brädor',
+  studLengthM:'Regellängd', wallLength:'Vägglängd', wallHeight:'Vägghöjd',
+  stockLength:'Inköpslängd', baseStudCount:'Grundantal reglar',
+  excelResultWithWaste:'Excelresultat inklusive spill', sourceFormula:'Beräkningsformel',
+  allowedGroups:'Tillåtna materialgrupper', configuredSurfaces:'Inställda ytor',
+  purchaseCount:'Inköpsantal', boardGroups:'Brädgrupper', withWaste:'Inklusive spill',
+  roofType:'Taktyp', ridgeLengthM:'Nocklängd', knownAreaM2:'Känd takyta',
+  battenLengthM:'Bärläktslängd', strappingLengthM:'Ströläktslängd',
+  looseRoofingLengthM:'Råspontslängd', roofBoardLengthM:'Råspontluckans längd',
+  hasKnownArea:'Angiven takyta finns', strappingLpm:'Ströläkt, löpmeter',
+  battenLpm:'Bärläkt, löpmeter', looseRoofingLpm:'Råspont, löpmeter',
+  roofingBoards:'Råspontluckor'
+});
+const pdfLabel = key => pdfLabels[key] || 'Övrig uppgift';
 const pdfValue = (key,value) => {
   if (value === null || value === undefined || value === '') return '–';
   if (typeof value === 'boolean') return value ? 'Ja' : 'Nej';
@@ -101,7 +118,14 @@ const pdfValue = (key,value) => {
   if (key==='type') return ({material:'Material',boards:'Brädor',boardAndBatten:'Panel med lockläkt',fence:'Staket',window:'Fönster',door:'Dörr'}[String(value)] || String(value));
   if (key==='kind') return ({boards:'Brädor',battens:'Lockläkt',material:'Material',window:'Fönster',door:'Dörr'}[String(value)] || String(value));
   if (key==='mode') return ({area:'Yta',dimensions:'Mått'}[String(value)] || String(value));
-  return String(value);
+  const translatedValues = {
+    area:'Yta', dimensions:'Mått', material:'Material', boards:'Brädor',
+    boardAndBatten:'Panel med lockläkt', fence:'Staket', window:'Fönster', door:'Dörr',
+    ohyvlat:'Ohyvlat virke', hyvlat:'Hyvlat virke', spontat:'Spontat virke', panel:'Panel',
+    yes:'Ja', no:'Nej', true:'Ja', false:'Nej'
+  };
+  const raw=String(value);
+  return translatedValues[raw] || translatedValues[raw.toLowerCase()] || raw;
 };
 
 const fmt = value => {
