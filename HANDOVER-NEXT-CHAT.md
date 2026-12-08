@@ -2274,3 +2274,14 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Migrationsfilen i utvecklingsgrenen är synkad till `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
 - Nästa steg: be användaren testa filuppladdningen igen. Bekräfta både att filen visas i dokumentlistan och att den går att öppna. Om den fortfarande misslyckas, granska nya Storage-loggar innan fler ändringar görs.
 - Ingen ändring i `main` eller Production-frontend.
+
+
+### Slutlig verifiering – dokumentuppladdning fungerar (8 december 2026)
+- Användaren har manuellt testat efter databaskorrigeringen och bekräftat att uppladdningen fungerar.
+- Filväljaren på iPhone öppnas, vald fil tas emot och uppladdningen slutförs. Dokumentuppladdningen kan markeras som **LÖST**.
+- Orsak: felaktig sökvägsreferens i INSERT-policyn för `storage.objects` / bucket `project-documents`. Rättad från projektaliasets `p.name` till filobjektets `objects.name` i `storage.foldername(...)`.
+- Supabase-migration `20261208172914_fix_project_document_upload_policy_reference` är tillämpad och registrerad. Installerad policy verifierades efteråt.
+- Endast sökvägsreferensen korrigerades. Bucket, medlemskontroll, projekt-/företagskoppling och roll `authenticated` behölls. Inga roller eller medlemskap ändrades.
+- Migrationsfilen är synkad i arbetsgrenen: `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
+- Ingen ändring i `main` eller Production-frontend.
+- Nästa arbete kan fortsätta med övriga öppna punkter i STATUS.md. Återöppna inte detta fel utan ny felrapport.
