@@ -2987,3 +2987,15 @@ Uttryckligen undantaget:
 - Kompletterat svenska benämningar för fler beräkningsfält från material-, tak-, trall-, regel- och inköpsberäkningar.
 - Okända tekniska fältnamn visas inte längre automatiskt som engelska camelCase-ord; de får en neutral svensk benämning tills en specifik översättning läggs till.
 - Vanliga interna värden/val översätts till svenska där motsvarande svensk term är känd. Användarstyrda materialnamn och artikeltexter behålls som originaltext för att inte förvanska produktnamn eller dimensioner.
+
+
+## Avstämning – PDF-språk och CI-test, 8 december 2026
+- Arbetet gäller enbart ByggKalk-appen i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Det äldre tekniska repnamnet `more-maskiner-app` är endast repository-namnet; detta är inte ett MÖRE Maskiner-arbete.
+- PDF-exporten i Sparade beräkningar har fått fler svenska etiketter och värdeöversättningar i `src/pdfExport.js`. Okända tekniska fältnamn visas med en neutral svensk benämning i stället för att skrivas ut som engelska variabelnamn.
+- PDF-arbetet omfattar enbart svenska texter som ByggKalk själv genererar. Inga leverantörsnamn eller artikeltexter ingår i denna funktion.
+- CI för testcommit `d439c534d785eafa0060794b86c160ee7ba6c068` (#1479, run `48105575240`) misslyckades: 178 av 179 tester godkändes. Det enda felet var ett för brett testurval i `src/projectStore.test.mjs`: testet för `saveFacade` råkade även läsa efterföljande dokumentfunktioner och hittade där ett annat `return data.id;`. Själva `saveFacade` returnerar `photoId` som avsett.
+- Endast testets avgränsning har korrigerats i commit `d95c8c277ef4212af38a1066494f69009eb24ff4` (`src/projectStore.test.mjs`). Ingen appfunktion, databas, migration eller användardata har ändrats i denna rättning.
+- CI-körning för `d95c8c2` har ännu inte rapporterats av GitHub vid dokumentationstillfället. Därför är CI-status **invän­tad**, inte godkänd.
+- Vercel Preview är inte uppdaterad med PDF-språkkompletteringen. Senaste READY-preview i historiken pekar på äldre commit `b2fd1ef01f02a51feffa45202c47c9aad4856dbf`; den ska inte användas som verifiering av den nya språkändringen.
+- Nästa steg: invänta/verifiera CI för `d95c8c2`. Om CI blir grön, skapa/verifiera en Preview på exakt aktuell utvecklingsgrens-HEAD och låt användaren kontrollera PDF:en. Ingen Production-publicering.
+- Skyddsregel: endast utvecklingsgrenen. Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande. Rör inte Supabase eller befintliga data för denna PDF-uppgift.
