@@ -318,13 +318,14 @@ function App({company,session,onSignOut,onChangePassword}){
     if(!selectedProjectId){setProjectSaveStatus('Välj ett projekt först.');return;}
     setSavingToProject(true);setProjectSaveStatus('');
     try{
-      const {data:row,error}=await supabase.from('build_saved_calculations').insert({
-        company_id:company.id,user_id:session.user.id,title:title.trim()||selectedTool[1],
-        calculation_type:active,input_values:d,result_values:result,project_id:selectedProjectId
-      }).select('*').single();
+      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:selectedProjectId};
+      const response=editingCalculationId
+        ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
+        : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
+      const {data:row,error}=response;
       if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:selectedProjectId};
-      setSaved(rows=>[entry,...rows]);setTitle('');
+      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setTitle('');setEditingCalculationId('');
       setSavedProjectSaveKey(currentProjectSaveKey);
       setProjectSaveStatus('Beräkningen är sparad i projektet. Du behöver inte spara igen.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
@@ -338,13 +339,14 @@ function App({company,session,onSignOut,onChangePassword}){
     let projectId='';
     try{
       projectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
-      const {data:row,error}=await supabase.from('build_saved_calculations').insert({
-        company_id:company.id,user_id:session.user.id,title:title.trim()||selectedTool[1],
-        calculation_type:active,input_values:d,result_values:result,project_id:projectId
-      }).select('*').single();
+      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:projectId};
+      const response=editingCalculationId
+        ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
+        : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
+      const {data:row,error}=response;
       if(error)throw new Error('Projektet skapades, men beräkningen kunde inte sparas: '+error.message);
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
-      setSaved(rows=>[entry,...rows]);
+      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setEditingCalculationId('');
       setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
       setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result]));setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
