@@ -443,3 +443,10 @@
 
 /* Tydlig, lätt att hitta läsbekräftelse i Interninfo. */
 .interninfo-mark-read{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 13px;border:1px solid #b83232;border-radius:8px;background:#d93434;color:#fff;font-size:13px;font-weight:700;cursor:pointer}.interninfo-mark-read:hover{background:#bd2929}.interninfo-mark-read:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* Koppling mellan sparad beräkning och projekt */
+.saved-item-main{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.saved-project-link{display:flex;align-items:center;gap:8px;font-size:12px;color:#666}
+.saved-project-link select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid #d5d5d5;border-radius:7px;background:#fff;color:#222;font:inherit}
+.global-interninfo-post-scope{margin-top:10px;padding:8px 10px;border:1px solid #e4e4e4;border-radius:9px;background:#fafafa}
+.global-interninfo-post-scope>.interninfo-admin-receipts{flex:1;min-width:0}
