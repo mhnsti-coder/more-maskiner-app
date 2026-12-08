@@ -2957,3 +2957,11 @@ Uttryckligen undantaget:
 - `src/appStructure.test.mjs`: regressionstest säkerställer att PDF-export finns kvar och att JSON-export inte visas.
 - Commits: `afe12901ed8195b4a3f35e9c8f2190b16d88606c` (UI/funktion), `cbb67def59fbcbd09ed9b12cc69ff45aab9b37f0` (test).
 - Kvar: verifiera CI och Preview. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Projektarkiv – svenska beräkningsresultat (8 december 2026)
+- `src/ProjectsWorkspace.jsx`: projektets sparade beräkningsresultat visar nu svenska, användarvänliga benämningar för kända resultatfält. Tekniska metadata som `group` och `sourceRule` döljs.
+- Ogiltiga och icke-numeriska värden (inklusive `NaN`) filtreras bort. Okända interna fält visas inte som engelska rånamn.
+- `src/appStructure.test.mjs`: regressionstest för svenska etiketter och filtrering av interna/ogiltiga värden.
+- Commits: `08fe093ec72f8d2870ca8c9fb60490d1319be979` (kod), `2215c68d32c1aafbf021ee39bc5abe84f53fd898` (test).
+- Kvar: verifiera CI och Preview för aktuell utvecklingsgrens-HEAD samt kontrollera projektvyn på mobil. Endast utvecklingsgrenen; main och Production orörda.
