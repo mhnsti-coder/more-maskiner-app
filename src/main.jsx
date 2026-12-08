@@ -16,7 +16,7 @@ import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
-import { downloadReportPdf } from './pdfExport.js';
+import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
@@ -376,7 +376,7 @@ function App({company,session,onSignOut,onChangePassword}){
     try{await downloadReportPdf({companyName:company.name,title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Inköpslista och beräkningsunderlag från ByggKalk',purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
     catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   };
-  const exportSavedPdf=async()=>{try{await downloadReportPdf({companyName:company.name,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections:saved.map(item=>({title:item.title+' · '+item.toolName,rows:[['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],...Object.entries(item.data||{}).map(([k,v])=>[k,typeof v==='object'?JSON.stringify(v):String(v??'–')]),...Object.entries(item.result||{}).map(([k,v])=>['Resultat / '+k,typeof v==='object'?JSON.stringify(v):String(v??'–')])]})),filename:'byggkalk-sparade-berakningar'});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
+  const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyName:company.name,saved});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
