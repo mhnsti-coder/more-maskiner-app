@@ -479,3 +479,5 @@
 }
 
 .project-save-status{margin:8px 2px 0;color:#aeb8ad;font-size:13px;line-height:1.45}
+
+.save-to-project-row button.project-saved-btn:disabled{opacity:1;background:#26352c;border-color:#435b49;color:#c5ddca;cursor:default}
