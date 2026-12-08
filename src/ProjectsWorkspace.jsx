@@ -11,21 +11,39 @@ const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Ta
 const calculationSummary=item=>{
  const result=item.result_values||{};
  const rows=[];
- const add=(label,value,unit='')=>{if(value!==null&&value!==undefined)rows.push({label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(value)+(unit?' '+unit:'')});};
- if(item.calculation_type==='material'){
-  if(result.excelLpm!==undefined)add('Beräknad löpmeter',result.excelLpm,'löpmeter');
-  if(result.excelBoards!==undefined)add('Beräknat antal längder',result.excelBoards,'st');
-  if(result.recommendedLpm!==undefined)add('Inköpsförslag',result.recommendedLpm,'löpmeter');
-  if(result.recommendedBoards!==undefined)add('Inköpsförslag',result.recommendedBoards,'st');
-  if(result.boardLengthM!==undefined)add('Längd per bräda',result.boardLengthM,'m');
-  if(result.wastePercent!==undefined)add('Spill',result.wastePercent,'%');
-  return rows;
- }
- const labels={totalAreaM2:'Total yta',totalExcelLpm:'Beräknad löpmeter',recommendedPurchaseCount:'Rekommenderade inköpslängder',tileCount:'Antal takpannor',purchasePallets:'Hela pallar'};
+ const labels={
+  totalAreaM2:'Total yta',totalArea:'Total yta',
+  stockLengthM:'Längd per bräda',boardLengthM:'Längd per bräda',
+  wastePercent:'Spill',excelLpm:'Beräknad löpmeter',totalExcelLpm:'Beräknad löpmeter',
+  totalExcelPieces:'Antal längder',excelPieces:'Antal längder',
+  totalStandingStuds:'Antal stående reglar',standingStuds:'Antal stående reglar',
+  totalExcelWithWaste:'Antal längder inklusive spill',excelWithWaste:'Antal längder inklusive spill',
+  totalTheoreticalLpm:'Teoretisk löpmeter',theoreticalLpm:'Teoretisk löpmeter',
+  recommendedPurchaseLengths:'Rekommenderade inköpslängder',
+  recommendedPurchaseCount:'Rekommenderade inköpslängder',
+  recommendedPieces:'Rekommenderat antal',recommendedBoards:'Rekommenderat antal brädor',
+  recommendedLpm:'Rekommenderad löpmeter',recommendedCount:'Rekommenderat antal',
+  tileCount:'Antal takpannor',purchasePallets:'Hela pallar',
+  recommendedTrimLpm:'Rekommenderad fodermängd',revealLpm:'Smyglängd',
+  joists:'Antal bjälkar',ccMm:'Centrumavstånd',recommendedScrews:'Rekommenderat antal skruv',
+  boardCount:'Antal brädor',pieces:'Antal delar',totalLpm:'Total löpmeter',
+  areaM2:'Yta',ridgeCount:'Antal nockpannor'
+ };
+ const units={
+  totalAreaM2:'m²',totalArea:'m²',stockLengthM:'m',boardLengthM:'m',
+  wastePercent:'%',excelLpm:'löpmeter',totalExcelLpm:'löpmeter',
+  totalTheoreticalLpm:'löpmeter',theoreticalLpm:'löpmeter',
+  recommendedLpm:'löpmeter',recommendedTrimLpm:'löpmeter',revealLpm:'löpmeter',
+  ccMm:'mm',areaM2:'m²'
+ };
+ const ignored=new Set(['group','sourceRule','source_rule','kind','type','mode','unit','label','id','key']);
  for(const [key,value] of Object.entries(result)){
-  if(value===null||value===undefined||typeof value==='object')continue;
-  const label=labels[key]||key.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase());
-  add(label,value);
+  if(ignored.has(key)||value===null||value===undefined||typeof value==='object'||typeof value==='boolean'||value==='')continue;
+  const numeric=typeof value==='number'?value:Number(value);
+  if(!Number.isFinite(numeric))continue;
+  const label=labels[key];
+  if(!label)continue;
+  rows.push({label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(numeric)+(units[key]?' '+units[key]:'')});
  }
  return rows;
 };
