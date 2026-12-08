@@ -2084,3 +2084,10 @@ Viktiga begränsningar:
 - Behörighet: befintlig RLS för UPDATE gäller (ägaren eller företagsadmin). Ingen policy eller databasändring gjord.
 - Senaste funktionscommit `e0df63f027a91cf7765332874c232fbf790d5352`; redigeringsläge `1539f7b65b93e10a59463df6e075fa1e19418a0a`; styling senaste `4eb9aeddf4e239a16bddd9baf677db1f67bdeade`.
 - Kvar: verifiera Preview och testa öppna → ändra mått → uppdatera → återöppna projekt och kontrollera att samma beräkning uppdaterats. Endast utvecklingsgrenen; main/Production orörda.
+
+
+## CI-teststatus – 8 december 2026
+- CI-körningen för föregående dokumentationscommit körde 171 tester: 170 godkända, 1 misslyckades i `src/superuserCompanyValidation.test.mjs`.
+- Felet låg i testets ogiltiga e-postadress-fixture: den innehöll bokstavliga tecknen `\\s` i stället för ett faktiskt blanksteg, trots att testet avsåg att verifiera att blanksteg avvisas. Funktionen i `superuser-admin` använder korrekt `\s` och avvisar blanksteg.
+- Testfixturen är korrigerad till `fel s@foretag.se` i commit `8b72f9706a2be37676b24703789cd621035c048d`. Ingen produktionskod eller Supabase-funktion ändrades i denna rättning.
+- Ny CI-körning behöver inväntas/verifieras. Senaste Preview är READY på utvecklingsgrenen. Main och Production orörda.
