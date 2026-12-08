@@ -2044,3 +2044,13 @@ Viktiga begränsningar:
 - Projektet läggs till i projektväljaren och beräkningen i företagets beräkningsarkiv. Befintliga projektflöden/schema återanvänds; ingen migration eller Supabase-funktionsändring.
 - Filer: `src/main.jsx`, `src/style.css`. Commit för funktion: `c6efcbe078d7ad6d05c0799b39c6836ebbf236cf`; styling: `9aba88c262df2cf9d59c367b12baf61fb4b3c67a`.
 - Kvar: verifiera tester/CI, Vercel Preview och manuellt att nytt projekt + aktuell uträkning skapas tillsammans. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Felrättning – beräkningar i projekt (8 december 2026)
+- Användaren rapporterade att `Spara till projekt` inte fungerade som väntat och att en nyss skapad beräkning inte syntes när projektet öppnades.
+- Orsak som identifierats i gränssnittet: projektvyn hämtade bara projektets fasadbilder och öppningsmarkeringar; den hämtade eller visade inte `build_saved_calculations` kopplade via `project_id`. Därför kunde en sparad beräkning saknas helt i projektvyn.
+- `src/ProjectsWorkspace.jsx`: projektöppning hämtar nu företagets beräkningar för valt `project_id` och visar dem under rubriken `Beräkningar`, med datum och expanderbart resultat.
+- `src/main.jsx`: sparning till befintligt projekt har nu tydlig väntestatus, skydd mot dubbelklick, kontroll att resultat finns och synligt fel-/bekräftelsemeddelande. Skapa nytt projekt bekräftar också när både projekt och beräkning sparats.
+- `src/projects.css` och `src/style.css`: styling för beräkningslistan och sparstatus.
+- Testdatabas kontrollerad med läsande SQL: `build_saved_calculations.project_id` finns och är nullable; INSERT-policy tillåter företagsmedlem med `user_id = auth.uid()`, SELECT-policy tillåter företagsmedlemmar. Ingen schemaändring gjord.
+- Kvar: Vercel Preview-build, funktionstest med inloggad testmedlem (spara till befintligt projekt, skapa nytt projekt + beräkning, öppna projekt och se beräkningen). CI saknar verifierad workflow-run. Endast utvecklingsgrenen; main och Production orörda.
