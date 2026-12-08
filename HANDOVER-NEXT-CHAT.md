@@ -1994,3 +1994,18 @@ Uttryckligen undantaget:
 - Projektkoppling för beräkningar kan kräva schema-/RLS-migration. Skapa eller applicera ingen migration utan separat uttryckligt godkännande.
 - Efter kodändringar: kör tester/build/CI, skapa/verifiera Preview som exakt matchar HEAD och håll isär CI, Preview och manuellt test.
 - Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till `main`, ingen Production-publicering.
+
+
+### Fortsatt arbete – status 8 december 2026
+Genomfört i utvecklingsgrenen sedan föregående notering:
+- Beställnings-PDF i `src/pdfExport.js` har tydligare trekolumnslayout: material/artikel, antal och längd/kommentar. Raderna är lättare att följa.
+- Hittat felorsaken till uppdatering av företagsuppgifter: `update_company` i `supabase/functions/superuser-admin/index.ts` använde felaktigt dubbel-escapade tecken i e-postregexen. Korrigerat regexen och lagt till regressionstest. Källkoden är committad men Edge Function är inte deployad.
+- Markera som läst är nu en tydligare knapp med bockikon i både företagets Interninfo och Global Superusers Interninfo.
+- Regressionstester tillagda för bildval, läsbekräftelse, PDF-layout och företags-e-postvalidering.
+
+Viktiga begränsningar:
+- Globalt utskick skapar i nuläget separata företagsinlägg. För en enda samlad sändningspost/gruppering krävs databasändring (t.ex. gemensamt send-id) samt noggrann RLS-/bilage-/pushhantering.
+- `build_saved_calculations` behöver en säker företagsbegränsad koppling till `projects` för att spara projektassociation. Detta kräver schema- och RLS-migration.
+- Ingen sådan migration har skapats eller applicerats i den här omgången.
+- Edge Function-fixen är inte deployad till Supabase-testmiljön. Användaren behöver godkänna separat driftsättning av Edge Function och eventuella migrationsändringar innan de kan testas i den delade testmiljön.
+- Senaste CI-körning och Preview för aktuell HEAD är inte verifierade. Kör CI/test/build och verifiera Preview innan någon av ändringarna betraktas som färdig.
