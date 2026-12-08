@@ -2917,3 +2917,14 @@ Uttryckligen undantaget:
 - Felet låg i testets ogiltiga e-postadress-fixture: den innehöll bokstavliga tecknen `\\s` i stället för ett faktiskt blanksteg, trots att testet avsåg att verifiera att blanksteg avvisas. Funktionen i `superuser-admin` använder korrekt `\s` och avvisar blanksteg.
 - Testfixturen är korrigerad till `fel s@foretag.se` i commit `8b72f9706a2be37676b24703789cd621035c048d`. Ingen produktionskod eller Supabase-funktion ändrades i denna rättning.
 - Ny CI-körning behöver inväntas/verifieras. Senaste Preview är READY på utvecklingsgrenen. Main och Production orörda.
+
+
+## Buggfix – projektval och uppdaterad projektlista mellan kalkylboxar (8 december 2026)
+- Användaren rapporterade att valt projekt låg kvar när man bytte kalkylbox, med risk att en ny beräkning sparades i fel projekt.
+- src/main.jsx: ny gemensam navigeringsfunktion changeActiveTool nollställer projektval, sparstatus och sparnyckel när användaren byter kalkylbox via navigeringen eller startsidan. Även byte via Sparade beräkningar använder samma flöde. Redigering av en befintlig projektberäkning behåller däremot avsiktligt sin projektkoppling.
+- Användaren rapporterade också att projekt som skapats i Projektarkivet inte dök upp i kalkylboxarnas projektval förrän appen laddades om.
+- src/ProjectsWorkspace.jsx: efter lyckad projektskapning anropas nu onProjectsChanged.
+- src/main.jsx: callbacken läser om företagets projektlista och uppdaterar savedProjects direkt, utan omladdning.
+- Regressionstester tillagda i src/appStructure.test.mjs för båda flödena.
+- Commits: ad572736fe77e73e2da93ad2c8268ee3641ff8a6 (rensa projektval vid boxbyte), 8cb10d991c1a18672e225d7576c1bacfe75e821e (signal från Projektarkivet), 71f6ca0efafecb946bfd7a54e954eb116069cdac (uppdatera projektlistan), 06bf25a906371b840723b01a7109e6f369b17666 (regressionstester).
+- Status: kod och tester incheckade endast på utvecklingsgrenen. CI-körning och Preview för senaste commit behöver verifieras. Ingen Supabase- eller Production-ändring.
