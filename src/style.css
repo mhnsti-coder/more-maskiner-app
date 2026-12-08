@@ -450,3 +450,9 @@
 .saved-project-link select{min-width:0;max-width:100%;padding:6px 8px;border:1px solid #d5d5d5;border-radius:7px;background:#fff;color:#222;font:inherit}
 .global-interninfo-post-scope{margin-top:10px;padding:8px 10px;border:1px solid #e4e4e4;border-radius:9px;background:#fafafa}
 .global-interninfo-post-scope>.interninfo-admin-receipts{flex:1;min-width:0}
+
+.save-to-project-row{display:flex;align-items:flex-end;gap:10px;margin-top:10px;padding:12px;border:1px solid #e2e2e2;border-radius:10px;background:#fafafa}
+.save-to-project-row label{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:600;color:#444}
+.save-to-project-row select{width:100%;min-width:0;padding:10px 12px;border:1px solid #d5d5d5;border-radius:8px;background:#fff;color:#222;font:inherit}
+.save-to-project-row button{white-space:nowrap;min-height:40px}
+@media(max-width:560px){.save-to-project-row{align-items:stretch;flex-direction:column}.save-to-project-row button{width:100%;justify-content:center}}
