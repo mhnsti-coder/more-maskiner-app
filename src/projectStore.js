@@ -127,7 +127,8 @@ export async function saveProjectDocument({ projectId, companyId, userId, file }
   ]);
   const mimeType = file.type || 'application/octet-stream';
   const extension = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
-  if (!allowed.has(mimeType)) throw new Error('Filtypen stöds inte. Välj PDF, Office-dokument, bild eller ritningsfil.');
+  const allowedExtensions = new Set(['pdf','doc','docx','xls','xlsx','ppt','pptx','txt','csv','jpg','jpeg','png','webp','heic','heif','dwg','dxf']);
+  if (!allowedExtensions.has(extension) || !allowed.has(mimeType)) throw new Error('Filtypen stöds inte. Välj PDF, Office-dokument, bild eller DWG/DXF-ritning.');
   const id = crypto.randomUUID();
   const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
   const client = requireSupabase();
