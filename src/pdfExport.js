@@ -197,3 +197,15 @@ export async function downloadReportPdf({companyName,title,subtitle='',purchaseR
   pdf.save(safe+'.pdf');
   return true;
 }
+
+export async function downloadSavedCalculationsPdf({companyName,saved=[]}) {
+  const sections=saved.map(item=>({
+    title:String(item.title||'Beräkning')+' · '+String(item.toolName||'Beräkning'),
+    rows:[
+      ['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],
+      ...flatten(item.data||{}).map(([label,value])=>['Indata / '+label,value]),
+      ...flatten(item.result||{}).map(([label,value])=>['Resultat / '+label,value])
+    ]
+  }));
+  return downloadReportPdf({companyName,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
+}
