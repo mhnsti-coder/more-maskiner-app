@@ -2172,7 +2172,7 @@ Viktiga begränsningar:
 ### CI och senaste rättning
 - CI run #1479 / `48105575240`, commit `d439c534d785eafa0060794b86c160ee7ba6c068`: 178/179 tester godkända. Ett befintligt test för `saveFacade` hade en för bred avgränsning och inkluderade efterföljande dokumentfunktioner. Det var därför det hittade ett annat `return data.id;`, trots att `saveFacade` korrekt returnerar `photoId`.
 - Testets avgränsning har snävats in i enbart testfilen `src/projectStore.test.mjs`, commit `d95c8c277ef4212af38a1066494f69009eb24ff4`.
-- Ingen produktionskod eller databas har ändrats i rättningen. CI för den nya committen är ännu inte rapporterad och måste kontrolleras innan Preview.
+- Ingen produktionskod eller databas har ändrats i rättningen. Byggkalk CI run #1484 (`48106684381`) har startat på den efterföljande dokumentationscommitten och omfattar testkorrigeringen. Körningen är fortfarande pågående och måste bli grön innan Preview.
 
 ### Viktiga gränser
 - Arbeta i ByggKalk-appen, inte i hemsideprojektet och inte i MÖRE Maskiner. Repositoryts gamla namn `more-maskiner-app` är endast ett tekniskt repnamn.
@@ -2181,7 +2181,7 @@ Viktiga begränsningar:
 - Senaste READY Vercel Preview som hittades pekar på äldre commit `b2fd1ef` och innehåller inte den senaste PDF-språkkompletteringen.
 
 ### Nästa steg
-1. Kontrollera GitHub Actions för commit `d95c8c2` och läs loggen om den inte blir grön.
+1. Kontrollera att GitHub Actions run #1484 (`48106684381`) blir grön; läs loggen om den inte blir det.
 2. Endast om CI är grön: skapa/verifiera Preview mot exakt aktuell branch-HEAD.
 3. Låt användaren testa PDF-exporten i Sparade beräkningar och rapportera eventuella kvarvarande engelska texter.
 4. Uppdatera denna fil och `STATUS.md` med verifierad CI-/Preview-status. Ingen Production-publicering utan uttryckligt godkännande.
