@@ -2138,3 +2138,13 @@ Viktiga begränsningar:
 - `src/appStructure.test.mjs`: regressionstest för svenska etiketter och filtrering av interna/ogiltiga värden.
 - Commits: `08fe093ec72f8d2870ca8c9fb60490d1319be979` (kod), `2215c68d32c1aafbf021ee39bc5abe84f53fd898` (test).
 - Kvar: verifiera CI och Preview för aktuell utvecklingsgrens-HEAD samt kontrollera projektvyn på mobil. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Projektdokument – ritningar och filer (8 december 2026)
+- Ny separat privat Supabase-bucket `project-documents` och tabell `public.project_documents`, med företags-/projektscope och RLS för medlemsåtkomst. Uppladdning begränsad till skapare som är aktiv företagsmedlem; borttagning tillåts för uppladdaren, projektägaren eller företagsadmin.
+- Stöd för PDF, Word, Excel, PowerPoint, text/CSV, bilder samt DWG/DXF-ritningar. Max 50 MB per fil. Dokumenten lagras separat från fasadbilder.
+- `src/projectStore.js`: uppladdning, listning, tidsbegränsad signerad öppning/nedladdning och säker borttagning. Projektborttagning städar även dokumentfiler.
+- `src/ProjectsWorkspace.jsx` och `src/projects.css`: separat sektion `Ritningar och dokument` med flerval, filnamn, storlek, datum, öppna/ladda ned och ta bort.
+- Migration `supabase/migrations/20261208160000_add_project_documents.sql` committad och applicerad i Supabase-testprojektet `gjjtavsxpznxcuzfoqfq`.
+- Commits: migration `b142ed35f8c05c165220b82d04a7d6868f65e7a9`; lagring `7f488901bbea025ec726eb7d53bd1111791580c9`, `4d46985cba02b9fb45eb65058eedc304c1d9e77e`, `40fd7410171fda06c3109de7aa09199e55092ed4`; UI `ccb7c63c95dea748f2a01854a300888ee3dbdaa6`; CSS `109ed8b9fd6008e161359a4f8b3e55fda336c834`; test `b3b927fc9cdf5cd5c6458edbb349badc01e706b8`.
+- Kvar: verifiera SQL/RLS och bucketinställningar, CI och Preview efter att Vercel dagliga API-gräns har återställts; manuellt testa PDF-ritning, DWG/DXF och Office-dokument på mobil/dator. Endast utvecklingsgrenen och Supabase-testprojektet; main och Production orörda.
