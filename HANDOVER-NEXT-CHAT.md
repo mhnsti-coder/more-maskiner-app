@@ -2254,4 +2254,3 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Senaste kod-HEAD som Preview byggts från: `b40c9f0efd2fd8045579f011d32555e083e9a95b`. Byggkalk CI run `48116768472` **SUCCESS** (npm install, npm test, build och Deno-kontroll).
 - Vercel Preview **READY**: https://more-maskiner-38p06hph7-mhnsti-coder.vercel.app (samma SHA `b40c9f0`).
 - Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.
-- Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.
