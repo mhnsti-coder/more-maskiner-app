@@ -2264,3 +2264,13 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Migrationen behåller samma bucket, medlemskontroll och projekt/företagskontroll. Den rättar bara referensen till filens sökväg.
 - Migrationen är **inte tillämpad** i Supabase. Ändra inte databasen, policyerna, medlemskap, roller eller Production utan nytt uttryckligt klartecken.
 - Efter separat godkännande av databastillämpning: verifiera filuppladdning, listning och öppning med både vanlig användare och Superuser där relevant.
+
+
+### Uppdatering – dokumentuppladdningens korrigering tillämpad (8 december 2026)
+- Användaren godkände tillämpning av den avgränsade rättningen.
+- Supabase-migration `fix_project_document_upload_policy_reference` är tillämpad och registrerad som version `20261208172914`.
+- Efterkontroll av `pg_policies` bekräftade att uppladdningspolicyn nu använder `storage.foldername(objects.name)` för att kontrollera företags- och projekt-ID.
+- Endast sökvägsreferensen rättades. Bucket, medlemskontroll, projekt-/företagskoppling och rollen `authenticated` är oförändrade. Inga roller, medlemskap eller andra behörigheter har ändrats.
+- Migrationsfilen i utvecklingsgrenen är synkad till `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
+- Nästa steg: be användaren testa filuppladdningen igen. Bekräfta både att filen visas i dokumentlistan och att den går att öppna. Om den fortfarande misslyckas, granska nya Storage-loggar innan fler ändringar görs.
+- Ingen ändring i `main` eller Production-frontend.
