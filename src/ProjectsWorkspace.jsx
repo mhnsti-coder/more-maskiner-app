@@ -3,16 +3,24 @@ import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X} from 'luc
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening} from './projectStore.js';
 import {jsPDF} from './pdfExport.js';
 import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo.js';
+import { supabase } from './supabase.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session}){
- const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null),[facadeName,setFacadeName]=useState('');
+ const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null),[facadeName,setFacadeName]=useState('');
  const refresh=async()=>setProjects(await listProjects(company.id));
  useEffect(()=>{refresh().catch(e=>setError(e.message));},[company.id]);
- const open=async id=>{setBusy(true);setError('');try{setBundle(await getProjectBundle(id,company.id));setPending(null);setEditingOpeningId(null);}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const open=async id=>{setBusy(true);setError('');try{
+  const [nextBundle,calcResponse]=await Promise.all([
+    getProjectBundle(id,company.id),
+    supabase.from('build_saved_calculations').select('id,title,calculation_type,input_values,result_values,created_at').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false})
+  ]);
+  if(calcResponse.error)throw calcResponse.error;
+  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setPending(null);setEditingOpeningId(null);
+ }catch(e){setError('Projektet kunde inte öppnas: '+e.message)}finally{setBusy(false)}};
  const create=async e=>{e.preventDefault();setBusy(true);setError('');try{const id=await saveProject({...draft,companyId:company.id,createdBy:session.user.id});setDraft({name:'',customer:'',address:'',notes:''});await refresh();await open(id);}catch(e){setError(e.message)}finally{setBusy(false)}};
  const upload=async e=>{const files=Array.from(e.target.files||[]);if(!files.length||!bundle)return;setBusy(true);setError('');try{const maxBytes=20*1024*1024;const tooLarge=files.find(file=>file.size>maxBytes);if(tooLarge)throw new Error('"'+tooLarge.name+'" är större än 20 MB. Välj mindre bilder.');for(let index=0;index<files.length;index+=1){const file=files[index];const baseName=facadeName.trim()||file.name.replace(/\\.[^.]+$/,'')||'Bild';const name=files.length===1?baseName:(facadeName.trim()?baseName+' '+(index+1):baseName);await saveFacade({projectId:bundle.project.id,companyId:company.id,userId:session.user.id,name,imageBlob:file,mimeType:file.type});}setFacadeName('');await open(bundle.project.id);}catch(e){setError(e.message)}finally{setBusy(false);e.target.value=''}};
  const place=(e,facade)=>{if(busy)return;const r=e.currentTarget.getBoundingClientRect(),rows=bundle.openings.filter(x=>x.facadeId===facade.id);setEditingOpeningId(null);setOpening(emptyOpening);setPending({facadeId:facade.id,x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100,number:Math.max(0,...rows.map(x=>x.number))+1})};
@@ -67,6 +75,9 @@ export default function ProjectsWorkspace({company,session}){
  <div className="section-title"><h2>{bundle.project.name}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
+ <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=><details className="project-calculation-item" key={item.id}><summary><span><b>{item.title}</b><small>{item.calculation_type} · {new Date(item.created_at).toLocaleDateString('sv-SE')}</small></span><span>Visa resultat</span></summary><pre>{JSON.stringify(item.result_values,null,2)}</pre></details>)}
+ </section>
  <div className="facade-add"><input placeholder="Namn på fasaden" value={facadeName} onChange={e=>setFacadeName(e.target.value)}/><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
  <div className="facade-grid">{bundle.facades.map(f=><section className="facade-card" key={f.id}>
