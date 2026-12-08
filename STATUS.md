@@ -3030,3 +3030,13 @@ Uttryckligen undantaget:
 - Inga ändringar har gjorts i `main` eller Production. Ingen produktionspublicering har gjorts i samband med denna avstämning.
 - Nästa steg: fortsätt med kvarvarande testpunkter i denna status och testa dokumentuppladdning/öppning på mobil och dator. Om en ny Preview behövs ska den kopplas till exakt branch-HEAD och kontrolleras innan den används för verifiering.
 - Historiska avsnitt nedan beskriver tidigare lägen och behålls som historik; denna avstämning är den aktuella sammanfattningen.
+
+
+## Rättning – startsidans tryck och dokumentuppladdning (8 december 2026)
+- Funktionsrutornas hover-effekt är nu begränsad till enheter med mus/pekplatta. På touch-enheter ska första trycket kunna aktivera rutan direkt.
+- Dokumentuppladdningens filfält ligger nu transparent över hela uppladdningskontrollen i stället för att vara helt dolt. Detta ger iOS filväljare en direkt tryckyta.
+- Ändrade filer: `src/legacy.css`, `src/ProjectsWorkspace.jsx`, `src/projects.css`.
+- Regressionstester tillagda i `src/appStructure.test.mjs`.
+- Kodcommit: `03b27ec627577d6350d3fd9a900c34d55734f0a7` (första kodändringen); test- och dokumentationscommit följer.
+- GitHub Actions CI körs för kodändringen. Manuell kontroll på iPhone och dator återstår.
+- Ingen databas, Supabase-konfiguration, användardata, `main` eller Production har ändrats.

@@ -11,6 +11,7 @@ const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
+const projectStyles = readFileSync(new URL('./projects.css', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
 const diagnostics = readFileSync(new URL('./ViewportDiagnostics.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
@@ -344,4 +345,16 @@ test('Saved-calculation PDF does not expose untranslated technical field names',
   assert.match(pdfExport, /thicknessMm:'Tjocklek'/);
   assert.match(pdfExport, /totalPurchaseCount:'Totalt inköpsantal'/);
   assert.match(pdfExport, /translatedValues/);
+});
+
+
+test('Home card hover feedback is limited to mouse and trackpad devices', () => {
+  assert.match(homeStyles, /@media \(hover: hover\) and \(pointer: fine\)\s*\{\.home-card:hover/);
+});
+
+test('Project document picker keeps a transparent full-size input over the upload control', () => {
+  assert.match(projectWorkspace, /className="project-document-file-input" type="file"/);
+  assert.doesNotMatch(projectWorkspace, /project-document-upload[^\n]*<input[^>]*hidden/);
+  assert.match(projectStyles, /\.project-document-upload\{position:relative;overflow:hidden;isolation:isolate\}/);
+  assert.match(projectStyles, /\.project-document-file-input\{position:absolute;inset:0;width:100%;height:100%;opacity:0/);
 });

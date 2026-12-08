@@ -2243,3 +2243,13 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Fortsätt med kvarvarande testpunkter i `STATUS.md`, med fokus på ritnings-/dokumentuppladdning och öppning på mobil och dator samt övriga uttryckligen öppna tester.
 - Om ny Preview krävs: skapa/verifiera den mot exakt aktuell branch-HEAD först. Använd inte äldre READY-deployments som bevis för nyare kod.
 - Uppdatera båda överlämningsfilerna när verifierade statusförändringar sker.
+
+
+## Överlämning – rättning av touch och filväljare (8 december 2026)
+- Arbetsgrenens kodändring: `03b27ec627577d6350d3fd9a900c34d55734f0a7`.
+- Startsidan: hover-effekten för `.home-card` körs nu bara vid `(hover: hover) and (pointer: fine)`, så touch-användare inte behöver ett första tryck för att sätta hover.
+- Projektarkiv: filfältet för Ritningar och dokument är inte längre `hidden`; ett transparent filfält täcker hela uppladdningskontrollen, vilket ger iPhone en direkt tryckyta.
+- Regressionstester läggs till för båda ändringarna.
+- Endast appkod, tester och dokumentation i arbetsgrenen. Ingen databas/Supabase-ändring och ingen påverkan på main/Production.
+- GitHub Actions CI körs; kontrollera resultatet på senaste HEAD innan Preview eller manuell testning.
+- Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.
