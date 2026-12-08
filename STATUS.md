@@ -3014,6 +3014,6 @@ Uttryckligen undantaget:
 
 ### Uppföljning akut projektvy – CI 8 december 2026
 - Aktuell gren-HEAD vid uppföljningen: `683dbb69b077868572a7357878ba7f4b05eb6bfb`.
-- CI run #1490 (`48107724544`) körs på aktuell gren-HEAD. Vid avstämningen pågick installationen; tester och byggsteg var ännu inte klara.
+- CI run #1490 (`48107724544`) för akutfixens kod och regressionstest blev **SUCCESS**: npm install, npm test, npm run build och Deno-kontroll godkända. Efterföljande dokumentationscommits startade run #1492 (`48107977680`), som fortfarande pågår.
 - Tidigare run #1486 (`48106807585`) blev grön för den föregående HEAD, men föregick akutfixen och räknas inte som verifiering av den.
 - Ingen ny Preview har skapats. Den senaste READY Preview som kontrollerades pekar på `b2fd1ef`, där felet fortfarande finns. Vänta på grön CI innan Preview.
