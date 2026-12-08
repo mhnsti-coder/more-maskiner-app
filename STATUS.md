@@ -2981,3 +2981,9 @@ Uttryckligen undantaget:
 - Åtgärdat PDF-knappen i `Sparade beräkningar`: exporten använder nu samma svenska fältöversättningar och värdeformat som övriga ByggKalk-PDF:er. Indata och resultat grupperas tydligt per beräkning.
 - Ändrat `src/pdfExport.js`, `src/main.jsx` och regressionstest i `src/appStructure.test.mjs`.
 - Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview/CI ska verifieras efter commit; main och Production är orörda.
+
+
+### PDF-språkgranskning – komplettering 2026-12-08
+- Kompletterat svenska benämningar för fler beräkningsfält från material-, tak-, trall-, regel- och inköpsberäkningar.
+- Okända tekniska fältnamn visas inte längre automatiskt som engelska camelCase-ord; de får en neutral svensk benämning tills en specifik översättning läggs till.
+- Vanliga interna värden/val översätts till svenska där motsvarande svensk term är känd. Användarstyrda materialnamn och artikeltexter behålls som originaltext för att inte förvanska produktnamn eller dimensioner.
