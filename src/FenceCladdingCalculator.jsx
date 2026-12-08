@@ -8,16 +8,22 @@ function NumberField({label,unit,value,onChange,step='0.01'}) {
 }
 function Metric({label,value,sub}) { return <div className="metric"><span>{label}</span><strong>{value}</strong>{sub&&<small>{sub}</small>}</div>; }
 
-export default function FenceCladdingCalculator({initialMode='fence',companyName=''}) {
+export default function FenceCladdingCalculator({initialMode='fence',companyName='',projects=[],onSaveToProject}) {
   const mode=initialMode==='cladding'?'cladding':'fence';
   const [fence,setFence]=useState({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});
   const [wall,setWall]=useState({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});
   const [error,setError]=useState('');
+  const [calculationTitle,setCalculationTitle]=useState('');
+  const [projectId,setProjectId]=useState('');
+  const [newProjectName,setNewProjectName]=useState('');
+  const [saving,setSaving]=useState(false);
+  const [saveMessage,setSaveMessage]=useState('');
   const update=(setter,key,value)=>{setError('');setter(x=>({...x,[key]:value}));};
   const result=useMemo(()=>{try{return mode==='fence'?calculateFence(fence):calculateBoardAndBatten(wall)}catch(e){return {error:e.message}}},[mode,fence,wall]);
   const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
   const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
   const pageTitle=mode==='fence'?'Staket':'Fasad & panel';
+  const saveCalculation=async()=>{if(result.error)return;if(!projectId&&!newProjectName.trim()){setSaveMessage('Välj ett projekt eller ange ett nytt projektnamn.');return;}setSaving(true);setSaveMessage('');try{const savedProjectId=await onSaveToProject?.({title:calculationTitle.trim()||pageTitle,input:{mode,...d},result,projectId,newProjectName:newProjectName.trim()});if(!savedProjectId)throw new Error('Beräkningen kunde inte sparas.');setProjectId(savedProjectId);setNewProjectName('');setSaveMessage('Beräkningen är sparad i projektet.');}catch(e){setSaveMessage(e.message||'Kunde inte spara beräkningen.');}finally{setSaving(false);}};
   const exportPdf=async()=>{if(result.error)return;const purchaseRows=mode==='fence'?[['Staketbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m']]:[['Panelbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m'],['Lockläkt '+fmt(d.battenWidthMm)+' mm',fmt(result.battens.recommendedStockLengths)+' st à '+fmt(result.battens.stockLengthM)+' m']];await downloadReportPdf({companyName,title:pageTitle,subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',purchaseRows,sections:[{title:'Utförande och beräkningsförutsättningar',data:d},{title:'Beräkning och kontroll',data:result}],filename:'byggkalk-'+pageTitle});};
   return <div className="tool-content">
     <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
@@ -47,6 +53,10 @@ export default function FenceCladdingCalculator({initialMode='fence',companyName
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
           <p className="formula-note">{result.formula}</p>
         </>}
+        <div className="save-row"><input value={calculationTitle} onChange={e=>setCalculationTitle(e.target.value)} placeholder="Namn på beräkningen (valfritt)" aria-label="Namn på beräkningen"/></div>
+        <div className="save-to-project-row"><label>Lägg till i projekt<select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">Välj projekt…</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="secondary-btn" onClick={saveCalculation} disabled={!!result.error||saving||(!projectId&&!newProjectName.trim())}>{saving?'Sparar…':'Spara till projekt'}</button></div>
+        <div className="save-to-project-row"><label>Skapa nytt projekt<input value={newProjectName} onChange={e=>{setNewProjectName(e.target.value);if(e.target.value.trim())setProjectId('');}} placeholder="Projektnamn"/></label></div>
+        {saveMessage&&<p className="project-save-status" role="status">{saveMessage}</p>}
         <div className="pdf-action-row"><button className="primary-btn" onClick={exportPdf} disabled={!!result.error}>Skapa PDF</button></div>
       </section>
     </div>
