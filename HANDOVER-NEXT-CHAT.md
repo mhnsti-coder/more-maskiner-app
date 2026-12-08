@@ -2249,7 +2249,9 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Arbetsgrenens kodändring: `03b27ec627577d6350d3fd9a900c34d55734f0a7`.
 - Startsidan: hover-effekten för `.home-card` körs nu bara vid `(hover: hover) and (pointer: fine)`, så touch-användare inte behöver ett första tryck för att sätta hover.
 - Projektarkiv: filfältet för Ritningar och dokument är inte längre `hidden`; ett transparent filfält täcker hela uppladdningskontrollen, vilket ger iPhone en direkt tryckyta.
-- Regressionstester läggs till för båda ändringarna.
+- Regressionstester finns i `src/appStructure.test.mjs` för båda ändringarna.
 - Endast appkod, tester och dokumentation i arbetsgrenen. Ingen databas/Supabase-ändring och ingen påverkan på main/Production.
-- GitHub Actions CI körs; kontrollera resultatet på senaste HEAD innan Preview eller manuell testning.
+- Senaste kod-HEAD som Preview byggts från: `b40c9f0efd2fd8045579f011d32555e083e9a95b`. Byggkalk CI run `48116768472` **SUCCESS** (npm install, npm test, build och Deno-kontroll).
+- Vercel Preview **READY**: https://more-maskiner-38p06hph7-mhnsti-coder.vercel.app (samma SHA `b40c9f0`).
+- Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.
 - Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.

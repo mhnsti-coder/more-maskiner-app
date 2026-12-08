@@ -3037,6 +3037,8 @@ Uttryckligen undantaget:
 - Dokumentuppladdningens filfält ligger nu transparent över hela uppladdningskontrollen i stället för att vara helt dolt. Detta ger iOS filväljare en direkt tryckyta.
 - Ändrade filer: `src/legacy.css`, `src/ProjectsWorkspace.jsx`, `src/projects.css`.
 - Regressionstester tillagda i `src/appStructure.test.mjs`.
-- Kodcommit: `03b27ec627577d6350d3fd9a900c34d55734f0a7` (första kodändringen); test- och dokumentationscommit följer.
-- GitHub Actions CI körs för kodändringen. Manuell kontroll på iPhone och dator återstår.
+- Kodcommit: `03b27ec627577d6350d3fd9a900c34d55734f0a7`; regressionstester och dokumentation: `b40c9f0efd2fd8045579f011d32555e083e9a95b`.
+- GitHub Actions Byggkalk CI run #? för HEAD `b40c9f0` är **SUCCESS** (npm install, npm test, build och Deno-kontroll).
+- Vercel Preview är **READY** för exakt HEAD `b40c9f0`: https://more-maskiner-38p06hph7-mhnsti-coder.vercel.app
+- Manuell kontroll på iPhone och dator återstår.
 - Ingen databas, Supabase-konfiguration, användardata, `main` eller Production har ändrats.
