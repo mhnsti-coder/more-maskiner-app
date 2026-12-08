@@ -3072,3 +3072,16 @@ Uttryckligen undantaget:
 - Inga roller, medlemskap eller andra behörigheter ändrades. Inga ändringar i `main` eller Production-frontend.
 - Migrationsfilen är synkad i utvecklingsgrenen: `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
 - **Status:** dokumentuppladdningen är löst och manuellt godkänd av användaren. Äldre noteringar ovan om väntande test är historik och ersätts av denna slutliga verifiering.
+
+
+## Trall – gemensamt och riktat val av bästa brädlängd (8 december 2026)
+- Förtydligat beräkningsmotorn: trallbrädornas längdriktning går från den ena kortsidan till den andra, vilket innebär att brädlängdsberäkningen ska använda **långsidans mått**. Kortsidan används för antalet parallella brädrader.
+- `calculateTrall` returnerar nu `recommendedBoardLengthM` som gemensam rekommendation, baserad på lägst total inköpt löpmeter bland längdalternativen.
+- Resultatvyn, inköpslistan och PDF-underlaget använder samma rekommendation. Ett manuellt valt brädalternativ fortsätter att gå före rekommendationen.
+- Regressionstest tillagt för 8 × 3 m (rekommenderad längd 5,4 m) samt omvänd riktning 3 × 8 m (rekommenderad längd 3,6 m).
+- Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs` och `src/main.jsx`.
+- Kodcommits: `9f5a6cc5f290bfb771e78045fb327728b2ab3f50` (beräkningsmotor), `2e4f6c1a948aa389228fe7aa6253af9bbef550f4` (regressionstest), `fa87463c96aa8252b83fc60404d0f6d30010c062` (resultatvy, inköpslista och PDF).
+- Vercel Preview för kodcommitten har skapats från exakt SHA `fa87463c96aa8252b83fc60404d0f6d30010c062` och var **BUILDING** vid senaste kontroll. URL när den blir klar: https://more-maskiner-obrpcv0q7-mhnsti-coder.vercel.app/.
+- GitHub Actions-körning har ännu inte returnerats för dessa commits. Ingen manuell Preview-verifiering är gjord ännu.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, Production, Supabase eller användardata.
+- Nästa steg: invänta byggstatus, verifiera test/build och låt användaren kontrollera 8 × 3 m i Preview. Kontrollera även att ett manuellt valt brädalternativ fortfarande styr inköpslistan och PDF:en.
