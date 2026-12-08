@@ -3017,3 +3017,16 @@ Uttryckligen undantaget:
 - CI run #1490 (`48107724544`) för akutfixens kod och regressionstest blev **SUCCESS**: npm install, npm test, npm run build och Deno-kontroll godkända. Efterföljande dokumentationscommits startade run #1492 (`48107977680`), som fortfarande pågår.
 - Tidigare run #1486 (`48106807585`) blev grön för den föregående HEAD, men föregick akutfixen och räknas inte som verifiering av den.
 - Ingen ny Preview har skapats. Den senaste READY Preview som kontrollerades pekar på `b2fd1ef`, där felet fortfarande finns. Vänta på grön CI innan Preview.
+
+
+## Senaste avstämning – 8 december 2026 (uppdaterad efter manuell kontroll)
+
+- Gäller enbart **ByggKalk-appen** i repositoryt `mhnsti-coder/more-maskiner-app` (repositoryts äldre tekniska namn), arbetsgren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell branch-HEAD vid avstämningen: `079a30a93ac9aa606a2727d857d70cc6acff4008`.
+- GitHub Actions för exakt denna HEAD: Byggkalk CI run #1494, workflow run `48108114489` – **SUCCESS**. Föregående run #1492 (`48107977680`) är också **SUCCESS**, men kördes på commit `5e3dc698647ca851a67c0386db0ffb1801ec0539`, inte aktuell HEAD.
+- Användaren har manuellt bekräftat att PDF-exportens texter nu ser svenska och korrekta ut.
+- Användaren har manuellt bekräftat att projektet ”Testssons Test” öppnas utan svart skärm. Projektvyn visar sparade beräkningar och sektionen Ritningar och dokument. Fixen var den saknade state-deklarationen `documentBusy`; kodcommit `2a802868d6157e7db58efa4b1cdf7f7cae914f47`, regressionstestcommit `7ba78104dea648e239120afd4ddfd456e7cd6615`.
+- Dessa manuella kontroller är användarens bekräftelse av den appversion som testats. Vercel Preview-deploymentens exakta SHA har inte separat verifierats i denna avstämning; CI-status ska inte förväxlas med deploymentstatus.
+- Inga ändringar har gjorts i `main` eller Production. Ingen produktionspublicering har gjorts i samband med denna avstämning.
+- Nästa steg: fortsätt med kvarvarande testpunkter i denna status och testa dokumentuppladdning/öppning på mobil och dator. Om en ny Preview behövs ska den kopplas till exakt branch-HEAD och kontrolleras innan den används för verifiering.
+- Historiska avsnitt nedan beskriver tidigare lägen och behålls som historik; denna avstämning är den aktuella sammanfattningen.
