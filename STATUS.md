@@ -2854,3 +2854,10 @@ Uttryckligen undantaget:
 - Användarfeedback: projektvalet ska finnas direkt under resultat-/beräkningsboxen, inte enbart i listan över sparade beräkningar.
 - `src/main.jsx`: nytt projektval + knapp `Spara till projekt` under beräkningsresultatet. Skapar beräkningsposten direkt med valt `project_id` och sparar den även i företagets beräkningsarkiv.
 - Kvar: verifiera funktion i Preview, inklusive att posten visas på projektet och att projektkopplingen kan ändras från arkivet.
+
+
+## Visuell justering – projektkoppling i resultatvyn (8 december 2026)
+- Användarens mobilskärmbild visade att `Lägg till i projekt`-rutan hade vit bakgrund, vit väljare och mörk knapp – visuellt avvikande från ByggKalks mörka tema.
+- `src/style.css` uppdaterad: mörk panel, mörk projektväljare med tydlig fokusmarkering och röd primärknapp. På mobil staplas kontrollerna kompakt och fyller bredden.
+- Ändringen är endast CSS i arbetsgrenen. Ingen databas-, Supabase-, main- eller Production-ändring.
+- Commit: `ecb65fc488a9857a17639b833884378af60b834a`. Preview och faktisk mobilvisning behöver verifieras efter deployment.
