@@ -3052,3 +3052,13 @@ Uttryckligen undantaget:
 - Ändringen rättar endast sökvägsreferensen i den befintliga uppladdningskontrollen. Bucket, medlemskontroll och kontrollen av att projektet tillhör företaget behålls. Inga roller, medlemskap eller andra behörigheter har ändrats.
 - **Viktigt:** migrationen är endast incheckad i utvecklingsgrenen och är inte tillämpad på Supabase. Ingen databas eller Production har ändrats. Tillämpning kräver separat uttryckligt godkännande.
 - Nästa steg efter godkänd tillämpning: testa uppladdning och kontrollera att dokumentet visas i listan och går att öppna.
+
+
+### Uppdatering – korrigeringen tillämpad och verifierad (8 december 2026)
+- Användaren godkände att den avgränsade korrigeringen tillämpas.
+- Supabase-migrationen är nu tillämpad: `fix_project_document_upload_policy_reference`, registrerad version `20261208172914`.
+- Den installerade INSERT-policyn verifierades efteråt. Den kontrollerar nu `storage.foldername(objects.name)` för både företags-ID och projekt-ID.
+- Endast den felaktiga sökvägsreferensen i den befintliga policyn rättades. Bucket, medlemskontroll, krav på att projektet tillhör företaget och målrollen `authenticated` är oförändrade. Inga roller, medlemskap eller andra behörigheter har ändrats.
+- Migrationsfilens versionsnummer synkades med Supabase-historiken: `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
+- **Kvar att verifiera manuellt:** användaren ska prova att ladda upp en fil i appen. Kontrollera därefter att dokumentet visas i listan och går att öppna.
+- Ingen ändring i `main` eller Production-frontend har gjorts.
