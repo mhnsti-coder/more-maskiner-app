@@ -2999,3 +2999,14 @@ Uttryckligen undantaget:
 - Vercel Preview är inte uppdaterad med PDF-språkkompletteringen. Senaste READY-preview i historiken pekar på äldre commit `b2fd1ef01f02a51feffa45202c47c9aad4856dbf`; den ska inte användas som verifiering av den nya språkändringen.
 - Nästa steg: invänta/verifiera CI run #1484 (`48106684381`) för branchens aktuella innehåll. Om CI blir grön, skapa/verifiera en Preview på exakt aktuell utvecklingsgrens-HEAD och låt användaren kontrollera PDF:en. Ingen Production-publicering.
 - Skyddsregel: endast utvecklingsgrenen. Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande. Rör inte Supabase eller befintliga data för denna PDF-uppgift.
+
+
+## Akut buggfix – svart skärm när projekt öppnas (8 december 2026)
+- Användaren rapporterade att Projektarkivet blir svart när ett projekt väljs.
+- Orsaken verifierades i `src/ProjectsWorkspace.jsx`: projektvyn renderade `documentBusy` i avsnittet Ritningar och dokument, men state-variabeln var inte deklarerad. Det gav ett JavaScript ReferenceError när projektvyn skulle visas.
+- Samma sak fanns i den senast kontrollerade Preview-källan (commit `b2fd1ef`) och i utvecklingsgrenen.
+- Minimal rättning: deklarera `documentBusy` med `useState(false)` bredvid dokumentlistans state. Ingen databas, lagring, projektdata eller annan funktion ändrad.
+- Regressionstest tillagt i `src/appStructure.test.mjs` som säkerställer att state initieras och används i dokumentvyn.
+- Kodcommit: `2a802868d6157e7db58efa4b1cdf7f7cae914f47`; testcommit: `7ba78104dea648e239120afd4ddfd456e7cd6615`.
+- Nästa steg: verifiera CI för aktuell branch-HEAD. Skapa ingen Preview förrän CI är grön. När Preview är READY ska användaren få testa att öppna projektet Testssons Test och därefter ett annat projekt. Ingen Production-publicering.
+- Endast ByggKalk-appens utvecklingsgren. `main`, Production, Supabase och befintliga projektdata är orörda.
