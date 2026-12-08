@@ -282,3 +282,13 @@ test('Projects created in the project archive refresh calculator project choices
   assert.match(main, /onProjectsChanged=\{async\(\)=>\{const rows=await listProjects\(company\.id\);setSavedProjects\(rows\|\|\[\]\);\}\}/);
   assert.match(projectWorkspace, /onProjectsChanged\?\.\(\)/);
 });
+
+
+test('Staket and Fasad & panel can save calculations into an existing or newly created project', () => {
+  assert.match(fenceCalculator, /projects=\[\],onSaveToProject/);
+  assert.match(fenceCalculator, /Spara till projekt/);
+  assert.match(fenceCalculator, /Skapa nytt projekt/);
+  assert.match(main, /saveStandaloneCalculationToProject/);
+  assert.match(main, /calculation_type:'fence'/);
+  assert.match(main, /onSaveToProject=\{saveStandaloneCalculationToProject\}/);
+});
