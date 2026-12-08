@@ -9,6 +9,7 @@ const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
 const diagnostics = readFileSync(new URL('./ViewportDiagnostics.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
@@ -308,4 +309,16 @@ test('Project calculation summaries use Swedish labels and hide internal or inva
   assert.match(projectWorkspace, /const ignored=new Set\(\['group','sourceRule'/);
   assert.match(projectWorkspace, /if\(!Number\.isFinite\(numeric\)\)continue/);
   assert.match(projectWorkspace, /if\(!label\)continue/);
+});
+
+
+test('Project workspace supports private project documents and drawing files', () => {
+  assert.match(projectWorkspace, /listProjectDocuments/);
+  assert.match(projectWorkspace, /saveProjectDocument/);
+  assert.match(projectWorkspace, /accept="[^"]*\.pdf/);
+  assert.match(projectWorkspace, /Ritningar och dokument/);
+  assert.match(projectWorkspace, /Öppna dokument/);
+  assert.match(projectWorkspace, /Ta bort dokument/);
+  assert.match(projectStore, /project-documents/);
+  assert.match(projectStore, /createSignedUrl/);
 });
