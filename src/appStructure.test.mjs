@@ -292,3 +292,10 @@ test('Staket and Fasad & panel can save calculations into an existing or newly c
   assert.match(main, /calculation_type:'fence'/);
   assert.match(main, /onSaveToProject=\{saveStandaloneCalculationToProject\}/);
 });
+
+
+test('Saved calculations archive exposes PDF but not technical JSON export', () => {
+  assert.match(main, /onClick=\{exportSavedPdf\}/);
+  assert.doesNotMatch(main, /Exportera JSON/);
+  assert.doesNotMatch(main, /byggkalkyl-sparade-berakningar\.json/);
+});
