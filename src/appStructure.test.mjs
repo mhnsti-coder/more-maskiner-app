@@ -275,7 +275,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
 test('Calculator changes clear the previous project selection', () => {
   assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setActive\(id\);\}/);
   assert.match(main, /changeActiveTool\(t\[0\]\)/);
-  assert.match(main, /changeActiveTool\(id\)/);
+  assert.ok(main.includes('changeActiveTool(id)'));
 });
 
 test('Projects created in the project archive refresh calculator project choices', () => {
