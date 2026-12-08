@@ -2035,3 +2035,12 @@ Viktiga begränsningar:
 - `src/style.css` uppdaterad: mörk panel, mörk projektväljare med tydlig fokusmarkering och röd primärknapp. På mobil staplas kontrollerna kompakt och fyller bredden.
 - Ändringen är endast CSS i arbetsgrenen. Ingen databas-, Supabase-, main- eller Production-ändring.
 - Commit: `ecb65fc488a9857a17639b833884378af60b834a`. Preview och faktisk mobilvisning behöver verifieras efter deployment.
+
+
+## Skapa nytt projekt från valfri beräkningsbox – 8 december 2026
+- Ny knapp `Skapa nytt projekt` finns bredvid projektväljaren under kalkylresultatet i den gemensamma beräkningsvyn.
+- Öppnar ett kompakt formulär med projektnamn, kund och adress.
+- Vid bekräftelse skapas projektet via befintlig `saveProject`-funktion och den aktuella beräkningen sparas direkt i `build_saved_calculations` med det nya projektets `project_id`.
+- Projektet läggs till i projektväljaren och beräkningen i företagets beräkningsarkiv. Befintliga projektflöden/schema återanvänds; ingen migration eller Supabase-funktionsändring.
+- Filer: `src/main.jsx`, `src/style.css`. Commit för funktion: `c6efcbe078d7ad6d05c0799b39c6836ebbf236cf`; styling: `9aba88c262df2cf9d59c367b12baf61fb4b3c67a`.
+- Kvar: verifiera tester/CI, Vercel Preview och manuellt att nytt projekt + aktuell uträkning skapas tillsammans. Endast utvecklingsgrenen; main och Production orörda.
