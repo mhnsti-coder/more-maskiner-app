@@ -102,6 +102,79 @@ export async function saveFacade({ projectId, companyId, userId, name, imageBlob
   return photoId;
 }
 
+
+const DOCUMENT_BUCKET = 'project-documents';
+const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
+
+export async function listProjectDocuments(projectId, companyId) {
+  const { data, error } = await requireSupabase().from('project_documents')
+    .select('id,company_id,project_id,file_name,storage_path,mime_type,file_size,uploaded_by,created_at')
+    .eq('project_id', projectId).eq('company_id', companyId).order('created_at', { ascending: false });
+  fail(error, 'Kunde inte hämta projektdokument');
+  return data || [];
+}
+
+export async function saveProjectDocument({ projectId, companyId, userId, file }) {
+  if (!projectId || !companyId || !userId || !(file instanceof Blob)) throw new Error('Välj en fil och kontrollera projektet.');
+  if (!file.size || file.size > MAX_DOCUMENT_BYTES) throw new Error('Filen måste vara mindre än 50 MB.');
+  const allowed = new Set([
+    'application/pdf','application/msword',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-powerpoint','application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    'text/plain','text/csv','image/jpeg','image/png','image/webp','image/heic','image/heif',
+    'application/acad','application/dxf','application/octet-stream'
+  ]);
+  const mimeType = file.type || 'application/octet-stream';
+  const extension = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '') || 'bin';
+  if (!allowed.has(mimeType)) throw new Error('Filtypen stöds inte. Välj PDF, Office-dokument, bild eller ritningsfil.');
+  const id = crypto.randomUUID();
+  const storagePath = `${companyId}/${projectId}/${id}.${extension}`;
+  const client = requireSupabase();
+  const { error: uploadError } = await client.storage.from(DOCUMENT_BUCKET).upload(storagePath, file, {
+    contentType: mimeType, upsert: false,
+  });
+  fail(uploadError, 'Kunde inte ladda upp dokumentet');
+  const { data, error } = await client.from('project_documents').insert({
+    id, company_id: companyId, project_id: projectId, file_name: file.name,
+    storage_path: storagePath, mime_type: mimeType, file_size: file.size, uploaded_by: userId,
+  }).select('id').single();
+  if (error) {
+    await client.storage.from(DOCUMENT_BUCKET).remove([storagePath]);
+    fail(error, 'Filen laddades upp men kunde inte kopplas till projektet');
+  }
+  await client.from('projects').update({ updated_at: new Date().toISOString() })
+    .eq('id', projectId).eq('company_id', companyId);
+  return data.id;
+}
+
+export async function openProjectDocument(document) {
+  const { data, error } = await requireSupabase().storage.from(DOCUMENT_BUCKET)
+    .createSignedUrl(document.storage_path, 300, { download: document.file_name });
+  fail(error, 'Kunde inte öppna dokumentet');
+  window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+}
+
+export async function deleteProjectDocument(document, companyId) {
+  const client = requireSupabase();
+  const cleanup = await removeStorageObjectsSafely({
+    paths: [document.storage_path],
+    removeObjects: paths => client.storage.from(DOCUMENT_BUCKET).remove(paths),
+    objectExists: async objectPath => {
+      const separator = objectPath.lastIndexOf('/');
+      const folder = objectPath.slice(0, separator);
+      const fileName = objectPath.slice(separator + 1);
+      const { data, error } = await client.storage.from(DOCUMENT_BUCKET).list(folder, { search: fileName, limit: 100 });
+      if (error) return { error };
+      return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+    },
+  });
+  fail(cleanup.error, 'Kunde inte ta bort dokumentfilen');
+  const { error } = await client.from('project_documents').delete()
+    .eq('id', document.id).eq('company_id', companyId);
+  fail(error, 'Kunde inte ta bort dokumentposten');
+}
+
 function legacyPhotoBlob(dataUrl) {
   const info = legacyPhotoDataUrlInfo(dataUrl);
   if (!info) throw new Error('En lokal fasadbild har ett format som inte stöds eller är större än 20 MB. Välj en JPEG-, PNG-, WebP-, HEIC- eller HEIF-bild under 20 MB.');
