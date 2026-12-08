@@ -149,18 +149,30 @@ export async function downloadReportPdf({companyName,title,subtitle='',purchaseR
     pdf.setFillColor(145,35,42);pdf.rect(left,y-5,3,8,'F');
     pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(35,35,35);
     pdf.text('INKÖPSLISTA',left+6,y);y+=8;
+    const amountX=left+119,detailX=left+132;
     pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(90,90,90);
-    pdf.text('MATERIAL',left,y);pdf.text('MÄNGD ATT KÖPA',right,y,{align:'right'});y+=3;
+    pdf.text('MATERIAL / ARTIKEL',left,y);pdf.text('ANTAL',amountX,y);pdf.text('LÄNGD / KOMMENTAR',detailX,y);y+=4;
     pdf.setDrawColor(190,190,190);pdf.line(left,y,right,y);y+=2;
-    for(const [label,value] of purchaseRows){
-      const labelLines=pdf.splitTextToSize(String(label),105);
-      const valueLines=pdf.splitTextToSize(String(value),right-left-110);
-      const height=Math.max(labelLines.length,valueLines.length)*5+3;
-      if(y+height>bottom){pdf.addPage();pageHeader();y=20;}
+    purchaseRows.forEach(([label,value],index)=>{
+      const valueText=String(value??'–');
+      const separator=valueText.indexOf(' · ');
+      const amount=separator>=0?valueText.slice(0,separator):valueText;
+      const detail=separator>=0?valueText.slice(separator+3):'';
+      const labelLines=pdf.splitTextToSize(String(label),112);
+      const amountLines=pdf.splitTextToSize(amount,11);
+      const detailLines=pdf.splitTextToSize(detail, right-detailX);
+      const height=Math.max(labelLines.length,amountLines.length,detailLines.length)*4.5+4;
+      if(y+height>bottom){pdf.addPage();pageHeader();y=20;
+        pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(90,90,90);
+        pdf.text('MATERIAL / ARTIKEL',left,y);pdf.text('ANTAL',amountX,y);pdf.text('LÄNGD / KOMMENTAR',detailX,y);y+=4;
+        pdf.setDrawColor(190,190,190);pdf.line(left,y,right,y);y+=2;
+      }
+      if(index%2===1){pdf.setFillColor(248,248,248);pdf.rect(left,y-1,right-left,height,'F');}
       pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(35,35,35);pdf.text(labelLines,left,y+3);
-      pdf.setFont('helvetica','bold');pdf.setTextColor(145,35,42);pdf.text(valueLines,right,y+3,{align:'right'});
+      pdf.setFont('helvetica','bold');pdf.setTextColor(145,35,42);pdf.text(amountLines,amountX,y+3);
+      pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(detailLines,detailX,y+3);
       pdf.setDrawColor(232,232,232);pdf.line(left,y+height-1,right,y+height-1);y+=height;
-    }
+    });
     y+=7;
   }
   for(const section of sections){
