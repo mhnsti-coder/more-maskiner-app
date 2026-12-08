@@ -313,6 +313,12 @@ test('Project calculation summaries use Swedish labels and hide internal or inva
 });
 
 
+test('Project workspace initializes document upload busy state before rendering an opened project', () => {
+  assert.match(projectWorkspace, /\[documentBusy,setDocumentBusy\]=useState\(false\)/);
+  assert.match(projectWorkspace, /documentBusy\?/);
+  assert.match(projectWorkspace, /setDocumentBusy\(true\)/);
+});
+
 test('Project workspace supports private project documents and drawing files', () => {
   assert.match(projectWorkspace, /listProjectDocuments/);
   assert.match(projectWorkspace, /saveProjectDocument/);
