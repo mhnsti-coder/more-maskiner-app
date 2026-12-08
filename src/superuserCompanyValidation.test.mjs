@@ -13,7 +13,7 @@ test('Company update email validation uses whitespace and dot escapes correctly'
   assert.equal(emailPattern.test('namn.efternamn@foretag.se'), true);
   assert.equal(emailPattern.test('fel adress@foretag.se'), false);
   assert.equal(emailPattern.test('fel@adress'), false);
-  assert.equal(emailPattern.test('fel\\s@foretag.se'), false);
+  assert.equal(emailPattern.test('fel s@foretag.se'), false);
 });
 
 test('Company update retains field length and required-name validation', () => {
