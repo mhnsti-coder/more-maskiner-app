@@ -2160,3 +2160,28 @@ Viktiga begränsningar:
 - Kompletterat svenska benämningar för fler beräkningsfält från material-, tak-, trall-, regel- och inköpsberäkningar.
 - Okända tekniska fältnamn visas inte längre automatiskt som engelska camelCase-ord; de får en neutral svensk benämning tills en specifik översättning läggs till.
 - Vanliga interna värden/val översätts till svenska där motsvarande svensk term är känd. Användarstyrda materialnamn och artikeltexter behålls som originaltext för att inte förvanska produktnamn eller dimensioner.
+
+
+## Överlämning – ByggKalk PDF-språk, 8 december 2026
+
+### Vad som är gjort
+- PDF-knappen i Sparade beräkningar använder den svenska PDF-exportfunktionen.
+- Ytterligare svenska etiketter och värdeöversättningar har lagts till i `src/pdfExport.js`. Okända tekniska fältnamn visas inte som engelska camelCase-namn.
+- Omfattningen är endast texter som ByggKalk själv genererar i PDF:en. Inga leverantörsnamn eller artikeltexter ingår i denna funktion.
+
+### CI och senaste rättning
+- CI run #1479 / `48105575240`, commit `d439c534d785eafa0060794b86c160ee7ba6c068`: 178/179 tester godkända. Ett befintligt test för `saveFacade` hade en för bred avgränsning och inkluderade efterföljande dokumentfunktioner. Det var därför det hittade ett annat `return data.id;`, trots att `saveFacade` korrekt returnerar `photoId`.
+- Testets avgränsning har snävats in i enbart testfilen `src/projectStore.test.mjs`, commit `d95c8c277ef4212af38a1066494f69009eb24ff4`.
+- Ingen produktionskod eller databas har ändrats i rättningen. CI för den nya committen är ännu inte rapporterad och måste kontrolleras innan Preview.
+
+### Viktiga gränser
+- Arbeta i ByggKalk-appen, inte i hemsideprojektet och inte i MÖRE Maskiner. Repositoryts gamla namn `more-maskiner-app` är endast ett tekniskt repnamn.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Rör inte `main`, Production, Supabase-schema eller användardata.
+- Senaste READY Vercel Preview som hittades pekar på äldre commit `b2fd1ef` och innehåller inte den senaste PDF-språkkompletteringen.
+
+### Nästa steg
+1. Kontrollera GitHub Actions för commit `d95c8c2` och läs loggen om den inte blir grön.
+2. Endast om CI är grön: skapa/verifiera Preview mot exakt aktuell branch-HEAD.
+3. Låt användaren testa PDF-exporten i Sparade beräkningar och rapportera eventuella kvarvarande engelska texter.
+4. Uppdatera denna fil och `STATUS.md` med verifierad CI-/Preview-status. Ingen Production-publicering utan uttryckligt godkännande.
