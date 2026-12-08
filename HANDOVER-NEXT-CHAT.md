@@ -2009,3 +2009,13 @@ Viktiga begränsningar:
 - Ingen sådan migration har skapats eller applicerats i den här omgången.
 - Edge Function-fixen är inte deployad till Supabase-testmiljön. Användaren behöver godkänna separat driftsättning av Edge Function och eventuella migrationsändringar innan de kan testas i den delade testmiljön.
 - Senaste CI-körning och Preview för aktuell HEAD är inte verifierade. Kör CI/test/build och verifiera Preview innan någon av ändringarna betraktas som färdig.
+
+
+## Senaste överlämning – 8 december 2026
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Supabase testprojekt: `More-maskiner` (`gjjtavsxpznxcuzfoqfq`), aktivt. Ingen Production-ändring.
+- Migration `20261208110000_group_global_interninfo_sends.sql` committed och tillämpad i testprojektet; `interninfo_posts.send_group_id` plus partiellt index.
+- `src/GlobalInterninfo.jsx`: ett batch-ID delas mellan företagsraderna; Superuser-vyn grupperar dem som ett utskick och låter användaren fälla ut företag och mottagarstatus.
+- `src/main.jsx`: sparade beräkningar kan kopplas till befintligt projekt via projektväljare. Databasen hade redan nullable `project_id` och composite FK till `(projects.id, projects.company_id)`; inga extra schemaändringar behövdes.
+- Supabase Edge Function `superuser-admin` deployed version 20 med korrekt e-postregex.
+- Senaste commits behöver kontrolleras via GitHub compare/Actions. CI och Vercel Preview är ännu inte verifierade. Kör npm test/build och testa globalt utskick + projektkoppling innan release. Production får inte ändras utan separat godkännande.
