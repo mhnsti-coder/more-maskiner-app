@@ -2054,3 +2054,13 @@ Viktiga begränsningar:
 - `src/projects.css` och `src/style.css`: styling för beräkningslistan och sparstatus.
 - Testdatabas kontrollerad med läsande SQL: `build_saved_calculations.project_id` finns och är nullable; INSERT-policy tillåter företagsmedlem med `user_id = auth.uid()`, SELECT-policy tillåter företagsmedlemmar. Ingen schemaändring gjord.
 - Kvar: Vercel Preview-build, funktionstest med inloggad testmedlem (spara till befintligt projekt, skapa nytt projekt + beräkning, öppna projekt och se beräkningen). CI saknar verifierad workflow-run. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Förbättring – tydlig sparad status och skydd mot dubbla sparningar (8 december 2026)
+- Användaren rapporterade att efter lyckad sparning låg projektet kvar i väljaren och knappen såg fortfarande aktiv ut, vilket ledde till att samma beräkning sparades fyra gånger.
+- `src/main.jsx`: efter lyckad sparning ändras knappen till `Sparad i projektet` och inaktiveras för samma projekt + samma beräkningsindata/resultat. Ny sparning blir möjlig igen när projekt eller beräkning ändras.
+- Bekräftelsetexten säger att beräkningen redan är sparad och döljs när beräkningsunderlaget ändras. Felmeddelanden visas fortsatt.
+- `src/style.css`: sparat läge får en tydlig dämpad grön färg, skild från aktiv röd knapp.
+- Detta gäller både spara till befintligt projekt och beräkningen som sparas automatiskt när ett nytt projekt skapas.
+- Commit: `f4017a7e921bd2f29c2233f4f2d45aba6797d4d0` (senaste CSS-ändringen; föregående logikcommits i historiken).
+- Kvar: verifiera i Preview att knappen byter text/färg och att ändrade indata tillåter en ny sparning. Endast utvecklingsgrenen; Production/main orörda.
