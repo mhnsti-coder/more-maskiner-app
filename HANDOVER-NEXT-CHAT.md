@@ -2208,3 +2208,10 @@ Viktiga begränsningar:
 5. Ingen Production-publicering eller ändring av `main` utan uttryckligt godkännande.
 
 Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Förväxla inte med ByggKalk-webbplatsen eller MÖRE Maskiner.
+
+
+### CI-uppföljning – akut projektvyfix
+- Aktuell HEAD: `683dbb69b077868572a7357878ba7f4b05eb6bfb`.
+- Byggkalk CI run #1490 (`48107724544`) kör på denna HEAD. Vid senaste kontrollen pågick `npm install`; test/build-stegen var ännu inte färdiga.
+- Run #1486 (`48106807585`) var grön men avsåg föregående HEAD, före akutfixen. Den får inte räknas som godkännande av fixen.
+- Preview är ännu inte skapad för akutfixen. Senaste READY Preview pekar på `b2fd1ef`, där svartskärmsfelet finns kvar.
