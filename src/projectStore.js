@@ -268,6 +268,25 @@ export async function deleteProject(projectId, companyId) {
   const { data: photos, error: photoError } = await client.from('project_photos').select('storage_path')
     .eq('project_id', projectId).eq('company_id', companyId);
   fail(photoError, 'Kunde inte hämta projektbilderna');
+  const { data: documents, error: documentError } = await client.from('project_documents').select('storage_path')
+    .eq('project_id', projectId).eq('company_id', companyId);
+  fail(documentError, 'Kunde inte hämta projektdokumenten');
+  const documentPaths = (documents || []).map(row => row.storage_path);
+  if (documentPaths.length) {
+    const cleanup = await removeStorageObjectsSafely({
+      paths: documentPaths,
+      removeObjects: objectPaths => client.storage.from('project-documents').remove(objectPaths),
+      objectExists: async objectPath => {
+        const separator = objectPath.lastIndexOf('/');
+        const folder = objectPath.slice(0, separator);
+        const fileName = objectPath.slice(separator + 1);
+        const { data, error } = await client.storage.from('project-documents').list(folder, { search: fileName, limit: 100 });
+        if (error) return { error };
+        return { exists: (data || []).some(item => item.id !== null && item.name === fileName) };
+      },
+    });
+    fail(cleanup.error, 'Kunde inte ta bort projektdokumenten');
+  }
   const paths = (photos || []).map(row => row.storage_path);
   if (paths.length) {
     const cleanup = await removeStorageObjectsSafely({
