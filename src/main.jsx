@@ -305,7 +305,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [savingToProject,setSavingToProject]=useState(false);
   const [projectSaveStatus,setProjectSaveStatus]=useState('');
   const [savedProjectSaveKey,setSavedProjectSaveKey]=useState('');
-  const currentProjectSaveKey=selectedProjectId&&result?JSON.stringify([company.id,selectedProjectId,active,d,result,title.trim()]):'';
+  const currentProjectSaveKey=selectedProjectId&&result?JSON.stringify([company.id,selectedProjectId,active,d,result]):'';
   const currentCalculationAlreadySaved=Boolean(currentProjectSaveKey&&savedProjectSaveKey===currentProjectSaveKey);
   const saveCurrentToProject=async()=>{
     if(!result){setProjectSaveStatus(calculation.error||'Fyll i uppgifterna innan du sparar till projekt.');return;}
@@ -340,7 +340,7 @@ function App({company,session,onSignOut,onChangePassword}){
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
       setSaved(rows=>[entry,...rows]);
       setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
-      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result,'' ]));setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
+      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result]));setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
   };
