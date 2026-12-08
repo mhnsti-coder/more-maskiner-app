@@ -3010,3 +3010,10 @@ Uttryckligen undantaget:
 - Kodcommit: `2a802868d6157e7db58efa4b1cdf7f7cae914f47`; testcommit: `7ba78104dea648e239120afd4ddfd456e7cd6615`.
 - Nästa steg: verifiera CI för aktuell branch-HEAD. Skapa ingen Preview förrän CI är grön. När Preview är READY ska användaren få testa att öppna projektet Testssons Test och därefter ett annat projekt. Ingen Production-publicering.
 - Endast ByggKalk-appens utvecklingsgren. `main`, Production, Supabase och befintliga projektdata är orörda.
+
+
+### Uppföljning akut projektvy – CI 8 december 2026
+- Aktuell gren-HEAD vid uppföljningen: `683dbb69b077868572a7357878ba7f4b05eb6bfb`.
+- CI run #1490 (`48107724544`) körs på aktuell gren-HEAD. Vid avstämningen pågick installationen; tester och byggsteg var ännu inte klara.
+- Tidigare run #1486 (`48106807585`) blev grön för den föregående HEAD, men föregick akutfixen och räknas inte som verifiering av den.
+- Ingen ny Preview har skapats. Den senaste READY Preview som kontrollerades pekar på `b2fd1ef`, där felet fortfarande finns. Vänta på grön CI innan Preview.
