@@ -2022,3 +2022,9 @@ Viktiga begränsningar:
 
 - Vercel Preview är nu `READY` för commit `42d26837fa1133c109d730d1d2e6d65a8b0b601e`: https://more-maskiner-9g0dx27wo-mhnsti-coder.vercel.app. Detta är Preview, inte Production.
 - GitHub Actions gav inga workflow-runs för den kontrollerade committen; CI är därför inte verifierad. Previewens Vercel-build gick däremot till `READY`.
+
+
+## Förtydligande 8 december 2026 – spara direkt till projekt
+- Användarfeedback: projektvalet ska finnas direkt under resultat-/beräkningsboxen, inte enbart i listan över sparade beräkningar.
+- `src/main.jsx`: nytt projektval + knapp `Spara till projekt` under beräkningsresultatet. Skapar beräkningsposten direkt med valt `project_id` och sparar den även i företagets beräkningsarkiv.
+- Kvar: verifiera funktion i Preview, inklusive att posten visas på projektet och att projektkopplingen kan ändras från arkivet.
