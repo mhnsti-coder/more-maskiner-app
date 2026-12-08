@@ -2019,3 +2019,6 @@ Viktiga begränsningar:
 - `src/main.jsx`: sparade beräkningar kan kopplas till befintligt projekt via projektväljare. Databasen hade redan nullable `project_id` och composite FK till `(projects.id, projects.company_id)`; inga extra schemaändringar behövdes.
 - Supabase Edge Function `superuser-admin` deployed version 20 med korrekt e-postregex.
 - Senaste commits behöver kontrolleras via GitHub compare/Actions. CI och Vercel Preview är ännu inte verifierade. Kör npm test/build och testa globalt utskick + projektkoppling innan release. Production får inte ändras utan separat godkännande.
+
+- Vercel Preview är nu `READY` för commit `42d26837fa1133c109d730d1d2e6d65a8b0b601e`: https://more-maskiner-9g0dx27wo-mhnsti-coder.vercel.app. Detta är Preview, inte Production.
+- GitHub Actions gav inga workflow-runs för den kontrollerade committen; CI är därför inte verifierad. Previewens Vercel-build gick däremot till `READY`.
