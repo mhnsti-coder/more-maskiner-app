@@ -11,7 +11,7 @@
 .home-heading p{margin:0;color:#9b9b9b;font-size:14px}
 .home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .home-card{min-height:178px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:21px;border-radius:14px;border:1px solid #303235;background:#191a1c;color:#f4f4f4;transition:border-color .15s,background .15s}
-.home-card:hover{border-color:#a83b3b;background:#202123}
+@media (hover: hover) and (pointer: fine){.home-card:hover{border-color:#a83b3b;background:#202123}}
 .home-card-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:11px;background:#302020;color:#f07878;margin-bottom:16px}
 .home-card-icon svg{width:22px;height:22px}
 .home-card-title{font-size:16px;font-weight:700}
