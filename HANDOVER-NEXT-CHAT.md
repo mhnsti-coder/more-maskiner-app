@@ -2298,3 +2298,11 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - GitHub Actions-körning har ännu inte returnerats för dessa commits. Ingen manuell Preview-verifiering är gjord ännu.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, Production, Supabase eller användardata.
 - Nästa steg: invänta byggstatus, verifiera test/build och låt användaren kontrollera 8 × 3 m i Preview. Kontrollera även att ett manuellt valt brädalternativ fortfarande styr inköpslistan och PDF:en.
+
+
+### Verifiering av tralländringen – 8 december 2026
+- Vercel Preview för kodcommit `fa87463c96aa8252b83fc60404d0f6d30010c062` är nu **READY**: https://more-maskiner-obrpcv0q7-mhnsti-coder.vercel.app/.
+- Vercel har även byggt den dåvarande senaste branch-HEAD `956a94f21e4cf1c77af7213517b0d18c5f7e5e87` till **READY**: https://more-maskiner-40ic18x8g-mhnsti-coder.vercel.app/.
+- Buildloggen visar `vite build` slutförd och `Build Completed`. Den visar en befintlig varning om stor JavaScript-chunk, men inget byggfel.
+- Ingen GitHub Actions-körning har returnerats för de nya committen. Vercel-builden körde byggsteget men bekräftar inte `npm test`. Automatiska regressionstester ska därför inte beskrivas som körda eller godkända ännu.
+- Manuell kontroll i Preview återstår. Main och Production är orörda.
