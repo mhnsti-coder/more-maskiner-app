@@ -436,6 +436,8 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
   const shortSide = requirePositive(shortSideM, 'kortsida');
   const area = areaM2 === undefined || areaM2 === null || areaM2 === '' ? longSide * shortSide : positive(areaM2, 'area');
   const boardsPerM = excelRoundUp(1000 / width, 2);
+  // Brädorna löper från kortsida till kortsida: varje brädrad spänner alltså över långsidans mått.
+  // Kortsidan anger hur många parallella brädrader som behövs.
   const rowsByLength = TRALL_LENGTHS_M.map((length) => {
     const runs = excelRoundUp(longSide / length, 1);
     const boardsPerCoveringMeter = ceilToWhole(runs * boardsPerM);
@@ -443,6 +445,12 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
     const totalLpm = ceilToWhole(boardCount * length);
     return { boardLengthM: length, runs, boardsPerCoveringMeter, boardCount, totalLpm };
   });
+  // Välj den brädlängd som ger minst total inköpt löpmeter. Samma rekommendation
+  // används sedan i resultatvyn, inköpslistan och PDF-underlaget.
+  const recommendedBoard = rowsByLength.reduce(
+    (best, row) => !best || row.totalLpm < best.totalLpm ? row : best,
+    null,
+  );
   const cc = selected.ccMm / 1000;
   const joists = ceilToWhole(longSide / cc + 1);
   return {
@@ -451,6 +459,7 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
     areaMismatch: Math.abs(area - longSide * shortSide) > 0.01,
     boardsPerM,
     rowsByLength,
+    recommendedBoardLengthM: recommendedBoard?.boardLengthM ?? null,
     joists,
     // Excel: D19:D21 = SUM(B6 * B19:B21), utan avrundning.
     excelScrews: area * selected.screwsPerM2,
