@@ -2929,3 +2929,15 @@ Uttryckligen undantaget:
 - Commits: ad572736fe77e73e2da93ad2c8268ee3641ff8a6 (rensa projektval vid boxbyte), 8cb10d991c1a18672e225d7576c1bacfe75e821e (signal från Projektarkivet), 71f6ca0efafecb946bfd7a54e954eb116069cdac (uppdatera projektlistan), 06bf25a906371b840723b01a7109e6f369b17666 (regressionstester).
 - CI: GRÖN på commit bb80d7f5938ebb529711b0884e6522cbfa4bceb1 (workflow run 48091522026, Byggkalk CI, run #1444). Den föregående körningen hade 172/173 godkända; det enda felet var en felaktig regexmatchning i det nya testet, nu rättad. Ingen produktionskod ändrades i testkorrigeringen.
 - Senaste ändring efter testkorrigeringen: endast testfilen src/appStructure.test.mjs. CI är grön. Preview för senaste commit behöver verifieras. Ingen Supabase- eller Production-ändring.
+
+
+## Enhetlig projektsparning i beräkningsrutorna (8 december 2026)
+- Genomgång av separata beräkningsflöden: de vanliga beräkningsrutorna använder redan huvudvyns gemensamma funktion för att namnge, spara i projekt och skapa projekt. Fönster & dörrar är projektstyrd dokumentation och sparar automatiskt i valt projekt.
+- Hittad lucka: den separata kalkylatorn Staket & panel hade endast PDF-export och saknade projektsparning.
+- `src/FenceCladdingCalculator.jsx`: tillagt namn på beräkningen, val av befintligt projekt, möjlighet att ange nytt projektnamn och knappen `Spara till projekt`. PDF-exporten finns kvar separat.
+- `src/main.jsx`: kopplat den separata kalkylatorn till företagets projektlista och `build_saved_calculations`. Nya projekt skapas via befintlig `saveProject`-funktion och beräkningen sparas i det projektet.
+- `src/ProjectsWorkspace.jsx`: projekthistoriken benämner nu beräkningstypen `Staket & panel`.
+- `src/appStructure.test.mjs`: regressionstest för projektsparning i båda lägena Staket och Fasad & panel.
+- Commits: `4be386fed10649212ccb16990aa03678ddd8d41b` (UI), `a257648b46927054c135c51470de27aa7907c8d2` (koppling till projektlagring), `68ef18f757199e3951bc2af2b77abaf11cc08203` (test), `1e6ce0ff3bf2fa37aeb7709c9100b278221fa7ef` (projektnamn).
+- CI: Byggkalk CI run #1450, workflow run `48092808235`, startad för commit `1e6ce0ff3bf2fa37aeb7709c9100b278221fa7ef`; resultat inväntas.
+- Kvar: verifiera CI, Preview och manuellt att Staket respektive Fasad & panel kan spara till befintligt och nyskapat projekt samt att posterna syns i Projektarkivet. Även kontrollera att övriga rutor fortsatt har sina befintliga sparfunktioner. Endast utvecklingsgrenen; main och Production orörda.
