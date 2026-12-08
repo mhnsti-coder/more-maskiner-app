@@ -2825,3 +2825,16 @@ Uttryckligen undantaget:
 - Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
 - Ändra inte `main` eller Production.
 - Gör inga ändringar i Supabase-schema, migrationer eller Edge Functions utan separat uttryckligt godkännande.
+
+
+### Ytterligare genomförda kodändringar – 8 december 2026
+- `src/pdfExport.js`: beställningsdelen i den gemensamma PDF-mallen har nu separata kolumner för material/artikel, antal samt längd/kommentar. Raderna har tydligare avdelare och diskret varannan-rad-markering. Ändringen gäller de beräknings-PDF:er som använder den gemensamma hjälparen.
+- `supabase/functions/superuser-admin/index.ts`: hittat och rättat konkret fel i `update_company`. E-postregexen hade dubbla escape-tecken i regexliteral och kunde därför underkänna normala adresser. Regexen är nu korrigerad. Funktionen är endast ändrad i GitHub-grenen; den är inte deployad till Supabase.
+- `src/Interninfo.jsx` och `src/GlobalInterninfo.jsx`: åtgärden Markera som läst har fått en tydligare röd knapp med bockikon och bättre fokusmarkering i CSS.
+- Nya regressionstester: `src/superuserCompanyValidation.test.mjs` och `src/improvementRound.test.mjs`.
+
+### Kvar / behöver separat beslut
+- Samlat Global Superuser-utskick: nuvarande modell skapar ett företagsinlägg per mottagarföretag. För att visa ett enda logiskt utskick med utfällbar företags-/mottagarlista behövs en gemensam sändningsidentifierare och en genomgång av RLS, bilagor, läskvitton och push. Ingen schemaändring har gjorts.
+- Koppling mellan sparad beräkning och projekt: tabellen `build_saved_calculations` saknar ännu verifierad projektkoppling i frontend. En företagsbegränsad FK/kolumn och tillhörande RLS måste införas säkert. Ingen schemaändring har gjorts.
+- Företagsuppdatering: regexfixen är committad i Edge Function-källan men kräver separat deploy till Supabase-testmiljön och verifiering innan användaren kan testa den.
+- CI-resultat för de senaste ändringarna är ännu inte tillgängligt i denna avstämning. Ingen aktuell Vercel Preview är verifierad.
