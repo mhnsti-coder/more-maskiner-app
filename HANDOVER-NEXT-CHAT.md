@@ -2185,3 +2185,26 @@ Viktiga begränsningar:
 2. Endast om CI är grön: skapa/verifiera Preview mot exakt aktuell branch-HEAD.
 3. Låt användaren testa PDF-exporten i Sparade beräkningar och rapportera eventuella kvarvarande engelska texter.
 4. Uppdatera denna fil och `STATUS.md` med verifierad CI-/Preview-status. Ingen Production-publicering utan uttryckligt godkännande.
+
+
+## Akut incident – svart skärm i Projektarkivet (8 december 2026)
+
+### Symptom och rotorsak
+- Användaren rapporterade att appen blev svart efter att ha valt projektet ”Testssons Test” i Projektarkivet.
+- Källgranskning visade ett renderingsfel i `src/ProjectsWorkspace.jsx`: JSX använde `documentBusy` i avsnittet ”Ritningar och dokument”, men variabeln saknades i komponentens `useState`-deklaration. Detta ger ReferenceError vid render av ett öppnat projekt.
+- Felet fanns både i aktuell utvecklingsgren och i den senast kontrollerade Vercel Preview-källan (commit `b2fd1ef`).
+
+### Minimal rättning
+- `src/ProjectsWorkspace.jsx`: lagt till `[documentBusy,setDocumentBusy]=useState(false)` bredvid dokumentlistans state.
+- `src/appStructure.test.mjs`: regressionstest som kontrollerar att dokumentuppladdningens busy-state initieras.
+- Kodcommit `2a802868d6157e7db58efa4b1cdf7f7cae914f47`; testcommit `7ba78104dea648e239120afd4ddfd456e7cd6615`.
+- Ingen databas, Supabase, sparad projektdata eller annan appfunktion har ändrats.
+
+### Säker fortsättning
+1. Kontrollera CI för aktuell HEAD. Om testet fallerar, läs loggen och rätta endast det avgränsade felet.
+2. Skapa/verifiera Preview först när CI är grön.
+3. Be användaren testa att öppna ”Testssons Test” och därefter ett annat projekt. Kontrollera även att dokumentuppladdningskontrollerna visas.
+4. Uppdatera STATUS och HANDOVER med verifierad CI-/Preview-status.
+5. Ingen Production-publicering eller ändring av `main` utan uttryckligt godkännande.
+
+Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Förväxla inte med ByggKalk-webbplatsen eller MÖRE Maskiner.
