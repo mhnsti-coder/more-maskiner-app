@@ -477,3 +477,5 @@
  .create-project-modal-actions{display:grid;grid-template-columns:1fr}
  .create-project-modal-actions button{width:100%;min-height:44px}
 }
+
+.project-save-status{margin:8px 2px 0;color:#aeb8ad;font-size:13px;line-height:1.45}
