@@ -10,7 +10,7 @@ import SuperuserPanel from './SuperuserPanel.jsx';
 import Interninfo from './Interninfo.jsx';
 import GlobalInterninfo from './GlobalInterninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
-import { listProjects } from './projectStore.js';
+import { listProjects, saveProject } from './projectStore.js';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
@@ -299,7 +299,30 @@ function App({company,session,onSignOut,onChangePassword}){
     setSaved(x=>[entry,...x]);setTitle('');setError('');
   };
   const [selectedProjectId,setSelectedProjectId]=useState('');
+  const [showCreateProject,setShowCreateProject]=useState(false);
+  const [newProject,setNewProject]=useState({name:'',customer:'',address:''});
+  const [creatingProject,setCreatingProject]=useState(false);
   const saveCurrentToProject=async()=>{if(!result){setError(calculation.error||'Fyll i uppgifterna innan du sparar till projekt.');return;}if(!selectedProjectId){setError('Välj ett projekt först.');return;}const {data:row,error}=await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:selectedProjectId}).select('*').single();if(error){setError('Beräkningen kunde inte läggas till i projektet: '+error.message);return;}const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:selectedProjectId};setSaved(rows=>[entry,...rows]);setTitle('');setError('');};
+  const createProjectAndSaveCalculation=async event=>{
+    event.preventDefault();
+    if(!result){setError(calculation.error||'Fyll i uppgifterna innan du skapar projektet.');return;}
+    if(!newProject.name.trim()){setError('Ange ett projektnamn.');return;}
+    setCreatingProject(true);setError('');
+    let projectId='';
+    try{
+      projectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
+      const {data:row,error}=await supabase.from('build_saved_calculations').insert({
+        company_id:company.id,user_id:session.user.id,title:title.trim()||selectedTool[1],
+        calculation_type:active,input_values:d,result_values:result,project_id:projectId
+      }).select('*').single();
+      if(error)throw new Error('Projektet skapades, men beräkningen kunde inte sparas: '+error.message);
+      const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
+      setSaved(rows=>[entry,...rows]);
+      setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
+      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);
+    }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
+    finally{setCreatingProject(false);}
+  };
   const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
   const exportCurrentPdf=async()=>{
@@ -459,7 +482,7 @@ function App({company,session,onSignOut,onChangePassword}){
               {active==='percent'&&<ResultPanel title="Pris / belopp"><div className="metric-grid"><Metric label="Ursprungligt" value={money(result.amount)}/><Metric label="Skillnad" value={money(result.difference)}/><Metric label="Slutresultat" value={money(result.finalAmount)}/></div></ResultPanel>}
               {active==='project'&&<ResultPanel title="Leverantörsjämförelse"><div className="supplier-results">{[...result].sort((a,b)=>a.total-b.total).map((s,i)=><div className={`supplier-result ${s.isLowest?'best':''}`} key={s.name+i}><div><b>{s.name}</b>{s.isLowest&&<span className="best-pill">Lägst totalpris</span>}</div><div className="supplier-total">{money(s.total)}</div><small>Material {money(s.materialTotal)} · Frakt {money(s.freight)}</small>{s.differenceFromLowest>0&&<small>{money(s.differenceFromLowest)} över billigaste</small>}</div>)}</div></ResultPanel>}
               <div className="save-row"><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Namn på beräkningen (valfritt)"/><button className="primary-btn" onClick={saveCurrent}><Save size={16}/> Spara</button></div>
-              <div className="save-to-project-row"><label> Lägg till i projekt<select value={selectedProjectId} onChange={e=>setSelectedProjectId(e.target.value)}><option value="">Välj projekt…</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="secondary-btn" onClick={saveCurrentToProject} disabled={!selectedProjectId}><FolderOpen size={16}/> Spara till projekt</button></div>
+              <div className="save-to-project-row"><label> Lägg till i projekt<select value={selectedProjectId} onChange={e=>setSelectedProjectId(e.target.value)}><option value="">Välj projekt…</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="secondary-btn" onClick={saveCurrentToProject} disabled={!selectedProjectId}><FolderOpen size={16}/> Spara till projekt</button><button type="button" className="create-project-inline" onClick={()=>{setNewProject({name:title.trim()||"",customer:"",address:""});setShowCreateProject(true);setError("");}}><Plus size={16}/> Skapa nytt projekt</button></div>
                <div className="pdf-action-row"><button className="primary-btn" onClick={exportCurrentPdf} title="Skapa PDF"><Download size={17}/> Skapa PDF</button></div>
               <div className="print-only print-meta"><b>Byggkalkyl</b><span>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</span></div>
             </>}
@@ -469,6 +492,7 @@ function App({company,session,onSignOut,onChangePassword}){
       </div>}
       </div>
     </main>
+    {showCreateProject&&<div className="modal-backdrop" onClick={()=>!creatingProject&&setShowCreateProject(false)}><section className="create-project-modal" onClick={event=>event.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NYTT PROJEKT</span><h2>Skapa projekt och spara</h2></div><button type="button" className="icon-button" disabled={creatingProject} onClick={()=>setShowCreateProject(false)}><X/></button></div><p>Den här beräkningen sparas automatiskt i det nya projektet.</p><form onSubmit={createProjectAndSaveCalculation}><label>Projektnamn<input required autoFocus value={newProject.name} onChange={event=>setNewProject(value=>({...value,name:event.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={newProject.customer} onChange={event=>setNewProject(value=>({...value,customer:event.target.value}))}/></label><label>Adress<input value={newProject.address} onChange={event=>setNewProject(value=>({...value,address:event.target.value}))}/></label>{error&&<p className="status-message">{error}</p>}<div className="create-project-modal-actions"><button type="button" className="secondary-btn" disabled={creatingProject} onClick={()=>setShowCreateProject(false)}>Avbryt</button><button type="submit" className="primary-btn" disabled={creatingProject}><FolderOpen size={16}/>{creatingProject?'Skapar…':'Skapa projekt och spara'}</button></div></form></section></div>}
     {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera JSON</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><div className="saved-item-main"><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><label className="saved-project-link">Projekt<select value={s.projectId||''} onChange={e=>setSavedProject(s.id,e.target.value)}><option value="">Inget projekt kopplat</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
   {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {showFeedback&&<FeedbackPanel company={company} session={session} onClose={()=>setShowFeedback(false)}/>}
