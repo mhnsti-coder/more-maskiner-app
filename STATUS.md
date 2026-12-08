@@ -2789,3 +2789,39 @@ Efter godkänd Supabase-migration och Edge Function-deploy ska följande testas 
 - Global Superuser är avsändare av de globala utskicken; därför tillåter ny migration `20261207213000_global_interninfo_author_receipts.sql` avsändaren att läsa läskvitton för sina egna inlägg utan krav på företagsmedlemskap. Policyn ger inte åtkomst till andras inlägg.
 - Kodcommit: `f0c4be4de47b355674bd61ffae75ffab9a0e9b3b`. Migreringscommit: `91011fdb44ef025948a700ac05af554fdea9a225`.
 - Återstår: applicera migrationen i delad Supabase-testmiljö, invänta aktuell Vercel Preview och testa utfällning samt läskvitton på mobil. Ingen Production/main-ändring.
+
+
+## Pågående förbättringsrunda efter testanteckningar – 8 december 2026
+
+### Omfattning enligt användarens beslut
+Genomför på arbetsgrenen följande punkter:
+- Förbättrad och tydligare beställnings-PDF.
+- Interninfo: ett samlat utskick med utfällbar mottagarlista per företag samt namn och lässtatus.
+- Rätta felet vid uppdatering av företagsuppgifter.
+- Tydligare läsbekräftelse för mottagare av Interninfo.
+- Bilder i Projektarkiv: välja bilder från bildbibliotek/filväljare.
+- Koppla beräkningar till befintliga projekt.
+
+Uttryckligen senarelagda och ingår inte nu:
+- Ritningar med automatisk måttsättning.
+- Företagsspecifik logotyp på PDF.
+
+Uttryckligen undantaget:
+- E-postinbjudningar som hamnar i skräppost.
+
+### Genomfört i kod hittills
+- `src/ProjectsWorkspace.jsx`: projektets bildväljare använder nu filväljaren utan `capture="environment"`, så användaren kan välja från bildbiblioteket i stället för att tvingas till kameran.
+- Samma väljare accepterar flera bilder åt gången och sparar varje bild som separat projektfoto via den befintliga `saveFacade`-funktionen och den befintliga företags-/projektspecifika lagringen.
+- Uppdaterade `ANVANDARMANUAL.md` och `src/HelpPanel.jsx` med instruktioner för att lägga till en eller flera bilder från bildbibliotek/filväljare.
+- Commits för denna del: `eae4a73cefae62ccb0234e0542128d0d4e465925`, `34732af881f577d9c5e2aaa389ef7ee797063422`, `6413e2acbf83f5489bb34553f305db2a3972bb11`.
+
+### Kvar i denna förbättringsrunda
+Övriga punkter i omfattningen ovan är ännu inte implementerade eller verifierade. Särskilt projektkoppling, företagsuppdatering och samlad Interninfo kan beröra databasmodell, RLS eller backend. Ingen Supabase-migration, schemaändring eller Edge Function-deploy har gjorts som del av denna förbättringsrunda.
+
+### Verifieringsstatus och säkerhetsgränser
+- Ingen Vercel Preview har verifierats för de nya ändringarna.
+- GitHub Actions-körning för senaste kod/dokumentations-HEAD behöver kontrolleras.
+- Bildvalet är ändrat i källkoden men ännu inte manuellt testat på iPhone, Android och dator.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main` eller Production.
+- Gör inga ändringar i Supabase-schema, migrationer eller Edge Functions utan separat uttryckligt godkännande.
