@@ -2838,3 +2838,10 @@ Uttryckligen undantaget:
 - Koppling mellan sparad beräkning och projekt: tabellen `build_saved_calculations` saknar ännu verifierad projektkoppling i frontend. En företagsbegränsad FK/kolumn och tillhörande RLS måste införas säkert. Ingen schemaändring har gjorts.
 - Företagsuppdatering: regexfixen är committad i Edge Function-källan men kräver separat deploy till Supabase-testmiljön och verifiering innan användaren kan testa den.
 - CI-resultat för de senaste ändringarna är ännu inte tillgängligt i denna avstämning. Ingen aktuell Vercel Preview är verifierad.
+
+
+## Genomförande 8 december 2026 – godkänt testmiljöarbete
+- Global Interninfo: `interninfo_posts.send_group_id` tillagd i aktiv Supabase-testmiljö `More-maskiner` (migration `group_global_interninfo_sends`). Globala utskick delar nu samma grupp-ID, och Superuser-vyn grupperar företagsraderna i en gemensam meddelandebox med utfällbar företags-/mottagarstatus.
+- Sparade beräkningar: appen läser befintlig `project_id`-kolumn och erbjuder projektval direkt i listan Sparade beräkningar. Uppdateringen är företagsskyddad; äldre beräkningar utan projektkoppling ligger kvar som de är.
+- `superuser-admin` rättad version 20 driftsatt i Supabase-testmiljön. E-postvalideringen för uppdatering av företagsuppgifter använder korrekt regex.
+- Kvar före klart: verifiera tester/CI, kontrollera Vercel Preview och genomföra funktionstest i gränssnittet. Production har inte ändrats.
