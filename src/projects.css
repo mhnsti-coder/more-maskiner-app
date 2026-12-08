@@ -18,3 +18,18 @@
 
 .project-edit-calculation{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 12px;border:1px solid #484a4d;border-radius:8px;background:#242629;color:#f4f4f5;font-weight:650;font-size:13px}
 .project-edit-calculation:hover{border-color:#d93434}
+
+.project-documents{margin:22px 0;padding:16px;background:#1b1c1e;border:1px solid #383a3d;border-radius:11px;color:#eee}
+.project-documents .section-title h3{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.project-documents>p{margin:6px 0 14px;color:#aaa;font-size:13px;line-height:1.5}
+.project-document-upload{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:2px 0 12px}
+.project-documents-empty{padding:12px;border:1px dashed #444;border-radius:8px;color:#999!important}
+.project-document-list{display:grid;gap:0}
+.project-document-row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid #383a3d;min-width:0}
+.project-document-row>svg{flex:0 0 auto;color:#d9d9d9}
+.project-document-info{display:grid;gap:4px;flex:1;min-width:0}
+.project-document-info b{font-size:13px;overflow-wrap:anywhere}
+.project-document-info small{font-size:11px;color:#999}
+.project-document-row .icon-button{flex:0 0 auto}
+@media(max-width:480px){.project-documents{padding:12px}.project-document-row{gap:7px}.project-document-info b{font-size:12px}}
+@media print{.project-documents{display:none!important}}
