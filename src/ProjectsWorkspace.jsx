@@ -7,7 +7,7 @@ import { supabase } from './supabase.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
-const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket'}[type]||type||'Beräkning');
+const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket & panel'}[type]||type||'Beräkning');
 const calculationSummary=item=>{
  const result=item.result_values||{};
  const rows=[];
