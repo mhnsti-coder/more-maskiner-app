@@ -304,6 +304,9 @@ function App({company,session,onSignOut,onChangePassword}){
   const [creatingProject,setCreatingProject]=useState(false);
   const [savingToProject,setSavingToProject]=useState(false);
   const [projectSaveStatus,setProjectSaveStatus]=useState('');
+  const [savedProjectSaveKey,setSavedProjectSaveKey]=useState('');
+  const currentProjectSaveKey=selectedProjectId&&result?JSON.stringify([company.id,selectedProjectId,active,d,result,title.trim()]):'';
+  const currentCalculationAlreadySaved=Boolean(currentProjectSaveKey&&savedProjectSaveKey===currentProjectSaveKey);
   const saveCurrentToProject=async()=>{
     if(!result){setProjectSaveStatus(calculation.error||'Fyll i uppgifterna innan du sparar till projekt.');return;}
     if(!selectedProjectId){setProjectSaveStatus('Välj ett projekt först.');return;}
@@ -316,7 +319,8 @@ function App({company,session,onSignOut,onChangePassword}){
       if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:selectedProjectId};
       setSaved(rows=>[entry,...rows]);setTitle('');
-      setProjectSaveStatus('Beräkningen har sparats i projektet.');
+      setSavedProjectSaveKey(currentProjectSaveKey);
+      setProjectSaveStatus('Beräkningen är sparad i projektet. Du behöver inte spara igen.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
@@ -336,7 +340,7 @@ function App({company,session,onSignOut,onChangePassword}){
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
       setSaved(rows=>[entry,...rows]);
       setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
-      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
+      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result,'' ]));setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
   };
@@ -499,7 +503,7 @@ function App({company,session,onSignOut,onChangePassword}){
               {active==='percent'&&<ResultPanel title="Pris / belopp"><div className="metric-grid"><Metric label="Ursprungligt" value={money(result.amount)}/><Metric label="Skillnad" value={money(result.difference)}/><Metric label="Slutresultat" value={money(result.finalAmount)}/></div></ResultPanel>}
               {active==='project'&&<ResultPanel title="Leverantörsjämförelse"><div className="supplier-results">{[...result].sort((a,b)=>a.total-b.total).map((s,i)=><div className={`supplier-result ${s.isLowest?'best':''}`} key={s.name+i}><div><b>{s.name}</b>{s.isLowest&&<span className="best-pill">Lägst totalpris</span>}</div><div className="supplier-total">{money(s.total)}</div><small>Material {money(s.materialTotal)} · Frakt {money(s.freight)}</small>{s.differenceFromLowest>0&&<small>{money(s.differenceFromLowest)} över billigaste</small>}</div>)}</div></ResultPanel>}
               <div className="save-row"><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Namn på beräkningen (valfritt)"/><button className="primary-btn" onClick={saveCurrent}><Save size={16}/> Spara</button></div>
-              <div className="save-to-project-row"><label> Lägg till i projekt<select value={selectedProjectId} onChange={e=>setSelectedProjectId(e.target.value)}><option value="">Välj projekt…</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="secondary-btn" onClick={saveCurrentToProject} disabled={!selectedProjectId||savingToProject||!result}><FolderOpen size={16}/>{savingToProject?"Sparar…":"Spara till projekt"}</button><button type="button" className="create-project-inline" onClick={()=>{setNewProject({name:title.trim()||"",customer:"",address:""});setShowCreateProject(true);setError("");}}><Plus size={16}/> Skapa nytt projekt</button></div>{projectSaveStatus&&<p className="project-save-status" role="status">{projectSaveStatus}</p>}
+              <div className="save-to-project-row"><label> Lägg till i projekt<select value={selectedProjectId} onChange={e=>{setSelectedProjectId(e.target.value);setProjectSaveStatus("");}}><option value="">Välj projekt…</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="secondary-btn" onClick={saveCurrentToProject} disabled={!selectedProjectId||savingToProject||!result||currentCalculationAlreadySaved}><FolderOpen size={16}/>{savingToProject?"Sparar…":currentCalculationAlreadySaved?"Sparad i projektet":"Spara till projekt"}</button><button type="button" className="create-project-inline" onClick={()=>{setNewProject({name:title.trim()||"",customer:"",address:""});setShowCreateProject(true);setError("");}}><Plus size={16}/> Skapa nytt projekt</button></div>{projectSaveStatus&&<p className="project-save-status" role="status">{projectSaveStatus}</p>}
                <div className="pdf-action-row"><button className="primary-btn" onClick={exportCurrentPdf} title="Skapa PDF"><Download size={17}/> Skapa PDF</button></div>
               <div className="print-only print-meta"><b>Byggkalkyl</b><span>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</span></div>
             </>}
