@@ -440,3 +440,6 @@
 /* Gemensam PDF-åtgärd längst ned i resultatet i alla kalkylboxar */
 .pdf-action-row{display:flex;width:100%;margin-top:18px}
 .pdf-action-row .primary-btn{width:100%;min-height:48px}
+
+/* Tydlig, lätt att hitta läsbekräftelse i Interninfo. */
+.interninfo-mark-read{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 13px;border:1px solid #b83232;border-radius:8px;background:#d93434;color:#fff;font-size:13px;font-weight:700;cursor:pointer}.interninfo-mark-read:hover{background:#bd2929}.interninfo-mark-read:focus-visible{outline:2px solid #fff;outline-offset:3px}
