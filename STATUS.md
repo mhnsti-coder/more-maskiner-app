@@ -3062,3 +3062,13 @@ Uttryckligen undantaget:
 - Migrationsfilens versionsnummer synkades med Supabase-historiken: `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
 - **Kvar att verifiera manuellt:** användaren ska prova att ladda upp en fil i appen. Kontrollera därefter att dokumentet visas i listan och går att öppna.
 - Ingen ändring i `main` eller Production-frontend har gjorts.
+
+
+### Slutlig verifiering – dokumentuppladdning fungerar (8 december 2026)
+- Användaren har nu testat uppladdningen efter att Supabase-migrationen tillämpats och bekräftat: **”Yes, det funkar.”**
+- Därmed är hela flödet verifierat i användartest: iPhone-filväljaren öppnas, vald fil tas emot och uppladdningen fungerar.
+- Rotorsaken var den felaktiga sökvägsreferensen i INSERT-policyn för Storage-bucketen `project-documents`. Den korrigerades till `storage.foldername(objects.name)`.
+- Migrationen är tillämpad och registrerad i Supabase som `20261208172914_fix_project_document_upload_policy_reference`. Efterkontroll av den installerade policyn är genomförd.
+- Inga roller, medlemskap eller andra behörigheter ändrades. Inga ändringar i `main` eller Production-frontend.
+- Migrationsfilen är synkad i utvecklingsgrenen: `supabase/migrations/20261208172914_fix_project_document_upload_policy_reference.sql`.
+- **Status:** dokumentuppladdningen är löst och manuellt godkänd av användaren. Äldre noteringar ovan om väntande test är historik och ersätts av denna slutliga verifiering.
