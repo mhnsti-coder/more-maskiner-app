@@ -10,6 +10,7 @@ import SuperuserPanel from './SuperuserPanel.jsx';
 import Interninfo from './Interninfo.jsx';
 import GlobalInterninfo from './GlobalInterninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
+import { listProjects } from './projectStore.js';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
@@ -159,6 +160,7 @@ function App({company,session,onSignOut,onChangePassword}){
   },[showAccountMenu,showSuperuserMenu]);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
+  const [savedProjects,setSavedProjects]=useState([]);
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
   const [globalUnreadInterninfoCount,setGlobalUnreadInterninfoCount]=useState(0);
   const refreshUnreadInterninfo=async()=>{
@@ -193,7 +195,8 @@ function App({company,session,onSignOut,onChangePassword}){
     window.addEventListener('focus',onFocus);
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
   },[company.id,session.user.id,isSuperuser]);
-  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;listProjects(company.id).then(rows=>{if(alive)setSavedProjects(rows||[]);}).catch(()=>{if(alive)setSavedProjects([]);});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
     supabase.rpc('is_superuser').then(({data,error})=>{
@@ -292,9 +295,10 @@ function App({company,session,onSignOut,onChangePassword}){
     if(!result){setError(calculation.error||'Fyll i de uppgifter som behövs innan du sparar.');return}
     const {data:row,error}=await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result}).select('*').single();
     if(error){setError(error.message);return}
-    const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at};
+    const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     setSaved(x=>[entry,...x]);setTitle('');setError('');
   };
+  const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
   const exportCurrentPdf=async()=>{
     if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
@@ -462,7 +466,7 @@ function App({company,session,onSignOut,onChangePassword}){
       </div>}
       </div>
     </main>
-    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera JSON</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
+    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button><button className="secondary-btn" onClick={exportSaved}><Download size={15}/> Exportera JSON</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><div className="saved-item-main"><button className="saved-open" onClick={()=>{setActive(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><label className="saved-project-link">Projekt<select value={s.projectId||''} onChange={e=>setSavedProject(s.id,e.target.value)}><option value="">Inget projekt kopplat</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
   {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {showFeedback&&<FeedbackPanel company={company} session={session} onClose={()=>setShowFeedback(false)}/>}
   {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
