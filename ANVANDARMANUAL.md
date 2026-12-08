@@ -71,7 +71,7 @@ Alla medarbetare och administratörer kan skicka interninfo.
 Administratörer kan dessutom följa läskvitton och hantera företagets inlägg. En medarbetare kan inte ändra eller ta bort andra personers inlägg. Meddelanden som skickas till utvalda personer är privata; Global Superuser får inte automatiskt läsa dem.
 
 ## Projektarkiv
-Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag.
+Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag. Öppna ett projekt och välj Lägg till bilder för att välja en eller flera bilder från mobilens bildbibliotek eller datorns filväljare. Bilderna sparas i det aktuella projektet.
 
 ## Installera ByggKalk på hemskärmen
 
