@@ -9,6 +9,7 @@ const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
 const diagnostics = readFileSync(new URL('./ViewportDiagnostics.jsx', import.meta.url), 'utf8');
@@ -321,4 +322,13 @@ test('Project workspace supports private project documents and drawing files', (
   assert.match(projectWorkspace, /Ta bort dokument/);
   assert.match(projectStore, /project-documents/);
   assert.match(projectStore, /createSignedUrl/);
+});
+
+test('Saved calculations PDF uses Swedish labels and formatted values', () => {
+  assert.match(main, /downloadSavedCalculationsPdf\(\{companyName:company\.name,saved\}\)/);
+  assert.match(pdfExport, /export async function downloadSavedCalculationsPdf/);
+  assert.match(pdfExport, /flatten\(item\.data\|\|\{\}\)/);
+  assert.match(pdfExport, /Indata \/ /);
+  assert.match(pdfExport, /Resultat \/ /);
+  assert.match(pdfExport, /pdfLabel\(key\)/);
 });
