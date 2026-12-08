@@ -2091,3 +2091,13 @@ Viktiga begränsningar:
 - Felet låg i testets ogiltiga e-postadress-fixture: den innehöll bokstavliga tecknen `\\s` i stället för ett faktiskt blanksteg, trots att testet avsåg att verifiera att blanksteg avvisas. Funktionen i `superuser-admin` använder korrekt `\s` och avvisar blanksteg.
 - Testfixturen är korrigerad till `fel s@foretag.se` i commit `8b72f9706a2be37676b24703789cd621035c048d`. Ingen produktionskod eller Supabase-funktion ändrades i denna rättning.
 - Ny CI-körning behöver inväntas/verifieras. Senaste Preview är READY på utvecklingsgrenen. Main och Production orörda.
+
+
+## Senaste buggfix – projektval mellan kalkylboxar (8 december 2026)
+- Rensa valt projekt när användaren navigerar mellan kalkylboxar. Detta förebygger att nästa beräkning av misstag sparas i föregående boxars projekt.
+- Vid redigering av en befintlig projektberäkning ska projektkopplingen däremot behållas.
+- När projekt skapas i Projektarkivet ska huvudvyn få en callback och läsa om projektlistan direkt. Projektet ska då finnas i valen i exempelvis Trall utan sidomladdning.
+- Ändrat: src/main.jsx, src/ProjectsWorkspace.jsx, src/appStructure.test.mjs.
+- Commits: ad572736fe77e73e2da93ad2c8268ee3641ff8a6, 8cb10d991c1a18672e225d7576c1bacfe75e821e, 71f6ca0efafecb946bfd7a54e954eb116069cdac, 06bf25a906371b840723b01a7109e6f369b17666.
+- Nästa steg: kontrollera CI för senaste dokumentationscommit och skapa/verifiera en enda Preview mot aktuell arbetsgrens-HEAD när CI är grön. Testa två flöden: (1) spara i Materialåtgång, byt till Trall och kontrollera att projektvalet är tomt; (2) skapa ett projekt i Projektarkivet, gå till Trall och kontrollera att det nya projektet finns i listan direkt.
+- Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ändra inte main, mergea inte PR och publicera inte Production.
