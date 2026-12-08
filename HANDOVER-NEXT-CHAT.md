@@ -1962,3 +1962,35 @@ Ingen merge till `main`, ingen Production-deploy och inga oombedda ändringar.
 - Visar mottagare, företag och lässtatus. Ny RLS-migration behövs eftersom Global Superuser kan vara avsändare utan att vara medlem i mottagarföretaget; policyn begränsas till läskvitton för egna inlägg.
 - Commits: `f0c4be4de47b355674bd61ffae75ffab9a0e9b3b` (frontend), `91011fdb44ef025948a700ac05af554fdea9a225` (migration).
 - Migrationen är ännu inte applicerad och aktuell Vercel Preview är inte verifierad. Kontrollera båda innan funktionen betraktas som klar. Ingen main/Production-ändring.
+
+
+## Pågående förbättringsrunda – 8 december 2026
+
+Användaren har godkänt att följande genomförs på appens utvecklingsgren:
+1. Snyggare beställnings-PDF med bättre överblick.
+2. Interninfo: ett samlat utskick i Skickat med utfällbar lista över mottagande företag/användare och lässtatus, i stället för en separat meddelandebox per företag.
+3. Rätta så att företagsuppgifter går att uppdatera utan felmeddelandet ”Kontrollera företagsuppgifter och e-postadress”.
+4. Tydligare knapp/läsbekräftelse när mottagaren har läst Interninfo.
+5. Kunna lägga till bilder i Projektarkiv från mobilens bildbibliotek eller datorns filväljare.
+6. Koppla beräkningsboxarnas sparade uträkningar till ett befintligt projekt.
+
+Senarelagda och ska inte göras i denna omgång:
+- Ritningar med automatisk måttsättning.
+- Företagsspecifik logotyp på PDF.
+
+Uttryckligen undantaget:
+- E-postinbjudningar som hamnar i skräppost.
+
+### Genomfört hittills – projektbilder
+- `src/ProjectsWorkspace.jsx` ändrad så bildväljaren inte längre tvingar fram kameran med `capture="environment"`.
+- Väljaren accepterar flera filer åt gången; varje bild sparas separat via befintlig `saveFacade`-funktion och projektets befintliga lagring.
+- `ANVANDARMANUAL.md` och `src/HelpPanel.jsx` beskriver nu val från bildbibliotek/filväljare.
+- Commits: `eae4a73cefae62ccb0234e0542128d0d4e465925`, `34732af881f577d9c5e2aaa389ef7ee797063422`, `6413e2acbf83f5489bb34553f305db2a3972bb11`.
+
+### Nästa arbetsordning
+- Fortsätt kartlägga och implementera övriga fem punkter.
+- Var särskilt försiktig med Interninfo: kravet är ett enda logiskt utskick med mottagare över flera företag, och mottagar-/lässtatus ska visas samlat. Behåll företagsscope, integritet och RLS. Nuvarande globala implementation skapar separata poster per företag; ändra inte detta till en osäker frontend-konstruktion.
+- Företagsuppdateringen ska felsökas från formulär till validering och lagring; ändra inte felmeddelandet på chans.
+- Projektkoppling för beräkningar kan kräva schema-/RLS-migration. Skapa eller applicera ingen migration utan separat uttryckligt godkännande.
+- Efter kodändringar: kör tester/build/CI, skapa/verifiera Preview som exakt matchar HEAD och håll isär CI, Preview och manuellt test.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till `main`, ingen Production-publicering.
