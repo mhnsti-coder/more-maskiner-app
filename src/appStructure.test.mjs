@@ -332,3 +332,10 @@ test('Saved calculations PDF uses Swedish labels and formatted values', () => {
   assert.match(pdfExport, /Resultat \/ /);
   assert.match(pdfExport, /pdfLabel\(key\)/);
 });
+
+test('Saved-calculation PDF does not expose untranslated technical field names', () => {
+  assert.match(pdfExport, /const pdfLabel = key => pdfLabels\[key\] \|\| 'Övrig uppgift'/);
+  assert.match(pdfExport, /thicknessMm:'Tjocklek'/);
+  assert.match(pdfExport, /totalPurchaseCount:'Totalt inköpsantal'/);
+  assert.match(pdfExport, /translatedValues/);
+});
