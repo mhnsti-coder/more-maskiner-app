@@ -2899,3 +2899,14 @@ Uttryckligen undantaget:
 - `src/projects.css`: kompakta mörka resultatkort i två kolumner, mobilanpassade.
 - Commit: `ee28f8ce2c26dfd33f816059d9a3cad04a8e7f5c`.
 - Kvar: verifiera Preview och visuellt kontrollera Materialåtgång på mobil. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Redigera sparade projektberäkningar (8 december 2026)
+- Användaren påpekade att projektberäkningar måste kunna öppnas och redigeras eftersom mått kan ändras.
+- `src/ProjectsWorkspace.jsx`: varje beräkning har nu åtgärden `Redigera mått`. Den skickar den sparade beräkningens `calculation_type`, `input_values`, titel och id till huvudvyn.
+- `src/main.jsx`: huvudvyn öppnar rätt kalkylator med sparade indata ifyllda. Resultatet räknas om med kalkylatorns befintliga beräkningsmotor. I redigeringsläge visar Spara-knappen `Uppdatera beräkning`; sparning uppdaterar befintlig databasrad i stället för att skapa en dubblett. Projektkopplingen bevaras. Projektknappen och skapa nytt projekt-flödet hanterar också befintlig redigerad rad genom UPDATE i stället för INSERT.
+- Redigeringsläge har en tydlig informationsrad och `Avbryt redigering`.
+- `src/projects.css` och `src/style.css`: styling av redigeringsknapp och redigeringsläge.
+- Behörighet: befintlig RLS för UPDATE gäller (ägaren eller företagsadmin). Ingen policy eller databasändring gjord.
+- Senaste funktionscommit `e0df63f027a91cf7765332874c232fbf790d5352`; redigeringsläge `1539f7b65b93e10a59463df6e075fa1e19418a0a`; styling senaste `4eb9aeddf4e239a16bddd9baf677db1f67bdeade`.
+- Kvar: verifiera Preview och testa öppna → ändra mått → uppdatera → återöppna projekt och kontrollera att samma beräkning uppdaterats. Endast utvecklingsgrenen; main/Production orörda.
