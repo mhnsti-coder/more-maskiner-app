@@ -7,6 +7,38 @@ import { supabase } from './supabase.js';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
+const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket'}[type]||type||'Beräkning');
+const calculationSummary=item=>{
+ const result=item.result_values||{};
+ const rows=[];
+ const add=(label,value,unit='')=>{if(value!==null&&value!==undefined)rows.push({label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(value)+(unit?' '+unit:'')});};
+ if(item.calculation_type==='material'){
+  if(result.excelLpm!==undefined)add('Beräknad löpmeter',result.excelLpm,'löpmeter');
+  if(result.excelBoards!==undefined)add('Beräknat antal längder',result.excelBoards,'st');
+  if(result.recommendedLpm!==undefined)add('Inköpsförslag',result.recommendedLpm,'löpmeter');
+  if(result.recommendedBoards!==undefined)add('Inköpsförslag',result.recommendedBoards,'st');
+  if(result.boardLengthM!==undefined)add('Längd per bräda',result.boardLengthM,'m');
+  if(result.wastePercent!==undefined)add('Spill',result.wastePercent,'%');
+  return rows;
+ }
+ const labels={totalAreaM2:'Total yta',totalExcelLpm:'Beräknad löpmeter',recommendedPurchaseCount:'Rekommenderade inköpslängder',tileCount:'Antal takpannor',purchasePallets:'Hela pallar'};
+ for(const [key,value] of Object.entries(result)){
+  if(value===null||value===undefined||typeof value==='object')continue;
+  const label=labels[key]||key.replace(/([A-Z])/g,' $1').replace(/^./,x=>x.toUpperCase());
+  add(label,value);
+ }
+ return rows;
+};
+const groupDuplicateCalculations=items=>{
+ const groups=[];
+ for(const item of items){
+  const signature=JSON.stringify([item.title,item.calculation_type,item.input_values,item.result_values]);
+  const existing=groups.find(group=>group.signature===signature);
+  if(existing)existing.items.push(item);else groups.push({signature,items:[item]});
+ }
+ return groups;
+};
+
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session}){
@@ -76,7 +108,7 @@ export default function ProjectsWorkspace({company,session}){
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=><details className="project-calculation-item" key={item.id}><summary><span><b>{item.title}</b><small>{item.calculation_type} · {new Date(item.created_at).toLocaleDateString('sv-SE')}</small></span><span>Visa resultat</span></summary><pre>{JSON.stringify(item.result_values,null,2)}</pre></details>)}
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary><div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div></details>})}
  </section>
  <div className="facade-add"><input placeholder="Namn på fasaden" value={facadeName} onChange={e=>setFacadeName(e.target.value)}/><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
