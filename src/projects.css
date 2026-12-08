@@ -15,3 +15,6 @@
 .project-calculation-metric span{color:#aaa;font-size:12px;line-height:1.35}
 .project-calculation-metric b{color:#f5f5f5;font-size:17px;overflow-wrap:anywhere}
 @media(max-width:480px){.project-calculation-metrics{grid-template-columns:1fr 1fr}.project-calculation-metric{padding:10px}.project-calculation-metric b{font-size:15px}}
+
+.project-edit-calculation{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 12px;border:1px solid #484a4d;border-radius:8px;background:#242629;color:#f4f4f5;font-weight:650;font-size:13px}
+.project-edit-calculation:hover{border-color:#d93434}
