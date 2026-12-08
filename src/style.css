@@ -459,3 +459,21 @@
 .save-to-project-row button:hover:not(:disabled){background:#bd2929;border-color:#bd2929}
 .save-to-project-row button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:560px){.save-to-project-row{align-items:stretch;flex-direction:column;gap:9px;padding:12px}.save-to-project-row button{width:100%;justify-content:center}}
+
+
+/* Skapa projekt direkt från en beräkningsruta */
+.save-to-project-row .create-project-inline{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 13px;border:1px solid #484a4d;border-radius:8px;background:#242629;color:#f1f1f2;font-size:13px;font-weight:700;white-space:nowrap}
+.save-to-project-row .create-project-inline:hover{border-color:#d93434;color:#fff}
+.create-project-modal{width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;background:#1b1c1e;color:#f4f4f5;border:1px solid #414244;border-radius:14px;box-shadow:0 18px 60px #0009}
+.create-project-modal>p{margin:8px 0 16px;color:#aaa;font-size:13px;line-height:1.5}
+.create-project-modal form{display:grid;gap:12px}
+.create-project-modal form>label{display:block;color:#ccc;font-size:13px;font-weight:650}
+.create-project-modal input{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid #45474a;border-radius:8px;background:#101112;color:#f4f4f5;font:inherit;outline:none}
+.create-project-modal input:focus{border-color:#d94a4a;box-shadow:0 0 0 2px #d9343428}
+.create-project-modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:5px}
+@media(max-width:560px){
+ .save-to-project-row .create-project-inline{width:100%;justify-content:center}
+ .create-project-modal{padding:16px}
+ .create-project-modal-actions{display:grid;grid-template-columns:1fr}
+ .create-project-modal-actions button{width:100%;min-height:44px}
+}
