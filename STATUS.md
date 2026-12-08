@@ -2927,4 +2927,5 @@ Uttryckligen undantaget:
 - src/main.jsx: callbacken läser om företagets projektlista och uppdaterar savedProjects direkt, utan omladdning.
 - Regressionstester tillagda i src/appStructure.test.mjs för båda flödena.
 - Commits: ad572736fe77e73e2da93ad2c8268ee3641ff8a6 (rensa projektval vid boxbyte), 8cb10d991c1a18672e225d7576c1bacfe75e821e (signal från Projektarkivet), 71f6ca0efafecb946bfd7a54e954eb116069cdac (uppdatera projektlistan), 06bf25a906371b840723b01a7109e6f369b17666 (regressionstester).
-- Status: kod och tester incheckade endast på utvecklingsgrenen. CI-körning och Preview för senaste commit behöver verifieras. Ingen Supabase- eller Production-ändring.
+- CI: GRÖN på commit bb80d7f5938ebb529711b0884e6522cbfa4bceb1 (workflow run 48091522026, Byggkalk CI, run #1444). Den föregående körningen hade 172/173 godkända; det enda felet var en felaktig regexmatchning i det nya testet, nu rättad. Ingen produktionskod ändrades i testkorrigeringen.
+- Senaste ändring efter testkorrigeringen: endast testfilen src/appStructure.test.mjs. CI är grön. Preview för senaste commit behöver verifieras. Ingen Supabase- eller Production-ändring.
