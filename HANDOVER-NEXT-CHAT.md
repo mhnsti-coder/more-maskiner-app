@@ -2122,3 +2122,11 @@ Viktiga begränsningar:
 - Endast CSS ändrad för denna visuella justering; sparfunktioner och datalagring är oförändrade.
 - Commit: `fb8cae99ca36114d0eca994ff7e674537e845c8b`.
 - Kvar: kontrollera CI, skapa Preview för senaste branch-HEAD och be användaren kontrollera arkivet på iPhone. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Förenkla Sparade beräkningar – ta bort JSON-export (8 december 2026)
+- Användaren bekräftade att JSON-export inte behövs i det vanliga användargränssnittet.
+- `src/main.jsx`: knappen `Exportera JSON` och dess nedladdningsfunktion är borttagna från arkivet. PDF-export och sparade beräkningar/projektkopplingar är oförändrade.
+- `src/appStructure.test.mjs`: regressionstest säkerställer att PDF-export finns kvar och att JSON-export inte visas.
+- Commits: `afe12901ed8195b4a3f35e9c8f2190b16d88606c` (UI/funktion), `cbb67def59fbcbd09ed9b12cc69ff45aab9b37f0` (test).
+- Kvar: verifiera CI och Preview. Endast utvecklingsgrenen; main och Production orörda.
