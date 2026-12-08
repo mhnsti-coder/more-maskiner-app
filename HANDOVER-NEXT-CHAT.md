@@ -2215,3 +2215,31 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Byggkalk CI run #1490 (`48107724544`) för kodfixen och regressionstestet är **SUCCESS** (npm install, npm test, build och Deno-kontroll). Dokumentationsuppdateringarna startade ny run #1492 (`48107977680`), som fortfarande pågår.
 - Run #1486 (`48106807585`) var grön men avsåg föregående HEAD, före akutfixen. Den får inte räknas som godkännande av fixen.
 - Preview är ännu inte skapad för akutfixen. Senaste READY Preview pekar på `b2fd1ef`, där svartskärmsfelet finns kvar.
+
+
+## Överlämning – aktuell status efter användartest (8 december 2026)
+
+### Projekt och arbetsgräns
+- Detta gäller **ByggKalk-appen**, inte ByggKalk-webbplatsen och inte det gamla MÖRE Maskiner-projektet.
+- Repository: `mhnsti-coder/more-maskiner-app` (äldre tekniskt repo-namn).
+- Endast arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell branch-HEAD: `079a30a93ac9aa606a2727d857d70cc6acff4008`.
+- Ändra inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
+
+### Bekräftat klart
+1. **PDF-språk:** användaren har kontrollerat PDF-exporten och bekräftat att den ser bra ut på svenska. Detta gäller ByggKalk-genererade etiketter och texter; användarens egna material-/artikeltexter ska fortsatt behållas.
+2. **Svart skärm i Projektarkivet:** användaren har öppnat ”Testssons Test” och bekräftat att svartskärmen är borta. Projektets beräkningar och Ritningar och dokument visas. Orsaken var saknad `documentBusy`-state i `src/ProjectsWorkspace.jsx`; rättning och regressionstest finns i commits `2a802868d6157e7db58efa4b1cdf7f7cae914f47` och `7ba78104dea648e239120afd4ddfd456e7cd6615`.
+
+### CI
+- Aktuell HEAD `079a30a93ac9aa606a2727d857d70cc6acff4008`: Byggkalk CI run #1494 (`48108114489`) **SUCCESS**.
+- Run #1492 (`48107977680`) är också **SUCCESS**, men gäller commit `5e3dc698647ca851a67c0386db0ffb1801ec0539`, inte senaste HEAD.
+- CI omfattar tester, build och Deno-kontroll. CI-grönt är inte i sig bevis på att en Vercel Preview pekar på samma SHA.
+
+### Preview och manuell verifiering
+- Användaren har testat appen och bekräftat de två punkterna ovan.
+- Exakt SHA för den Vercel Preview som användaren testade har inte separat fastställts i denna avstämning. Påstå därför inte att en viss deployment är verifierad mot aktuell HEAD utan att kontrollera den.
+
+### Nästa steg
+- Fortsätt med kvarvarande testpunkter i `STATUS.md`, med fokus på ritnings-/dokumentuppladdning och öppning på mobil och dator samt övriga uttryckligen öppna tester.
+- Om ny Preview krävs: skapa/verifiera den mot exakt aktuell branch-HEAD först. Använd inte äldre READY-deployments som bevis för nyare kod.
+- Uppdatera båda överlämningsfilerna när verifierade statusförändringar sker.
