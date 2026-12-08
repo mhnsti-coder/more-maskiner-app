@@ -2064,3 +2064,12 @@ Viktiga begränsningar:
 - Detta gäller både spara till befintligt projekt och beräkningen som sparas automatiskt när ett nytt projekt skapas.
 - Commit: `f4017a7e921bd2f29c2233f4f2d45aba6797d4d0` (senaste CSS-ändringen; föregående logikcommits i historiken).
 - Kvar: verifiera i Preview att knappen byter text/färg och att ändrade indata tillåter en ny sparning. Endast utvecklingsgrenen; Production/main orörda.
+
+
+## Förbättring – läsbar beräkningsöversikt i projekt (8 december 2026)
+- Användaren visade att projektets beräkningslista visade rå JSON (`result_values`) och att oavsiktliga upprepade sparningar syntes som separata identiska poster.
+- `src/ProjectsWorkspace.jsx`: rå JSON har ersatts med läsbara resultatfält. Materialåtgång visar bland annat beräknad löpmeter, antal längder, inköpsförslag, längd per bräda och spill. Andra beräkningstyper får en läsbar nyckel/värdeöversikt.
+- Identiska beräkningar (samma titel, typ, indata och resultat) grupperas visuellt och märks exempelvis `Sparad 2 gånger`. Poster raderas inte automatiskt; underliggande data bevaras.
+- `src/projects.css`: kompakta mörka resultatkort i två kolumner, mobilanpassade.
+- Commit: `ee28f8ce2c26dfd33f816059d9a3cad04a8e7f5c`.
+- Kvar: verifiera Preview och visuellt kontrollera Materialåtgång på mobil. Endast utvecklingsgrenen; main och Production orörda.
