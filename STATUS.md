@@ -3042,3 +3042,13 @@ Uttryckligen undantaget:
 - Vercel Preview är **READY** för exakt HEAD `b40c9f0`: https://more-maskiner-38p06hph7-mhnsti-coder.vercel.app
 - Manuell kontroll på iPhone och dator återstår.
 - Ingen databas, Supabase-konfiguration, användardata, `main` eller Production har ändrats.
+
+
+## Dokumentuppladdning – hittad orsak och korrigeringsmigration (8 december 2026)
+- Användartest på iPhone bekräftade att filväljaren öppnas och fil kan väljas, men uppladdningen slutförs inte.
+- Supabase Storage-logg visar POST till `project-documents` med 403: `new row violates row-level security policy for table objects`.
+- Granskning av den installerade policyn visade en felaktig tabellreferens: projektkontrollen använde `storage.foldername(p.name)` i stället för filobjektets `storage.foldername(objects.name)`.
+- Korrigeringsmigration tillagd i utvecklingsgrenen: `supabase/migrations/20261208170000_fix_project_document_upload_policy_reference.sql`.
+- Ändringen rättar endast sökvägsreferensen i den befintliga uppladdningskontrollen. Bucket, medlemskontroll och kontrollen av att projektet tillhör företaget behålls. Inga roller, medlemskap eller andra behörigheter har ändrats.
+- **Viktigt:** migrationen är endast incheckad i utvecklingsgrenen och är inte tillämpad på Supabase. Ingen databas eller Production har ändrats. Tillämpning kräver separat uttryckligt godkännande.
+- Nästa steg efter godkänd tillämpning: testa uppladdning och kontrollera att dokumentet visas i listan och går att öppna.
