@@ -481,3 +481,7 @@
 .project-save-status{margin:8px 2px 0;color:#aeb8ad;font-size:13px;line-height:1.45}
 
 .save-to-project-row button.project-saved-btn:disabled{opacity:1;background:#26352c;border-color:#435b49;color:#c5ddca;cursor:default}
+
+.editing-calculation-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:12px 14px;border:1px solid #6b512b;border-radius:9px;background:#302719;color:#f1d6a5;font-size:13px;line-height:1.45}
+.editing-calculation-banner button{flex:none;padding:7px 10px;border:1px solid #80653c;border-radius:7px;background:#3a2f20;color:#f5dfb8;font-weight:650}
+@media(max-width:560px){.editing-calculation-banner{align-items:stretch;flex-direction:column}.editing-calculation-banner button{width:100%;min-height:40px}}
