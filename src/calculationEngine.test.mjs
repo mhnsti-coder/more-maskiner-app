@@ -415,3 +415,16 @@ test('Material sheet: Skalblock reproduces concrete and reinforcement quantities
   assert.equal(result.horizontalRebarLpm, 100);
 });
 
+test('Trallens bästa brädlängd utgår från långsidan mellan kortsidorna', () => {
+  const result = calculateTrall({ dimension: '28x120', longSideM: 8, shortSideM: 3 });
+  assert.equal(result.recommendedBoardLengthM, 5.4);
+  assert.equal(
+    result.rowsByLength.find(row => row.boardLengthM === result.recommendedBoardLengthM).totalLpm,
+    211,
+  );
+
+  // Om måtten vänds ska rekommendationen följa den nya långsidan,
+  // inte fortsätta använda det tidigare måttet.
+  const rotated = calculateTrall({ dimension: '28x120', longSideM: 3, shortSideM: 8 });
+  assert.equal(rotated.recommendedBoardLengthM, 3.6);
+});
