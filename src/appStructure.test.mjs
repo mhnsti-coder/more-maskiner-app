@@ -8,6 +8,7 @@ const homeStyles = readFileSync(new URL('./legacy.css', import.meta.url), 'utf8'
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
 const diagnostics = readFileSync(new URL('./ViewportDiagnostics.jsx', import.meta.url), 'utf8');
 const manifest = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
@@ -268,4 +269,16 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
   assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
   assert.match(fenceCalculator, /pdf-action-row/);
   assert.match(fenceCalculator, /Skapa PDF/);
+});
+
+
+test('Calculator changes clear the previous project selection', () => {
+  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setActive\(id\);\}/);
+  assert.match(main, /changeActiveTool\(t\[0\]\)/);
+  assert.match(main, /changeActiveTool\(id\)/);
+});
+
+test('Projects created in the project archive refresh calculator project choices', () => {
+  assert.match(main, /onProjectsChanged=\{async\(\)=>\{const rows=await listProjects\(company\.id\);setSavedProjects\(rows\|\|\[\]\);\}\}/);
+  assert.match(projectWorkspace, /onProjectsChanged\?\.\(\)/);
 });
