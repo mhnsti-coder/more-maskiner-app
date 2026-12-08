@@ -299,3 +299,13 @@ test('Saved calculations archive exposes PDF but not technical JSON export', () 
   assert.doesNotMatch(main, /Exportera JSON/);
   assert.doesNotMatch(main, /byggkalkyl-sparade-berakningar\.json/);
 });
+
+
+test('Project calculation summaries use Swedish labels and hide internal or invalid values', () => {
+  assert.match(projectWorkspace, /totalExcelPieces:'Antal längder'/);
+  assert.match(projectWorkspace, /totalStandingStuds:'Antal stående reglar'/);
+  assert.match(projectWorkspace, /stockLengthM:'Längd per bräda'/);
+  assert.match(projectWorkspace, /const ignored=new Set\(\['group','sourceRule'/);
+  assert.match(projectWorkspace, /if\(!Number\.isFinite\(numeric\)\)continue/);
+  assert.match(projectWorkspace, /if\(!label\)continue/);
+});
