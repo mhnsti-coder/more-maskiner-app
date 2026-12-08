@@ -2845,3 +2845,6 @@ Uttryckligen undantaget:
 - Sparade beräkningar: appen läser befintlig `project_id`-kolumn och erbjuder projektval direkt i listan Sparade beräkningar. Uppdateringen är företagsskyddad; äldre beräkningar utan projektkoppling ligger kvar som de är.
 - `superuser-admin` rättad version 20 driftsatt i Supabase-testmiljön. E-postvalideringen för uppdatering av företagsuppgifter använder korrekt regex.
 - Kvar före klart: verifiera tester/CI, kontrollera Vercel Preview och genomföra funktionstest i gränssnittet. Production har inte ändrats.
+
+- Vercel Preview är nu `READY` för commit `42d26837fa1133c109d730d1d2e6d65a8b0b601e`: https://more-maskiner-9g0dx27wo-mhnsti-coder.vercel.app. Detta är Preview, inte Production.
+- GitHub Actions gav inga workflow-runs för den kontrollerade committen; CI är därför inte verifierad. Previewens Vercel-build gick däremot till `READY`.
