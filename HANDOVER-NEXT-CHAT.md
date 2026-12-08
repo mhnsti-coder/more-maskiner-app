@@ -2254,3 +2254,13 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Senaste kod-HEAD som Preview byggts från: `b40c9f0efd2fd8045579f011d32555e083e9a95b`. Byggkalk CI run `48116768472` **SUCCESS** (npm install, npm test, build och Deno-kontroll).
 - Vercel Preview **READY**: https://more-maskiner-38p06hph7-mhnsti-coder.vercel.app (samma SHA `b40c9f0`).
 - Manuell verifiering krävs på iPhone och dator: tryck en gång på flera funktionsrutor och öppna filväljaren via Lägg till filer. Testa PDF och DWG/DXF samt Office-dokument.
+
+
+## Dokumentuppladdning – felsökning och väntande korrigering (8 december 2026)
+- Filväljaren fungerar på iPhone; fil väljs men uppladdningen misslyckas efter återgång till appen.
+- Supabase Storage-logg bekräftar 403 från RLS för `storage.objects` vid POST till bucket `project-documents`.
+- Orsak hittad i befintlig uppladdningspolicy: felaktig referens `storage.foldername(p.name)`; ska vara `storage.foldername(objects.name)`.
+- Korrigeringsmigration finns i grenen: `supabase/migrations/20261208170000_fix_project_document_upload_policy_reference.sql`.
+- Migrationen behåller samma bucket, medlemskontroll och projekt/företagskontroll. Den rättar bara referensen till filens sökväg.
+- Migrationen är **inte tillämpad** i Supabase. Ändra inte databasen, policyerna, medlemskap, roller eller Production utan nytt uttryckligt klartecken.
+- Efter separat godkännande av databastillämpning: verifiera filuppladdning, listning och öppning med både vanlig användare och Superuser där relevant.
