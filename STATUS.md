@@ -2941,3 +2941,11 @@ Uttryckligen undantaget:
 - Commits: `4be386fed10649212ccb16990aa03678ddd8d41b` (UI), `a257648b46927054c135c51470de27aa7907c8d2` (koppling till projektlagring), `68ef18f757199e3951bc2af2b77abaf11cc08203` (test), `1e6ce0ff3bf2fa37aeb7709c9100b278221fa7ef` (projektnamn).
 - CI: Byggkalk CI run #1450, workflow run `48092808235`, startad för commit `1e6ce0ff3bf2fa37aeb7709c9100b278221fa7ef`; resultat inväntas.
 - Kvar: verifiera CI, Preview och manuellt att Staket respektive Fasad & panel kan spara till befintligt och nyskapat projekt samt att posterna syns i Projektarkivet. Även kontrollera att övriga rutor fortsatt har sina befintliga sparfunktioner. Endast utvecklingsgrenen; main och Production orörda.
+
+
+## Visuell förbättring – Sparade beräkningar (8 december 2026)
+- Användaren testade arkivet på iPhone och uppmärksammade att vyn såg oproportionerlig och rörig ut.
+- `src/style.css`: arkivet har fått tydligare hierarki, mörka kompakta beräkningskort, bättre typografi, enhetligare projektväljare och tydligare ta bort-knapp. Verktygsraden är nu responsiv: sökfältet får egen rad på mobil och PDF/JSON-knapparna delar raden.
+- Endast CSS ändrad för denna visuella justering; sparfunktioner och datalagring är oförändrade.
+- Commit: `fb8cae99ca36114d0eca994ff7e674537e845c8b`.
+- Kvar: kontrollera CI, skapa Preview för senaste branch-HEAD och be användaren kontrollera arkivet på iPhone. Endast utvecklingsgrenen; main och Production orörda.
