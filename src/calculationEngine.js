@@ -430,7 +430,7 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
   };
 }
 
-export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, wastePercent = 10, screwTable = TRALL_SCREW }) {
+export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, wastePercent = 10, boardLengthM, screwTable = TRALL_SCREW }) {
   const selected = screwTable.find((item) => item.dimension === dimension);
   if (!selected) throw new Error('Välj en giltig trall dimension.');
   const width = Number(dimension.split('x')[1]);
@@ -446,8 +446,11 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
   const supportCount = Math.floor((longSide * 1000 + 1e-7) / ccMm);
   const supports = Array.from({ length: supportCount + 1 }, (_, i) => i * ccM);
   if (Math.abs(supports[supports.length - 1] - longSide) > 0.001) supports.push(longSide);
+  const stockLengths = boardLengthM == null || boardLengthM === '' ? [...TRALL_LENGTHS_M] : [Number(boardLengthM)];
+  if (stockLengths.some(length => !TRALL_LENGTHS_M.includes(length))) throw new Error('Välj en giltig standardlängd för trallen.');
+  const maxStockLength = Math.max(...stockLengths);
   const inventory = [];
-  const stockCounts = new Map(TRALL_LENGTHS_M.map(length => [length, 0]));
+  const stockCounts = new Map(stockLengths.map(length => [length, 0]));
   const layoutRows = [];
   let purchasedLpm = 0;
   let reusedPieces = 0;
@@ -463,7 +466,7 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
         point > position + minReusableOffcutM - tolerance &&
         point < longSide - tolerance &&
         index % 2 === parity &&
-        point - position <= Math.max(...TRALL_LENGTHS_M) + tolerance
+        point - position <= maxStockLength + tolerance
       );
       let end = candidates.length ? candidates[candidates.length - 1] : longSide;
       if (position < tolerance && inventory.length) {
@@ -481,13 +484,13 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
           index % 2 === nextParity
         );
         if (nextStartSupport) {
-          const reuseTarget = TRALL_LENGTHS_M[0] - nextStartSupport;
+          const reuseTarget = stockLengths[0] - nextStartSupport;
           const matchingSupport = candidates.find(point => Math.abs((point - position) - reuseTarget) < tolerance);
           if (matchingSupport) end = matchingSupport;
         }
       }
       if (end - position < minReusableOffcutM && position > 0) {
-        const later = supports.find(point => point - position >= minReusableOffcutM - tolerance && point - position <= Math.max(...TRALL_LENGTHS_M) + tolerance);
+        const later = supports.find(point => point - position >= minReusableOffcutM - tolerance && point - position <= maxStockLength + tolerance);
         end = later ?? longSide;
       }
       const needed = end - position;
@@ -499,7 +502,7 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
         reused = true;
         reusedPieces += 1;
       } else {
-        sourceLength = TRALL_LENGTHS_M.filter(length => length + tolerance >= needed).sort((a,b)=>a-b)[0];
+        sourceLength = stockLengths.filter(length => length + tolerance >= needed).sort((a,b)=>a-b)[0];
         if (!sourceLength) throw new Error('Det gick inte att hitta en standardlängd som når nästa bjälke.');
         stockCounts.set(sourceLength, stockCounts.get(sourceLength) + 1);
         purchasedLpm += sourceLength;
@@ -525,8 +528,8 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
   return {
     areaM2: area, areaFromDimensionsM2: longSide * shortSide,
     areaMismatch: Math.abs(area - longSide * shortSide) > 0.01,
-    boardsPerM, rowCount, rowsByLength: TRALL_LENGTHS_M.map(boardLengthM=>({boardLengthM,boardCount:stockCounts.get(boardLengthM)||0,totalLpm:(stockCounts.get(boardLengthM)||0)*boardLengthM})),
-    recommendedBoardLengthM: null, baseStockCounts, recommendedStockCounts,
+    boardsPerM, rowCount, rowsByLength: stockLengths.map(boardLengthM=>({boardLengthM,boardCount:stockCounts.get(boardLengthM)||0,totalLpm:(stockCounts.get(boardLengthM)||0)*boardLengthM})),
+    recommendedBoardLengthM: boardLengthM ?? null, selectedStockLengthM: boardLengthM ?? null, availableStockLengthsM: stockLengths, baseStockCounts, recommendedStockCounts,
     basePurchasedLpm: purchasedLpm, totalPurchaseCount, totalPurchasedLpm,
     wastePercent: waste, minReusableOffcutM, reusableOffcutsRemaining: inventory.length,
     reusedPieces, layoutRows, supports, joists,
