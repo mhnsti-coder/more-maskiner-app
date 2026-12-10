@@ -487,6 +487,27 @@ test('Material sheet: Skalblock reproduces concrete and reinforcement quantities
   assert.equal(result.horizontalRebarLpm, 100);
 });
 
+test('Trall: exakt standardlängd för hela raden ger en obruten bräda per rad och noll spill', () => {
+  const exact = calculateTrall({ dimension: '28x120', longSideM: 3, shortSideM: 1, boardLengthM: 3 });
+  assert.equal(exact.rowCount, 9);
+  assert.equal(exact.totalPurchaseCount, 9);
+  assert.equal(exact.totalPurchasedLpm, 27);
+  assert.equal(exact.reusedPieces, 0);
+  assert.ok(exact.layoutRows.every(row =>
+    row.pieces.length === 1 &&
+    row.pieces[0].startM === 0 &&
+    row.pieces[0].endM === 3 &&
+    row.pieces[0].cutLengthM === 3 &&
+    row.pieces[0].offcutM === 0
+  ));
+
+  const longer = calculateTrall({ dimension: '28x120', longSideM: 3, shortSideM: 1, boardLengthM: 4.8 });
+  assert.equal(longer.totalPurchaseCount, 9);
+  assert.equal(longer.totalPurchasedLpm, 43.2);
+  assert.equal(longer.layoutRows.every(row => row.pieces.length === 1 && row.pieces[0].cutLengthM === 3), true);
+  assert.ok(longer.totalPurchasedLpm > exact.totalPurchasedLpm);
+});
+
 test('Trallens kapplan använder spillbitar, skarvstöd och separat spillpåslag', () => {
   const result = calculateTrall({ dimension: '28x120', longSideM: 8, shortSideM: 3 });
   assert.equal(result.wastePercent, 10);
