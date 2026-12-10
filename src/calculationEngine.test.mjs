@@ -63,14 +63,41 @@ test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () =
   assert.equal(result.totalStandingStuds, 20);
 });
 
-test('Roof calculation uses full roof area for boards and adds loose roofing separately', () => {
-  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 20, roofBoardLengthM: 3.6 });
+test('Roofing selection none calculates no roofing material', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'none' });
+  assert.equal(result.looseRoofing.areaM2, 0);
+  assert.equal(result.roofingBoards.areaM2, 0);
+  assert.equal(result.looseRoofing.pieces, 0);
+  assert.equal(result.roofingBoards.pieces, 0);
+});
+
+test('Selecting only loose roofing calculates 100 percent of roof area', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'loose' });
+  assert.equal(result.looseRoofing.areaM2, 150);
+  assert.equal(result.looseRoofing.percent, 100);
+  assert.equal(result.roofingBoards.areaM2, 0);
+});
+
+test('Selecting only roof boards calculates 100 percent of roof area', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'boards' });
   assert.equal(result.roofingBoards.areaM2, 150);
   assert.equal(result.roofingBoards.percent, 100);
-  assert.equal(result.roofingBoards.pieces, 78);
-  assert.equal(result.looseRoofing.areaM2, 30);
-  assert.equal(result.looseRoofing.percent, 20);
-  assert.equal(result.looseRoofing.totalLpm, 351);
+  assert.equal(result.looseRoofing.areaM2, 0);
+});
+
+test('Selecting both roofing materials calculates independent percentages of total roof area', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 60, roofingBoardsPercent: 60, roofBoardLengthM: 3.6 });
+  assert.equal(result.roofingBoards.areaM2, 90);
+  assert.equal(result.roofingBoards.percent, 60);
+  assert.equal(result.roofingBoards.pieces, 47);
+  assert.equal(result.looseRoofing.areaM2, 90);
+  assert.equal(result.looseRoofing.percent, 60);
+  assert.equal(result.looseRoofing.totalLpm, 1053);
+});
+
+test('Roofing percentages cannot exceed 100 percent independently', () => {
+  assert.throws(() => calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 101, roofingBoardsPercent: 60 }), /lös råspont kan inte överstiga 100/);
+  assert.throws(() => calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 60, roofingBoardsPercent: 101 }), /råspontluckor kan inte överstiga 100/);
 });
 
 test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
