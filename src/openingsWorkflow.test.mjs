@@ -48,3 +48,11 @@ test('legacy facade storage tags are removed from visible facade headings', () =
   assert.ok(component.includes(String.raw`replace(/^\[BK-LEGACY`));
   assert.match(component, /label:cleanFacadeLabel\(f\.name\)/);
 });
+
+test('editing a project always shows all four house sides and saves newly added facade photos to that project', () => {
+  assert.match(component, /facades:\[\.\.\.SIDES\.map/);
+  assert.match(component, /id:'new-'\+sideId/);
+  assert.match(component, /saveFacade\(\{projectId:snapshot\.projectId/);
+  assert.match(component, /name:facade\.label/);
+  assert.match(component, /replaceFacadeImage\(/);
+});
