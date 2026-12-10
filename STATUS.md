@@ -1,3 +1,15 @@
+# Senaste ändring – öppna Fönster & dörrar-boxen från Projektarkivet (10 december 2026)
+
+- Användarens uttryckliga krav: knappen **Redigera Fönster & dörrar** i Projektarkivet ska öppna appens vanliga Fönster & dörrar-box, inte rendera en separat redigeringsvy inuti Projektarkivet.
+- Flödet är nu ändrat: Projektarkivet skickar projekt-ID till huvudnavigationen, huvudappen växlar till den vanliga Fönster & dörrar-boxen och boxen laddar det valda projektets fyra fasadplatser och befintliga markeringar.
+- Boxens befintliga autosparning skriver ändringar till samma projekt. Tillbaka-knappen återgår till Projektarkivet.
+- Ändrat: `src/ProjectsWorkspace.jsx`, `src/main.jsx`; regressionstester: `src/ProjectsWorkspace.test.mjs`, `src/appStructure.test.mjs`.
+- Kodcommits: `431bf4775198270948b0e29bf63723e2365d89e2`, `f6a45ee0ce82aa846bf2b9013d2fc9a4bb9e4c9b`. Testcommits: `e0ba69b9d6663a73147930a3320edbb9159dbb96`, `e2696132dde4cd798da0afa9ed9e123f8e9dc7bf`.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main), ingen Production-publicering, ingen Supabase-ändring.
+- CI och Preview för den slutliga testade HEAD återstår att kontrollera. Manuell funktion är inte verifierad förrän användaren testat Preview.
+
+---
+
 # AKTUELL STATUS – PDF-logotyp, stoppunkt och nästa test (10 december 2026)
 
 ## Användarens ursprungliga uppdrag – håll detta snävt
