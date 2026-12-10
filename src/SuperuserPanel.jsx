@@ -225,7 +225,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
         <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Konto inaktiverat':'Konto aktivt'}</span>
         <small>Senaste aktivitet</small>
         <b>{formatActivityDate(user.last_activity_at)}</b>
-        <small>Senaste inloggning</small>
+        <small>Senast inloggad</small>
         <b>{formatLastSignIn(user.last_sign_in_at)}</b>
        </span>
        <span className="superuser-compact-chevron"><ChevronDown size={16}/></span>
@@ -242,7 +242,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
           <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat konto':'Aktivt konto'}</span>
           <span className={'user-activity-status is-'+activityStatus}>Användarstatus: {activityStatusLabel[activityStatus]}</span>
           <small>Senaste aktivitet: {formatActivityDate(user.last_activity_at)}</small>
-          <small>Senaste inloggning: {formatLastSignIn(user.last_sign_in_at)}</small>
+          <small>Senast inloggad: {formatLastSignIn(user.last_sign_in_at)}</small>
          </div>
         </div>
        </header>
