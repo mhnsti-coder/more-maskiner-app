@@ -23,6 +23,13 @@ const publicIcon = readFileSync(new URL('../public/icon.svg', import.meta.url), 
 const publicManifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.meta.url));
 
+test('editing window and door documentation from the project archive opens the main box with the selected project', () => {
+  assert.match(main, /const \[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
+  assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setProjectView\(false\);setActive\('openings'\);\}\}/);
+  assert.match(main, /<OpeningsSurvey company=\{company\} session=\{session\} initialProjectId=\{openingProjectId\|\|undefined\}/);
+  assert.match(main, /setOpeningProjectId\(''\);setActive\('home'\);setProjectView\(true\)/);
+});
+
 test('Home screen keeps member management and sign-out out of the quick cards', () => {
   assert.doesNotMatch(home, /onMembers|onSignOut|Medlemmar|Logga ut/);
   assert.match(home, /Projektarkiv/);
