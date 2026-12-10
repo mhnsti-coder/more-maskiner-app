@@ -21,9 +21,11 @@ Den här manualen är till för dig som redan är inne i ByggKalk. Välj avsnitt
 4. Lägg till fler väggar vid behov. För reglar kan du även välja syll, hammarband och bärlina samt lägga till kompletterande virke.
 
 ## Takberäkning
-1. Välj takpannetyp.
-2. Välj om du anger takmått eller redan känner takytan.
-3. Fyll i måtten och välj längder för läkt och råspont.
+1. Välj takpannetyp och ange antingen takmåtten eller den totala takytan.
+2. Under **Råspont** väljer du **Inget**, **Endast lös råspont**, **Endast råspontluckor** eller **Båda**. Ett takbyte innebär inte automatiskt att råsponten behöver bytas.
+3. Vid val av endast lös råspont beräknas 100 % av takytan som lös råspont. Vid val av endast råspontluckor beräknas 100 % av takytan som råspontluckor.
+4. Vid valet **Båda** anger du en separat procentandel för respektive material. Varje andel kan vara 0–100 % och räknas på hela takytan. De två procenttalen behöver inte tillsammans bli 100 %. Exempel: 60 % lös råspont och 60 % råspontluckor på ett tak om 150 m² ger 90 m² av varje material.
+5. Välj längder för läkt och de råspontmaterial som ska användas.
 
 ## Trall
 1. Välj tralldimension.
