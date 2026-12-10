@@ -100,6 +100,27 @@ test('Roofing percentages cannot exceed 100 percent independently', () => {
   assert.throws(() => calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 60, roofingBoardsPercent: 101 }), /råspontluckor kan inte överstiga 100/);
 });
 
+test('Roofing materials can be entered directly in square metres', () => {
+  const loose = calculateRoof({ knownAreaM2: 150, roofingMode: 'loose', looseRoofingUnit: 'area', looseRoofingAreaM2: 24 });
+  assert.equal(loose.looseRoofing.areaM2, 24);
+  assert.equal(loose.looseRoofing.percent, 16);
+  const boards = calculateRoof({ knownAreaM2: 150, roofingMode: 'boards', roofingBoardsUnit: 'area', roofingBoardsAreaM2: 35 });
+  assert.equal(boards.roofingBoards.areaM2, 35);
+  assert.equal(boards.roofingBoards.percent, 100 * 35 / 150);
+});
+
+test('Both roofing materials can use different units independently', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingUnit: 'percent', looseRoofingPercent: 60, roofingBoardsUnit: 'area', roofingBoardsAreaM2: 25, roofBoardLengthM: 3.6 });
+  assert.equal(result.looseRoofing.areaM2, 90);
+  assert.equal(result.roofingBoards.areaM2, 25);
+  assert.equal(result.roofingBoards.pieces, 13);
+});
+
+test('Roofing area input cannot exceed total roof area', () => {
+  assert.throws(() => calculateRoof({ knownAreaM2: 150, roofingMode: 'loose', looseRoofingUnit: 'area', looseRoofingAreaM2: 151 }), /Ytan för lös råspont kan inte överstiga takytan/);
+  assert.throws(() => calculateRoof({ knownAreaM2: 150, roofingMode: 'both', roofingBoardsUnit: 'area', roofingBoardsAreaM2: 151 }), /Ytan för råspontluckor kan inte överstiga takytan/);
+});
+
 test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
   const result = calculateRoof({ roofType: 'Betong', ridgeLengthM: 16, eaveToRidgeM: 4.4 });
   assert.equal(result.areaM2, 140.8);
