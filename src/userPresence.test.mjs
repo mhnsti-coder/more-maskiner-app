@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const migration = readFileSync(new URL('../supabase/migrations/20261204020000_superuser_presence.sql', import.meta.url), 'utf8');
-const activityMigration = readFileSync(new URL('../supabase/migrations/20261210100000_create_user_last_activity.sql', import.meta.url), 'utf8');
+const activityMigration = readFileSync(new URL('../supabase/migrations/20261210101303_create_user_last_activity.sql', import.meta.url), 'utf8');
 const edge = readFileSync(new URL('../supabase/functions/user-presence/index.ts', import.meta.url), 'utf8');
 const admin = readFileSync(new URL('../supabase/functions/superuser-admin/index.ts', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
