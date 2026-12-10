@@ -3045,3 +3045,14 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändra aldrig `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
 - Använd alltid den fasta Preview-adressen ovan för användartest. Kontrollera deploymentens branch och SHA innan test; använd inte äldre deployment eller tillfällig URL som testadress.
 - Läs både `STATUS.md` och `HANDOVER-NEXT-CHAT.md` innan nästa arbetspass. Äldre historiska noteringar om att TRALL inte var verifierad eller att Vercel-kvoten blockerade deployment är överspelade av denna slutstatus.
+
+
+## 10 december 2026 – TRALL: exakt radlängd ska ge hela brädor och noll spill
+- Användaren visade ett fall där långsidan är 3,0 m och ByggKalk ändå markerade 4,8 m som bästa val. Med 3,0 m val visade appen dessutom 10 brädor och 3,0 m spill trots att varje rad ska kunna täckas av en obruten 3,0 m bräda.
+- Orsak i `calculateTrall`: kapplanen sökte mellanliggande skarvstöd även när en standardbräda räckte över hela raden, vilket kunde skapa onödiga skarvar och återbruksspill. Inköpsantalet fick dessutom ett generellt procentpåslag ovanpå kapplanen, vilket skapade konstgjort spill även vid exakt passform.
+- Korrigering på utvecklingsgrenen: när vald standardlängd täcker hela långsidan läggs varje rad som en enda obruten bräda. Inköpsantalet följer kapplanens faktiska brädor utan generellt spillpåslag; jämförelsen kan därmed visa 9 st, 0 m spill och 0 % för 9 rader à 3,0 m.
+- Regressionstest tillagt för 3,0 m långsida × 1,0 m kortsida, 28x120: 9 hela rader, 9 st 3,0 m-brädor, 27 lpm inköp, inga kap och inget spill. Testet jämför även 4,8 m-alternativet som ska ge större spill.
+- Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs`.
+- Commits: `ced1a5ca244e9fc203a8ac010873dae176902221`, `4f60bf3941ad58b55c1f49dcabd4f099efcdf705`, `039575439694b88fc923e34da1ac611cc84655b6`.
+- GitHub Actions för de två första kodcommits startade (#1787 och #1788); full CI för slutlig testcommit har ännu inte rapporterats. Vercel-status för slutlig testcommit visar build-rate-limit. Ingen Preview ska användas/testas förrän en ny deployment är READY från exakt aktuell HEAD.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
