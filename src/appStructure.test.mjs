@@ -24,7 +24,7 @@ const publicManifest = JSON.parse(readFileSync(new URL('../public/manifest.webma
 const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.meta.url));
 
 test('editing window and door documentation from the project archive opens the main box with the selected project', () => {
-  assert.match(main, /const assert.match(main, /saved:saved\.filter\(item=>!item\.projectId\)\.map/);[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
+  assert.match(main, /const \[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
   assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setProjectView\(false\);setActive\('openings'\);\}\}/);
   assert.match(main, /<OpeningsSurvey company=\{company\} session=\{session\} initialProjectId=\{openingProjectId\|\|undefined\}/);
   assert.match(main, /setOpeningProjectId\(''\);setActive\('home'\);setProjectView\(true\)/);
@@ -358,7 +358,7 @@ test('Project workspace supports private project documents and drawing files', (
 });
 
 test('Saved calculations PDF uses Swedish labels and formatted values', () => {
-  assert.match(main, /saved:saved\\.filter\\(item=>!item\\.projectId\\)\\.map/);
+  assert.match(main, /saved:saved\.filter\(item=>!item\.projectId\)\.map/);
   assert.match(pdfExport, /export async function downloadSavedCalculationsPdf/);
   assert.match(pdfExport, /flatten\(item\.data\|\|\{\}\)/);
   assert.match(pdfExport, /Indata \/ /);
