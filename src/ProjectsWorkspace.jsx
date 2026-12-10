@@ -64,16 +64,21 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   const rows=await listProjects(company.id);
   setProjects(rows);
   if(!rows.length){setProjectStats({});return;}
-  const {data:calcs,error:calcError}=await supabase.from('build_saved_calculations').select('project_id,calculation_type,created_at').eq('company_id',company.id).in('project_id',rows.map(project=>project.id));
-  if(calcError)throw calcError;
+  const [calcResponse,photoResponse]=await Promise.all([
+   supabase.from('build_saved_calculations').select('project_id,calculation_type,created_at').eq('company_id',company.id).in('project_id',rows.map(project=>project.id)),
+   supabase.from('project_photos').select('project_id').eq('company_id',company.id).in('project_id',rows.map(project=>project.id))
+  ]);
+  if(calcResponse.error)throw calcResponse.error;
+  if(photoResponse.error)throw photoResponse.error;
   const stats={};
-  for(const calc of calcs||[]){
-   const current=stats[calc.project_id]||{count:0,types:[],latestAt:''};
+  for(const calc of calcResponse.data||[]){
+   const current=stats[calc.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false};
    current.count+=1;
    if(!current.types.includes(calc.calculation_type))current.types.push(calc.calculation_type);
    if(!current.latestAt||new Date(calc.created_at)>new Date(current.latestAt))current.latestAt=calc.created_at;
    stats[calc.project_id]=current;
   }
+  for(const photo of photoResponse.data||[]){const current=stats[photo.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false};current.hasOpenings=true;stats[photo.project_id]=current;}
   setProjectStats(stats);
  };
  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
@@ -135,7 +140,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><label>Projektnamn<input required value={draft.name} onChange={e=>setDraft(x=>({...x,name:e.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={draft.customer} onChange={e=>setDraft(x=>({...x,customer:e.target.value}))}/></label><label>Adress<input value={draft.address} onChange={e=>setDraft(x=>({...x,address:e.target.value}))}/></label><label>Anteckningar<textarea value={draft.notes} onChange={e=>setDraft(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Plus size={16}/> Skapa projekt</button></form>
- <h3><FolderOpen size={18}/> Sparade projekt ({projects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>{visibleProjects.length===0?<p>Inga projekt i det här urvalet.</p>:visibleProjects.map(p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):bundle?.project?.id===p.id?'Fönster & dörrar':'Projekt';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{p.name}</b><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>})}</>
+ <h3><FolderOpen size={18}/> Sparade projekt ({projects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>{visibleProjects.length===0?<p>Inga projekt i det här urvalet.</p>:visibleProjects.map(p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):stats.hasOpenings?'Fönster & dörrar':'Projekt';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{p.name}</b><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>})}</>
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{bundle.project.name}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
