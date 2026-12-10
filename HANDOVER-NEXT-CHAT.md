@@ -2464,3 +2464,11 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Vercel Preview för grenen byggdes till READY. Frontendbygget är därmed verifierat.
 - GitHub CI: 189 av 190 tester passerar. Det enda återstående felet är det sedan tidigare kända testet för rekommenderad trallängd; samma testfel fanns redan på basversionen före denna förbättringsomgång. Övriga tester, inklusive PDF-strukturen, passerar.
 - Ingen Production-deployment eller ändring av `main` har gjorts. Funktionerna behöver slutlig manuell kontroll i Preview med ett inloggat testkonto, särskilt uppladdning/visning av logotyp och uppdatering av företagsuppgifter.
+
+
+### Takberäkning – procentuell fördelning av råspont (10 december 2026)
+- När **Båda** väljs anges andelen **lös råspont** i procent. Resterande procent fördelas automatiskt till **råspontluckor**.
+- Standardvärde: 30 % lös råspont och 70 % råspontluckor. Exempel: 100 m² takyta ger 30 m² respektive 70 m².
+- Beräkningsmotorn räknar respektive materialmängd från sin egen delyta. Resultat och inköpslista visar delyta och procent för båda materialen.
+- När endast ett material väljs används hela takytan till det materialet; procentfältet visas bara vid **Båda**.
+- Ändringen görs endast i arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main` eller Production.
