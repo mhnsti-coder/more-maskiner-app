@@ -1,3 +1,9 @@
+## Preview och CI – verifierat 10 december 2026
+- Vercel Preview READY för `f64d92cb79f1a7867d130474fec0f1d0cc70f869`: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
+- Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- GitHub Actions run #48611439300: 212/213 tester passerade. Enda felet är det redan kända tralltestet (förväntat 5,4 m, faktiskt 3 m). De nya testerna för navigering från Projektarkivet till huvudboxen passerade. Build-steget hoppades över efter testfelet; Vercel Preview-builden är separat READY.
+- Manuell kontroll av användarflödet återstår. Produktion och main är orörda.
+
 # Överlämning – Projektarkivets Redigera-knapp ska öppna huvudboxen (10 december 2026)
 
 ## Senaste uttryckliga krav och genomförd ändring
