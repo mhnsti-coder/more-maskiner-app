@@ -1,3 +1,10 @@
+## PDF-märkning för Staket – 10 december 2026
+- Användaren påpekade att PDF-underlaget för projektet **Mickes staket** saknade märkning.
+- Krav: projektets namn ska visas tydligt som **Märkning** i PDF:en, så bygghandeln kan använda samma referens på beställning/faktura.
+- `FenceCladdingCalculator` skickar nu namnet på valt projekt (`projects.find(project => project.id === projectId)?.name`) som `marking` till `downloadReportPdf`. Beräkningens eget namn skickas separat som `calculationName`.
+- Ändringen är endast på utvecklingsgrenen. Preview och faktisk PDF behöver verifieras innan godkännande.
+- Ingen ändring i main och ingen Production-publicering.
+
 ## Användarens manuella godkännande – 10 december 2026
 - Användaren har testat flödet i Vercel Preview och uttryckligen godkänt resultatet: **”Test utfört till belåtenhet.”**
 - Godkänt: knappen **Redigera Fönster & dörrar** i Projektarkivet öppnar den vanliga Fönster & dörrar-boxen med valt projekt.
