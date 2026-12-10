@@ -358,3 +358,9 @@ test('Project document picker keeps a transparent full-size input over the uploa
   assert.match(projectStyles, /\.project-document-upload\{position:relative;overflow:hidden;isolation:isolate\}/);
   assert.match(projectStyles, /\.project-document-file-input\{position:absolute;inset:0;width:100%;height:100%;opacity:0/);
 });
+
+test('PDF export fetches the latest company logo path from the company record', () => {
+  assert.match(pdfExport, /\.from\('companies'\)[\s\S]*\.select\('logo_path'\)[\s\S]*\.eq\('id', companyId\)/);
+  assert.match(pdfExport, /company\.logo_path/);
+  assert.doesNotMatch(pdfExport, /getCompanyLogoDataUrl\(companyId,companyLogoPath\)[\s\S]*logoPath\.replace/);
+});
