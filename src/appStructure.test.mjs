@@ -377,3 +377,13 @@ test('PDFs use the current company logo in the header and the ByggKalk mark in t
   assert.match(openingsSurvey, /addByggKalkPdfFooter\(pdf\)/);
   assert.doesNotMatch(openingsSurvey, /pdf\.addImage\(BYGGKALK_PDF_MARK/);
 });
+
+
+test('Calculation PDFs show project name as Märkning and keep calculation name separate', () => {
+  assert.match(main, /marking:savedProjects\.find\(project=>project\.id===selectedProjectId\)\?\.name/);
+  assert.match(main, /calculationName:title\.trim\(\)/);
+  assert.match(pdfExport, /\['Märkning',marking\]/);
+  assert.match(pdfExport, /\['Beräkning',calculationName\]/);
+  assert.match(pdfExport, /item\.projectName\?\[\['Märkning',item\.projectName\]\]/);
+  assert.match(projectWorkspace, /pdf\.text\('Märkning:',left,y\)/);
+});
