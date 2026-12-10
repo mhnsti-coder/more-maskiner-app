@@ -2780,3 +2780,8 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Fortsätt endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i main, ingen merge, ingen Production-publicering.
 - Kontrollera CI efter senaste kodcommit och kontrollera att ny Preview är byggd från aktuell branch-HEAD. Starta inte manuell deployment utan användarens uttryckliga klartecken. Testa därefter PDF från vanlig beräkning, Sparade beräkningar och Projektarkivet.
 - Ändra inte det kända tralltestfelet inom detta uppdrag.
+
+### Verifieringsstatus för PDF-märkning
+- GitHub Actions run #1684: nya PDF-märkningstester passerade; endast det tidigare kända tralltestet fallerade (5,4 m förväntat, 3 m faktiskt). Build och Deno hoppades över, så CI är inte grön.
+- En Preview READY finns för commit `a3777d51a2d2164a22230f9d75f5dde041306be4`, men den innehåller inte de efterföljande ändringarna i `src/pdfExport.js`, `src/ProjectsWorkspace.jsx` och regressionstestet. Testa inte den versionen för att godkänna hela uppdraget.
+- Vänta in en ny automatisk Preview från aktuell branch-HEAD. Ingen manuell deployment, ingen main-ändring och ingen Production-publicering.
