@@ -364,3 +364,12 @@ test('PDF export fetches the latest company logo path from the company record', 
   assert.match(pdfExport, /company\.logo_path/);
   assert.doesNotMatch(pdfExport, /getCompanyLogoDataUrl\(companyId,companyLogoPath\)[\s\S]*logoPath\.replace/);
 });
+
+test('all generated PDFs use the current ByggKalk PDF mark instead of the legacy embedded logo', () => {
+  assert.match(pdfExport, /import \{ BYGGKALK_PDF_MARK \} from '\.\/byggkalkPdfMark\.js'/);
+  assert.match(pdfExport, /pdf\.addImage\(BYGGKALK_PDF_MARK,'JPEG'/);
+  assert.doesNotMatch(pdfExport, /BYGGKALK_LOGO_JPEG/);
+  assert.match(projectWorkspace, /import \{ BYGGKALK_PDF_MARK \} from '\.\/byggkalkPdfMark\.js'/);
+  assert.match(projectWorkspace, /pdf\.addImage\(BYGGKALK_PDF_MARK,'JPEG'/);
+  assert.doesNotMatch(projectWorkspace, /BYGGKALK_LOGO_JPEG/);
+});
