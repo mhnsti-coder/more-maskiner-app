@@ -2472,3 +2472,9 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Beräkningsmotorn räknar respektive materialmängd från sin egen delyta. Resultat och inköpslista visar delyta och procent för båda materialen.
 - När endast ett material väljs används hela takytan till det materialet; procentfältet visas bara vid **Båda**.
 - Ändringen görs endast i arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main` eller Production.
+
+
+### Arkivfilter – färgsättning av rullgardinsmenyer (10 december 2026)
+- Rullgardinsmenyn **Visa projekt** i Projektarkivet och **Mina beräkningar** i Sparade beräkningar har fått mörk bakgrund, ljus text och diskret grå kant enligt ByggKalks befintliga mörka formspråk.
+- Även projektkopplingsmenyn för en sparad beräkning behåller mörk färgsättning.
+- Endast CSS ändrad i arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Funktionalitet, layout i övrigt, `main` och Production är orörda.
