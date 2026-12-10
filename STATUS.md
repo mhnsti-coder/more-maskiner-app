@@ -1,3 +1,15 @@
+# Senaste avstämning – 10 december 2026, återställning av PDF-sidfotens logotyp
+
+- Användaren rapporterade att ByggKalk-logotypen försvunnit från sidfoten i samtliga PDF:er efter bytet till den nya logotypresursen.
+- Återställd kompatibel inläsningsmetod: PDF-flödena använder åter den tidigare fungerande formen `data:image/jpeg;base64,` + rå JPEG-base64.
+- Den råa JPEG-resursen i `src/byggkalkLogo.js` har ersatts med bildinnehållet från den aktuella ByggKalk-logotypen. Det är alltså den nya bilden, inte den gamla, som nu används med den beprövade inläsningsformen.
+- Ändrat på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`: `src/byggkalkLogo.js`, `src/pdfExport.js`, `src/ProjectsWorkspace.jsx` samt motsvarande tester.
+- Senaste commit: `979015871f7fecedb04c9d55b159ebac665d3645`.
+- **Ej verifierat ännu:** automatisk CI och manuell PDF-kontroll. Användaren behöver kontrollera vanliga kalkyl-PDF:er och projekt-PDF i Preview innan detta kan godkännas.
+- Ingen ändring i `main`, ingen Production-publicering och ingen databas-/Storage-ändring.
+
+---
+
 # Senaste avstämning – 10 december 2026, fast sökväg för företagslogotyp
 
 - Företagslogotypen i Supabase Storage använder nu en fast sökväg per företag: `<companyId>/logo`.
