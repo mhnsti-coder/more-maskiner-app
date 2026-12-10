@@ -3013,3 +3013,10 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ingen ny Vercel Preview har skapats för denna ändring. Användaren ska inte testa den gamla deploymenten. Före test måste Preview vara READY från exakt aktuell branch-HEAD och den enda ordinarie testadressen måste bekräftas peka på den deploymenten: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
 - Ändra inte andra beräkningsboxar eller PDF-flöden. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 - Nästa steg: kontrollera CI och därefter Preview. Be användaren testa först när rätt commit är verifierad på den fasta testadressen. Testa särskilt att välja en annan längd än den gröna rekommendationen och kontrollera att både resultat och PDF visar det manuella valet.
+
+
+### Vercel-uppföljning efter TRALL-valet – 10 december 2026
+- Försök att skapa Preview från dokumentations-HEAD `70fcf0f135d81718af7567f29f10a48926dfdb0e` stoppades av Vercel med HTTP 402, resurs `api-deployments-free-per-day`, retryAfter 86400. Ingen ny deployment skapades.
+- Den fasta testadressen pekar fortfarande på READY-deploymenten för äldre commit `cc91edf5bc6d0e74396168e43f1ea9f12ed82a23`. Den innehåller inte snickarens nya radioval eller PDF-kopplingen. Användaren får inte testa ännu.
+- GitHub Actions #1780 för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` är helt godkänd (npm test, Vite build och Deno check). Dokumentationscommits därefter ändrade inte kod.
+- Nästa steg: invänta Vercels kvotåterställning och skapa Preview från aktuell branch-HEAD. Kontrollera READY och att den fasta aliasadressen pekar på exakt den nya deploymenten innan användartest. Ingen Production-publicering.
