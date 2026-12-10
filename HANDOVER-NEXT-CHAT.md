@@ -1,3 +1,14 @@
+## Bekräftat krav och senaste PDF-arbete – 10 december 2026
+
+- Användarens önskade PDF-layout är fastställd: **företagets logotyp i sidhuvudet** och **ByggKalks logotyp i sidfoten**, som tidigare.
+- Gemensam funktion `addByggKalkPdfFooter` i `src/pdfExport.js` använder aktuella ByggKalk-logotypen från `BYGGKALK_PDF_MARK`.
+- Den gemensamma sidfoten används av vanliga beräknings-PDF:er, projektarkivets PDF och Fönster & dörrar-dokumentation. Den sistnämnda PDF-typen hade saknat ByggKalk-sidfot.
+- Fönster & dörrar visar företagets logotyp i sidhuvudet; vid misslyckad bildhämtning visas företagsnamnet i stället för ByggKalk-logotypen.
+- Testerna är uppdaterade. CI och manuell PDF-verifiering återstår.
+- Arbeta vidare endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Rör inte main eller produktion utan uttryckligt godkännande.
+
+---
+
 ## Korrigering – ByggKalk-logotyp saknades i PDF-sidfoten (10 december 2026)
 
 - Användaren rapporterade att ByggKalk-logotypen saknades i sidfoten i alla PDF:er efter föregående logotypändring.
