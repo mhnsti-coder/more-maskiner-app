@@ -1,3 +1,10 @@
+## PDF-märkning för Staket – 10 december 2026
+- PDF för staket saknade projektets märkning. Användaren förklarade att märkningen är viktig för att bygghandeln ska kunna koppla beställning och faktura till rätt projekt, exempelvis **Mickes staket**.
+- `FenceCladdingCalculator` skickar nu det valda projektets namn som `marking` till den befintliga PDF-funktionen. Beräkningens eget namn skickas separat som `calculationName`.
+- Förväntat resultat: PDF:en visar en tydlig rad **Märkning: Mickes staket** högt upp, under titel/underrubrik och före inköpslistan.
+- Kontrollera i Preview med ett sparat/väljt staketprojekt. Ändringen är ännu inte manuellt verifierad.
+- Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`. Rör inte main eller produktion.
+
 ## Användarens manuella godkännande – 10 december 2026
 - Användaren har testat den nya navigeringen i Preview och bekräftat: **”Test utfört till belåtenhet.”**
 - Flödet är därmed **godkänt och färdigt**: Projektarkiv → Redigera Fönster & dörrar → den vanliga huvudboxen med valt projekt.
