@@ -3154,3 +3154,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Databasen har fått `companies.logo_path` och en separat `company-logos`-bucket med åtkomst för superadministratören vid uppladdning, ändring och borttagning.
 - Kodändringar: företagslogotyper vid skapande/uppdatering och i PDF, val av lös råspont/råspontluckor/båda, takarea i inköpslistan samt skaparinformation och personfilter för projekt och sparade beräkningar.
 - Ändringarna är inte klarmarkerade förrän bygg, tester och Preview har verifierats. Produktion lämnas orörd.
+
+
+## 10 december 2026 – förbättringslistan implementerad i utvecklingsgrenen
+- Företagsuppdateringens svar hanteras nu korrekt i adminpanelen. Företag kan få logotyp vid skapande och vid uppdatering (JPG/PNG/WebP, max 5 MB); logotypen sparas i `company-logos` och följer med kalkyl-, sparade beräknings-, staket/panel- och projekt-PDF.
+- Företagets logotypsökväg ligger i `companies.logo_path`. Storage-bucket har fyra superadmin-policies (läsning, uppladdning, uppdatering och borttagning). Supabase Edge Function `superuser-admin` är version 23.
+- Takberäkningen har val för lös råspont, råspontluckor eller båda. Inköpslistan visar takytan i m².
+- Projekt och sparade beräkningar visar skapare. Standardurvalet visar användarens egna; rullgardinsfilter kan visa en vald kollegas eller hela företagets objekt.
+- Användarstatus (Aktiv, Nyligen aktiv, Inaktiv, Aldrig inloggad) fanns redan implementerad och är kvar.
+- Vercel Preview för grenen byggdes till READY. Frontendbygget är därmed verifierat.
+- GitHub CI: 189 av 190 tester passerar. Det enda återstående felet är det sedan tidigare kända testet för rekommenderad trallängd; samma testfel fanns redan på basversionen före denna förbättringsomgång. Övriga tester, inklusive PDF-strukturen, passerar.
+- Ingen Production-deployment eller ändring av `main` har gjorts. Funktionerna behöver slutlig manuell kontroll i Preview med ett inloggat testkonto, särskilt uppladdning/visning av logotyp och uppdatering av företagsuppgifter.
