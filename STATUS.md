@@ -3424,3 +3424,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Detta ersätter tidigare äldre anteckningar i filen som säger att PDF-logotyp eller takuträkning väntar på manuell verifiering. De punkterna är nu godkända av användaren.
 - Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge och ingen Production-publicering.
 - CI-status ska fortsatt kontrolleras separat vid behov; användarens manuella testresultat är godkänt men innebär inte i sig att samtliga automatiska tester är gröna.
+
+
+## 10 december 2026 – redigera Fönster & Dörrar från Projektarkivet
+- Projektarkivet har nu en tydlig åtgärd **Redigera Fönster & dörrar** som öppnar projektets befintliga fasadbilder och markeringar i dokumentationsvyn.
+- Befintliga markeringar kan redigeras, flyttas, ändra typ/mått/anteckning och tas bort. Nya markeringar kan läggas till. Ändringar sparas direkt mot samma projekt och samma databasposter; befintliga fasadbilder återanvänds och ersätts bara om användaren väljer en ny bild.
+- Tog bort inmatningsrutan **Namn på fasaden** i Projektarkivet. Nya fasadbilders namn hämtas från filnamnet.
+- Utökat `saveOpening` så att den returnerar databas-ID för nya markeringar, vilket gör att fortsatt redigering uppdaterar samma post i stället för att skapa dubbletter.
+- Tillagda regressionstester för redigeringsingången och projektkopplad laddning/sparning.
+- Ändrade filer: `src/projectStore.js`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Supabase-migration, ingen Production-publicering och ingen manuell Vercel-deployment.
+- Återstår: kontrollera automatiska tester/build och därefter testa i Vercel Preview när kvot/deployment är tillgänglig. Manuell appkontroll är ännu inte utförd.
