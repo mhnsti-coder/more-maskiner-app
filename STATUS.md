@@ -3657,3 +3657,16 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändrat endast `src/main.jsx` i denna korrigering. Beräkningsmotorn används separat per standardlängd.
 - Commit: `a46fcd5eed8f727e9335479bf1f012f2e97490d0`.
 - CI och Preview är ännu inte verifierade för denna korrigering. Kör full CI och publicera endast till den fasta Preview-adressen när CI är grön. Production och main ska vara orörda.
+
+
+## 10 december 2026 – TRALL: snickaren väljer standardlängd och PDF följer valet
+- Användaren har testat den förenklade TRALL-resultatvyn och godkänt grundupplägget, men vill själv välja standardlängd genom att markera ett alternativ i jämförelsen.
+- Resultatvyn använder nu exklusiva radioval med kryssruteutseende: exakt en standardlängd kan vara vald. Vid första beräkningen är ByggKalks bästa alternativ förvalt och markeras tydligt i grönt. Snickaren kan välja en annan giltig längd; aktiv beräkning, inköpsantal och spillvärden räknas då om för just den längden.
+- Den tidigare separata standardlängdsrullistan i inmatningen är borttagen. Jämförelsetabellen är nu platsen där snickaren gör sitt val.
+- PDF-underlaget använder den aktiva beräkningens `selectedStockLengthM` för vald standardlängd. Inköpslistan hämtas från samma aktiva resultat, vars `recommendedStockCounts` innehåller den valda längden. Därmed ska PDF:ens vald längd och inköpsmängd följa snickarens val, inte bara den automatiska rekommendationen.
+- Bästa alternativet markeras grönt även om snickaren väljer en annan längd; den valda raden markeras separat.
+- Ändrade filer: `src/main.jsx`, `src/style.css`, `src/appStructure.test.mjs`, `src/calculationEngine.test.mjs`.
+- Kodcommits: `44de6885631bc5e63d20c0df2688d1058edc120e` (UI/PDF-koppling), `e9c7382fde43903c9addc20f7b8e558e7fe5d61b` (CSS), `7d60d252f0ccdf3cdd1b73cb1f00dae8f959fe36` (strukturellt test), `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` (beräkningstest).
+- Senaste kod-HEAD vid denna notering: `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`. GitHub Actions run #1780 är startad men ännu inte verifierad som helt godkänd.
+- Ingen ny Preview har skapats för denna ändring. Den fasta testadressen får inte användas för test förrän en Preview är READY från aktuell branch-HEAD och aliaset bekräftats peka på den. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+- Nästa steg: verifiera full CI för slutlig dokumentations-HEAD, kontrollera Vercel Preview och den fasta aliasadressen, därefter be användaren testa både automatisk rekommendation, manuellt längdval och PDF med ett annat val än rekommendationen.
