@@ -88,8 +88,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  const createProjectPdf=async()=>{
   if(!bundle)return;setBusy(true);setError('');
   try{
-   let companyLogoDataUrl='';
-   if(company.logo_path){try{const url=supabase.storage.from('company-logos').getPublicUrl(company.logo_path).data.publicUrl;const response=await fetch(url);if(response.ok){const blob=await response.blob();companyLogoDataUrl=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(typeof reader.result==='string'?reader.result:'');reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});}}catch{companyLogoDataUrl='';}}
+    const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
    const left=15,right=195,bottom=278;let y=18;
    const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),companyLogoDataUrl?right-29:right,10,{align:'right'});if(companyLogoDataUrl){try{pdf.addImage(companyLogoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
@@ -113,12 +112,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
    pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
    for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
-   // Lägg ByggKalk-loggan i nedre högra hörnet på varje sida i projekt-PDF:en.
-   const pageCount=pdf.getNumberOfPages();
-   for(let page=1;page<=pageCount;page++){
-    pdf.setPage(page);
-    pdf.addImage('data:image/jpeg;base64,'+BYGGKALK_LOGO_JPEG,'JPEG',180,279,14,14);
-   }
+    addByggKalkPdfFooter(pdf);
    pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
   finally{setBusy(false);}
