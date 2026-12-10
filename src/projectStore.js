@@ -254,14 +254,15 @@ export async function saveOpening(opening) {
   };
   const client = requireSupabase();
   const query = opening.id
-    ? client.from('project_openings').update(editableValues).eq('id', opening.id).eq('company_id', opening.companyId)
+    ? client.from('project_openings').update(editableValues).eq('id', opening.id).eq('company_id', opening.companyId).select('id').single()
     : client.from('project_openings').insert({
         ...editableValues, company_id: opening.companyId, project_id: opening.projectId,
         photo_id: opening.facadeId, created_by: opening.userId,
-      });
-  const { error } = await query;
+      }).select('id').single();
+  const { data, error } = await query;
   fail(error, 'Kunde inte spara öppningen');
   await client.from('projects').update({ updated_at: new Date().toISOString() }).eq('id', opening.projectId).eq('company_id', opening.companyId);
+  return data.id;
 }
 
 export async function deleteProject(projectId, companyId) {
