@@ -1,3 +1,10 @@
+## Användarens manuella godkännande – 10 december 2026
+- Användaren har testat den nya navigeringen i Preview och bekräftat: **”Test utfört till belåtenhet.”**
+- Flödet är därmed **godkänt och färdigt**: Projektarkiv → Redigera Fönster & dörrar → den vanliga huvudboxen med valt projekt.
+- Rör inte denna funktion igen om inte användaren rapporterar ett nytt fel eller ber om en ny ändring.
+- Testad Preview: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
+- Ingen Production-publicering, merge eller ändring i main.
+
 ## Preview och CI – verifierat 10 december 2026
 - Vercel Preview READY för `f64d92cb79f1a7867d130474fec0f1d0cc70f869`: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
 - Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
