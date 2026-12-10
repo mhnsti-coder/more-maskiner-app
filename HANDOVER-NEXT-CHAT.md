@@ -2689,3 +2689,13 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Försök att skapa ny Vercel Preview den 10 december 2026 stoppades av Vercel API med HTTP 402, resurs `api-deployments-free-per-day`, med beskedet att vänta 24 timmar. Senaste Preview är därför fortfarande byggd från äldre commit `a534dc606a5ed565d77e813475d64a31184c679b`; den innehåller inte de senaste takändringarna.
 - Ingen ändring i `main`, ingen Production-publicering och ingen Supabase-ändring.
 - Nästa steg: när Vercel-kvoten åter är tillgänglig, skapa Preview från aktuell branch-HEAD och verifiera takberäkningen manuellt. Håll trallfelet separat och ändra inte trallberäkningen utan ett uttryckligt nytt uppdrag.
+
+
+## 10 december 2026 – råspontmängd i procent eller m²
+- Utökat takuträkningen så varje råspontmaterial kan anges antingen som procent av hela takytan eller som en direkt yta i m².
+- Gäller både när endast lös råspont väljs, endast råspontluckor väljs och när **Båda** väljs. Vid **Båda** har respektive material ett eget enhetsval; procent och m² kan blandas.
+- Direkt angiven yta i m² får inte överstiga takets totala yta. Procent får anges mellan 0 och 100 %. Resultatet visar alltid beräknad materialyta i m² och redovisar om inmatningen angavs i procent eller m².
+- Uppdaterat beräkningsmotor, UI, automatiska regressionstester, hjälp-panelens manual och `ANVANDARMANUAL.md`.
+- Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs`, `src/main.jsx`, `src/HelpPanel.jsx`, `ANVANDARMANUAL.md`.
+- Kodcommits: `caa217aa9a3d2d451c5f14c72ab662e8c26c94e5` (tester), `eacff7fecbcbbf1fdda48df04ebe4777d650a162` (beräkningsmotor), `39aeddab28b621b36845fd486353d492c4382028` (UI), `568d26094ba243e8b5470c1dc4d13b36b5e259a2` (hjälp/manual), `0940602e85a259acc37714f0f3f8d62fe6c702bd` (manual).
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Production-publicering och ingen Supabase-ändring. CI och ny Preview behöver verifieras innan funktionen kan testas i appen.
