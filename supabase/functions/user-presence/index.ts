@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   if (authError || !authData.user) return reply({ error: "Du måste vara inloggad." }, 401, origin);
   let body: { action?: string; sessionKey?: string; companyId?: string };
   try { body = await req.json(); } catch { return reply({ error: "Ogiltig begäran." }, 400, origin); }
-  if (!["heartbeat", "signout", "list"].includes(body.action || "")) return reply({ error: "Okänd åtgärd." }, 400, origin);
+  if (!["heartbeat", "activity", "signout", "list"].includes(body.action || "")) return reply({ error: "Okänd åtgärd." }, 400, origin);
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   if (body.action === "list") {
     const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
@@ -62,6 +62,11 @@ Deno.serve(async (req) => {
       : { data: [], error: null };
     if (membersError) return reply({ error: "Kunde inte hämta användarnamn och företag." }, 500, origin);
     const { data: companies } = companyIds.length ? await admin.from("companies").select("id,name").in("id", companyIds) : { data: [] };
+    const { data: activityRows, error: activityError } = userIds.length
+      ? await admin.from("user_last_activity").select("user_id,last_activity_at").in("user_id", userIds)
+      : { data: [], error: null };
+    if (activityError) return reply({ error: "Kunde inte hämta senaste användaraktivitet." }, 500, origin);
+    const activityByUser = new Map((activityRows || []).map(row => [row.user_id, row.last_activity_at]));
     const users = new Map<string, { email?: string; user_metadata?: Record<string, unknown> }>();
     for (const id of userIds) {
       const { data } = await admin.auth.admin.getUserById(id);
@@ -76,17 +81,18 @@ Deno.serve(async (req) => {
         id: row.id, user_id: row.user_id, email: user?.email || "",
         full_name: member?.full_name || String(user?.user_metadata?.full_name || ""),
         company_name: company?.name || "Inget företag",
-        last_activity_at: row.signed_out_at && new Date(row.signed_out_at).getTime() > new Date(row.last_activity_at).getTime() ? row.signed_out_at : row.last_activity_at,
+        last_activity_at: activityByUser.get(row.user_id) || null,
+        last_seen_at: row.last_activity_at,
         status: !row.signed_out_at && now - new Date(row.last_activity_at).getTime() < 45_000 ? "active" : "recent",
       };
     });
-    const deduped = [...presence].sort((a, b) => new Date(b.last_activity_at).getTime() - new Date(a.last_activity_at).getTime())
+    const deduped = [...presence].sort((a, b) => new Date(b.last_seen_at).getTime() - new Date(a.last_seen_at).getTime())
       .reduce((map, row) => { if (!map.has(row.user_id)) map.set(row.user_id, row); return map; }, new Map<string, typeof presence[number]>()).values();
     return reply({ users: [...deduped] }, 200, origin);
   }
   if (!UUID.test(body.sessionKey || "") || (body.companyId && !UUID.test(body.companyId)))
     return reply({ error: "Ogiltigt sessions- eller företags-ID." }, 400, origin);
-  if (body.action === "heartbeat" && body.companyId) {
+  if ((body.action === "heartbeat" || body.action === "activity") && body.companyId) {
     const { data: company, error: companyError } = await admin.from("companies")
       .select("is_blocked").eq("id", body.companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
@@ -95,13 +101,20 @@ Deno.serve(async (req) => {
       .select("user_id").eq("company_id", body.companyId).eq("user_id", authData.user.id).maybeSingle();
     if (membershipError || !membership) return reply({ error: "Du tillhör inte det valda företaget." }, 403, origin);
   }
-  const { error } = body.action === "heartbeat"
-    ? await admin.from("user_presence_sessions").upsert({
+  const timestamp = new Date().toISOString();
+  if (body.action === "activity") {
+    const { error: activityError } = await admin.from("user_last_activity").upsert({
+      user_id: authData.user.id, last_activity_at: timestamp,
+    }, { onConflict: "user_id" });
+    if (activityError) return reply({ error: "Den senaste användaraktiviteten kunde inte sparas." }, 500, origin);
+  }
+  const { error } = body.action === "signout"
+    ? await admin.from("user_presence_sessions").update({ signed_out_at: timestamp })
+        .eq("user_id", authData.user.id).eq("session_key", body.sessionKey)
+    : await admin.from("user_presence_sessions").upsert({
         user_id: authData.user.id, session_key: body.sessionKey, company_id: body.companyId || null,
-        last_activity_at: new Date().toISOString(), signed_out_at: null,
-      }, { onConflict: "user_id,session_key" })
-    : await admin.from("user_presence_sessions").update({ signed_out_at: new Date().toISOString() })
-        .eq("user_id", authData.user.id).eq("session_key", body.sessionKey);
+        last_activity_at: timestamp, signed_out_at: null,
+      }, { onConflict: "user_id,session_key" });
   if (error) return reply({ error: "Närvaron kunde inte uppdateras." }, 500, origin);
   return reply({ success: true }, 200, origin);
 });
