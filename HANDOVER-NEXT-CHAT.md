@@ -1,3 +1,15 @@
+## Uppföljning efter skärmbild – 10 december 2026
+
+- Rättat företagets logotyplagring: varje ny uppladdning får en unik Storage-sökväg i stället för att skriva över samma publika URL, vilket motverkar att PDF:en visar en cachelagrad gammal logotyp.
+- Projektarkivets PDF använder nu den gemensamma funktionen för att läsa aktuell företagslogotyp och gemensam ByggKalk-sidfot. Den tidigare kvarvarande referensen till `BYGGKALK_LOGO_JPEG` är borttagen.
+- Fönster & dörrar-PDF använder företagets logotyp i sidhuvudet (företagsnamn som reserv) och ByggKalk-logotypen i sidfoten.
+- Gemensam ByggKalk-sidfot använder tidigare storlek och placering, 14×14 mm längst ned till höger.
+- GitHub Actions run #1628: 194/197 tester passerade. Tre kvarvarande fel är de tidigare kända, orelaterade tak- och trallberäkningstesterna. De nya logotyptesterna passerade. Build-steget kördes inte eftersom teststeget fallerade.
+- Vercel-preview kunde inte byggas om eftersom Vercel API returnerade 402 `api-deployments-free-per-day`; gränsen anges gälla i 24 timmar. Den fasta Preview-adressen visar därför fortfarande en äldre deployment. Skicka inte användaren dit för att testa senaste ändringarna innan ny deployment finns.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Main och produktion är orörda.
+
+---
+
 ## Faktisk PDF-kontroll och senaste korrigering – 10 december 2026
 
 - Användaren skickade en skärmbild av PDF från rätt testadress. Den visar gammal företagslogotyp i sidhuvudet och saknad ByggKalk-logotyp i sidfoten.
