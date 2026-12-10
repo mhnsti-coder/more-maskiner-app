@@ -394,7 +394,7 @@ export function calculateMaterialFromWorkbook({ group, row, areaM2, boardLengthM
   };
 }
 
-export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM, knownAreaM2, battenLengthM = 4.8, strappingLengthM = 3.6, looseRoofingLengthM = 4.8, roofBoardLengthM = 3.6 }) {
+export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM, knownAreaM2, battenLengthM = 4.8, strappingLengthM = 3.6, looseRoofingLengthM = 4.8, roofBoardLengthM = 3.6, roofingMode = 'both' }) {
   const type = ROOF_TYPES[roofType];
   if (!type) throw new Error('Välj en giltig takpannetyp.');
   const hasKnownArea = knownAreaM2 !== undefined && knownAreaM2 !== null && knownAreaM2 !== '';
@@ -423,8 +423,9 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
     ridgeCount,
     strapping: { totalLpm: strappingLpm, pieces: ceilToWhole(strappingLpm / positive(strappingLengthM, 'ströläktlängd')), pieceLengthM: strappingLengthM },
     batten: { totalLpm: battenLpm, pieces: ceilToWhole(battenLpm / positive(battenLengthM, 'bärläktlängd')), pieceLengthM: battenLengthM },
-    looseRoofing: { totalLpm: looseRoofingLpm, pieces: ceilToWhole(looseRoofingLpm / positive(looseRoofingLengthM, 'råspontlängd')), pieceLengthM: looseRoofingLengthM },
-    roofingBoards: { pieceLengthM: roofBoardLengthM, pieces: ceilToWhole(areaM2 / coverage), coverageM2PerPiece: coverage },
+    looseRoofing: { totalLpm: roofingMode === 'boards' ? 0 : looseRoofingLpm, pieces: roofingMode === 'boards' ? 0 : ceilToWhole(looseRoofingLpm / positive(looseRoofingLengthM, 'råspontlängd')), pieceLengthM: looseRoofingLengthM },
+    roofingBoards: { pieceLengthM: roofBoardLengthM, pieces: roofingMode === 'loose' ? 0 : ceilToWhole(areaM2 / coverage), coverageM2PerPiece: coverage },
+    roofingMode,
   };
 }
 
