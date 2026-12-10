@@ -1,3 +1,45 @@
+# AKTUELL STATUS – PDF-logotyp, stoppunkt och nästa test (10 december 2026)
+
+## Användarens ursprungliga uppdrag – håll detta snävt
+- Det enda ursprungliga uppdraget var att företagets logotyp uppe till höger i PDF:ens sidhuvud ska hämtas från en fast sökväg. När användaren byter företagslogotyp ska den nya bilden ersätta den gamla på den sökvägen, så PDF:en visar den nya logotypen.
+- **PDF-sidfoten skulle inte ändras.** ByggKalks logotyp/ikon ska ligga kvar där som den gjorde före detta arbete.
+- Förväntad PDF-layout: företagets logotyp i sidhuvudet; ByggKalks logotyp i sidfoten, oförändrad.
+- Assistenten gick utanför uppdraget och gjorde flera oönskade ändringar i PDF-sidfoten och andra PDF-flöden. Detta ska inte upprepas.
+
+## Nuvarande läge
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbeta endast på grenen: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Fast Preview-adress som användaren bekräftat: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Senaste branch-HEAD (inklusive dokumentationsuppdatering): `373f4fcb5869bb86622207cb936595660ddd3efa`
+- Senaste kodändring före dokumentationsuppdatering: `2424a6caa5caf540b4f61f0008950dc11ae4af31`.
+- Användarens skärmbild av PDF från den bekräftade Preview-adressen visade fortfarande den gamla företagslogotypen i sidhuvudet och ingen ByggKalk-logotyp i sidfoten. Användaren har alltså **inte godkänt** resultatet.
+- Senaste kända relevanta CI-körning (#1628): 194/197 tester passerade. De tre felen var två befintliga takberäkningstester och ett befintligt tralltest. Testerna för logotypändringarna passerade. Build-steget hoppades över efter testfelet.
+- Vercel Preview-deployment stoppades av Vercels gräns `api-deployments-free-per-day` (HTTP 402). Den fasta Preview-adressen visar därför en äldre deployment och får inte användas som bevis för att senaste koden är ute.
+
+## Stoppinstruktion – följ exakt
+1. **Gör inga fler kodändringar nu.**
+2. Vänta tills nästa Vercel Preview-deployment faktiskt har byggts och blivit READY från den aktuella utvecklingsgrenen.
+3. Använd endast den fasta Preview-adressen ovan och kontrollera att den nya deploymenten innehåller aktuell branch-HEAD.
+4. Användaren testar därefter PDF:en.
+5. **Om det fortfarande inte fungerar efter nästa Vercel-deployment ska arbetet pausas.** Gör inga fler försök, ombyggnader eller sidfotsändringar. Avvakta användarens instruktion innan något mer görs.
+
+## Ändringar som för närvarande finns i arbetsgrenen
+- Företagslogotypuppladdningen har ändrats till versionsunika Storage-sökvägar för att motverka cache av gammal logotyp.
+- PDF-exporten har fått gemensam funktion `addByggKalkPdfFooter`; projektarkivets PDF och Fönster & dörrar har också ändrats. Dessa sidfotsändringar låg utanför det ursprungliga uppdraget och är inte användarverifierade.
+- Projektarkivets PDF har ändrats för att hämta aktuell företagslogotyp via `getCompanyLogoDataUrl`.
+- Fönster & dörrar-PDF har ändrats så företagets logotyp ska visas i sidhuvudet och ByggKalk-symbolen i sidfoten.
+- Tester och dokumentation har ändrats.
+- **Rensa inte upp eller återställ dessa ändringar på eget initiativ nu.** Först invänta nästa Preview och användarens besked.
+
+## Produktionsskydd
+- Ingen ändring i `main`.
+- Ingen Production-publicering.
+- Ingen merge.
+- Ingen ytterligare Supabase-migration eller Storage-policyändring.
+- Produktion ska förbli orörd utan uttryckligt godkännande.
+
+---
+
 # Uppföljning 10 december 2026 – verifiering efter PDF-skärmbilden
 
 - Faktiska kodfel som rättats på utvecklingsgrenen:
