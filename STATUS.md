@@ -3687,3 +3687,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Senaste branch-HEAD efter dokumentationsuppdateringarna är `4212d04de309fad60a414d96adf9694e23a64a57`. Kod-HEAD är `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`; efterföljande commits uppdaterade endast dokumentation.
 - Ingen ytterligare åtgärd krävs för TRALL. Ändra inte denna funktion utan ny uttrycklig beställning eller felrapport.
 - Endast utvecklingsgrenen har använts. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+## 10 december 2026 – TRALL: exakt radlängd ska ge hela brädor och noll spill
+- Användaren visade ett fall där långsidan är 3,0 m och ByggKalk ändå markerade 4,8 m som bästa val. Med 3,0 m val visade appen dessutom 10 brädor och 3,0 m spill trots att varje rad ska kunna täckas av en obruten 3,0 m bräda.
+- Orsak i `calculateTrall`: kapplanen sökte mellanliggande skarvstöd även när en standardbräda räckte över hela raden, vilket kunde skapa onödiga skarvar och återbruksspill. Inköpsantalet fick dessutom ett generellt procentpåslag ovanpå kapplanen, vilket skapade konstgjort spill även vid exakt passform.
+- Korrigering på utvecklingsgrenen: när vald standardlängd täcker hela långsidan läggs varje rad som en enda obruten bräda. Inköpsantalet följer kapplanens faktiska brädor utan generellt spillpåslag; jämförelsen kan därmed visa 9 st, 0 m spill och 0 % för 9 rader à 3,0 m.
+- Regressionstest tillagt för 3,0 m långsida × 1,0 m kortsida, 28x120: 9 hela rader, 9 st 3,0 m-brädor, 27 lpm inköp, inga kap och inget spill. Testet jämför även 4,8 m-alternativet som ska ge större spill.
+- Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs`.
+- Commits: `ced1a5ca244e9fc203a8ac010873dae176902221`, `4f60bf3941ad58b55c1f49dcabd4f099efcdf705`, `039575439694b88fc923e34da1ac611cc84655b6`.
+- GitHub Actions för de två första kodcommits startade (#1787 och #1788); full CI för slutlig testcommit har ännu inte rapporterats. Vercel-status för slutlig testcommit visar build-rate-limit. Ingen Preview ska användas/testas förrän en ny deployment är READY från exakt aktuell HEAD.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
