@@ -32,3 +32,12 @@ test('window and door section appears with project content before calculations a
   assert.ok(facade >= 0 && calculations > facade && documents > calculations, 'facades should be grouped near the top of project content');
   assert.ok(edit > photoGrid && photoGrid > facade, 'edit action should follow the facade photo grid');
 });
+
+
+test('window and door details use a compact result row with thumbnail and Visa resultat', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /<details className="project-calculation-item project-facade-item">/);
+  assert.match(source, /project-facade-preview/);
+  assert.match(source, /<span>Visa resultat<\\/span>/);
+  assert.match(source, /project-facade-content/);
+});
