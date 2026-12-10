@@ -1,3 +1,15 @@
+# Senaste avstämning – 10 december 2026, fast sökväg för företagslogotyp
+
+- Företagslogotypen i Supabase Storage använder nu en fast sökväg per företag: `<companyId>/logo`.
+- När en logotyp byts skrivs bildinnehållet över på samma objekt med `upsert: true`; företagsradens `logo_path` behöver därmed inte bytas vid framtida logotypbyten.
+- Uppladdningen sätter `cacheControl: '0'` för att minska risken att tidigare bild visas från cache efter att innehållet ersatts.
+- Vid första byte från en äldre unik sökväg uppdateras företagskopplingen till den fasta sökvägen och den gamla filen städas bort enligt befintligt flöde.
+- Ändrat i `src/SuperuserPanel.jsx`; regressionstest tillagt i `src/companyLogoReplacement.test.mjs` för att säkerställa att samma aktiva sökväg inte raderas.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-publicering, ingen ändring av `main`, ingen databas- eller Storage-policyändring.
+- Test/Preview-verifiering återstår efter commit. Markera inte punkten som manuellt verifierad förrän en ny logotyp har bytts och kontrollerats i PDF.
+
+---
+
 # Senaste avstämning – 10 december 2026, korrigering av gammal logotyp i PDF
 
 - Användaren testade logotypbyte och rapporterade att PDF fortfarande visade den gamla logotypen. Den tidigare lösningen var alltså inte godkänd.
