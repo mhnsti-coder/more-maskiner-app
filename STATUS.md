@@ -3677,3 +3677,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Den fasta testadressen pekar fortfarande på READY-deploymenten för äldre commit `cc91edf5bc6d0e74396168e43f1ea9f12ed82a23`. Den innehåller inte snickarens nya radioval eller PDF-kopplingen. Användaren får inte testa ännu.
 - GitHub Actions #1780 för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` är helt godkänd (npm test, Vite build och Deno check). Dokumentationscommits därefter ändrade inte kod.
 - Nästa steg: invänta Vercels kvotåterställning och skapa Preview från aktuell branch-HEAD. Kontrollera READY och att den fasta aliasadressen pekar på exakt den nya deploymenten innan användartest. Ingen Production-publicering.
+
+
+## SLUTSTATUS – TRALL val av standardlängd godkänt av användaren (10 december 2026)
+- Användaren har nu testat funktionen i Preview och bekräftat: **”Nu funkar det som jag vill. Check på den.”** TRALL-punkten är därmed manuellt godkänd och avslutad.
+- Funktion: bästa standardlängd väljs automatiskt och markeras grönt; snickaren kan välja en annan standardlängd; aktiv beräkning, inköpsantal och spill följer valet; PDF använder samma aktiva val och inköpsunderlag. Den detaljerade kaplistan är fortsatt borttagen.
+- GitHub Actions run #1780 för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` passerade npm test, Vite build och Deno check.
+- Vercel Preview deployment `dpl_GLeWuxsKNr5DUhgRM65gEE4FAC33` är **READY** från branch `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `4212d04de309fad60a414d96adf9694e23a64a57`. Den fasta aliasadressen är kopplad till denna deployment: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Senaste branch-HEAD efter dokumentationsuppdateringarna är `4212d04de309fad60a414d96adf9694e23a64a57`. Kod-HEAD är `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`; efterföljande commits uppdaterade endast dokumentation.
+- Ingen ytterligare åtgärd krävs för TRALL. Ändra inte denna funktion utan ny uttrycklig beställning eller felrapport.
+- Endast utvecklingsgrenen har använts. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
