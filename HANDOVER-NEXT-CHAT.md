@@ -2668,3 +2668,15 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Regressionstest uppdaterat med användarens exempel: 150 m² takyta ger 150 m² råspontluckor och 30 m² lös råspont vid 20 % tillägg.
 - Ändrade filer: `src/calculationEngine.js`, `src/main.jsx`, `src/calculationEngine.test.mjs`.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Vercel-deployment, ingen ändring i `main` och ingen Production-publicering. Ändringen väntar på nästa tillgängliga Preview-deployment och manuell kontroll.
+
+
+## 10 december 2026 – korrigerad takberäkning för råspont
+- Rättat den tidigare råspontslogiken enligt användarens slutliga krav. Valet Råspont har nu fyra alternativ: Inget, Endast lös råspont, Endast råspontluckor och Båda. Standardvalet är Inget, eftersom ett takbyte inte automatiskt innebär råspontbyte.
+- Vid endast lös råspont beräknas 100 % av takytan som lös råspont. Vid endast råspontluckor beräknas 100 % av takytan som råspontluckor.
+- Vid Båda anges två oberoende procenttal, ett för varje material. Vardera får vara 0–100 % och räknas separat på hela takytan. Summan får överstiga 100 % (exempelvis 60 % + 60 % = 120 % material räknat på takytan).
+- UI visar båda procentfälten endast när Båda valts. En kort informationstext förklarar att procentandelarna räknas var för sig på hela takytan.
+- Uppdaterat både manualen i appens hjälp-panel (src/HelpPanel.jsx) och dokumentet ANVANDARMANUAL.md med samma val och beräkningsregler.
+- Regressionstester tillagda för inget material, endast lös råspont, endast råspontluckor, båda med 60 % + 60 % samt validering att respektive andel inte överstiger 100 %.
+- Ändrade filer: src/calculationEngine.js, src/calculationEngine.test.mjs, src/main.jsx, src/HelpPanel.jsx, ANVANDARMANUAL.md.
+- Kodcommits: 14f12abe68608727e16b43b7a6b506a521bb3bd5, 5895f05ebcc36f990ae0a63a980500d9a6dfcc97, 940dbca164794bd92efa0e6a0d54d8aaa14d5ea0, df660c9bf823d7a868ecb00f3e8eaa6f0b7b22cb, c57e95fbbb2a729be788131bbadcc9fee5f4ae6f.
+- Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen Production-publicering och ingen Vercel-deployment. Tester och manuell Preview-kontroll återstår.
