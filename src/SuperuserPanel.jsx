@@ -150,13 +150,26 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  };
  const startEditCompany=company=>{setEditingCompanyId(company.id);setEditingCompanyDetails({name:company.name||'',organization_number:company.organization_number||'',street_address:company.street_address||'',postal_code:company.postal_code||'',city:company.city||'',phone:company.phone||'',email:company.email||'',logo_path:company.logo_path||''});setEditingCompanyLogo(null);};
  const saveCompany=async e=>{
-  e.preventDefault();if(!editingCompanyId)return;
+  e.preventDefault();
+  if(!editingCompanyId||busy)return;
+  setBusy(true);setError('');setNotice('');
   try{
    let logo_path=editingCompanyDetails.logo_path||companies.find(company=>company.id===editingCompanyId)?.logo_path||'';
    if(editingCompanyLogo)logo_path=await uploadCompanyLogo(editingCompanyId,editingCompanyLogo);
-   const saved=await act('update_company',{companyId:editingCompanyId,...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),logo_path},'Företagsuppgifterna har uppdaterats.');
-   if(saved){setEditingCompanyId('');setEditingCompanyLogo(null);}
-  }catch(error){setError(error.message||'Företaget kunde inte uppdateras.');}
+   const result=await invoke('update_company',{
+    companyId:editingCompanyId,
+    ...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),
+    logo_path
+   });
+   if(!result?.success||!result.company)throw new Error('Servern bekräftade inte att företagsuppgifterna sparades.');
+   setCompanies(current=>current.map(company=>company.id===editingCompanyId?{...company,...result.company}:company));
+   setEditingCompanyId('');setEditingCompanyLogo(null);
+   setNotice('Företagsuppgifterna har uppdaterats.');
+  }catch(error){
+   setError(error.message||'Företaget kunde inte uppdateras.');
+  }finally{
+   setBusy(false);
+  }
  };
  const toggleCompanyBlock=async company=>{
   const blocked=Boolean(company.is_blocked);
