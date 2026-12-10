@@ -1,3 +1,22 @@
+# Överlämning – Projektarkivets Redigera-knapp ska öppna huvudboxen (10 december 2026)
+
+## Senaste uttryckliga krav och genomförd ändring
+- Användaren har uttryckligen krävt att **Redigera Fönster & dörrar** i Projektarkivet ska öppna den vanliga Fönster & dörrar-boxen i huvudappen. Ingen fristående eller inbäddad redigeringsvy.
+- Korrekt flöde: klick i Projektarkivet → huvudnavigationen växlar till `active='openings'` → vanliga `OpeningsSurvey` öppnas med valt `initialProjectId` → alla fyra fasadplatser visas i den ordinarie boxen och befintliga bilder/markeringar laddas → autosparning sker till samma projekt.
+- Boxens Till projekt-knapp återgår till Projektarkivet.
+- `ProjectsWorkspace` renderar inte längre `OpeningsSurvey` lokalt. Den skickar endast projekt-ID via `onEditOpenings`.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/main.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/appStructure.test.mjs`.
+- Kodcommits: `431bf4775198270948b0e29bf63723e2365d89e2`, `f6a45ee0ce82aa846bf2b9013d2fc9a4bb9e4c9b`. Testcommits: `e0ba69b9d6663a73147930a3320edbb9159dbb96`, `e2696132dde4cd798da0afa9ed9e123f8e9dc7bf`.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering eller Supabase-ändring.
+- **Återstående:** kontrollera automatiska tester och Vercel Preview för senaste kod-HEAD. Be inte användaren testa en deployment förrän SHA stämmer och deployment är READY.
+
+## Arbetssätt
+- Gör inga sidändringar. Användarens krav är navigationen till befintlig huvudbox, inget annat.
+- Var tydlig med skillnaden mellan kodändring, CI, Vercel-build och användarens manuella test.
+- De äldre stoppinstruktionerna nedan gällde PDF-logotyparbetet. Den nya uttryckliga beställningen ovan är den aktuella uppgiften.
+
+---
+
 # VIKTIG ÖVERLÄMNING – PDF-logotyp och stoppinstruktion (10 december 2026)
 
 ## Läs detta först – gör inte mer än användaren bett om
