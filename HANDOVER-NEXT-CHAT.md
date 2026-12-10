@@ -2415,3 +2415,37 @@ Tekniskt finns en heartbeat-grund, men beständig senaste-aktivitetshistorik och
 - Ändra inte kod under pilotperioden om det inte gäller ett allvarligt fel.
 - Efter genomfört och verifierat arbete: uppdatera både `STATUS.md` och `HANDOVER-NEXT-CHAT.md`.
 - Håll appen och webbplatsen åtskilda.
+
+
+## Överlämning – Superuser-aktivitetsstatus klar för pilottest (10 december 2026)
+
+### Viktig uppdatering av tidigare plan
+Tidigare anteckningar i denna fil säger att Superuser-förbättringen skulle vänta till efter pilotperioden. Det beslutet är överspelat: användaren godkände att den avgränsade förbättringen genomförs redan under piloten så att de tre pilotanvändarna kan testa den.
+
+### Genomfört
+- Beständig aktivitetshistorik via migrationen `supabase/migrations/20261210101303_create_user_last_activity.sql`, tillämpad i Supabase-projektet More-maskiner.
+- RLS aktiverat på `public.user_last_activity`. Klientrollerna `anon` och `authenticated` saknar SELECT; tabellen nås via betrodda Edge Functions.
+- Distribuerade Edge Functions: `user-presence` v6 och `superuser-admin` v21.
+- Appen registrerar aktivitet vid start, faktisk interaktion och återgång till synlig flik. Heartbeat för live-närvaro fortsätter bara i upp till två minuter efter faktisk interaktion.
+- Superuser-vyn visar Aktiv, Nyligen aktiv, Inaktiv och Aldrig inloggad. Senaste aktivitet och Senaste inloggning visas separat. Inaktiv betyder mer än sju dagar utan registrerad aktivitet.
+- Ingen historisk aktivitet före införandet kan bakfyllas. För befintliga användare börjar aktivitetsloggen när de öppnar den nya versionen.
+
+### Kod, CI och Preview
+- Kod-/test-HEAD: `c1a4ebbdb5a9c864d07dc3b37b8bb5ec33fa866a`.
+- Branch-HEAD efter dokumentationscommits: `831d126eee2910f2d1a1641b53a6ddf550ab69f8`. De senare committen uppdaterar endast dokumentation.
+- Preview READY för kodversionen: https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/
+- GitHub Actions run #1534: 189/190 tester passerade. Enda felet är ett känt tralltest som redan fallerade på bascommit före aktivitetsarbetet. Alla tester för aktivitetsfunktionen passerade. CI build- och Deno-steg hoppades över efter testfelet; separat Vercel-build lyckades. Påstå inte att Deno typecheck körts.
+
+### Nästa steg – manuell pilotkontroll
+1. Logga in i Preview som global Superuser och öppna användarlistan.
+2. Låt minst en pilotanvändare öppna samma Preview-adress och logga in separat. Preview har en egen origin, så befintliga produktionssessioner följer inte automatiskt med.
+3. Kontrollera att användaren visas som Aktiv under faktisk användning och att Senaste aktivitet och Senaste inloggning visas separat.
+4. Låt användaren vara helt inaktiv i mer än två minuter. Kontrollera att live-närvaron upphör och att statusen blir Nyligen aktiv.
+5. Kontrollera att befintliga konton får aktivitet registrerad när de öppnar Preview. Historik före den nya funktionen finns inte.
+
+### Skyddsregler
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ingen ändring i `main`, ingen merge och ingen Production-publicering utan uttryckligt godkännande.
+- Migrationen och Edge Function-deployments som behövdes för denna funktion är redan godkända och genomförda. Gör inga fler schemaändringar eller deployments utan nytt uttryckligt godkännande.
+- Håll fortsatt arbetet avgränsat till användarens återkoppling från pilottestet. Ändra inte trallberäkning eller andra orelaterade funktioner.
+- Uppdatera både `STATUS.md` och `HANDOVER-NEXT-CHAT.md` när verifierad status förändras.
