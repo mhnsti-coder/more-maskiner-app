@@ -2979,3 +2979,11 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Senast kontrollerad deployment på aliaset: commit `081df3cd5d7faa5a1c38cf9e517d9907973522a8`. Den innehåller inte de efterföljande UI-/jämförelseändringarna.
 - Försök att skapa ny Preview från commit `2a6bb57c4f29e828e33a37790ffbe1e09973123a` stoppades av Vercel med HTTP 402, kvoten `api-deployments-free-per-day` (100 API-deployments per dygn; Vercel angav 24 timmars väntan). Därför är den fasta adressen ännu inte uppdaterad.
 - Nästa steg: när kvoten återställts, skapa Preview från aktuell branch-HEAD och verifiera att just det fasta aliaset pekar på den nya READY-deploymenten. Ingen Production-publicering och ingen ändring i `main`.
+
+## 10 december 2026 – korrigering av TRALL enligt överenskommelse
+- Rättat huvudfelet: standardlängd är nu automatiskt vald utifrån minsta beräknade spill när snickaren inte gör ett eget val. Snickaren kan fortfarande välja en annan enskild standardlängd eller återgå till automatiskt bästa val.
+- Resultatvyn visar jämförelse per standardlängd med inköpsantal, spill i meter och spillprocent.
+- Tagit bort den detaljerade kap-/läggningslistan och den separata listan med blandade inköpslängder från snickarens resultatvy. PDF-underlaget visar sammanfattad vald/bästa längd och spilljämförelsen, inte kaplista.
+- Ändrat endast `src/main.jsx` i denna korrigering. Beräkningsmotorn används separat per standardlängd.
+- Commit: `a46fcd5eed8f727e9335479bf1f012f2e97490d0`.
+- CI och Preview är ännu inte verifierade för denna korrigering. Kör full CI och publicera endast till den fasta Preview-adressen när CI är grön. Production och main ska vara orörda.
