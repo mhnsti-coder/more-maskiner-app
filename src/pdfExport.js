@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
+import { supabase } from './supabase.js';
 export { jsPDF };
 
 const pdfLabels = {
@@ -148,10 +149,29 @@ function flatten(value, prefix='', depth=0, output=[], valueKey='') {
   return output;
 }
 
-async function companyLogoAsDataUrl(url) { if(!url)return ''; try{const response=await fetch(url);if(!response.ok)return '';const blob=await response.blob();return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(typeof reader.result==='string'?reader.result:'');reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});}catch{return '';} }
+export async function getCompanyLogoDataUrl(companyId, logoPath) {
+  if (!companyId || !logoPath || typeof logoPath !== 'string') return '';
+  const normalizedPath = logoPath.replace(/^\/+/, '');
+  if (normalizedPath.includes('..') || normalizedPath.split('/')[0] !== companyId) return '';
+  try {
+    const { data } = supabase.storage.from('company-logos').getPublicUrl(normalizedPath);
+    if (!data?.publicUrl) return '';
+    const response = await fetch(data.publicUrl);
+    if (!response.ok) return '';
+    const blob = await response.blob();
+    return await new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return '';
+  }
+}
 
-export async function downloadReportPdf({companyName,companyLogoUrl='',title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
-  const logoDataUrl=await companyLogoAsDataUrl(companyLogoUrl);
+export async function downloadReportPdf({companyId,companyName,companyLogoPath='',title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
+  const logoDataUrl=await getCompanyLogoDataUrl(companyId,companyLogoPath);
   const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const left=16, right=194, bottom=278;
   let y=18;
@@ -226,7 +246,7 @@ export async function downloadReportPdf({companyName,companyLogoUrl='',title,sub
   return true;
 }
 
-export async function downloadSavedCalculationsPdf({companyName,companyLogoUrl='',saved=[]}) {
+export async function downloadSavedCalculationsPdf({companyId,companyName,companyLogoPath='',saved=[]}) {
   const sections=saved.map(item=>({
     title:String(item.title||'Beräkning')+' · '+String(item.toolName||'Beräkning'),
     rows:[
@@ -235,5 +255,5 @@ export async function downloadSavedCalculationsPdf({companyName,companyLogoUrl='
       ...flatten(item.result||{}).map(([label,value])=>['Resultat / '+label,value])
     ]
   }));
-  return downloadReportPdf({companyName,companyLogoUrl,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
+  return downloadReportPdf({companyId,companyName,companyLogoPath,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
 }
