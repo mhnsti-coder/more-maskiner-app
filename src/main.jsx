@@ -461,7 +461,8 @@ function App({company,session,onSignOut,onChangePassword}){
               <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={materialRules.trallScrew.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
               <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
-              <Field label="Spillpåslag" unit="%" value={d.waste??'10'} onChange={v=>update('trall','waste',v)}/>\n              <div className="hint">Brädraderna löper längs långsidan. Skarvar placeras på bjälkar och förskjuts mellan raderna. Spillbitar från 0,80 m återanvänds när de når ett lämpligt upplag. Ändstöd vid ytterkanten förutsätts.</div>
+              <Field label="Spillpåslag" unit="%" value={d.waste??'10'} onChange={v=>update('trall','waste',v)}/>
+              <div className="hint">Brädraderna löper längs långsidan. Skarvar placeras på bjälkar och förskjuts mellan raderna. Spillbitar från 0,80 m återanvänds när de når ett lämpligt upplag. Ändstöd vid ytterkanten förutsätts.</div>
             </>}
             {active==='openings'&&<>
               <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
