@@ -45,7 +45,7 @@ const initial = {
   openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
-  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'both', looseRoofingPercent:'30' },
+  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'both', looseRoofingPercent:'20' },
   trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
@@ -274,7 +274,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
-        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'both',looseRoofingPercent:d.looseRoofingPercent||30})};
+        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'both',looseRoofingPercent:d.looseRoofingPercent||20})};
       }
       if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
@@ -452,7 +452,7 @@ function App({company,session,onSignOut,onChangePassword}){
               {d.mode==='area'&&<Field label="Nocklängd (för nockpannor)" unit="m" value={d.ridge} onChange={v=>update('roof','ridge',v)}/>}
               <div className="field-grid"><Select label="Ströläkt längd" value={d.strapping} onChange={v=>update('roof','strapping',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Bärläkt längd" value={d.batten} onChange={v=>update('roof','batten',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
               <Select label="Råspont" value={d.roofingMode||"both"} onChange={v=>update("roof","roofingMode",v)} options={[["loose","Lös råspont"],["boards","Råspontluckor"],["both","Båda"]]}/>
-               {d.roofingMode==="both"&&<Field label="Andel lös råspont" unit="%" value={d.looseRoofingPercent??"30"} onChange={v=>update('roof','looseRoofingPercent',v)}/>}
+               {d.roofingMode==="both"&&<Field label="Tillägg lös råspont" unit="%" value={d.looseRoofingPercent??"20"} onChange={v=>update('roof','looseRoofingPercent',v)}/>}
               <div className="field-grid"><Select label="Lös råspont längd" value={d.loose} onChange={v=>update('roof','loose',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Råspontlucka" value={d.board} onChange={v=>update('roof','board',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
             </>}
             {active==='trall'&&<>
