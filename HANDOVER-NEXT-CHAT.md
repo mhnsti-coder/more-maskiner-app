@@ -2796,3 +2796,8 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - GitHub Actions run #1697 är startad/pågår vid senaste kontroll. Kontrollera resultatet innan CI kallas grön. Mellanliggande run #1693 kördes före de sista testjusteringarna och ska inte användas som slutresultat.
 - Vercel Preview har ännu inte byggts från aktuell HEAD; senaste READY är äldre commit `a3777d5`. Vänta på ny Preview från aktuell branch-HEAD innan användaren testar.
 - Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen main-ändring, merge eller Production-publicering.
+
+### Senaste uppföljning
+- Regressionstestets kontroll av den korrigerade etikett-regexen förenklades efter att CI visat att testet självt hade en felaktig strängmatchning. Senaste commit: `bb093ef8afd9f964995c267ae61969ed086da848`.
+- CI-run #1697 på föregående testversion hade det kända trallfelet samt ett fel i testets egen strängmatchning. Matchningen är justerad; ny CI för senaste commit är ännu inte verifierad.
+- Vercel Preview är fortsatt på äldre commit `a3777d5`. Vänta på Preview från aktuell branch-HEAD innan användartest.
