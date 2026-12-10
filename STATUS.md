@@ -1,3 +1,34 @@
+# Avgränsat arbete – enhetlig sparfunktion, projektöversikt och PDF-märkning (10 december 2026)
+
+## Användarens uttryckliga omfattning
+Endast följande tre punkter ingår. Ingen redesign eller andra förbättringar:
+1. Samma enkla sparbeteende i beräkningsboxarna: utan projekt sparas beräkningen i **Sparade beräkningar**; valt projekt sparar direkt i projektet; nytt projekt skapas och beräkningen sparas där. Projektkopplade beräkningar ska inte samtidigt visas i det fristående beräkningsarkivet.
+2. Tydligare projektöversikt utifrån användarens godkända referensbild, men med ByggKalks befintliga färger, komponentstil och formspråk. Visa projektnamn, arbetstyp, antal beräkningar och senaste aktivitet. Projektets beräkningar ska vara lätta att hitta när projektet öppnas.
+3. PDF ska visa projektets namn som tydlig **Märkning**, exempelvis **Märkning: Mickes staket**.
+
+## Genomförda kodändringar på utvecklingsgrenen
+- src/main.jsx: gemensam sparåtgärd för vanliga beräkningsboxar använder valt projekt om ett sådant är valt, annars project_id: null och därmed Sparade beräkningar. Sparade beräkningar-arkivet, dess PDF och räknaren visar endast rader utan projektkoppling.
+- src/FenceCladdingCalculator.jsx: Staket och Fasad & panel har nu samma valfria projektval och en enda sparåtgärd. Utan projekt sparas fristående; med valt eller nytt projekt sparas i projektet.
+- src/ProjectsWorkspace.jsx: projektlistan visar arbetstyp, antal kopplade beräkningar och senaste aktivitet. Fönster & dörrar-projekt identifieras även via projektets fasadbilder.
+- src/projects.css: endast kompletterande radlayout för att visa sammanfattningen inom befintlig mörka projektstil; ingen redesign.
+- src/appStructure.test.mjs: regressionstester uppdaterade/tillagda för sparlogik, arkivfiltrering och projektöversikt.
+- Tidigare Staket-PDF-ändring skickar valt projektnamn som marking; src/pdfExport.js skriver redan ut fältet som **Märkning** separat från **Beräkning**. Faktisk PDF-verifiering återstår.
+
+## Ändrade commits
+- main.jsx: 9d3e79dee2dfe0155d284f8125735735867857a3, d288fb547f57188b85a4bcb3d3c4ca753529dcae, f3a69af815e35aedc3702733c144fb0566ce4abc, c601625a15442a58c994b2870407062030504872
+- FenceCladdingCalculator.jsx: 6a3cb4730fe949b3c98789680ad2302381229bc0
+- ProjectsWorkspace.jsx: d63934e4321de1e9dae8842122210ce741239cb7, 4d43b3bf1d95f979c89cf67b5440496c076b0116
+- projects.css: 4810d170b6932a8f37f4be7d8552240f3b93fe2a
+- appStructure.test.mjs: 112a414ed6201feb3cdf2d7d1b66add728abe313, c243cc73be147ce8a4ea8e26b0291a54043c4e63, 2c42b9d6261ed0173691117e8782b90ed8ac793c
+
+## Verifiering / kvarstår
+- Branch HEAD vid senaste kontroll: 2c42b9d6261ed0173691117e8782b90ed8ac793c.
+- GitHub Actions hade ännu inte returnerat någon workflow-run för denna push när status uppdaterades. Automatisk testkörning/build är därför inte verifierad.
+- Vercel Preview måste byggas från aktuell branch-HEAD innan användaren testar. Tidigare försök blockerades av Vercels kvot api-deployments-free-per-day (HTTP 402); kontrollera ny status innan ny deployment.
+- Manuell kontroll krävs av: spara utan projekt, spara i befintligt projekt, skapa nytt projekt och spara där, att projektkopplade beräkningar inte syns i Sparade beräkningar, projektöversikten samt PDF-märkningen Mickes staket.
+- Ingen ändring i main, ingen merge och ingen Production-publicering. Rör inte produktion.
+
+---
 ## PDF-märkning för Staket – 10 december 2026
 - Användaren påpekade att PDF-underlaget för projektet **Mickes staket** saknade märkning.
 - Krav: projektets namn ska visas tydligt som **Märkning** i PDF:en, så bygghandeln kan använda samma referens på beställning/faktura.
