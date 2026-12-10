@@ -3133,3 +3133,18 @@ Uttryckligen undantaget:
 - Förbättringen är planerad, inte implementerad. Återuppta den först efter pilotperioden och efter ny genomgång av aktuella `STATUS.md` och `HANDOVER-NEXT-CHAT.md`. Kontrollera då relevanta Auth-/närvarodata read-only innan rotorsak eller lösning fastslås.
 - Nästa steg nu: låt piloten fortsätta utan ändringar och samla in återkoppling. Efter pilotperioden görs gemensam genomgång av resultat och eventuella fel innan säkerhet/behörigheter, abonnemang/betalning och produktionsförberedelser prioriteras.
 - Skyddsregler: arbeta endast i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande. Inga databasändringar eller ändringar av användardata utan uttryckligt godkännande.
+
+
+# Uppdaterad avstämning – 10 december 2026, Superuser-aktivitet under pilot
+
+Denna avstämning kompletterar och ersätter äldre planering längre ned i filen där Superuser-aktivitetsstatusen anges som uppskjuten till efter pilotperioden.
+
+- På användarens uttryckliga önskemål har förbättringen genomförts redan under den pågående pilotperioden så att pilotanvändarna kan testa den.
+- Databasmigration `20261210101303_create_user_last_activity.sql` är tillämpad i Supabase-projektet More-maskiner. Tabellen `public.user_last_activity` lagrar senaste faktiska appaktivitet. RLS är aktiverat; `anon` och `authenticated` saknar SELECT och åtkomst sker via betrodda Edge Functions.
+- Edge Functions är distribuerade: `user-presence` v6 och `superuser-admin` v21. Aktivitet registreras vid appstart, verklig interaktion och när appen blir synlig igen. Heartbeat pågår endast i upp till två minuter efter faktisk interaktion.
+- Superuser-vyn visar Aktiv, Nyligen aktiv, Inaktiv och Aldrig inloggad samt separata tidsuppgifter för Senaste aktivitet och Senaste inloggning. Inaktivitet definieras som mer än sju dagar utan registrerad aktivitet. Historisk aktivitet före införandet kan inte återskapas.
+- Kod-/test-HEAD: `c1a4ebbdb5a9c864d07dc3b37b8bb5ec33fa866a`. Nuvarande branch-HEAD efter dokumentationscommits är `831d126eee2910f2d1a1641b53a6ddf550ab69f8`; senare commits avser endast dokumentation.
+- Vercel Preview är READY för kod-HEAD och finns på https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/. Ingen frontend har publicerats till Production.
+- GitHub Actions run #1534: 189/190 tester passerade. Det enda felet är det redan befintliga tralltestet som även fallerade på bascommit före detta arbete. Alla tester för aktivitetsfunktionen passerade. CI:s build- och Deno-steg hoppades över efter testfelet; separat Vercel-build lyckades. Deno typecheck ska inte anges som verifierad.
+- Nästa steg är manuell kontroll i Preview med global Superuser och minst en pilotanvändare: verifiera Aktiv under användning, att live-närvaro upphör efter två minuters inaktivitet, att Nyligen aktiv visas därefter samt att inloggning och aktivitet har separata tidsstämplar.
+- Ingen ändring har gjorts i `main`, ingen PR har mergats och ingen produktionspublicering har skett. Inga orelaterade kalkylfunktioner har ändrats.
