@@ -3020,3 +3020,28 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Den fasta testadressen pekar fortfarande på READY-deploymenten för äldre commit `cc91edf5bc6d0e74396168e43f1ea9f12ed82a23`. Den innehåller inte snickarens nya radioval eller PDF-kopplingen. Användaren får inte testa ännu.
 - GitHub Actions #1780 för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` är helt godkänd (npm test, Vite build och Deno check). Dokumentationscommits därefter ändrade inte kod.
 - Nästa steg: invänta Vercels kvotåterställning och skapa Preview från aktuell branch-HEAD. Kontrollera READY och att den fasta aliasadressen pekar på exakt den nya deploymenten innan användartest. Ingen Production-publicering.
+
+
+# ÖVERLÄMNING – aktuell slutpunkt 10 december 2026: TRALL godkänd
+
+## Vad som är klart
+- Användaren har manuellt testat TRALL-funktionen i den fasta Preview-adressen och uttryckligen godkänt den: **”Nu funkar det som jag vill. Check på den.”**
+- Automatisk rekommendation väljer bästa standardlängd och markeras grönt.
+- Snickaren kan välja en annan standardlängd i jämförelsen. Aktiv beräkning, inköpsantal och spillvärden följer det valet.
+- PDF:ens valda standardlängd och inköpslista hämtas från samma aktiva beräkningsresultat.
+- Detaljerad kaplista/läggningsplan är fortsatt borttagen från resultatvyn.
+- Betrakta TRALL-arbetet som avslutat. Gör inga fler ändringar där utan ny uttrycklig beställning eller felrapport.
+
+## Verifiering
+- Kodcommits: `44de6885631bc5e63d20c0df2688d1058edc120e`, `e9c7382fde43903c9addc20f7b8e558e7fe5d61b`, `7d60d252f0ccdf3cdd1b73cb1f00dae8f959fe36`, `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`.
+- GitHub Actions run #1780 passerade npm test, Vite build och Deno check för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`.
+- Vercel deployment `dpl_GLeWuxsKNr5DUhgRM65gEE4FAC33` är READY och byggd från rätt branch och commit `4212d04de309fad60a414d96adf9694e23a64a57`.
+- Den fasta och enda ordinarie testadressen är https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app och aliaset pekar på den READY-deploymenten.
+- Senaste branch-HEAD vid överlämningen: `4212d04de309fad60a414d96adf9694e23a64a57`. Skillnaden mellan kod-HEAD och branch-HEAD beror endast på dokumentationscommits.
+
+## Regler för fortsatt arbete
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra aldrig `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
+- Använd alltid den fasta Preview-adressen ovan för användartest. Kontrollera deploymentens branch och SHA innan test; använd inte äldre deployment eller tillfällig URL som testadress.
+- Läs både `STATUS.md` och `HANDOVER-NEXT-CHAT.md` innan nästa arbetspass. Äldre historiska noteringar om att TRALL inte var verifierad eller att Vercel-kvoten blockerade deployment är överspelade av denna slutstatus.
