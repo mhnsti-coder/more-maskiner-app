@@ -422,6 +422,9 @@ test('TRALL length choice is exclusive, highlights the recommendation, and feeds
   assert.match(main, /pdfInputDetails\(active,d,result\)/);
   assert.match(main, /valdStandardlangd:\(result\?\.selectedStockLengthM\?\?input\.boardLength\?\?'–'\)\+' m'/);
   assert.match(main, /buildPurchaseRows\(active,d,result\)/);
+  assert.match(main, /selectedAlternative=result\.alternatives\?\.find\(option=>Number\(option\.boardLengthM\)===Number\(result\.selectedStockLengthM\)\)/);
+  assert.match(main, /spillFörValdLängd:selectedAlternative/);
+  assert.doesNotMatch(main, /spillPerStandardlängd:result\.alternatives\.map/);
   assert.match(styles, /\.trall-best-row\.is-best td/);
   assert.match(styles, /\.trall-best-pill/);
 });
