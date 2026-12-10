@@ -149,11 +149,19 @@ function flatten(value, prefix='', depth=0, output=[], valueKey='') {
   return output;
 }
 
-export async function getCompanyLogoDataUrl(companyId, logoPath) {
-  if (!companyId || !logoPath || typeof logoPath !== 'string') return '';
-  const normalizedPath = logoPath.replace(/^\/+/, '');
-  if (normalizedPath.includes('..') || normalizedPath.split('/')[0] !== companyId) return '';
+export async function getCompanyLogoDataUrl(companyId, _logoPath) {
+  if (!companyId || typeof companyId !== 'string') return '';
   try {
+    // Always read the current company logo path at export time. The app's
+    // AuthGate company object can remain in memory after a Superuser update.
+    const { data: company, error: companyError } = await supabase
+      .from('companies')
+      .select('logo_path')
+      .eq('id', companyId)
+      .maybeSingle();
+    if (companyError || !company?.logo_path || typeof company.logo_path !== 'string') return '';
+    const normalizedPath = company.logo_path.replace(/^\\/+/, '');
+    if (normalizedPath.includes('..') || normalizedPath.split('/')[0] !== companyId) return '';
     const { data } = supabase.storage.from('company-logos').getPublicUrl(normalizedPath);
     if (!data?.publicUrl) return '';
     const response = await fetch(data.publicUrl);
