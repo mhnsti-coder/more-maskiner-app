@@ -48,3 +48,9 @@ test('legacy facade storage tags are removed from visible facade headings', () =
   assert.match(component, /replace\\(\/\^\\\\\\[BK-LEGACY:\[\^\\\\\\]\\\]\\\\s\*\/i/);
   assert.match(component, /label:cleanFacadeLabel\\(f\\.name\\)/);
 });
+
+
+test('legacy facade tag is stripped with a literal bracket matcher', () => {
+  assert.match(component, /replace\(\/\^\\\\\[BK-LEGACY:/);
+  assert.doesNotMatch(component, /replace\(\/\^\\\\\\\\\[BK-LEGACY:/);
+});
