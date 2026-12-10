@@ -152,7 +152,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  const saveCompany=async e=>{
   e.preventDefault();if(!editingCompanyId)return;
   try{
-   let logo_path=editingCompanyDetails.logo_path||'';
+   let logo_path=editingCompanyDetails.logo_path||companies.find(company=>company.id===editingCompanyId)?.logo_path||'';
    if(editingCompanyLogo)logo_path=await uploadCompanyLogo(editingCompanyId,editingCompanyLogo);
    const saved=await act('update_company',{companyId:editingCompanyId,...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),logo_path},'Företagsuppgifterna har uppdaterats.');
    if(saved){setEditingCompanyId('');setEditingCompanyLogo(null);}
