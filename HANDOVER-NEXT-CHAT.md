@@ -2785,3 +2785,14 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - GitHub Actions run #1684: nya PDF-märkningstester passerade; endast det tidigare kända tralltestet fallerade (5,4 m förväntat, 3 m faktiskt). Build och Deno hoppades över, så CI är inte grön.
 - En Preview READY finns för commit `a3777d51a2d2164a22230f9d75f5dde041306be4`, men den innehåller inte de efterföljande ändringarna i `src/pdfExport.js`, `src/ProjectsWorkspace.jsx` och regressionstestet. Testa inte den versionen för att godkänna hela uppdraget.
 - Vänta in en ny automatisk Preview från aktuell branch-HEAD. Ingen manuell deployment, ingen main-ändring och ingen Production-publicering.
+
+
+## Fortsättning 10 december 2026 – placering av Fönster & dörrar och fasadnamn
+- Flyttat projektsektionen **Fönster & dörrar** upp i projektvyn, före Beräkningar och Ritningar/dokument.
+- Redigeringsknappen ligger efter fasadbildsgalleriet/sammanställningen inom samma sektion, så den är visuellt kopplad till fasadbilderna.
+- Rättat regex i `OpeningsSurvey.jsx` så prefixet `[BK-LEGACY:…]` tas bort korrekt. Fasadnamnet ska visas som exempelvis **Framsida**, inte som teknisk lagringstext.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
+- Senaste commit: `7e33fc0d48571cdca060b6cf117876f54c8d11f7`.
+- GitHub Actions run #1697 är startad/pågår vid senaste kontroll. Kontrollera resultatet innan CI kallas grön. Mellanliggande run #1693 kördes före de sista testjusteringarna och ska inte användas som slutresultat.
+- Vercel Preview har ännu inte byggts från aktuell HEAD; senaste READY är äldre commit `a3777d5`. Vänta på ny Preview från aktuell branch-HEAD innan användaren testar.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen main-ändring, merge eller Production-publicering.
