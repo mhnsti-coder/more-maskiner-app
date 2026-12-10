@@ -13,3 +13,10 @@ test('project PDF uses the shared ByggKalk footer while retaining the company lo
   assert.match(source, /addByggKalkPdfFooter\(pdf\)/);
   assert.match(source, /companyLogoDataUrl/);
 });
+
+test('project archive opens the existing window and door documentation in edit mode', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /Redigera Fönster & dörrar/);
+  assert.match(source, /initialProjectId=\{bundle\.project\.id\}/);
+  assert.doesNotMatch(source, /placeholder="Namn på fasaden"/);
+});
