@@ -1,3 +1,11 @@
+## Uppdaterad verifieringsstatus – 10 december 2026
+- Senaste kod-HEAD: 91cdb18591fe179ed6c712f99e57907f136b2339.
+- GitHub Actions run #1751: 214/215 tester passerade. Det enda felet är det sedan tidigare kända, orelaterade tralltestet (Trallens bästa brädlängd utgår från långsidan mellan kortsidorna). De nya testerna för sparflöde, projektöversikt och arkivfiltrering passerade.
+- Build-steget kördes inte eftersom npm test stoppar workflow vid det kända trallfelet. Ingen grön fullständig CI/build ännu.
+- Vercel Preview-försök för aktuell gren är blockerat av HTTP 402, resource api-deployments-free-per-day, retryAfter 86400. Ingen ny deployment finns för aktuell HEAD. Be inte användaren testa en äldre Preview.
+- Nästa steg: invänta att Vercel-kvoten återställs och skapa/verifiera Preview från aktuell HEAD. Därefter manuell kontroll av de tre sparvarianterna, att projektkopplade beräkningar inte syns i Sparade beräkningar, projektöversikten och PDF-märkningen. Ingen Production-publicering.
+
+---
 # Avgränsat arbete – enhetlig sparfunktion, projektöversikt och PDF-märkning (10 december 2026)
 
 ## Användarens uttryckliga omfattning
