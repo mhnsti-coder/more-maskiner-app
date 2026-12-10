@@ -2709,3 +2709,19 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Commit: `57ba4b2d5e6ac946092b8b643f6393010a0b5383`.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main` och ingen Production-publicering.
 - Nästa steg: kontrollera CI/Preview och manuellt exportera PDF från vanliga underlag, Projektarkivet och Fönster & Dörrar. Punkten är inte verifierad förrän logotypen syns korrekt i samtliga PDF:er.
+
+
+## 10 december 2026 – slutverifiering av PDF-logotyper och takuträkning
+- Användaren har testat den aktuella Vercel Preview-versionen och rapporterat 100 % godkänt för följande kontroller:
+  1. Skapat en beräkning och kontrollerat PDF-exporten – OK.
+  2. Sparat beräkningen till ett projekt – OK.
+  3. Öppnat Sparade beräkningar och skapat/öppnat PDF därifrån – OK.
+  4. Bytt företagets logotyp och verifierat att den nya logotypen visas i PDF – OK.
+  5. Testat takuträkningen – OK.
+- ByggKalks bifogade svart/guld/röda logotyp visas i PDF-sidfoten. Företagets egen logotyp visas i sidhuvudet och uppdateras efter logotypbyte.
+- Den gemensamma PDF-sidfoten används av vanliga beräknings-PDF:er, projektarkivets PDF och Fönster & Dörrar-dokumentation. Användaren har särskilt verifierat vanlig beräkning, sparad beräkning och projektflöde.
+- Dokumentation uppdaterad: ANVANDARMANUAL.md och hjälptexten i src/HelpPanel.jsx beskriver nu logotyperna i PDF samt det aktuella takflödet.
+- Senaste ändring i denna avstämning: src/byggkalkPdfMark.js commit 57ba4b2d5e6ac946092b8b643f6393010a0b5383; efterföljande dokumentationscommits följer i branchhistoriken.
+- Detta ersätter tidigare äldre anteckningar i filen som säger att PDF-logotyp eller takuträkning väntar på manuell verifiering. De punkterna är nu godkända av användaren.
+- Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge och ingen Production-publicering.
+- CI-status ska fortsatt kontrolleras separat vid behov; användarens manuella testresultat är godkänt men innebär inte i sig att samtliga automatiska tester är gröna.
