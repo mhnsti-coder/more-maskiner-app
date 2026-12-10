@@ -2769,3 +2769,14 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Rör inte `main`, gör ingen merge och publicera inte till Production utan uttryckligt godkännande.
 - Ingen Supabase-migration behövs för den här redigeringsfunktionen.
 - Håll ändringen avgränsad. Användaren har uttryckligen bett om just denna ändring och ingen annan.
+
+
+## Fortsättning 10 december 2026 – märkning av projekt i PDF
+- Senaste ändringens avsikt är tydlig: **Märkning:** = projektnamn. **Beräkning:** = namnet från fältet ”Namn på beräkningen”.
+- Vanlig beräknings-PDF får båda värdena när de finns. Projektkopplat PDF-underlag visar projektnamnet som Märkning.
+- PDF från Sparade beräkningar får med projektets namn som Märkning via projektkopplingen och visar beräkningens namn separat.
+- Ändrade filer: `src/main.jsx`, `src/pdfExport.js`, `src/ProjectsWorkspace.jsx`, `src/appStructure.test.mjs`.
+- Senaste ändringscommits: `a3777d51a2d2164a22230f9d75f5dde041306be4`, `06a333e57882d8ec571d50cca0b921637a84b841`, `c22088f692d65d6ea21fba931e0de6d34c2f23ed`, `385af6c0f7e6a4e89dde954571416c1068bd19a0`, `874d519aeb00f8b4d590b99607b7c23d1d7329f7`.
+- Fortsätt endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i main, ingen merge, ingen Production-publicering.
+- Kontrollera CI efter senaste kodcommit och kontrollera att ny Preview är byggd från aktuell branch-HEAD. Starta inte manuell deployment utan användarens uttryckliga klartecken. Testa därefter PDF från vanlig beräkning, Sparade beräkningar och Projektarkivet.
+- Ändra inte det kända tralltestfelet inom detta uppdrag.
