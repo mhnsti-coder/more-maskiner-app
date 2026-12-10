@@ -1,3 +1,17 @@
+## Överlämning – ersättning av befintlig företagslogotyp (10 december 2026)
+
+- Ny logotyp laddas upp med unik sökväg under rätt företags-ID i `company-logos`.
+- Företagets `logo_path` uppdateras först när uppladdningen är klar. Därefter raderas den gamla filen med Storage API. Det ger stöd för byte mellan JPG, PNG och WebP utan att gamla filer lämnas kvar vid lyckat byte.
+- Om uppdateringen av företagsraden misslyckas försöker appen radera den nya uppladdningen och lämnar den gamla kopplingen orörd. Om borttagning av gamla filen misslyckas efter att nya logotypen sparats visas ett varningsmeddelande.
+- Tre automatiska tester för ersättningsflödet passerade i GitHub Actions.
+- GitHub Actions run #1580: 191/194 tester passerade. De tre kvarvarande felen (två taktester och ett tralltest) fanns redan i run #1572 före logotypändringen. Build- och Deno-stegen hoppades över efter testfelet.
+- Vercel Preview READY för kod-HEAD `7e0fc2fa0bf7f4e182f161e9d2a0dbb3e4527675`: https://more-maskiner-pckhavgcd-mhnsti-coder.vercel.app/
+- **Nästa steg:** användaren testar byte på ett befintligt testföretag i Preview och kontrollerar att PDF använder nya logotypen. Därefter verifieras om gammal fil är borttagen. Markera inte punkten manuellt godkänd förrän testet är bekräftat.
+- Supabase-policyer kontrollerades read-only; DELETE-policy för superuser finns. Ingen databas-/Storage-policyändring gjordes.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+---
+
 ## Slutlig manuell verifiering – företagslogotyper i PDF (10 december 2026)
 
 - Användaren har testat PDF-exporten i Preview och bekräftat att företagslogotypen nu visas korrekt: **godkänd**.
