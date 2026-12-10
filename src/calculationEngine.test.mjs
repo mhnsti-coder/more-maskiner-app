@@ -500,3 +500,19 @@ test('Trallens kapplan använder spillbitar, skarvstöd och separat spillpåslag
   assert.equal(noWaste.totalPurchaseCount, noWaste.baseStockCounts.reduce((sum,row)=>sum+row.count,0));
   assert.ok(result.reusedPieces > 0, 'spillbit från föregående rad ska återanvändas');
 });
+
+
+test('Trall jämför fem standardlängder och använder endast vald längd', () => {
+  const lengths = [5.4, 4.8, 4.2, 3.6, 3.0];
+  const results = lengths.map(boardLengthM => calculateTrall({
+    dimension: '28x120', longSideM: 8, shortSideM: 3, boardLengthM,
+  }));
+  for (const result of results) {
+    assert.deepEqual(result.availableStockLengthsM, [result.selectedStockLengthM]);
+    assert.ok(result.baseStockCounts.every(row => row.boardLengthM === result.selectedStockLengthM));
+    assert.equal(result.layoutRows.length, result.rowCount);
+  }
+  assert.throws(() => calculateTrall({
+    dimension: '28x120', longSideM: 8, shortSideM: 3, boardLengthM: 2.4,
+  }), /giltig standardlängd/);
+});
