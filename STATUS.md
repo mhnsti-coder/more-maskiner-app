@@ -3179,3 +3179,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Rullgardinsmenyn **Visa projekt** i Projektarkivet och **Mina beräkningar** i Sparade beräkningar har fått mörk bakgrund, ljus text och diskret grå kant enligt ByggKalks befintliga mörka formspråk.
 - Även projektkopplingsmenyn för en sparad beräkning behåller mörk färgsättning.
 - Endast CSS ändrad i arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Funktionalitet, layout i övrigt, `main` och Production är orörda.
+
+
+### Företagsuppdatering – separat sparbekräftelse (10 december 2026)
+- Sparfunktionen i Superuser-panelens **Redigera företag** är ändrad så att den inte längre använder den generella adminåtgärden som även laddar om användare, närvaro, feedback och övriga paneldata.
+- Formuläret anropar nu `update_company` direkt, kräver ett bekräftat `success` och ett returnerat företagsobjekt, uppdaterar företagsposten lokalt och visar en separat bekräftelse. Fel från själva uppdateringen visas utan att blandas ihop med orelaterade omladdningar.
+- Logotypuppladdning sker före uppdateringsanropet och den befintliga logotypen behålls om ingen ny fil väljs.
+- Preview för commit `0622872a924371f53fc1762581da9a785d732775` är **READY**. Ingen ändring i `main` eller Production.
+- Inloggat manuellt acceptanstest med användarens konto återstår; kod- och byggkontroll är inte samma sak som ett verifierat sparande i den riktiga sessionen.
