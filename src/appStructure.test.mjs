@@ -12,7 +12,6 @@ const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
 const superuserPanel = readFileSync(new URL('./SuperuserPanel.jsx', import.meta.url), 'utf8');
-const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
 const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
 const projectStyles = readFileSync(new URL('./projects.css', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
