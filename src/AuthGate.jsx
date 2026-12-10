@@ -40,14 +40,14 @@ export default function AuthGate({ children }) {
     setCompanyLoading(true);
     let { data, error: loadError } = await requireSupabase()
       .from('company_members')
-      .select('company_id, role, company:companies(id, name, is_blocked, blocked_at, blocked_reason)')
+      .select('company_id, role, company:companies(id, name, logo_path, is_blocked, blocked_at, blocked_reason)')
       .eq('user_id', userId)
       .order('created_at', { ascending: true });
     // Keep the existing app usable before the separately approved schema migration.
     // Once the columns exist, the same query returns the suspension status.
     if (loadError && /is_blocked|blocked_at|blocked_reason|column .* does not exist/i.test(loadError.message || '')) {
       const fallback = await requireSupabase().from('company_members')
-        .select('company_id, role, company:companies(id, name)')
+        .select('company_id, role, company:companies(id, name, logo_path)')
         .eq('user_id', userId).order('created_at', { ascending: true });
       data = fallback.data;
       loadError = fallback.error;
