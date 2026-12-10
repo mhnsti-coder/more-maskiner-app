@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     if (!validUuid(companyId)) return reply({ error: "Ogiltigt företags-ID." }, 400, origin);
     if (!details.name || details.name.length > 160 || details.organization_number.length > 32 ||
         details.street_address.length > 200 || details.postal_code.length > 20 ||
-        details.city.length > 100 || details.phone.length > 40 || details.email.length > 254 || (details.logo_path !== undefined && details.logo_path.length > 500) ||
+        details.city.length > 100 || details.phone.length > 40 || details.email.length > 254 || (details.logo_path !== undefined && details.logo_path.length > 500) || (details.logo_path !== undefined && details.logo_path.length > 500) ||
         (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email))) {
       return reply({ error: "Kontrollera företagsuppgifterna och e-postadressen." }, 400, origin);
     }
