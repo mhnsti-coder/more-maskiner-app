@@ -2987,3 +2987,29 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändrat endast `src/main.jsx` i denna korrigering. Beräkningsmotorn används separat per standardlängd.
 - Commit: `a46fcd5eed8f727e9335479bf1f012f2e97490d0`.
 - CI och Preview är ännu inte verifierade för denna korrigering. Kör full CI och publicera endast till den fasta Preview-adressen när CI är grön. Production och main ska vara orörda.
+
+
+## AKTUELLT ARBETSMOMENT – TRALL: val av standardlängd och PDF (10 december 2026)
+
+### Användarens krav
+- ByggKalk ska automatiskt förvälja den standardlängd som ger bästa spillresultat.
+- Bästa valet ska synas tydligt i grönt.
+- Snickaren ska själv kunna markera en annan standardlängd i jämförelsetabellen. Endast ett val åt gången.
+- När snickaren väljer annan längd ska hela den aktiva beräkningen, inköpsantalet och spillvärdena räknas om.
+- PDF ska använda snickarens faktiska val. PDF:ens valda standardlängd och inköpslista måste komma från samma aktiva beräkningsresultat. Det får inte stå kvar automatisk rekommendation om snickaren valt annat.
+- Den gamla detaljerade kaplistan/läggningsplanen ska fortsatt vara borttagen från resultatvyn.
+
+### Ändringar på arbetsgrenen
+- `src/main.jsx`: tog bort den separata längdrullistan i inmatningen och lade exklusiva radioval med kryssruteutseende i jämförelsetabellen. Bästa alternativet är förvalt när inget manuellt val finns. Valet skrivs till `data.trall.boardLength`, vilket gör att befintlig beräkningsfunktion räknar om resultatet för en enda standardlängd.
+- `src/main.jsx`: `pdfInputDetails` tar nu emot det aktiva resultatet och skriver `result.selectedStockLengthM` som vald längd. `buildPurchaseRows` använder samma aktiva resultat; dess `recommendedStockCounts` ska därför motsvara vald längd.
+- `src/style.css`: grön rekommendationsrad/badge, separat markering av aktivt val och en kryssruteformad radiokontroll.
+- `src/appStructure.test.mjs`: strukturellt test av exklusivt val, markering och PDF-koppling.
+- `src/calculationEngine.test.mjs`: test att en beräkning med vald 4,2 m endast ger inköpsrader med 4,2 m.
+- Kodcommits: `44de6885631bc5e63d20c0df2688d1058edc120e`, `e9c7382fde43903c9addc20f7b8e558e7fe5d61b`, `7d60d252f0ccdf3cdd1b73cb1f00dae8f959fe36`, `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`.
+
+### Verifieringsstatus och stoppregler
+- Kod-HEAD före dokumentationsuppdateringen: `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`.
+- GitHub Actions run #1780 startade för kod-HEAD men är ännu inte slutligt verifierad. Kontrollera CI efter dokumentationsuppdateringen och använd den senaste branch-HEAD.
+- Ingen ny Vercel Preview har skapats för denna ändring. Användaren ska inte testa den gamla deploymenten. Före test måste Preview vara READY från exakt aktuell branch-HEAD och den enda ordinarie testadressen måste bekräftas peka på den deploymenten: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Ändra inte andra beräkningsboxar eller PDF-flöden. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+- Nästa steg: kontrollera CI och därefter Preview. Be användaren testa först när rätt commit är verifierad på den fasta testadressen. Testa särskilt att välja en annan längd än den gröna rekommendationen och kontrollera att både resultat och PDF visar det manuella valet.
