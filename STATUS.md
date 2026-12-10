@@ -1,3 +1,28 @@
+# Senaste avstämning – 10 december 2026, Superuser-aktivitetsstatus tillagd
+
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c89dd4f53667d5a0067ff54319cc305d453bd8d9`.
+- Vercel Preview är **READY** för exakt denna SHA: https://more-maskiner-pggz7zjzy-mhnsti-coder.vercel.app/
+- Vercel körde `npm run build`; Vite byggde 1 843 moduler och avslutade utan byggfel. En varning om stor JavaScript-chunk kvarstår.
+- GitHub Actions run #1531 körde `npm install` och `npm test`. Testsviten fallerar endast på det befintliga testet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4, faktiskt 3). Samma test fallerade redan på branchens bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01`, före denna aktivitetsändring. Alla tester som berör den nya aktivitetsfunktionen passerade. Build- och Deno-checkstegen i CI hoppades över efter testfelet; Vercel-builden är separat verifierad.
+- **Databas:** migration `20261210101303_create_user_last_activity.sql` är tillämpad i Supabase-projektet More-maskiner. Den skapar `public.user_last_activity`, en rad per användare med senaste faktiska appaktivitet. Ingen befintlig användardata har ändrats eller bakfyllts.
+- **Databassäkerhet verifierad:** RLS är aktiverat. `anon` och `authenticated` saknar SELECT-behörighet; `service_role` har åtkomst. Tabellen saknar klientpolicyer och används via Edge Functions.
+- **Edge Functions distribuerade:** `user-presence` version 6 och `superuser-admin` version 21. Äldre åtgärder (`heartbeat`, `signout`, `list`) finns kvar för bakåtkompatibilitet; ny åtgärd `activity` sparar faktisk aktivitet.
+- Appen registrerar aktivitet vid appstart, användarinteraktion (pekning, tangentbord, touch och scroll) samt när appen blir synlig igen. Heartbeat fortsätter bara under två minuter efter faktisk interaktion. En öppen men orörd flik räknas därmed inte som aktiv.
+- Superuser-kontolistan visar separat:
+  - **Aktiv** – aktiv session med nylig faktisk interaktion.
+  - **Nyligen aktiv** – registrerad aktivitet inom de senaste sju dagarna, men ingen aktiv session.
+  - **Inaktiv** – ingen registrerad aktivitet på mer än sju dagar.
+  - **Aldrig inloggad** – varken registrerad aktivitet eller lyckad inloggning i Supabase Auth.
+  - Senaste aktivitet och `last_sign_in_at` visas separat.
+- Aktivitetsloggen börjar från och med den här versionen. Historisk aktivitet från före ändringen kan inte återskapas. En befintlig användare får en registrerad aktivitet när användaren öppnar den nya Preview-versionen och appen laddas.
+- **Kvar för användartest:** logga in i Preview med global Superuser, öppna användarlistan och kontrollera att aktivitet och senaste inloggning visas separat. Testa även att en användare försvinner från live-närvaron efter två minuters inaktivitet men finns kvar som Nyligen aktiv.
+- Preview-länken är en testversion. Ingen frontend har publicerats till Production. `main` är orörd, ingen PR har mergats och ingen användardata har ändrats.
+- Supabase-kontrollen visar även befintliga varningar för andra delar av projektet (bland annat lösenordsskydd, SECURITY DEFINER-funktioner, pg_net i public och flera tillåtande RLS-policyer). Ingen varning pekade ut den nya aktivitetsloggen; dessa andra punkter har inte ändrats i detta arbete.
+
+---
+
 # Senaste avstämning – 7 december 2026, CI grön
 
 - Repo: `mhnsti-coder/more-maskiner-app`
