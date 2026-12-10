@@ -2951,3 +2951,12 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - GitHub Actions run #1758 för HEAD `ba9db225182c079231209bacee0e1e7c07bea3a0`: npm-test och Vite-build passerade. Deno-kontrollen pågår vid dokumentationstillfället; hela CI får inte kallas grön innan den är klar.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Supabase-ändring och ingen Production-publicering.
 - Nästa steg: invänta full CI, kontrollera eventuell automatisk Vercel Preview mot exakt aktuell HEAD och därefter låta användaren prova olika längder/mått. Ingen manuell deployment utan uttryckligt klartecken.
+
+
+### Uppföljning av TRALL-kapplan – 10 december 2026
+- Förfinat kapförslaget så att första kapet i en rad kan skapa en spillbit som motsvarar nästa rads första tillåtna skarvstöd. Nästa rad prioriterar att använda en sådan tillgänglig spillbit.
+- Regressionstestet kräver nu att återbruk faktiskt sker i testexemplet 8 × 3 m, inte bara att räknaren är giltig.
+- Senaste kodcommit: `ed660d5f4c34921e60615d7329b1df08523f0e44`. Senaste dokumentationscommits före denna uppföljning: STATUS `553ede394cf04a8b072d53b67ffcd1122bed6921`, överlämning `391f55820434f6dd3e55cd0a8c590bdc3ac19eb7`.
+- GitHub Actions run #1762 visade att npm-test och Vite-build passerade för föregående kodcommit `5f2b45e1f2f9f2c953c561585d6ed8ec4ff53d51`. Run #1763 för testcommit `ed660d5f4c34921e60615d7329b1df08523f0e44` pågår; verifiera den innan teststatus anges för senaste HEAD.
+- Deno-kontrollen i tidigare run #1758 fallerade på befintliga TypeScript-fel i `supabase/functions/superuser-admin/index.ts` (saknad typning för `body.logo_path`). Detta ligger utanför TRALL-ändringen och har inte ändrats.
+- Ingen Preview har ännu verifierats för aktuell kod. Lämna inte testlänk förrän Preview är READY från aktuell HEAD. Endast arbetsgrenen; ingen main, merge eller Production-publicering.
