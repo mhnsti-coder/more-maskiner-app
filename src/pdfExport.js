@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { BYGGKALK_LOGO_JPEG } from './byggkalkLogo';
+import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { supabase } from './supabase.js';
 export { jsPDF };
 
@@ -193,7 +193,7 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
   };
   const pageFooter=()=>{
     const pages=pdf.getNumberOfPages();
-    for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(120,120,120);pdf.text('Skapat '+new Date().toLocaleDateString('sv-SE')+' · '+companyName, left, 288);pdf.text(i+' / '+pages,right-17,288,{align:'right'});pdf.addImage('data:image/jpeg;base64,'+BYGGKALK_LOGO_JPEG,'JPEG',right-14,279,14,14);}
+    for(let i=1;i<=pages;i++){pdf.setPage(i);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(120,120,120);pdf.text('Skapat '+new Date().toLocaleDateString('sv-SE')+' · '+companyName, left, 288);pdf.text(i+' / '+pages,right-17,288,{align:'right'});pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',right-14,279,14,14);}
   };
   pageHeader();
   pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);
