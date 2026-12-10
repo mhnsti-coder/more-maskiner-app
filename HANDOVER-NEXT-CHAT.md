@@ -5,7 +5,7 @@
 - Repo: `mhnsti-coder/more-maskiner-app`
 - Enda arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
 - Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c1a4ebbdb5a9c864d07dc3b37b8bb5ec33fa866a`.
-- Vercel Preview READY för SHA `c89dd4f`: https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/
+- Vercel Preview READY för SHA `c1a4ebb`: https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/
 - Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app/
 
 ## Genomfört – användarstatus och aktivitet
