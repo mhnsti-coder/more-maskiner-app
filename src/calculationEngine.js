@@ -394,7 +394,7 @@ export function calculateMaterialFromWorkbook({ group, row, areaM2, boardLengthM
   };
 }
 
-export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM, knownAreaM2, battenLengthM = 4.8, strappingLengthM = 3.6, looseRoofingLengthM = 4.8, roofBoardLengthM = 3.6, roofingMode = 'none', looseRoofingPercent = 100, roofingBoardsPercent = 100 }) {
+export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM, knownAreaM2, battenLengthM = 4.8, strappingLengthM = 3.6, looseRoofingLengthM = 4.8, roofBoardLengthM = 3.6, roofingMode = 'none', looseRoofingUnit = 'percent', looseRoofingPercent = 100, looseRoofingAreaM2 = 0, roofingBoardsUnit = 'percent', roofingBoardsPercent = 100, roofingBoardsAreaM2: roofingBoardsAreaInputM2 = 0 }) {
   const type = ROOF_TYPES[roofType];
   if (!type) throw new Error('Välj en giltig takpannetyp.');
   if (!['none', 'loose', 'boards', 'both'].includes(roofingMode)) throw new Error('Välj vad som ska göras med råsponten.');
@@ -406,15 +406,16 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
   const ridgeCount = ridge === null ? null : ceilToWhole(ridge * type.ridgePerM);
   const strappingLpm = areaM2 * 1.67;
   const battenLpm = areaM2 * 3;
-  const loosePercentInput = positive(looseRoofingPercent, 'andel lös råspont');
-  const boardsPercentInput = positive(roofingBoardsPercent, 'andel råspontluckor');
-  if (loosePercentInput > 100) throw new Error('Andelen lös råspont kan inte överstiga 100 %.');
-  if (boardsPercentInput > 100) throw new Error('Andelen råspontluckor kan inte överstiga 100 %.');
-  const loosePercent = roofingMode === 'loose' ? 100 : roofingMode === 'both' ? loosePercentInput : 0;
-  const boardsPercent = roofingMode === 'boards' ? 100 : roofingMode === 'both' ? boardsPercentInput : 0;
-  const looseAreaM2 = areaM2 * loosePercent / 100;
-  const boardsAreaM2 = areaM2 * boardsPercent / 100;
-  const looseRoofingLpm = ceilToWhole(looseAreaM2 * 11.7);
+  const materialArea = (unit, value, name) => {
+    if (!['percent', 'area'].includes(unit)) throw new Error(`Välj procent eller m² för ${name}.`);
+    const amount = positive(value, unit === 'percent' ? `andel ${name}` : `yta ${name}`);
+    if (unit === 'percent' && amount > 100) throw new Error(`Andelen ${name} kan inte överstiga 100 %.`);
+    if (unit === 'area' && amount > areaM2) throw new Error(`Ytan för ${name} kan inte överstiga takytan.`);
+    return { areaM2: unit === 'percent' ? areaM2 * amount / 100 : amount, percent: unit === 'percent' ? amount : (amount / areaM2) * 100, unit, amount };
+  };
+  const loose = roofingMode === 'loose' || roofingMode === 'both' ? materialArea(looseRoofingUnit, looseRoofingUnit === 'percent' ? looseRoofingPercent : looseRoofingAreaM2, 'lös råspont') : { areaM2: 0, percent: 0, unit: looseRoofingUnit, amount: 0 };
+  const boards = roofingMode === 'boards' || roofingMode === 'both' ? materialArea(roofingBoardsUnit, roofingBoardsUnit === 'percent' ? roofingBoardsPercent : roofingBoardsAreaInputM2, 'råspontluckor') : { areaM2: 0, percent: 0, unit: roofingBoardsUnit, amount: 0 };
+  const looseRoofingLpm = ceilToWhole(loose.areaM2 * 11.7);
   const roofBoardCoverage = { 3.6: 1.944, 4.2: 2.268, 4.8: 2.592, 5.4: 2.916 };
   const coverage = roofBoardCoverage[roofBoardLengthM];
   if (roofingMode !== 'none' && roofingMode !== 'loose' && !coverage) throw new Error('Råspontlucka ska vara 3,6, 4,2, 4,8 eller 5,4 m.');
@@ -423,9 +424,9 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
     excelPalletsRounded1: excelRoundUp(palletExact, 1), purchasePallets: ceilToWhole(palletExact), ridgeCount,
     strapping: { totalLpm: strappingLpm, pieces: ceilToWhole(strappingLpm / positive(strappingLengthM, 'ströläktlängd')), pieceLengthM: strappingLengthM },
     batten: { totalLpm: battenLpm, pieces: ceilToWhole(battenLpm / positive(battenLengthM, 'bärläktlängd')), pieceLengthM: battenLengthM },
-    looseRoofing: { areaM2: looseAreaM2, percent: loosePercent, totalLpm: looseRoofingLpm, pieces: roofingMode === 'none' || roofingMode === 'boards' ? 0 : ceilToWhole(looseRoofingLpm / positive(looseRoofingLengthM, 'råspontlängd')), pieceLengthM: looseRoofingLengthM },
-    roofingBoards: { areaM2: boardsAreaM2, percent: boardsPercent, pieceLengthM: roofBoardLengthM, pieces: roofingMode === 'none' || roofingMode === 'loose' ? 0 : ceilToWhole(boardsAreaM2 / coverage), coverageM2PerPiece: coverage || 0 },
-    roofingMode, looseRoofingPercent: loosePercentInput, roofingBoardsPercent: boardsPercentInput,
+    looseRoofing: { areaM2: loose.areaM2, percent: loose.percent, unit: loose.unit, amount: loose.amount, totalLpm: looseRoofingLpm, pieces: roofingMode === 'none' || roofingMode === 'boards' ? 0 : ceilToWhole(looseRoofingLpm / positive(looseRoofingLengthM, 'råspontlängd')), pieceLengthM: looseRoofingLengthM },
+    roofingBoards: { areaM2: boards.areaM2, percent: boards.percent, unit: boards.unit, amount: boards.amount, pieceLengthM: roofBoardLengthM, pieces: roofingMode === 'none' || roofingMode === 'loose' ? 0 : ceilToWhole(boards.areaM2 / coverage), coverageM2PerPiece: coverage || 0 },
+    roofingMode, looseRoofingUnit, looseRoofingPercent: loose.percent, looseRoofingAreaM2: loose.areaM2, roofingBoardsUnit, roofingBoardsPercent: boards.percent, roofingBoardsAreaM2: boards.areaM2,
   };
 }
 
