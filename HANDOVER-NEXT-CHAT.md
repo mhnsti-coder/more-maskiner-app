@@ -1,3 +1,14 @@
+## Slutlig manuell verifiering – företagslogotyper i PDF (10 december 2026)
+
+- Användaren har testat PDF-exporten i Preview och bekräftat att företagslogotypen nu visas korrekt: **godkänd**.
+- Logotypändringen omfattar den gemensamma PDF-exporten och det separata PDF-flödet för Fönster & dörrar, med kontroll att logotypsökvägens första mapp motsvarar aktuellt företags-ID.
+- Företag utan giltig logotyp använder ByggKalk-symbolen som reserv.
+- Ingen ytterligare kod-, databas- eller Storage-ändring gjordes efter användarens godkännande.
+- Ingen Production-publicering, merge eller ändring av `main`.
+- Nästa chatt ska läsa denna fil och `STATUS.md` innan nytt arbete. Punkten med företagslogotyper ska inte öppnas igen utan en ny felrapport.
+
+---
+
 # Senaste avstämning – 10 december 2026, företagslogotyper i PDF
 
 - Repo: `mhnsti-coder/more-maskiner-app`
