@@ -56,6 +56,7 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 - Välj Spara när ett resultat visas. Du kan ange ett eget namn.
 - Öppna Sparade beräkningar för att hitta företagets sparade kalkyler.
 - Välj Skapa PDF för att spara eller skriva ut ett beräkningsunderlag.
+- PDF-filerna visar företagets egen logotyp i sidhuvudet och ByggKalks logotyp i sidfoten. Samma ByggKalk-logotyp används i PDF från vanliga beräkningar, Sparade beräkningar och Projektarkivet. När företagets logotyp byts används den aktuella logotypen i PDF-exporten.
 
 ## Interninfo – meddelanden inom företaget
 
