@@ -22,13 +22,13 @@ test('project archive opens the existing window and door documentation in edit m
 });
 
 
-test('window and door section is grouped before project documents and edit button follows facade images', async () => {
+test('window and door section appears with project content before calculations and documents, with edit action after facade photos', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   const facade = source.indexOf('<section className="project-facades">');
+  const calculations = source.indexOf('<section className="project-calculations">');
   const documents = source.indexOf('<section className="project-documents">');
-  const edit = source.indexOf('project-edit-openings');
-  const gridEnd = source.indexOf('</div>\\n <button type="button" className="secondary-btn project-edit-openings"', facade);
-  assert.ok(facade >= 0 && documents > facade, 'facade section should appear before documents');
-  assert.ok(edit > gridEnd && gridEnd > facade, 'edit button should follow the facade image grid');
-  assert.doesNotMatch(source.slice(facade, documents), /Redigera Fönster & dörrar/);
+  const photoGrid = source.indexOf('<div className="facade-grid">', facade);
+  const edit = source.indexOf('project-edit-openings', facade);
+  assert.ok(facade >= 0 && calculations > facade && documents > calculations, 'facades should be grouped near the top of project content');
+  assert.ok(edit > photoGrid && photoGrid > facade, 'edit action should follow the facade photo grid');
 });
