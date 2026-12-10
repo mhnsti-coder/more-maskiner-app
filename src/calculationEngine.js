@@ -524,7 +524,9 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
     layoutRows.push({ row: rowIndex + 1, pieces });
   }
   const baseStockCounts = [...stockCounts.entries()].filter(([,count])=>count>0).map(([boardLengthM,count])=>({boardLengthM,count}));
-  const recommendedStockCounts = baseStockCounts.map(row=>({ ...row, purchaseCount: ceilToWhole(row.count * (1 + waste / 100)) }));
+  // Inköpsantalet ska följa den faktiska kapplanen. Lägg inte på ett generellt
+  // procentpåslag som skapar konstgjort spill även när varje rad täcks av en hel bräda.
+  const recommendedStockCounts = baseStockCounts.map(row=>({ ...row, purchaseCount: row.count }));
   const totalPurchaseCount = recommendedStockCounts.reduce((sum,row)=>sum+row.purchaseCount,0);
   const totalPurchasedLpm = recommendedStockCounts.reduce((sum,row)=>sum+row.purchaseCount*row.boardLengthM,0);
   const cc = selected.ccMm / 1000;
