@@ -2453,3 +2453,14 @@ Tidigare anteckningar i denna fil säger att Superuser-förbättringen skulle v�
 
 ## Fortsättning 10 december 2026
 Den nya samlade förbättringsomgången har startats efter uttryckligt godkännande av databasmigrering och uppdaterad `superuser-admin` Edge Function för företagslogotyper. Databasen har nu `companies.logo_path` samt `company-logos`-bucket. Kodändringar för logotypflöde, PDF, takmaterialval och skaparinformation byggs på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen produktionspublicering är godkänd. Kontrollera bygg/testresultat och Preview innan listan markeras klar.
+
+
+## 10 december 2026 – förbättringslistan implementerad i utvecklingsgrenen
+- Företagsuppdateringens svar hanteras nu korrekt i adminpanelen. Företag kan få logotyp vid skapande och vid uppdatering (JPG/PNG/WebP, max 5 MB); logotypen sparas i `company-logos` och följer med kalkyl-, sparade beräknings-, staket/panel- och projekt-PDF.
+- Företagets logotypsökväg ligger i `companies.logo_path`. Storage-bucket har fyra superadmin-policies (läsning, uppladdning, uppdatering och borttagning). Supabase Edge Function `superuser-admin` är version 23.
+- Takberäkningen har val för lös råspont, råspontluckor eller båda. Inköpslistan visar takytan i m².
+- Projekt och sparade beräkningar visar skapare. Standardurvalet visar användarens egna; rullgardinsfilter kan visa en vald kollegas eller hela företagets objekt.
+- Användarstatus (Aktiv, Nyligen aktiv, Inaktiv, Aldrig inloggad) fanns redan implementerad och är kvar.
+- Vercel Preview för grenen byggdes till READY. Frontendbygget är därmed verifierat.
+- GitHub CI: 189 av 190 tester passerar. Det enda återstående felet är det sedan tidigare kända testet för rekommenderad trallängd; samma testfel fanns redan på basversionen före denna förbättringsomgång. Övriga tester, inklusive PDF-strukturen, passerar.
+- Ingen Production-deployment eller ändring av `main` har gjorts. Funktionerna behöver slutlig manuell kontroll i Preview med ett inloggat testkonto, särskilt uppladdning/visning av logotyp och uppdatering av företagsuppgifter.
