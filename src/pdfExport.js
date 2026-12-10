@@ -186,7 +186,7 @@ export async function getCompanyLogoDataUrl(companyId, _logoPath) {
   }
 }
 
-export async function downloadReportPdf({companyId,companyName,companyLogoPath='',title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
+export async function downloadReportPdf({companyId,companyName,companyLogoPath='',title,subtitle='',marking='',calculationName='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
   const logoDataUrl=await getCompanyLogoDataUrl(companyId,companyLogoPath);
   const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const left=16, right=194, bottom=278;
@@ -209,6 +209,11 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
   const titleLines=pdf.splitTextToSize(String(title||'ByggKalk-underlag'),right-left);
   pdf.text(titleLines,left,y);y+=titleLines.length*8+2;
   if(subtitle){pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(80,80,80);const lines=pdf.splitTextToSize(String(subtitle),right-left);pdf.text(lines,left,y);y+=lines.length*5+4;}
+  const metadataRows=[['Märkning',marking],['Beräkning',calculationName]].filter(([,value])=>String(value||'').trim());
+  if(metadataRows.length){
+    metadataRows.forEach(([label,value])=>{const lines=pdf.splitTextToSize(String(value),right-left-30);const height=Math.max(1,lines.length)*4.5+2;if(y+height>bottom){pdf.addPage();pageHeader();y=20;}pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(70,70,70);pdf.text(label+':',left,y);pdf.setFont('helvetica','normal');pdf.setTextColor(25,25,25);pdf.text(lines,left+30,y);y+=height;});
+    y+=2;
+  }
   if(purchaseRows.length){
     if(y>bottom-24){pdf.addPage();pageHeader();y=20;}
     pdf.setFillColor(145,35,42);pdf.rect(left,y-5,3,8,'F');
@@ -265,8 +270,10 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
 
 export async function downloadSavedCalculationsPdf({companyId,companyName,companyLogoPath='',saved=[]}) {
   const sections=saved.map(item=>({
-    title:String(item.title||'Beräkning')+' · '+String(item.toolName||'Beräkning'),
+    title:String(item.toolName||'Beräkning'),
     rows:[
+      ...(item.projectName?[['Märkning',item.projectName]]:[]),
+      ['Beräkning',String(item.title||item.toolName||'Beräkning')],
       ['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],
       ...flatten(item.data||{}).map(([label,value])=>['Indata / '+label,value]),
       ...flatten(item.result||{}).map(([label,value])=>['Resultat / '+label,value])
