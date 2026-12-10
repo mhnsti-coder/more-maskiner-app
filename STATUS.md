@@ -1,3 +1,15 @@
+# Avstämning 10 december 2026 – PDF-logotyper och cacheproblem
+
+- Användaren skickade en faktisk PDF-bild som visar att företagets gamla logotyp fortfarande visas i sidhuvudet och att ByggKalk-logotypen saknas i sidfoten.
+- Orsak som identifierats i kod: företagslogotyp ersattes på samma Storage-sökväg (`<companyId>/logo`), vilket kan göra att publika/CDN-cachelagrade bild-URL:er fortsätter visa föregående bild. Uppladdning använder nu unika versionssökvägar (`logo-<timestamp>-<random>.<ext>`) så databasen pekar på en ny URL vid varje byte.
+- PDF-exporten använder gemensam `addByggKalkPdfFooter` med aktuell `BYGGKALK_PDF_MARK` på tidigare sidfotsposition (14×14 mm längst ned till höger).
+- Projektarkivets PDF hämtar nu företagets senaste logotyp via `getCompanyLogoDataUrl` i stället för att använda en gammal `company.logo_path` från komponentens minne. Dess sidfot använder den gemensamma funktionen.
+- Fönster & dörrar-dokumentationen använder företagets logotyp i sidhuvudet (företagsnamn som fallback, inte ByggKalk-symbolen) och gemensam ByggKalk-sidfot.
+- Regressionstester uppdaterade. Senaste ändringar på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **Ej verifierat:** CI och ny Preview efter senaste kodändring. Ingen ändring i main eller produktion. Manuell kontroll av en ny PDF krävs innan godkännande.
+
+---
+
 # Avstämning 10 december 2026 – PDF-logotyper, tydlig uppdelning
 
 - Användarens krav är nu bekräftat: **företagets egen logotyp i PDF-sidhuvudet** och **ByggKalks logotyp i PDF-sidfoten**, som tidigare.
