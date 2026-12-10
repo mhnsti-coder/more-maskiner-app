@@ -1,3 +1,15 @@
+## Korrigering – ByggKalk-logotyp saknades i PDF-sidfoten (10 december 2026)
+
+- Användaren rapporterade att ByggKalk-logotypen saknades i sidfoten i alla PDF:er efter föregående logotypändring.
+- Återställde den tidigare fungerande jsPDF-inläsningsformen: `data:image/jpeg;base64,` + rå JPEG-base64.
+- `src/byggkalkLogo.js` innehåller nu base64-innehållet från den aktuella ByggKalk-logotypen, så den nya bilden används med tidigare fungerande data-URL-format.
+- Ändrat: `src/byggkalkLogo.js`, `src/pdfExport.js`, `src/ProjectsWorkspace.jsx`, `src/appStructure.test.mjs`, `src/ProjectsWorkspace.test.mjs`.
+- Senaste kodcommit: `979015871f7fecedb04c9d55b159ebac665d3645` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **Viktigt:** detta är ännu inte manuellt verifierat. Kontrollera ny Preview och testa minst en vanlig beräknings-PDF och en projekt-PDF. Godkänn inte förrän logotypen syns i sidfoten.
+- Ingen Production-publicering, ingen ändring av `main`, ingen Supabase- eller Storage-ändring.
+
+---
+
 ## Viktig korrigering – PDF använde gammal logotypsökväg (10 december 2026)
 
 - Användaren testade byte och rapporterade att PDF fortfarande visade den gamla logotypen. Den tidigare lösningen var inte godkänd.
