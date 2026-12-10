@@ -522,3 +522,12 @@
  .saved-modal .saved-project-link select{width:100%;max-width:100%;min-height:38px}
  .saved-modal .icon-small.danger{flex-basis:34px;width:34px;height:34px}
 }
+
+
+/* Superuser: actual app activity, separate from account enabled/disabled state */
+.user-activity-status{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:4px 8px;font-size:10px;font-weight:750;white-space:nowrap}
+.user-activity-status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.user-activity-status.is-active{background:#173b2a;color:#8ce0ac}
+.user-activity-status.is-recent{background:#3a3420;color:#e8ce82}
+.user-activity-status.is-inactive{background:#343638;color:#c0c2c4}
+.user-activity-status.is-never{background:#292c35;color:#aeb8d4}
