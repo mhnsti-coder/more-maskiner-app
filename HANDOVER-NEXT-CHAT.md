@@ -2801,3 +2801,15 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Regressionstestets kontroll av den korrigerade etikett-regexen förenklades efter att CI visat att testet självt hade en felaktig strängmatchning. Senaste commit: `bb093ef8afd9f964995c267ae61969ed086da848`.
 - CI-run #1697 på föregående testversion hade det kända trallfelet samt ett fel i testets egen strängmatchning. Matchningen är justerad; ny CI för senaste commit är ännu inte verifierad.
 - Vercel Preview är fortsatt på äldre commit `a3777d5`. Vänta på Preview från aktuell branch-HEAD innan användartest.
+
+
+## Fortsättning 10 december 2026 – fasadplacering och testassertion
+- Arbeta vidare endast i repo `mhnsti-coder/more-maskiner-app`, branch `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Användarens avgränsade uppdrag: Fönster & dörrar ska ligga bland projektets övriga innehåll (inte längst ned), redigeringsknappen ska ligga direkt under fasadbildsgalleriet/sammanställningen, och tekniskt prefix efter rubriken Fasad ska inte visas.
+- Kodändringen för layout och rena fasadnamn finns redan i `src/ProjectsWorkspace.jsx` och `src/OpeningsSurvey.jsx` (ursprunglig kodcommit `7e33fc0d48571cdca060b6cf117876f54c8d11f7`). Redigeringsknappen ligger efter fasadbildsgalleriet och sammanställningen. `cleanFacadeLabel` tar bort `[BK-LEGACY:…]` när projektfasader laddas till redigeringsvyn.
+- CI-run #1701 visade två testfel: det kända, orelaterade tralltestet (5,4 m förväntat, 3 m faktiskt) samt en felaktigt dubbel-escapad assertion i regressionstestet för fasadnamn.
+- Endast testassertionen har korrigerats i `src/openingsWorkflow.test.mjs`, commit `2aa313ae30b95ebfcd2938184e1afc05d7a324c9`. Ingen UI-kod ändrades i den korrigeringen.
+- `STATUS.md` och denna överlämningsfil är uppdaterade. Dokumentationscommit för STATUS: `0c5a741b005effc009bee71e013d09f8f84edf1c`.
+- Ny CI för senaste branch-HEAD har ännu inte rapporterats vid denna anteckning. Kontrollera CI innan den kallas grön. Låt det kända tralltestfelet vara orört.
+- Vercel Preview är inte verifierad för aktuell branch-HEAD. Starta inte manuell deployment utan uttryckligt klartecken. Testa inte en äldre Preview som om den innehöll senaste ändringen.
+- Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande. Håll alla fortsatta ändringar strikt till dessa tre UI-synpunkter.
