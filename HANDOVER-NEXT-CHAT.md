@@ -2306,3 +2306,50 @@ Arbeta enbart i ByggKalk-appens utvecklingsgren `byggkalk-boxar-och-fristaende-f
 - Buildloggen visar `vite build` slutförd och `Build Completed`. Den visar en befintlig varning om stor JavaScript-chunk, men inget byggfel.
 - Ingen GitHub Actions-körning har returnerats för de nya committen. Vercel-builden körde byggsteget men bekräftar inte `npm test`. Automatiska regressionstester ska därför inte beskrivas som körda eller godkända ännu.
 - Manuell kontroll i Preview återstår. Main och Production är orörda.
+
+
+## Överlämning – pilotläge och planerad förbättring av Superuser (10 december 2026)
+
+### Projekt och arbetsgräns
+- Detta gäller **ByggKalk-appen**, inte ByggKalk.se och inte MÖRE Maskiner.
+- Repo: `mhnsti-coder/more-maskiner-app` (äldre tekniskt repnamn).
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Branch-HEAD före denna dokumentationsuppdatering: `0f7aff47ceeec5786cbfc3169e1fdfddaa95a9b8`.
+- Läs alltid senaste `STATUS.md` och denna fil innan kodarbete. Arbeta endast i arbetsgrenen. Rör inte `main`, Production, Supabase-schema eller användardata utan uttryckligt godkännande.
+
+### Pilot – pågår
+- Tre användare från ett riktigt pilotföretag testar appen.
+- Användaren vill låta piloten fortsätta ungefär ytterligare en vecka.
+- Gör inga önskemålsändringar under pilotperioden. Endast allvarliga fel motiverar undantag.
+- Nästa steg är att samla in piloternas återkoppling och gemensamt gå igenom eventuella fel när testperioden är klar.
+
+### Superuser – nuläge och observation
+- Kontolistan hämtar `last_sign_in_at` från Supabase Auth. Detta fält anger senaste registrerade inloggning och uppdateras inte nödvändigtvis när en redan aktiv session används igen.
+- Separat närvarofunktion använder heartbeat. Den nuvarande närvarolistan är kortvarig och ska inte förväxlas med beständig historik över senaste aktivitet.
+- Johannes Ek och Anton Olofsson har enligt användarens observation använt appen men visas som ”Aldrig inloggad”. Anton använde troligen en inbjudningslänk vid första tillfället. Inloggningssättet för Johannes är inte fastställt.
+- Thomas har ett registrerat senaste inloggningstillfälle; fortsatt aktivitet i befintlig session behöver inte ändra `last_sign_in_at`.
+- Ingen direkt kontroll av berörda Auth-poster eller faktisk databas har gjorts i detta ärende. Dra därför ingen slutsats om rotorsaken ännu.
+- Ingen kod eller databas har ändrats för denna fråga.
+
+### Beslutad förbättring – görs efter piloten
+Bygg ut Superuser-vyn så att den kan visa:
+1. **Aktiv** – användaren utför faktisk aktivitet nu; en öppen/inloggad flik ensam ska inte räcka.
+2. **Nyligen aktiv** – användaren har varit aktiv men inte just nu.
+3. **Inaktiv** – ingen aktivitet under exempelvis 7 dagar.
+4. **Aldrig inloggad** – inget registrerat första/senaste inloggningstillfälle.
+5. Visa **Senaste inloggning** och **Senaste aktivitet** som separata datum/tider.
+
+Tekniskt finns en heartbeat-grund, men beständig senaste-aktivitetshistorik och statuslogik behöver utredas och eventuellt byggas. Först när piloten är klar: läs om aktuella filer, kontrollera relevanta Auth-/närvarodata read-only och gör en avgränsad plan. Implementera inte under pågående pilot.
+
+### Plan efter pilotperioden
+- Gå igenom pilotresultat och rätta verifierade fel.
+- Därefter prioritera säkerhet och behörigheter.
+- Sedan abonnemang och betalning.
+- Slutligen kontrollera backup, GDPR och produktionskonfiguration inför en separat godkänd produktionssättning.
+- Ingen Production-publicering utan uttryckligt godkännande. Målet är att kunna publicera den godkända testversionen och fortsätta utveckla parallellt i Preview, men upplägget ska verifieras innan genomförande.
+
+### Viktigt arbetssätt
+- Gör en sak i taget och håll ändringar så små och avgränsade som möjligt.
+- Ändra inte kod under pilotperioden om det inte gäller ett allvarligt fel.
+- Efter genomfört och verifierat arbete: uppdatera både `STATUS.md` och `HANDOVER-NEXT-CHAT.md`.
+- Håll appen och webbplatsen åtskilda.
