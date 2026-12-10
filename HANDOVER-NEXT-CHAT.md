@@ -2557,3 +2557,12 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Vercel Preview är **READY** för kodcommit `21ad41dafa2d38073d53431598df93ba63acd40c`: https://more-maskiner-90rafifm1-mhnsti-coder.vercel.app/.
 - GitHub Actions run #1589: **193/196 tester passerade**. Det nya testet för att skriva över samma fasta logotypsökväg passerade. De tre felen är de redan kända, orelaterade tak- och tralltesten (två taktester och ett tralltest); samma fel fanns före denna ändring. Build- och Deno-stegen hoppades över efter teststegets fel.
 - Kodändringen är därmed byggd i Preview, men logotypbytet behöver fortfarande manuell kontroll i appen och i PDF. Ingen Production-publicering.
+
+
+## Korrigering 10 december 2026 – rätt logotypkälla i PDF-exporten
+- Tidigare ändring av företagens Storage-sökväg var **inte** lösningen på önskemålet om ByggKalks gemensamma logotyp i PDF. Den ändringen gäller separat företagslogotyp och ska inte beskrivas som löst PDF-logotypbyte.
+- Orsaken hittades: PDF-exporterna använde den äldre inbäddade konstanten `BYGGKALK_LOGO_JPEG` från `src/byggkalkLogo.js`, medan aktuell ByggKalk-logotyp finns i `src/byggkalkPdfMark.js` som `BYGGKALK_PDF_MARK`.
+- Ändrat `src/pdfExport.js` och `src/ProjectsWorkspace.jsx` så både vanliga PDF-underlag och PDF från projektarkivet använder `BYGGKALK_PDF_MARK`.
+- Regressionstest tillagt i `src/appStructure.test.mjs` som kontrollerar att båda PDF-vägarna använder den aktuella logotypen och inte den gamla konstanten.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-publicering och ingen ändring av `main`.
+- Återstår: kontrollera CI/Preview och därefter manuellt exportera PDF från båda flödena. Punkten är inte klar förrän den nya logotypen syns i PDF.
