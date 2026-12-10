@@ -2541,3 +2541,13 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Logotypuppladdning sker före uppdateringsanropet och den befintliga logotypen behålls om ingen ny fil väljs.
 - Preview för commit `0622872a924371f53fc1762581da9a785d732775` är **READY**. Ingen ändring i `main` eller Production.
 - Inloggat manuellt acceptanstest med användarens konto återstår; kod- och byggkontroll är inte samma sak som ett verifierat sparande i den riktiga sessionen.
+
+
+## 10 december 2026 – fast sökväg för företagslogotyp
+- Företagslogotypen sparas nu på en stabil Storage-sökväg per företag: `<companyId>/logo`. Framtida logotypbyten skriver över själva bildfilen på samma sökväg; ingen ny unik filsökväg skapas varje gång.
+- Uppladdningen använder `upsert: true`, rätt `contentType` och `cacheControl: '0'` så att ersatt bild inte ska ligga kvar i vanlig cache.
+- Vid första övergången från äldre sökvägar (t.ex. `logo-<uuid>.jpg`) kopplas företaget till den fasta sökvägen och den gamla filen tas bort efter bekräftad uppdatering.
+- Regressionstest tillagt för byte där tidigare och ny sökväg är samma; den aktiva logotypfilen ska inte tas bort.
+- Filer: `src/SuperuserPanel.jsx`, `src/companyLogoReplacement.test.mjs`.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Production-publicering, ingen databas-/Storage-policyändring.
+- Nästa steg: kontrollera CI och Preview för aktuell branch-HEAD. Byt logotyp i Preview och verifiera att samma fasta sökväg används samt att ny logotyp syns i PDF. Uppdatera status efter verifiering.
