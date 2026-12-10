@@ -1,3 +1,10 @@
+## Användarens manuella godkännande – 10 december 2026
+- Användaren har testat flödet i Vercel Preview och uttryckligen godkänt resultatet: **”Test utfört till belåtenhet.”**
+- Godkänt: knappen **Redigera Fönster & dörrar** i Projektarkivet öppnar den vanliga Fönster & dörrar-boxen med valt projekt.
+- Funktionen är färdig och ska betraktas som avklarad. Gör inga fler ändringar i detta flöde utan en ny uttrycklig felrapport eller beställning.
+- Preview som testades: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
+- Ingen Production-publicering har gjorts.
+
 ## Verifiering av navigationen – 10 december 2026
 - Vercel Preview är **READY** för exakt branch-HEAD `f64d92cb79f1a7867d130474fec0f1d0cc70f869`.
 - Preview: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
