@@ -237,6 +237,16 @@ Deno.serve(async (req) => {
     const { data: memberships, error: memberError } = await admin.from("company_members")
       .select("user_id, company_id, role, full_name, companies(name)");
     if (memberError) return reply({ error: "Kunde inte hämta företagskopplingar." }, 500, origin);
+    const userIds = allUsers.map((user) => user.id);
+    const activityRows = [];
+    for (let offset = 0; offset < userIds.length; offset += 500) {
+      const batch = userIds.slice(offset, offset + 500);
+      const { data, error } = await admin.from("user_last_activity")
+        .select("user_id,last_activity_at").in("user_id", batch);
+      if (error) return reply({ error: "Kunde inte hämta senaste användaraktivitet." }, 500, origin);
+      activityRows.push(...(data || []));
+    }
+    const activityByUser = new Map(activityRows.map((row) => [row.user_id, row.last_activity_at]));
     const { data: superusers, error: superuserError } = await admin.rpc("list_active_superuser_ids");
     if (superuserError) return reply({ error: "Kunde inte kontrollera systemadministratörer." }, 500, origin);
     const superuserIds = new Set((superusers || []).map((row: { user_id: string }) => row.user_id));
@@ -249,6 +259,7 @@ Deno.serve(async (req) => {
       return {
         id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
         created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
+        last_activity_at: activityByUser.get(user.id) || null,
         banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
         memberships: userMemberships, _banned: banned,
       };
