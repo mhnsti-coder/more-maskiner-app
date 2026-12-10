@@ -3252,3 +3252,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Logotypuppladdning sker före uppdateringsanropet och den befintliga logotypen behålls om ingen ny fil väljs.
 - Preview för commit `0622872a924371f53fc1762581da9a785d732775` är **READY**. Ingen ändring i `main` eller Production.
 - Inloggat manuellt acceptanstest med användarens konto återstår; kod- och byggkontroll är inte samma sak som ett verifierat sparande i den riktiga sessionen.
+
+
+### Verifiering – fast logotypsökväg (10 december 2026)
+- Vercel Preview är **READY** för kodcommit `21ad41dafa2d38073d53431598df93ba63acd40c`: https://more-maskiner-90rafifm1-mhnsti-coder.vercel.app/.
+- GitHub Actions run #1589: **193/196 tester passerade**. Det nya testet för att skriva över samma fasta logotypsökväg passerade. De tre felen är de redan kända, orelaterade tak- och tralltesten (två taktester och ett tralltest); samma fel fanns före denna ändring. Build- och Deno-stegen hoppades över efter teststegets fel.
+- Kodändringen är därmed byggd i Preview, men logotypbytet behöver fortfarande manuell kontroll i appen och i PDF. Ingen Production-publicering.
