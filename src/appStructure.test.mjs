@@ -8,6 +8,7 @@ const homeStyles = readFileSync(new URL('./legacy.css', import.meta.url), 'utf8'
 const admin = readFileSync(new URL('./AdminMenu.jsx', import.meta.url), 'utf8');
 const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+const styles = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
@@ -410,4 +411,17 @@ test('Calculation PDFs show project name as Märkning and keep calculation name 
   assert.match(pdfExport, /\['Beräkning',calculationName\]/);
   assert.match(pdfExport, /item\.projectName\?\[\['Märkning',item\.projectName\]\]/);
   assert.match(projectWorkspace, /pdf\.text\('Märkning:',left,y\)/);
+});
+
+
+test('TRALL length choice is exclusive, highlights the recommendation, and feeds the selected result into PDF', () => {
+  assert.match(main, /type="radio" name="trall-standard-length"/);
+  assert.match(main, /checked=\{option\.boardLengthM===result\.selectedStockLengthM\}/);
+  assert.match(main, /boardLength:String\(option\.boardLengthM\)/);
+  assert.match(main, /trall-best-row/);
+  assert.match(main, /pdfInputDetails\(active,d,result\)/);
+  assert.match(main, /valdStandardlangd:\(result\?\.selectedStockLengthM\?\?input\.boardLength\?\?'–'\)\+' m'/);
+  assert.match(main, /buildPurchaseRows\(active,d,result\)/);
+  assert.match(styles, /\.trall-best-row\.is-best td/);
+  assert.match(styles, /\.trall-best-pill/);
 });
