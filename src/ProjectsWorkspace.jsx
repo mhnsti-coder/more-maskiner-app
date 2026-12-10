@@ -130,6 +130,15 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
  <section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
  <div className="facade-add"><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
+ <details className="project-calculation-item project-facade-item">
+ <summary>
+  <span className="project-facade-preview">
+   {bundle.facades[0]?<img src={bundle.facades[0].imageUrl} alt="Förhandsvisning av fasad"/>:<span className="project-facade-empty">Ingen fasadbild</span>}
+   <span><b>Fönster & dörrar</b><small>{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</small></span>
+  </span>
+  <span>Visa resultat</span>
+ </summary>
+ <div className="project-facade-content">
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
  <div className="facade-grid">{bundle.facades.map(f=><section className="facade-card" key={f.id}>
  <div className="section-title"><h3>{facadeLabel(f.name)}</h3>{canManage&&<button className="icon-button" disabled={busy} onClick={async()=>{if(!window.confirm('Ta bort fasadbilden och dess markeringar?'))return;setBusy(true);try{await deleteFacade(f.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={16}/></button>}</div>
@@ -139,6 +148,8 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
  <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div><button className="secondary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag</button>
  <button type="button" className="secondary-btn project-edit-openings" onClick={()=>setEditingOpenings(true)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
+ </div>
+ </details>
  </section>
 
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
