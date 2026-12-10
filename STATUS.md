@@ -3474,3 +3474,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run #1697 är startad/pågår vid senaste kontroll. En tidigare CI-körning (#1693) på mellanliggande commit fångade det gamla testassertionsblocket samt det kända tralltestfelet; testassertionerna har därefter justerats och en ny körning startats. Avvakta run #1697 innan CI-status anges.
 - Vercel Preview är ännu inte uppdaterad: senaste READY är commit `a3777d51a2d2164a22230f9d75f5dde041306be4`, äldre än denna ändring. Ingen ny deployment har startats manuellt.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+### Uppdatering efter senaste testkontroll
+- Förenklade det automatiska regressionstestet för prefixrensningen efter att CI visat att testets egen strängmatchning var felaktigt formulerad. Själva UI-regexen i `OpeningsSurvey.jsx` är rättad.
+- Senaste commit efter testjustering: `bb093ef8afd9f964995c267ae61969ed086da848`.
+- Senaste fullständiga CI-run #1697 på föregående testversion hade endast två fel: det kända tralltestet och regressionstestets kontrollsträng. Testkontrollen har därefter förenklats; **ny CI-körning för senaste commit är ännu inte tillgänglig/verifierad**.
+- Vercel Preview är fortfarande äldre commit `a3777d51a2d2164a22230f9d75f5dde041306be4`; ny Preview för denna layout-/etikettändring saknas.
