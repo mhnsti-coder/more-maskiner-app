@@ -377,12 +377,12 @@ function App({company,session,onSignOut,onChangePassword}){
   const exportCurrentPdf=async()=>{
     if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
     setError('');
-    try{await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Inköpslista och beräkningsunderlag från ByggKalk',purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
+    try{await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',marking:savedProjects.find(project=>project.id===selectedProjectId)?.name||(active==='openings'?d.projectName:''),calculationName:title.trim(),purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
     catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   };
   const savedVisible=saved.filter(item=>(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));
   const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
-  const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',saved});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
+  const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',saved:saved.map(item=>({...item,projectName:savedProjects.find(project=>project.id===item.projectId)?.name||''}))});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
