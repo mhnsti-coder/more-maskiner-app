@@ -9,7 +9,7 @@ test('clicking an existing facade marker does not bubble into placement of a new
 
 test('project PDF uses the shared ByggKalk footer while retaining the company logo in its header', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(source, /import \{jsPDF, addByggKalkPdfFooter\} from '\.\/pdfExport\.js'/);
+  assert.match(source, /import \{jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl\} from '\.\/pdfExport\.js'/);
   assert.match(source, /addByggKalkPdfFooter\(pdf\)/);
   assert.match(source, /companyLogoDataUrl/);
 });
