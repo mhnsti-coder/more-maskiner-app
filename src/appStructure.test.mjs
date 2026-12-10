@@ -24,7 +24,7 @@ const publicManifest = JSON.parse(readFileSync(new URL('../public/manifest.webma
 const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.meta.url));
 
 test('editing window and door documentation from the project archive opens the main box with the selected project', () => {
-  assert.match(main, /const \[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
+  assert.match(main, /const assert.match(main, /saved:saved\.filter\(item=>!item\.projectId\)\.map/);[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
   assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setProjectView\(false\);setActive\('openings'\);\}\}/);
   assert.match(main, /<OpeningsSurvey company=\{company\} session=\{session\} initialProjectId=\{openingProjectId\|\|undefined\}/);
   assert.match(main, /setOpeningProjectId\(''\);setActive\('home'\);setProjectView\(true\)/);
@@ -296,13 +296,30 @@ test('Projects created in the project archive refresh calculator project choices
 });
 
 
-test('Staket and Fasad & panel can save calculations into an existing or newly created project', () => {
-  assert.match(fenceCalculator, /projects=\[\],onSaveToProject/);
+test('Staket and Fasad & panel use the shared save flow with or without a project', () => {
+  assert.match(fenceCalculator, /projects=\[\],onSaveCalculation/);
+  assert.match(fenceCalculator, /Spara utan projekt/);
+  assert.match(fenceCalculator, /Spara beräkning/);
   assert.match(fenceCalculator, /Spara till projekt/);
-  assert.match(fenceCalculator, /Skapa nytt projekt/);
-  assert.match(main, /saveStandaloneCalculationToProject/);
+  assert.match(main, /const saveFenceCalculation=async/);
   assert.match(main, /calculation_type:'fence'/);
-  assert.match(main, /onSaveToProject=\{saveStandaloneCalculationToProject\}/);
+  assert.match(main, /onSaveCalculation=\{saveFenceCalculation\}/);
+  assert.match(main, /project_id:targetProjectId\|\|null/);
+});
+
+test('Project-linked calculations are excluded from the standalone saved calculations archive', () => {
+  assert.match(main, /savedVisible=saved\.filter\(item=>!item\.projectId&&/);
+  assert.match(main, /saved:saved\.filter\(item=>!item\.projectId\)\.map/);
+  assert.match(main, /saved\.filter\(item=>!item\.projectId\)\.length/);
+  assert.match(main, /project_id:targetProjectId\|\|null/);
+});
+
+test('Project overview shows calculation types, counts and latest activity', () => {
+  assert.match(projectWorkspace, /projectStats/);
+  assert.match(projectWorkspace, /build_saved_calculations/);
+  assert.match(projectWorkspace, /Senast ändrat/);
+  assert.match(projectWorkspace, /beräkning/);
+  assert.match(projectStyles, /\.project-list-main/);
 });
 
 
