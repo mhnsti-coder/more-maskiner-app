@@ -3,7 +3,6 @@ import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X,FileText,U
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,openProjectDocument,deleteProjectDocument} from './projectStore.js';
 import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl} from './pdfExport.js';
 import { supabase } from './supabase.js';
-import OpeningsSurvey from './OpeningsSurvey.jsx';
 import './projects.css';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
@@ -59,8 +58,8 @@ const groupDuplicateCalculations=items=>{
 
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
-export default function ProjectsWorkspace({company,session,onEditCalculation,onProjectsChanged}){
- const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null),[editingOpenings,setEditingOpenings]=useState(false);
+export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
+ const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
  const refresh=async()=>setProjects(await listProjects(company.id));
  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
  const visibleProjects=projects.filter(project=>projectOwnerFilter==='mine'?project.created_by===session.user.id:projectOwnerFilter==='all'?true:project.created_by===projectOwnerFilter);
@@ -118,7 +117,6 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
   finally{setBusy(false);}
  };
- if(editingOpenings&&bundle)return <OpeningsSurvey company={company} session={session} initialProjectId={bundle.project.id} onBack={()=>{setEditingOpenings(false);open(bundle.project.id);}}/>;
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><label>Projektnamn<input required value={draft.name} onChange={e=>setDraft(x=>({...x,name:e.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={draft.customer} onChange={e=>setDraft(x=>({...x,customer:e.target.value}))}/></label><label>Adress<input value={draft.address} onChange={e=>setDraft(x=>({...x,address:e.target.value}))}/></label><label>Anteckningar<textarea value={draft.notes} onChange={e=>setDraft(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Plus size={16}/> Skapa projekt</button></form>
@@ -147,7 +145,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  </section>)}</div>
  {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
  <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div><button className="secondary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag</button>
- <button type="button" className="secondary-btn project-edit-openings" onClick={()=>setEditingOpenings(true)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
+ <button type="button" className="secondary-btn project-edit-openings" onClick={()=>onEditOpenings?.(bundle.project.id)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
  </div>
  </details>
  </section>
