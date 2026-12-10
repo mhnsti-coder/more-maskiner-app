@@ -3698,3 +3698,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Commits: `ced1a5ca244e9fc203a8ac010873dae176902221`, `4f60bf3941ad58b55c1f49dcabd4f099efcdf705`, `039575439694b88fc923e34da1ac611cc84655b6`.
 - GitHub Actions för de två första kodcommits startade (#1787 och #1788); full CI för slutlig testcommit har ännu inte rapporterats. Vercel-status för slutlig testcommit visar build-rate-limit. Ingen Preview ska användas/testas förrän en ny deployment är READY från exakt aktuell HEAD.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+## 10 december 2026 – TRALL: ta bort överflödigt areafält
+- Användaren konstaterade att areafältet är meningslöst i TRALL eftersom långsida och kortsida ändå måste anges. Beslut: ta bort fältet; arean följer automatiskt av måtten.
+- Ändrat endast `src/main.jsx`: tog bort areafältet från TRALL-indata, tog bort det från TRALL:s initiala standarddata, slutade skicka ett manuellt area-värde till `calculateTrall` och tog bort arearaden ur TRALL:s PDF-indata.
+- Appkodens commit: `2500574adee95ceae760c2636c8810033d53fafb` (TRALL: ta bort överflödigt areafält).
+- Kontroll efter commit: fältetiketten finns inte längre i `src/main.jsx`; beräkningen använder fortfarande långsida och kortsida som krav. Inga andra filer i appkoden ändrades i denna ändring.
+- Vercel-status vid dokumentation: pending. Ingen Preview ska testas förrän deploymenten är READY från aktuell commit. GitHub Actions hade ännu inte rapporterat någon push-run för denna commit.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
