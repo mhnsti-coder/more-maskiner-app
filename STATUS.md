@@ -1,3 +1,10 @@
+## Verifiering av navigationen – 10 december 2026
+- Vercel Preview är **READY** för exakt branch-HEAD `f64d92cb79f1a7867d130474fec0f1d0cc70f869`.
+- Preview: https://more-maskiner-8j6g49yk5-mhnsti-coder.vercel.app
+- Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- GitHub Actions run #48611439300: 212/213 tester passerade. Det enda felet är det redan kända tralltestet (förväntat 5,4 m, faktiskt 3 m). De nya navigeringstesterna passerade. Build-steget hoppades över efter testfelet; Vercels egen Preview-build blev READY.
+- Användarens manuella test av klickflödet återstår. Ingen Production-publicering.
+
 # Senaste ändring – öppna Fönster & dörrar-boxen från Projektarkivet (10 december 2026)
 
 - Användarens uttryckliga krav: knappen **Redigera Fönster & dörrar** i Projektarkivet ska öppna appens vanliga Fönster & dörrar-box, inte rendera en separat redigeringsvy inuti Projektarkivet.
