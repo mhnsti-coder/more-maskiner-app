@@ -1,3 +1,20 @@
+# Senaste avstämning – 10 december 2026, företagslogotyper i PDF
+
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Kod-HEAD efter PDF-logotypändringen och testuppdateringen: `2a85e7c21955f9fbb314f165f048d8dcb8ddb008`.
+- Ändrat: `src/AuthGate.jsx`, `src/pdfExport.js`, `src/main.jsx`, `src/FenceCladdingCalculator.jsx`, `src/OpeningsSurvey.jsx` samt motsvarande strukturtest i `src/appStructure.test.mjs`.
+- Orsak till att logotyp saknades: AuthGate hämtade inte `companies.logo_path` i medlemskapsfrågan. Fönster & dörrar använde dessutom en separat PDF-export som aldrig hämtade företagets logotyp.
+- Gemensam PDF-export tar nu `companyId` och `companyLogoPath`; hjälpfunktionen avvisar sökvägar vars första mapp inte är exakt samma företags-ID. Det gäller vanliga PDF:er, sparade beräkningar och Staket & panel.
+- Fönster & dörrar hämtar nu `logo_path` från samma företagsrad och använder samma företags-ID-kontroll. Om ingen giltig logotyp finns används ByggKalk-symbolen.
+- Supabase-kontroll: `companies.logo_path` är en separat kolumn. Företagens lagrade objekt ligger i mappar med motsvarande företags-ID. Exempeldata kontrollerades read-only. Bucket `company-logos` är publik och objektsökvägarna är företags-ID-baserade; inga Storage-policyer eller bucketinställningar ändrades.
+- Vercel-status för HEAD `2a85e7c`: **success** (Preview-kontrollen).
+- GitHub Actions run #1572 på föregående kodcommit föll i teststeget. Fyra tester föll: ett strukturtest för den gamla PDF-anropssignaturen (nu uppdaterat) samt två taktester och ett tralltest. Build- och Deno-stegen hoppades över. Någon ny GitHub Actions-körning för HEAD `2a85e7c` har ännu inte verifierats.
+- **Manuell kontroll återstår:** logga in med två testföretag, skapa PDF från vanlig kalkyl, sparade beräkningar, Staket & panel och Fönster & dörrar. Bekräfta att respektive företags logotyp visas och att företag utan logotyp får ByggKalk-symbolen.
+- Ingen Production-publicering, ingen ändring av `main`, ingen migration och ingen Storage-policyändring har gjorts.
+
+---
+
 # Senaste överlämning – 10 december 2026, Superuser-aktivitetsstatus i Preview
 
 ## Startläge
