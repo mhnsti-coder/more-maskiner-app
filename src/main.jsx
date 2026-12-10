@@ -45,7 +45,7 @@ const initial = {
   openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
-  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'both', looseRoofingPercent:'20' },
+  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'none', looseRoofingPercent:'100', roofingBoardsPercent:'100' },
   trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
@@ -103,8 +103,8 @@ function buildPurchaseRows(tool,input,result){
     add('Ströläkt',result.strapping.pieces,'st','à '+fmt(result.strapping.pieceLengthM,2)+' m');
     add('Bärläkt',result.batten.pieces,'st','à '+fmt(result.batten.pieceLengthM,2)+' m');
     add('Takarea',result.areaM2,'m²');
-    if(result.roofingMode!=='boards')add('Lös råspont',result.looseRoofing.pieces,'st',`à ${fmt(result.looseRoofing.pieceLengthM,2)} m · ${fmt(result.looseRoofing.areaM2)} m² (${fmt(result.looseRoofing.percent,0)} %)`);
-    if(result.roofingMode!=='loose')add('Råspontluckor',result.roofingBoards.pieces,'st',`à ${fmt(result.roofingBoards.pieceLengthM,2)} m · ${fmt(result.roofingBoards.areaM2)} m² (${fmt(result.roofingBoards.percent,0)} %)`);
+    if(result.looseRoofing.percent>0)add('Lös råspont',result.looseRoofing.pieces,'st',`à ${fmt(result.looseRoofing.pieceLengthM,2)} m · ${fmt(result.looseRoofing.areaM2)} m² (${fmt(result.looseRoofing.percent,0)} %)`);
+    if(result.roofingBoards.percent>0)add('Råspontluckor',result.roofingBoards.pieces,'st',`à ${fmt(result.roofingBoards.pieceLengthM,2)} m · ${fmt(result.roofingBoards.areaM2)} m² (${fmt(result.roofingBoards.percent,0)} %)`);
   }else if(tool==='trall'){
     const recommended=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(result.recommendedBoardLengthM))||result.rowsByLength?.[0];
     const chosen=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(input.boardLength))||recommended;
@@ -274,7 +274,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
-        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'both',looseRoofingPercent:d.looseRoofingPercent||20})};
+        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'both',looseRoofingPercent:d.looseRoofingPercent||100,roofingBoardsPercent:d.roofingBoardsPercent||100})};
       }
       if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
@@ -451,8 +451,8 @@ function App({company,session,onSignOut,onChangePassword}){
               {d.mode==='dimensions'?<div className="field-grid"><Field label="Nocklängd" unit="m" value={d.ridge} onChange={v=>update('roof','ridge',v)}/><Field label="Takfot till nock" unit="m" value={d.slope} onChange={v=>update('roof','slope',v)}/></div>:<Field label="Takets totala yta" unit="m²" value={d.area} onChange={v=>update('roof','area',v)}/>}
               {d.mode==='area'&&<Field label="Nocklängd (för nockpannor)" unit="m" value={d.ridge} onChange={v=>update('roof','ridge',v)}/>}
               <div className="field-grid"><Select label="Ströläkt längd" value={d.strapping} onChange={v=>update('roof','strapping',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Bärläkt längd" value={d.batten} onChange={v=>update('roof','batten',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
-              <Select label="Råspont" value={d.roofingMode||"both"} onChange={v=>update("roof","roofingMode",v)} options={[["loose","Lös råspont"],["boards","Råspontluckor"],["both","Båda"]]}/>
-               {d.roofingMode==="both"&&<Field label="Tillägg lös råspont" unit="%" value={d.looseRoofingPercent??"20"} onChange={v=>update('roof','looseRoofingPercent',v)}/>}
+              <Select label="Råspont" value={d.roofingMode||"none"} onChange={v=>update("roof","roofingMode",v)} options={[["none","Inget"],["loose","Endast lös råspont"],["boards","Endast råspontluckor"],["both","Båda"]]}/>
+              {d.roofingMode==="both"&&<><div className="field-grid"><Field label="Lös råspont" unit="%" value={d.looseRoofingPercent??"100"} onChange={v=>update('roof','looseRoofingPercent',v)}/><Field label="Råspontluckor" unit="%" value={d.roofingBoardsPercent??"100"} onChange={v=>update('roof','roofingBoardsPercent',v)}/></div><div className="helper-text">Procenten räknas var för sig på hela takytan. De behöver inte tillsammans bli 100 %.</div></> }
               <div className="field-grid"><Select label="Lös råspont längd" value={d.loose} onChange={v=>update('roof','loose',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Råspontlucka" value={d.board} onChange={v=>update('roof','board',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
             </>}
             {active==='trall'&&<>
