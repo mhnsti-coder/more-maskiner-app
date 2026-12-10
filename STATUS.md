@@ -3608,3 +3608,16 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommits: `7d5fbc50b6c889c24dac354ac0555e0664035485` (komponent), `f93105330306404d6330b7a44e976e4462261dee` (test).
 - Ändringen är endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 - CI och Preview för den nya ändringen är ännu inte verifierade. Kör/avvakta CI; rör inte det kända, orelaterade tralltestfelet. Ingen manuell Vercel-deployment utan uttryckligt klartecken.
+
+
+## 10 december 2026 – ny TRALL-kapplan (under verifiering)
+- Ersatt den tidigare förenklade beräkningen per enskild brädlängd med en radvis kapplan längs långsidan. Brädradernas antal utgår fortsatt från vald trallbredd och kortsidans mått.
+- Beräkningsmotorn använder standardlängderna 5,4 / 4,8 / 4,2 / 3,6 / 3,0 m, inventerar spillbitar mellan raderna och återanvänder bitar från 0,80 m när de kan nå nästa valda upplag. Skarvpositioner väljs mot bjälkarnas c/c-positioner och förskjuts mellan raderna.
+- 10 % spill är standard och kan ändras av användaren, även till 0 %. Spillpåslaget läggs ovanpå grundantalet standardbrädor. Inköpslistan visar antal per standardlängd.
+- Resultatvyn visar inköpsfördelning och en radvis kap-/läggningsplan. PDF-underlaget innehåller samma inköpsfördelning och plan. Bjälk- och skruvberäkningen är i övrigt oförändrad.
+- Beräkningsmodellen förutsätter ändstöd vid trallens ytterkant och redovisar att faktisk bjälkplacering/infästning ska kontrolleras. Detta är ett praktiskt läggningsförslag, inte en certifierad konstruktionskontroll.
+- Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs`, `src/main.jsx`.
+- Kodcommits: `e656fad939e3b643e6ea56e1a5887b2f2618f784`, `bcf8060cd64a085b0fe32b473a0ca47ddba30530`, `9a3164f4b25f939a20c1d97d4472499bb27a21d7`, `4e1ff644087c68b1526b8c2ebafc76c6e2e82aa7`, `ba9db225182c079231209bacee0e1e7c07bea3a0`.
+- GitHub Actions run #1758 för HEAD `ba9db225182c079231209bacee0e1e7c07bea3a0`: npm-test och Vite-build passerade. Deno-kontrollen pågår vid dokumentationstillfället; hela CI får inte kallas grön innan den är klar.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Supabase-ändring och ingen Production-publicering.
+- Nästa steg: invänta full CI, kontrollera eventuell automatisk Vercel Preview mot exakt aktuell HEAD och därefter låta användaren prova olika längder/mått. Ingen manuell deployment utan uttryckligt klartecken.
