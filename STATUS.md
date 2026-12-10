@@ -3489,3 +3489,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Commit: `2aa313ae30b95ebfcd2938184e1afc05d7a324c9` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
 - Ny CI för denna commit har ännu inte rapporterats. Det sedan tidigare kända tralltestfelet (förväntat 5,4 m, faktiskt 3 m) lämnas orört och utanför uppdraget.
 - Ingen ändring i `main`, ingen merge och ingen Production-publicering. Ingen manuell Vercel-deployment.
+
+
+### CI-resultat efter korrigerad fasadtestassertion – 10 december 2026
+- GitHub Actions run #1704 för kodcommit `2aa313ae30b95ebfcd2938184e1afc05d7a324c9`: **alla tester passerade utom ett**. Regressionstestet `legacy facade storage tags are removed from visible facade headings` passerar nu.
+- Det enda kvarvarande felet är det sedan tidigare kända tralltestet: `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4 m, faktiskt 3 m). Detta är utanför det aktuella uppdraget och ska inte ändras här.
+- Eftersom teststeget fallerar kördes inte build- eller Deno-checksteget. CI är därför fortfarande inte grön.
+- Ingen UI-kodändring efter den ursprungliga layout-/fasadnamnsändringen. Ingen Preview-deployment eller Production-publicering har gjorts.
