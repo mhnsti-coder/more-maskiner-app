@@ -41,3 +41,10 @@ test('project editing loads saved facade markers and persists edits directly to 
   assert.match(component, /replaceFacadeImage\(/);
   assert.match(component, /Ändringar sparas direkt i projektarkivet/);
 });
+
+
+test('legacy facade storage tags are removed from visible facade headings', () => {
+  assert.match(component, /cleanFacadeLabel/);
+  assert.match(component, /replace\\(\/\^\\\\\\[BK-LEGACY:\[\^\\\\\\]\\\]\\\\s\*\/i/);
+  assert.match(component, /label:cleanFacadeLabel\\(f\\.name\\)/);
+});
