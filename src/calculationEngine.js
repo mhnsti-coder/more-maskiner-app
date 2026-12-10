@@ -430,49 +430,92 @@ export function calculateRoof({ roofType = 'Betong', ridgeLengthM, eaveToRidgeM,
   };
 }
 
-export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, screwTable = TRALL_SCREW }) {
+export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, areaM2, wastePercent = 10, screwTable = TRALL_SCREW }) {
   const selected = screwTable.find((item) => item.dimension === dimension);
   if (!selected) throw new Error('Välj en giltig trall dimension.');
   const width = Number(dimension.split('x')[1]);
   const longSide = requirePositive(longSideM, 'långsida');
   const shortSide = requirePositive(shortSideM, 'kortsida');
   const area = areaM2 === undefined || areaM2 === null || areaM2 === '' ? longSide * shortSide : positive(areaM2, 'area');
+  const waste = positive(wastePercent, 'spill');
+  if (waste > 100) throw new Error('Spillpåslaget kan inte överstiga 100 %.');
   const boardsPerM = excelRoundUp(1000 / width, 2);
-  // Brädorna löper från kortsida till kortsida: varje brädrad spänner alltså över långsidans mått.
-  // Kortsidan anger hur många parallella brädrader som behövs.
-  const rowsByLength = TRALL_LENGTHS_M.map((length) => {
-    const runs = excelRoundUp(longSide / length, 1);
-    const boardsPerCoveringMeter = ceilToWhole(runs * boardsPerM);
-    const boardCount = ceilToWhole(boardsPerCoveringMeter * shortSide);
-    const totalLpm = ceilToWhole(boardCount * length);
-    return { boardLengthM: length, runs, boardsPerCoveringMeter, boardCount, totalLpm };
-  });
-  // Välj den brädlängd som ger minst total inköpt löpmeter. Samma rekommendation
-  // används sedan i resultatvyn, inköpslistan och PDF-underlaget.
-  const recommendedBoard = rowsByLength.reduce(
-    (best, row) => !best || row.totalLpm < best.totalLpm ? row : best,
-    null,
-  );
+  const rowCount = ceilToWhole(boardsPerM * shortSide);
+  const ccMm = selected.ccMm;
+  const ccM = ccMm / 1000;
+  const supportCount = Math.floor((longSide * 1000 + 1e-7) / ccMm);
+  const supports = Array.from({ length: supportCount + 1 }, (_, i) => i * ccM);
+  if (Math.abs(supports[supports.length - 1] - longSide) > 0.001) supports.push(longSide);
+  const inventory = [];
+  const stockCounts = new Map(TRALL_LENGTHS_M.map(length => [length, 0]));
+  const layoutRows = [];
+  let purchasedLpm = 0;
+  let reusedPieces = 0;
+  const minReusableOffcutM = 0.8;
+  const tolerance = 0.0001;
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex += 1) {
+    const pieces = [];
+    let position = 0;
+    let guard = 0;
+    while (position < longSide - tolerance && guard++ < 100) {
+      const parity = rowIndex % 2;
+      const candidates = supports.filter((point, index) =>
+        point > position + minReusableOffcutM - tolerance &&
+        point < longSide - tolerance &&
+        index % 2 === parity &&
+        point - position <= Math.max(...TRALL_LENGTHS_M) + tolerance
+      );
+      let end = candidates.length ? candidates[candidates.length - 1] : longSide;
+      if (end - position < minReusableOffcutM && position > 0) {
+        const later = supports.find(point => point - position >= minReusableOffcutM - tolerance && point - position <= Math.max(...TRALL_LENGTHS_M) + tolerance);
+        end = later ?? longSide;
+      }
+      const needed = end - position;
+      const offcutIndex = inventory.findIndex(item => item.lengthM + tolerance >= needed);
+      let sourceLength;
+      let reused = false;
+      if (offcutIndex >= 0) {
+        sourceLength = inventory.splice(offcutIndex, 1)[0].lengthM;
+        reused = true;
+        reusedPieces += 1;
+      } else {
+        sourceLength = TRALL_LENGTHS_M.filter(length => length + tolerance >= needed).sort((a,b)=>a-b)[0];
+        if (!sourceLength) throw new Error('Det gick inte att hitta en standardlängd som når nästa bjälke.');
+        stockCounts.set(sourceLength, stockCounts.get(sourceLength) + 1);
+        purchasedLpm += sourceLength;
+      }
+      const offcut = Math.max(0, sourceLength - needed);
+      if (offcut >= minReusableOffcutM - tolerance) inventory.push({ lengthM: Number(offcut.toFixed(3)), fromRow: rowIndex + 1 });
+      pieces.push({
+        startM: Number(position.toFixed(3)), endM: Number(end.toFixed(3)),
+        cutLengthM: Number(needed.toFixed(3)), sourceLengthM: sourceLength,
+        reused, offcutM: Number(offcut.toFixed(3)),
+        jointSupportM: end < longSide - tolerance ? Number(end.toFixed(3)) : null,
+      });
+      position = end;
+    }
+    layoutRows.push({ row: rowIndex + 1, pieces });
+  }
+  const baseStockCounts = [...stockCounts.entries()].filter(([,count])=>count>0).map(([boardLengthM,count])=>({boardLengthM,count}));
+  const recommendedStockCounts = baseStockCounts.map(row=>({ ...row, purchaseCount: ceilToWhole(row.count * (1 + waste / 100)) }));
+  const totalPurchaseCount = recommendedStockCounts.reduce((sum,row)=>sum+row.purchaseCount,0);
+  const totalPurchasedLpm = recommendedStockCounts.reduce((sum,row)=>sum+row.purchaseCount*row.boardLengthM,0);
   const cc = selected.ccMm / 1000;
   const joists = ceilToWhole(longSide / cc + 1);
   return {
-    areaM2: area,
-    areaFromDimensionsM2: longSide * shortSide,
+    areaM2: area, areaFromDimensionsM2: longSide * shortSide,
     areaMismatch: Math.abs(area - longSide * shortSide) > 0.01,
-    boardsPerM,
-    rowsByLength,
-    recommendedBoardLengthM: recommendedBoard?.boardLengthM ?? null,
-    joists,
-    // Excel: D19:D21 = SUM(B6 * B19:B21), utan avrundning.
+    boardsPerM, rowCount, rowsByLength: TRALL_LENGTHS_M.map(boardLengthM=>({boardLengthM,boardCount:stockCounts.get(boardLengthM)||0,totalLpm:(stockCounts.get(boardLengthM)||0)*boardLengthM})),
+    recommendedBoardLengthM: null, baseStockCounts, recommendedStockCounts,
+    basePurchasedLpm: purchasedLpm, totalPurchaseCount, totalPurchasedLpm,
+    wastePercent: waste, minReusableOffcutM, reusableOffcutsRemaining: inventory.length,
+    reusedPieces, layoutRows, supports, joists,
     excelScrews: area * selected.screwsPerM2,
     recommendedScrews: ceilToWhole(area * selected.screwsPerM2),
-    dimension,
-    ccMm: selected.ccMm,
-    screwDimension: dimension,
-    screwsPerM2: selected.screwsPerM2,
+    dimension, ccMm: selected.ccMm, screwDimension: dimension, screwsPerM2: selected.screwsPerM2,
+    joistWidthMm: 45, jointRule: 'Skarvar placeras på bjälkarnas centrumlinje och förskjuts mellan intilliggande rader. Ändstöd förutsätts vid trallens ytterkant.',
   };
 }
-
 export function calculateRevealAndTrim({ widthDm, heightDm, count, trimWidthMm = 95, kind = 'window' }) {
   const width = positive(widthDm, 'bredd');
   const height = positive(heightDm, 'höjd');
