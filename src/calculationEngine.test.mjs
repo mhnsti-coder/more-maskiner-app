@@ -63,14 +63,14 @@ test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () =
   assert.equal(result.totalStandingStuds, 20);
 });
 
-test('Roof calculation splits the total area according to the selected material percentage', () => {
-  const result = calculateRoof({ knownAreaM2: 100, roofingMode: 'both', looseRoofingPercent: 30, roofBoardLengthM: 3.6 });
+test('Roof calculation uses full roof area for boards and adds loose roofing separately', () => {
+  const result = calculateRoof({ knownAreaM2: 150, roofingMode: 'both', looseRoofingPercent: 20, roofBoardLengthM: 3.6 });
+  assert.equal(result.roofingBoards.areaM2, 150);
+  assert.equal(result.roofingBoards.percent, 100);
+  assert.equal(result.roofingBoards.pieces, 78);
   assert.equal(result.looseRoofing.areaM2, 30);
-  assert.equal(result.looseRoofing.percent, 30);
-  assert.equal(result.roofingBoards.areaM2, 70);
-  assert.equal(result.roofingBoards.percent, 70);
+  assert.equal(result.looseRoofing.percent, 20);
   assert.equal(result.looseRoofing.totalLpm, 351);
-  assert.equal(result.roofingBoards.pieces, 37);
 });
 
 test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
