@@ -148,7 +148,10 @@ function flatten(value, prefix='', depth=0, output=[], valueKey='') {
   return output;
 }
 
-export async function downloadReportPdf({companyName,title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
+async function companyLogoAsDataUrl(url) { if(!url)return ''; try{const response=await fetch(url);if(!response.ok)return '';const blob=await response.blob();return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(typeof reader.result==='string'?reader.result:'');reader.onerror=()=>resolve('');reader.readAsDataURL(blob);});}catch{return '';} }
+
+export async function downloadReportPdf({companyName,companyLogoUrl='',title,subtitle='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
+  const logoDataUrl=await companyLogoAsDataUrl(companyLogoUrl);
   const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const left=16, right=194, bottom=278;
   let y=18;
@@ -156,7 +159,8 @@ export async function downloadReportPdf({companyName,title,subtitle='',purchaseR
     pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(145,35,42);
     pdf.text('BYGGKALK',left,10);
     pdf.setFont('helvetica','normal');pdf.setTextColor(90,90,90);
-    pdf.text(String(companyName||'Företag'),right,10,{align:'right'});
+    pdf.text(String(companyName||'Företag'),logoDataUrl?right-29:right,10,{align:'right'});
+    if(logoDataUrl){try{pdf.addImage(logoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}
     pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);
   };
   const pageFooter=()=>{
@@ -222,7 +226,7 @@ export async function downloadReportPdf({companyName,title,subtitle='',purchaseR
   return true;
 }
 
-export async function downloadSavedCalculationsPdf({companyName,saved=[]}) {
+export async function downloadSavedCalculationsPdf({companyName,companyLogoUrl='',saved=[]}) {
   const sections=saved.map(item=>({
     title:String(item.title||'Beräkning')+' · '+String(item.toolName||'Beräkning'),
     rows:[
@@ -231,5 +235,5 @@ export async function downloadSavedCalculationsPdf({companyName,saved=[]}) {
       ...flatten(item.result||{}).map(([label,value])=>['Resultat / '+label,value])
     ]
   }));
-  return downloadReportPdf({companyName,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
+  return downloadReportPdf({companyName,companyLogoUrl,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
 }
