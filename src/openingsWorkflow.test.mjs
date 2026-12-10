@@ -35,6 +35,7 @@ test('autosave does not re-upload an unchanged existing facade photo on every me
 test('project editing loads saved facade markers and persists edits directly to the project', () => {
   assert.match(component, /getProjectBundle\(initialProjectId,company\.id\)/);
   assert.match(component, /saveProjectSurvey/);
+  assert.match(component, /if\(!object\.width\|\|!object\.height\)continue/);
   assert.match(component, /saveOpening\(/);
   assert.match(component, /deleteOpening\(/);
   assert.match(component, /replaceFacadeImage\(/);
