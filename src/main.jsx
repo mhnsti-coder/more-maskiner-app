@@ -45,7 +45,7 @@ const initial = {
   openings: { projectName:'', rows:[{id:'opening-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
-  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6' },
+  roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'both' },
   trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
@@ -102,8 +102,9 @@ function buildPurchaseRows(tool,input,result){
     if(result.ridgeCount!==null)add('Nockpannor',result.ridgeCount);
     add('Ströläkt',result.strapping.pieces,'st','à '+fmt(result.strapping.pieceLengthM,2)+' m');
     add('Bärläkt',result.batten.pieces,'st','à '+fmt(result.batten.pieceLengthM,2)+' m');
-    add('Råspont',result.looseRoofing.pieces,'st','à '+fmt(result.looseRoofing.pieceLengthM,2)+' m');
-    add('Råspontluckor',result.roofingBoards.pieces,'st','à '+fmt(result.roofingBoards.pieceLengthM,2)+' m');
+    add('Takarea',result.areaM2,'m²');
+    if(result.roofingMode!=='boards')add('Råspont',result.looseRoofing.pieces,'st','à '+fmt(result.looseRoofing.pieceLengthM,2)+' m');
+    if(result.roofingMode!=='loose')add('Råspontluckor',result.roofingBoards.pieces,'st','à '+fmt(result.roofingBoards.pieceLengthM,2)+' m');
   }else if(tool==='trall'){
     const recommended=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(result.recommendedBoardLengthM))||result.rowsByLength?.[0];
     const chosen=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(input.boardLength))||recommended;
@@ -161,6 +162,7 @@ function App({company,session,onSignOut,onChangePassword}){
   },[showAccountMenu,showSuperuserMenu]);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
+  const [companyMembers,setCompanyMembers]=useState([]),[savedOwnerFilter,setSavedOwnerFilter]=useState('mine');
   const [savedProjects,setSavedProjects]=useState([]);
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
   const [globalUnreadInterninfoCount,setGlobalUnreadInterninfoCount]=useState(0);
@@ -196,7 +198,8 @@ function App({company,session,onSignOut,onChangePassword}){
     window.addEventListener('focus',onFocus);
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
   },[company.id,session.user.id,isSuperuser]);
-  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,userId:row.user_id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(alive)setCompanyMembers(error?[]:(data||[]));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{let alive=true;listProjects(company.id).then(rows=>{if(alive)setSavedProjects(rows||[]);}).catch(()=>{if(alive)setSavedProjects([]);});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
@@ -271,7 +274,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(active==='roof') {
         const ready=d.mode==='area'?Boolean(d.area):Boolean(d.ridge&&d.slope);
         if(!ready) return {result:null};
-        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board})};
+        return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'both'})};
       }
       if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
@@ -302,7 +305,7 @@ function App({company,session,onSignOut,onChangePassword}){
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
     const {data:row,error}=response;
     if(error){setError('Beräkningen kunde inte uppdateras: '+error.message);return}
-    const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
+    const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
     setTitle('');setEditingCalculationId('');setError('');
   };
@@ -374,10 +377,12 @@ function App({company,session,onSignOut,onChangePassword}){
   const exportCurrentPdf=async()=>{
     if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
     setError('');
-    try{await downloadReportPdf({companyName:company.name,title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Inköpslista och beräkningsunderlag från ByggKalk',purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
+    try{await downloadReportPdf({companyName:company.name,companyLogoUrl:company.logo_path?supabase.storage.from('company-logos').getPublicUrl(company.logo_path).data.publicUrl:'',title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:active==='openings'?d.projectName:'Inköpslista och beräkningsunderlag från ByggKalk',purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
     catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   };
-  const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyName:company.name,saved});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
+  const savedVisible=saved.filter(item=>(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));
+  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
+  const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyName:company.name,companyLogoUrl:company.logo_path?supabase.storage.from('company-logos').getPublicUrl(company.logo_path).data.publicUrl:'',saved});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
   const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
@@ -446,6 +451,7 @@ function App({company,session,onSignOut,onChangePassword}){
               {d.mode==='dimensions'?<div className="field-grid"><Field label="Nocklängd" unit="m" value={d.ridge} onChange={v=>update('roof','ridge',v)}/><Field label="Takfot till nock" unit="m" value={d.slope} onChange={v=>update('roof','slope',v)}/></div>:<Field label="Takets totala yta" unit="m²" value={d.area} onChange={v=>update('roof','area',v)}/>}
               {d.mode==='area'&&<Field label="Nocklängd (för nockpannor)" unit="m" value={d.ridge} onChange={v=>update('roof','ridge',v)}/>}
               <div className="field-grid"><Select label="Ströläkt längd" value={d.strapping} onChange={v=>update('roof','strapping',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Bärläkt längd" value={d.batten} onChange={v=>update('roof','batten',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
+              <Select label="Råspont" value={d.roofingMode||"both"} onChange={v=>update("roof","roofingMode",v)} options={[["loose","Lös råspont"],["boards","Råspontluckor"],["both","Båda"]]}/>
               <div className="field-grid"><Select label="Lös råspont längd" value={d.loose} onChange={v=>update('roof','loose',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/><Select label="Råspontlucka" value={d.board} onChange={v=>update('roof','board',v)} options={ROOF_STOCK_LENGTHS_M.map(v=>[String(v),`${String(v).replace('.',',')} m`])}/></div>
             </>}
             {active==='trall'&&<>
@@ -539,7 +545,7 @@ function App({company,session,onSignOut,onChangePassword}){
       </div>
     </main>
     {showCreateProject&&<div className="modal-backdrop" onClick={()=>!creatingProject&&setShowCreateProject(false)}><section className="create-project-modal" onClick={event=>event.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">NYTT PROJEKT</span><h2>Skapa projekt och spara</h2></div><button type="button" className="icon-button" disabled={creatingProject} onClick={()=>setShowCreateProject(false)}><X/></button></div><p>Den här beräkningen sparas automatiskt i det nya projektet.</p><form onSubmit={createProjectAndSaveCalculation}><label>Projektnamn<input required autoFocus value={newProject.name} onChange={event=>setNewProject(value=>({...value,name:event.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={newProject.customer} onChange={event=>setNewProject(value=>({...value,customer:event.target.value}))}/></label><label>Adress<input value={newProject.address} onChange={event=>setNewProject(value=>({...value,address:event.target.value}))}/></label>{error&&<p className="status-message">{error}</p>}<div className="create-project-modal-actions"><button type="button" className="secondary-btn" disabled={creatingProject} onClick={()=>setShowCreateProject(false)}>Avbryt</button><button type="submit" className="primary-btn" disabled={creatingProject}><FolderOpen size={16}/>{creatingProject?'Skapar…':'Skapa projekt och spara'}</button></div></form></section></div>}
-    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button></div>{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).length===0?<div className="empty-saved">Inga sparade beräkningar ännu.</div>:<div className="saved-list">{saved.filter(s=>(s.title+' '+s.toolName).toLowerCase().includes(search.toLowerCase())).map(s=><div className="saved-item" key={s.id}><div className="saved-item-main"><button className="saved-open" onClick={()=>{changeActiveTool(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')}</small></button><label className="saved-project-link">Projekt<select value={s.projectId||''} onChange={e=>setSavedProject(s.id,e.target.value)}><option value="">Inget projekt kopplat</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
+    {showSaved&&<div className="modal-backdrop" onClick={()=>setShowSaved(false)}><section className="saved-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">FÖRETAGETS ARKIV</span><h2>Sparade beräkningar</h2></div><button className="icon-button" onClick={()=>setShowSaved(false)}><X/></button></div><div className="modal-tools"><div className="search-box"><Search size={16}/><input placeholder="Sök sparad beräkning" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Visa beräkningar från" value={savedOwnerFilter} onChange={e=>setSavedOwnerFilter(e.target.value)}><option value="mine">Mina beräkningar</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||"Medarbetare"}</option>)}</select><button className="secondary-btn" onClick={exportSavedPdf} disabled={saved.length===0}><Printer size={15}/> PDF</button></div>{savedVisible.length===0?<div className="empty-saved">Inga sparade beräkningar för det här urvalet.</div>:<div className="saved-list">{savedVisible.map(s=><div className="saved-item" key={s.id}><div className="saved-item-main"><button className="saved-open" onClick={()=>{changeActiveTool(s.tool);setData(x=>({...x,[s.tool]:s.data}));setShowSaved(false);setError('')}}><b>{s.title}</b><small>{s.toolName} · {new Date(s.createdAt).toLocaleDateString('sv-SE')} · Skapad av {memberName(s.userId)}</small></button><label className="saved-project-link">Projekt<select value={s.projectId||''} onChange={e=>setSavedProject(s.id,e.target.value)}><option value="">Inget projekt kopplat</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div><button className="icon-small danger" onClick={()=>removeSaved(s.id)} title="Ta bort"><Trash2 size={16}/></button></div>)}</div>}<p className="modal-footnote">Sparade beräkningar lagras i företagets gemensamma arbetsyta och kan nås av behöriga medlemmar på flera enheter.</p></section></div>}
   {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {showFeedback&&<FeedbackPanel company={company} session={session} onClose={()=>setShowFeedback(false)}/>}
   {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
