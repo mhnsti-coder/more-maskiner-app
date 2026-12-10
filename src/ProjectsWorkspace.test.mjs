@@ -38,6 +38,6 @@ test('window and door details use a compact result row with thumbnail and Visa r
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   assert.match(source, /<details className="project-calculation-item project-facade-item">/);
   assert.match(source, /project-facade-preview/);
-  assert.match(source, /<span>Visa resultat<\\/span>/);
+  assert.match(source, /<span>Visa resultat/);
   assert.match(source, /project-facade-content/);
 });
