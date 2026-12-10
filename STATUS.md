@@ -3458,3 +3458,7 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Senaste kodcommits: `a3777d51a2d2164a22230f9d75f5dde041306be4`, `06a333e57882d8ec571d50cca0b921637a84b841`, `c22088f692d65d6ea21fba931e0de6d34c2f23ed`, `385af6c0f7e6a4e89dde954571416c1068bd19a0`, `874d519aeb00f8b4d590b99607b7c23d1d7329f7`.
 - Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering. Ingen manuell Vercel-deployment har startats.
 - CI/Preview för den här ändringen är ännu inte verifierad. Kontrollera GitHub Actions och aktuell Vercel Preview innan användaren testar PDF:erna. Det sedan tidigare kända tralltestfelet ska hållas separat och inte ändras inom detta uppdrag.
+
+### CI-kontroll för PDF-märkningen
+- GitHub Actions run #1684 på kodcommit `874d519aeb00f8b4d590b99607b7c23d1d7329f7`: alla tester passerade utom det redan kända tralltestet (förväntat 5,4 m, faktiskt 3 m). De nya PDF-märkningstesterna passerade. Build- och Deno-stegen hoppades över efter testfelet; CI är inte grön.
+- Vercel Preview deployment READY finns för den tidigare kodenheten `a3777d51a2d2164a22230f9d75f5dde041306be4`, men den skapades innan efterföljande PDF-export- och projektarkivändringar. Den är **inte** tillräcklig för att verifiera hela ändringen. Nästa Preview måste byggas från aktuell branch-HEAD.
