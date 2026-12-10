@@ -2449,3 +2449,7 @@ Tidigare anteckningar i denna fil säger att Superuser-förbättringen skulle v�
 - Migrationen och Edge Function-deployments som behövdes för denna funktion är redan godkända och genomförda. Gör inga fler schemaändringar eller deployments utan nytt uttryckligt godkännande.
 - Håll fortsatt arbetet avgränsat till användarens återkoppling från pilottestet. Ändra inte trallberäkning eller andra orelaterade funktioner.
 - Uppdatera både `STATUS.md` och `HANDOVER-NEXT-CHAT.md` när verifierad status förändras.
+
+
+## Fortsättning 10 december 2026
+Den nya samlade förbättringsomgången har startats efter uttryckligt godkännande av databasmigrering och uppdaterad `superuser-admin` Edge Function för företagslogotyper. Databasen har nu `companies.logo_path` samt `company-logos`-bucket. Kodändringar för logotypflöde, PDF, takmaterialval och skaparinformation byggs på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen produktionspublicering är godkänd. Kontrollera bygg/testresultat och Preview innan listan markeras klar.
