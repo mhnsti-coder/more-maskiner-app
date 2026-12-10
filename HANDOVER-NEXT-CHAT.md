@@ -1,3 +1,15 @@
+## Faktisk PDF-kontroll och senaste korrigering – 10 december 2026
+
+- Användaren skickade en skärmbild av PDF från rätt testadress. Den visar gammal företagslogotyp i sidhuvudet och saknad ByggKalk-logotyp i sidfoten.
+- Företagslogotyp byttes tidigare genom att skriva över samma Storage-sökväg `<companyId>/logo`, vilket kan ge kvarvarande CDN-cache. Uppladdning använder nu en unik versionssökväg per byte (`logo-<timestamp>-<random>.<ext>`) och företagsraden pekar på den nya sökvägen.
+- Gemensam `addByggKalkPdfFooter` använder nu ByggKalk-resursen på den tidigare sidfotspositionen (14×14 mm längst ned till höger).
+- Projektarkivets PDF hämtar företagets senaste logotyp via `getCompanyLogoDataUrl`, och använder gemensam ByggKalk-sidfot.
+- Fönster & dörrar PDF visar företagets logotyp i sidhuvudet (företagsnamn vid fel på bildhämtning) och ByggKalk-logotyp i sidfoten. ByggKalk-symbolen ska inte användas som reserv i sidhuvudet.
+- Tester uppdaterade. Kontrollera CI och bygg en ny Preview från senaste HEAD innan användaren ombeds testa igen.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Rör inte main eller produktion.
+
+---
+
 ## Bekräftat krav och senaste PDF-arbete – 10 december 2026
 
 - Användarens önskade PDF-layout är fastställd: **företagets logotyp i sidhuvudet** och **ByggKalks logotyp i sidfoten**, som tidigare.
