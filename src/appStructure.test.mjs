@@ -11,6 +11,8 @@ const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
+const superuserPanel = readFileSync(new URL('./SuperuserPanel.jsx', import.meta.url), 'utf8');
+const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
 const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
 const projectStyles = readFileSync(new URL('./projects.css', import.meta.url), 'utf8');
 const auth = readFileSync(new URL('./AuthGate.jsx', import.meta.url), 'utf8');
@@ -366,13 +368,13 @@ test('PDF export fetches the latest company logo path from the company record', 
   assert.doesNotMatch(pdfExport, /getCompanyLogoDataUrl\(companyId,companyLogoPath\)[\s\S]*logoPath\.replace/);
 });
 
-test('all PDF types share the ByggKalk footer mark while keeping the company logo in the header', () => {
-  assert.match(pdfExport, /export function addByggKalkPdfFooter\(pdf, pageWidth = 210\)/);
-  assert.match(pdfExport, /pdf\.addImage\(BYGGKALK_PDF_MARK, 'JPEG'/);
+test('PDFs use the current company logo in the header and the ByggKalk mark in the footer', () => {
+  assert.match(superuserPanel, /companyId\+'\/logo-'\+Date\.now\(\)/);
+  assert.match(pdfExport, /pdf\.addImage\(BYGGKALK_PDF_MARK, 'JPEG', pageWidth - 30, 279, 14, 14\)/);
   assert.match(pdfExport, /addByggKalkPdfFooter\(pdf\)/);
-  assert.match(projectWorkspace, /import \{jsPDF, addByggKalkPdfFooter\} from '\.\/pdfExport\.js'/);
+  assert.match(projectWorkspace, /getCompanyLogoDataUrl\(company\.id,company\.logo_path\)/);
   assert.match(projectWorkspace, /addByggKalkPdfFooter\(pdf\)/);
-  assert.match(openingsSurvey, /addByggKalkPdfFooter\(pdf\)/);
-  assert.doesNotMatch(openingsSurvey, /pdf\.addImage\(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12/);
   assert.match(openingsSurvey, /getCompanyLogoDataUrl\(company\?\.id,companyDetails\.logo_path\)/);
+  assert.match(openingsSurvey, /addByggKalkPdfFooter\(pdf\)/);
+  assert.doesNotMatch(openingsSurvey, /pdf\.addImage\(BYGGKALK_PDF_MARK/);
 });
