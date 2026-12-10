@@ -2813,3 +2813,10 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ny CI för senaste branch-HEAD har ännu inte rapporterats vid denna anteckning. Kontrollera CI innan den kallas grön. Låt det kända tralltestfelet vara orört.
 - Vercel Preview är inte verifierad för aktuell branch-HEAD. Starta inte manuell deployment utan uttryckligt klartecken. Testa inte en äldre Preview som om den innehöll senaste ändringen.
 - Ändra inte `main`, mergea inte PR och publicera inte Production utan uttryckligt godkännande. Håll alla fortsatta ändringar strikt till dessa tre UI-synpunkter.
+
+
+### Verifiering efter testkorrigering – 10 december 2026
+- GitHub Actions run #1704 för kodcommit `2aa313ae30b95ebfcd2938184e1afc05d7a324c9`: enda fel är det redan kända tralltestet (förväntat 5,4 m, faktiskt 3 m). Fasadnamnstestet passerar nu.
+- Build och Deno-check hoppades över eftersom tralltestet fallerade; CI är inte grön.
+- `STATUS.md` uppdaterades med resultatet i commit `a51d4b32fb4c57518ec1e2b33bdc0f5d2b47281c`.
+- Ingen Preview-deployment är verifierad för aktuell gren. Ingen manuell deployment, ingen main-ändring och ingen Production-publicering.
