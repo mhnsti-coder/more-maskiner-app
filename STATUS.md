@@ -2,10 +2,10 @@
 
 - Repo: `mhnsti-coder/more-maskiner-app`
 - Arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
-- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c89dd4f53667d5a0067ff54319cc305d453bd8d9`.
-- Vercel Preview är **READY** för exakt denna SHA: https://more-maskiner-pggz7zjzy-mhnsti-coder.vercel.app/
+- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c1a4ebbdb5a9c864d07dc3b37b8bb5ec33fa866a`.
+- Vercel Preview är **READY** för exakt denna SHA: https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/
 - Vercel körde `npm run build`; Vite byggde 1 843 moduler och avslutade utan byggfel. En varning om stor JavaScript-chunk kvarstår.
-- GitHub Actions run #1531 körde `npm install` och `npm test`. Testsviten fallerar endast på det befintliga testet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4, faktiskt 3). Samma test fallerade redan på branchens bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01`, före denna aktivitetsändring. Alla tester som berör den nya aktivitetsfunktionen passerade. Build- och Deno-checkstegen i CI hoppades över efter testfelet; Vercel-builden är separat verifierad.
+- GitHub Actions run #1534 körde `npm install` och `npm test`: **189 av 190 tester passerade**. Det enda felet är det befintliga testet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4, faktiskt 3). Samma test fallerade redan på branchens bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01`, före denna aktivitetsändring. Alla tester som berör den nya aktivitetsfunktionen passerade. Build- och Deno-checkstegen i CI hoppades över efter testfelet; Vercel-builden för exakt SHA `c1a4ebb` är separat verifierad och READY.
 - **Databas:** migration `20261210101303_create_user_last_activity.sql` är tillämpad i Supabase-projektet More-maskiner. Den skapar `public.user_last_activity`, en rad per användare med senaste faktiska appaktivitet. Ingen befintlig användardata har ändrats eller bakfyllts.
 - **Databassäkerhet verifierad:** RLS är aktiverat. `anon` och `authenticated` saknar SELECT-behörighet; `service_role` har åtkomst. Tabellen saknar klientpolicyer och används via Edge Functions.
 - **Edge Functions distribuerade:** `user-presence` version 6 och `superuser-admin` version 21. Äldre åtgärder (`heartbeat`, `signout`, `list`) finns kvar för bakåtkompatibilitet; ny åtgärd `activity` sparar faktisk aktivitet.
