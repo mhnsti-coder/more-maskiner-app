@@ -59,8 +59,23 @@ const groupDuplicateCalculations=items=>{
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
- const [projects,setProjects]=useState([]),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
- const refresh=async()=>setProjects(await listProjects(company.id));
+ const [projects,setProjects]=useState([]),[projectStats,setProjectStats]=useState({}),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState({name:'',customer:'',address:'',notes:''}),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
+ const refresh=async()=>{
+  const rows=await listProjects(company.id);
+  setProjects(rows);
+  if(!rows.length){setProjectStats({});return;}
+  const {data:calcs,error:calcError}=await supabase.from('build_saved_calculations').select('project_id,calculation_type,created_at').eq('company_id',company.id).in('project_id',rows.map(project=>project.id));
+  if(calcError)throw calcError;
+  const stats={};
+  for(const calc of calcs||[]){
+   const current=stats[calc.project_id]||{count:0,types:[],latestAt:''};
+   current.count+=1;
+   if(!current.types.includes(calc.calculation_type))current.types.push(calc.calculation_type);
+   if(!current.latestAt||new Date(calc.created_at)>new Date(current.latestAt))current.latestAt=calc.created_at;
+   stats[calc.project_id]=current;
+  }
+  setProjectStats(stats);
+ };
  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
  const visibleProjects=projects.filter(project=>projectOwnerFilter==='mine'?project.created_by===session.user.id:projectOwnerFilter==='all'?true:project.created_by===projectOwnerFilter);
  useEffect(()=>{refresh().catch(e=>setError(e.message));supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(!error)setCompanyMembers(data||[]);});},[company.id]);
@@ -120,7 +135,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><label>Projektnamn<input required value={draft.name} onChange={e=>setDraft(x=>({...x,name:e.target.value}))} placeholder="Ex. Villa Andersson"/></label><label>Kund<input value={draft.customer} onChange={e=>setDraft(x=>({...x,customer:e.target.value}))}/></label><label>Adress<input value={draft.address} onChange={e=>setDraft(x=>({...x,address:e.target.value}))}/></label><label>Anteckningar<textarea value={draft.notes} onChange={e=>setDraft(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Plus size={16}/> Skapa projekt</button></form>
- <h3><FolderOpen size={18}/> Sparade projekt ({projects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>{visibleProjects.length===0?<p>Inga projekt i det här urvalet.</p>:visibleProjects.map(p=><button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><b>{p.name}<small>Skapat av {memberName(p.created_by)}</small></b><span>{p.customer||' '} →</span></button>)}</>
+ <h3><FolderOpen size={18}/> Sparade projekt ({projects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>{visibleProjects.length===0?<p>Inga projekt i det här urvalet.</p>:visibleProjects.map(p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):bundle?.project?.id===p.id?'Fönster & dörrar':'Projekt';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{p.name}</b><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>})}</>
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{bundle.project.name}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
