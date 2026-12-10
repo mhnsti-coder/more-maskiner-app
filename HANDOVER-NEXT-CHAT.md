@@ -1,3 +1,16 @@
+## Viktig korrigering – PDF använde gammal logotypsökväg (10 december 2026)
+
+- Användaren testade byte och rapporterade att PDF fortfarande visade den gamla logotypen. Den tidigare lösningen var inte godkänd.
+- Orsak identifierad: PDF-exporten använde `company.logo_path` från AuthGate-objektet i minnet. Superuser-panelens uppdatering uppdaterar inte det objektet i den redan öppna appen.
+- `src/pdfExport.js` är ändrad så att `getCompanyLogoDataUrl` alltid läser aktuell `logo_path` från `companies` i Supabase vid varje PDF-export, filtrerat på aktuellt `companyId`. Den gamla in-memory-sökvägen ignoreras.
+- Fixen finns på `byggkalk-boxar-och-fristaende-fonster-dorrar`, commit `6c1b553c7f1244f317374b8346ea091a365e41f4`. Ett strukturellt test för aktuell DB-sökväg tillkom i föregående kodcommit `9c3c4f125bab0598ea24dbb367f588c871c32002`.
+- Vid senaste kontroll byggdes Preview för fix-commit och CI run #1585 var köad. Använd inte tidigare felaktig Preview.
+- **Nästa steg:** invänta READY + CI-resultat, använd därefter senaste Preview, ladda om/logga in på nytt och testa PDF med den nya logotypen. Testa både vanlig kalkyl-PDF och Fönster & dörrar.
+- Markera inte logotypbytet som godkänt förrän användaren bekräftar att PDF visar nya logotypen.
+- Ingen Production-publicering, ingen ändring av `main`, ingen DB-migration eller Storage-policyändring.
+
+---
+
 ## Överlämning – ersättning av befintlig företagslogotyp (10 december 2026)
 
 - Ny logotyp laddas upp med unik sökväg under rätt företags-ID i `company-logos`.
