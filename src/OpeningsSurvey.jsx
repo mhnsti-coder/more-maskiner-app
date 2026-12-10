@@ -9,7 +9,7 @@ import { supabase } from './supabase.js';
 const DB='byggkalk-local', STORE='opening-surveys';
 const SIDES=[['front','Framsida'],['back','Baksida'],['gable1','Gavel 1'],['gable2','Gavel 2']];
 const blank=()=>({id:'survey-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),name:'',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),facades:SIDES.map(s=>({id:s[0],label:s[1],photo:'',objects:[]}))});
-const cleanFacadeLabel=value=>{const label=String(value||'').replace(/^\\[BK-LEGACY:[^\\]]+\\]\\s*/i,'').replace(/^BK-LEGACY:[^:]+:/i,'').trim();return label||'Fasad';};
+const cleanFacadeLabel=value=>{const label=String(value||'').replace(/^\[BK-LEGACY:[^\]]+\]\s*/i,'').replace(/^BK-LEGACY:[^:]+:/i,'').trim();return label||'Fasad';};
 function dbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains(STORE))r.result.createObjectStore(STORE,{keyPath:'id'});};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});}
 async function dbAll(){const d=await dbOpen();return new Promise((ok,no)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>{ok(r.result||[]);d.close();};r.onerror=()=>{no(r.error);d.close();};});}
 async function dbPut(item){const d=await dbOpen();return new Promise((ok,no)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(item);t.oncomplete=()=>{d.close();ok();};t.onerror=()=>{d.close();no(t.error);};});}
