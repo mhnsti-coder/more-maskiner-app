@@ -2551,3 +2551,9 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Filer: `src/SuperuserPanel.jsx`, `src/companyLogoReplacement.test.mjs`.
 - Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Production-publicering, ingen databas-/Storage-policyändring.
 - Nästa steg: kontrollera CI och Preview för aktuell branch-HEAD. Byt logotyp i Preview och verifiera att samma fasta sökväg används samt att ny logotyp syns i PDF. Uppdatera status efter verifiering.
+
+
+### Verifiering – fast logotypsökväg (10 december 2026)
+- Vercel Preview är **READY** för kodcommit `21ad41dafa2d38073d53431598df93ba63acd40c`: https://more-maskiner-90rafifm1-mhnsti-coder.vercel.app/.
+- GitHub Actions run #1589: **193/196 tester passerade**. Det nya testet för att skriva över samma fasta logotypsökväg passerade. De tre felen är de redan kända, orelaterade tak- och tralltesten (två taktester och ett tralltest); samma fel fanns före denna ändring. Build- och Deno-stegen hoppades över efter teststegets fel.
+- Kodändringen är därmed byggd i Preview, men logotypbytet behöver fortfarande manuell kontroll i appen och i PDF. Ingen Production-publicering.
