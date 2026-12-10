@@ -3707,3 +3707,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kontroll efter commit: fältetiketten finns inte längre i `src/main.jsx`; beräkningen använder fortfarande långsida och kortsida som krav. Inga andra filer i appkoden ändrades i denna ändring.
 - Vercel-status vid dokumentation: pending. Ingen Preview ska testas förrän deploymenten är READY från aktuell commit. GitHub Actions hade ännu inte rapporterat någon push-run för denna commit.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+## 10 december 2026 – TRALL: PDF visar endast vald brädlängd
+- Användaren visade att avsnittet ”Beräkning och kontroll” i TRALL-PDF:en blev onödigt långt eftersom det listade spill och inköp för samtliga standardlängder.
+- Ändrat endast PDF-resultatunderlaget i `src/main.jsx`: avsnittet visar nu uppgifter för den standardlängd som faktiskt är vald i den aktiva beräkningen. Jämförelsen med övriga standardlängder visas inte i PDF:en.
+- Inga ändringar i beräkningsmotorn, appens gränssnitt, inköpslistan eller andra PDF-typer.
+- Kodcommit: `266c846e51f8df7357d34979e887efede9887c60`. Regressionstest: `d72f95744ce91a73139b9ba6f15addef9f1ed1db`.
+- CI och Vercel Preview ska verifieras mot aktuell branch-HEAD innan användaren ombeds testa. Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, ingen merge och ingen Production-publicering.
