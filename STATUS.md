@@ -1,3 +1,17 @@
+# Senaste avstämning – 10 december 2026, byte av företagslogotyp
+
+- **Genomfört i utvecklingsgrenen:** När en ny logotyp väljs för ett befintligt företag laddas den nya bilden upp till en ny, unik sökväg under företagets egen mapp i `company-logos`.
+- Företagsposten uppdateras till den nya sökvägen först efter lyckad uppladdning. Först när företagsuppdateringen har bekräftats tas den gamla logotypfilen bort via Supabase Storage API.
+- Om företagsuppdateringen misslyckas försöker appen städa bort den nya uppladdningen och behåller den gamla logotypkopplingen. Om radering av den gamla filen misslyckas efter lyckad uppdatering visas ett tydligt varningsmeddelande; felet döljs inte.
+- Uppladdnings-/ersättningslogiken har tre automatiska tester: ordningsföljd (ny upp först, gammal bort sist), misslyckad företagsuppdatering och misslyckad borttagning.
+- Supabase Storage-policyerna kontrollerades read-only. Policyn **Superusers delete company logos** finns för DELETE i `company-logos`; inga policies eller bucketinställningar ändrades.
+- GitHub Actions run #1580: **191/194 tester passerade**. De tre felen är två taktester (förväntat 1648/faktiskt 495 och 1404/422) samt det sedan tidigare kända tralltestet (5,4/3). Samma två takfel och trallfelet fanns redan i tidigare run #1572 före denna logotypändring. De tre nya logotypersättningstesterna passerade. Build- och Deno-stegen hoppades över efter testfelet.
+- Vercel Preview för kod-HEAD `7e0fc2fa0bf7f4e182f161e9d2a0dbb3e4527675` är **READY**: https://more-maskiner-pckhavgcd-mhnsti-coder.vercel.app/
+- **Manuell kontroll återstår:** byt logotyp för ett befintligt testföretag, kontrollera att den nya logotypen visas i en PDF och att den gamla filen är borttagen. Testa gärna både samma och annat filformat om det finns tillgängliga logotyper.
+- Ingen Production-publicering, ingen ändring av `main`, ingen Supabase-migration eller Storage-policyändring.
+
+---
+
 # Senaste avstämning – 10 december 2026, PDF-logotyper manuellt verifierade
 
 - Användaren har nu testat PDF-exporten i Preview och bekräftat: **företagslogotypen visas som avsett. Punkten är godkänd i användartest.**
