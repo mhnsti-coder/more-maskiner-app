@@ -3670,3 +3670,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Senaste kod-HEAD vid denna notering: `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024`. GitHub Actions run #1780 är startad men ännu inte verifierad som helt godkänd.
 - Ingen ny Preview har skapats för denna ändring. Den fasta testadressen får inte användas för test förrän en Preview är READY från aktuell branch-HEAD och aliaset bekräftats peka på den. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 - Nästa steg: verifiera full CI för slutlig dokumentations-HEAD, kontrollera Vercel Preview och den fasta aliasadressen, därefter be användaren testa både automatisk rekommendation, manuellt längdval och PDF med ett annat val än rekommendationen.
+
+
+### Vercel-uppföljning efter TRALL-valet – 10 december 2026
+- Försök att skapa Preview från dokumentations-HEAD `70fcf0f135d81718af7567f29f10a48926dfdb0e` stoppades av Vercel med HTTP 402, resurs `api-deployments-free-per-day`, retryAfter 86400. Ingen ny deployment skapades.
+- Den fasta testadressen pekar fortfarande på READY-deploymenten för äldre commit `cc91edf5bc6d0e74396168e43f1ea9f12ed82a23`. Den innehåller inte snickarens nya radioval eller PDF-kopplingen. Användaren får inte testa ännu.
+- GitHub Actions #1780 för kod-HEAD `6794c66ad643e5f95f5d75f0ddf0ac0630f8e024` är helt godkänd (npm test, Vite build och Deno check). Dokumentationscommits därefter ändrade inte kod.
+- Nästa steg: invänta Vercels kvotåterställning och skapa Preview från aktuell branch-HEAD. Kontrollera READY och att den fasta aliasadressen pekar på exakt den nya deploymenten innan användartest. Ingen Production-publicering.
