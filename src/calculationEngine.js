@@ -462,13 +462,17 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
     let guard = 0;
     while (position < longSide - tolerance && guard++ < 100) {
       const parity = rowIndex % 2;
-      const candidates = supports.filter((point, index) =>
+      // Om en standardbräda räcker över hela raden ska raden läggas obruten.
+      // Skarva inte en exakt (eller kortare) rad bara för att skapa spillbitar
+      // till senare rader; det kan annars felaktigt göra längre längder "bäst".
+      const canCoverWholeRow = stockLengths.some(length => length + tolerance >= longSide);
+      const candidates = canCoverWholeRow ? [] : supports.filter((point, index) =>
         point > position + minReusableOffcutM - tolerance &&
         point < longSide - tolerance &&
         index % 2 === parity &&
         point - position <= maxStockLength + tolerance
       );
-      let end = candidates.length ? candidates[candidates.length - 1] : longSide;
+      let end = canCoverWholeRow ? longSide : (candidates.length ? candidates[candidates.length - 1] : longSide);
       if (position < tolerance && inventory.length) {
         const reusable = inventory.map(item => item.lengthM).sort((a,b)=>a-b)[0];
         const reachable = candidates.filter(point => point - position <= reusable + tolerance);
