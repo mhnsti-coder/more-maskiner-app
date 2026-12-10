@@ -18,6 +18,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  const [companyOverview,setCompanyOverview]=useState([]),[selectedOverviewCompanyId,setSelectedOverviewCompanyId]=useState(''),[companyOverviewLoading,setCompanyOverviewLoading]=useState(false),[companyOverviewLoaded,setCompanyOverviewLoaded]=useState(false),[companyOverviewError,setCompanyOverviewError]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
+ const [newCompanyLogo,setNewCompanyLogo]=useState(null),[editingCompanyLogo,setEditingCompanyLogo]=useState(null);
  const [editingCompanyId,setEditingCompanyId]=useState('');
  const [editingCompanyDetails,setEditingCompanyDetails]=useState({name:'',organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -123,13 +124,40 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  const totalUserPages=Math.max(1,Math.ceil(userTotal/25));
  const act=async(action,values,success)=>{
   setBusy(true);setError('');setNotice('');
-  try{await invoke(action,values);setNotice(success);await load();setBusy(false);return true;}
+  try{const result=await invoke(action,values);setNotice(success);await load();setBusy(false);return result;}
   catch(e){setError(e.message);setBusy(false);return false;}
  };
  const invite=async e=>{e.preventDefault();if(!inviteCompany)return;const selectedRole=inviteRole;await act('invite_user',{email:email.trim(),fullName:fullName.trim(),companyId:inviteCompany,role:selectedRole},'Inbjudan skickad och kopplad till företaget som '+roleLabel[selectedRole].toLowerCase()+'.');setEmail('');setFullName('');};
- const createCompany=async e=>{e.preventDefault();const name=newCompanyName.trim();if(!name)return;const created=await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');if(created){setNewCompanyName('');setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});if(createCompanyDetailsRef.current)createCompanyDetailsRef.current.open=false;}};
- const startEditCompany=company=>{setEditingCompanyId(company.id);setEditingCompanyDetails({name:company.name||'',organization_number:company.organization_number||'',street_address:company.street_address||'',postal_code:company.postal_code||'',city:company.city||'',phone:company.phone||'',email:company.email||''});};
- const saveCompany=async e=>{e.preventDefault();if(!editingCompanyId)return;const saved=await act('update_company',{companyId:editingCompanyId,...Object.fromEntries(Object.entries(editingCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företagsuppgifterna har uppdaterats.');if(saved)setEditingCompanyId('');};
+ const uploadCompanyLogo=async(companyId,file)=>{
+  if(!file)return '';
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Välj en logotyp i JPG, PNG eller WebP.');
+  if(file.size>5*1024*1024)throw new Error('Logotypen får vara högst 5 MB.');
+  const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const path=companyId+'/logo.'+extension;
+  const {error}=await supabase.storage.from('company-logos').upload(path,file,{upsert:true,contentType:file.type});
+  if(error)throw new Error('Logotypen kunde inte laddas upp: '+error.message);
+  return path;
+ };
+ const createCompany=async e=>{
+  e.preventDefault();const name=newCompanyName.trim();if(!name)return;
+  const created=await act('create_company',{companyName:name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()]))},'Företaget har skapats med företagsuppgifterna.');
+  if(!created)return;
+  try{
+   if(newCompanyLogo){const logo_path=await uploadCompanyLogo(created.company.id,newCompanyLogo);await invoke('update_company',{companyId:created.company.id,name,...Object.fromEntries(Object.entries(newCompanyDetails).map(([k,v])=>[k,v.trim()])),logo_path});await load();}
+   setNewCompanyName('');setNewCompanyLogo(null);setNewCompanyDetails({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
+   if(createCompanyDetailsRef.current)createCompanyDetailsRef.current.open=false;
+  }catch(error){setError(error.message||'Företaget skapades, men logotypen kunde inte kopplas.');}
+ };
+ const startEditCompany=company=>{setEditingCompanyId(company.id);setEditingCompanyDetails({name:company.name||'',organization_number:company.organization_number||'',street_address:company.street_address||'',postal_code:company.postal_code||'',city:company.city||'',phone:company.phone||'',email:company.email||'',logo_path:company.logo_path||''});setEditingCompanyLogo(null);};
+ const saveCompany=async e=>{
+  e.preventDefault();if(!editingCompanyId)return;
+  try{
+   let logo_path=editingCompanyDetails.logo_path||'';
+   if(editingCompanyLogo)logo_path=await uploadCompanyLogo(editingCompanyId,editingCompanyLogo);
+   const saved=await act('update_company',{companyId:editingCompanyId,...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),logo_path},'Företagsuppgifterna har uppdaterats.');
+   if(saved){setEditingCompanyId('');setEditingCompanyLogo(null);}
+  }catch(error){setError(error.message||'Företaget kunde inte uppdateras.');}
+ };
  const toggleCompanyBlock=async company=>{
   const blocked=Boolean(company.is_blocked);
   let reason='';
@@ -175,6 +203,8 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
    <label>Adress<input value={newCompanyDetails.street_address} onChange={e=>setNewCompanyDetails(p=>({...p,street_address:e.target.value}))}/></label>
    <div className="field-grid"><label>Postnummer<input value={newCompanyDetails.postal_code} onChange={e=>setNewCompanyDetails(p=>({...p,postal_code:e.target.value}))}/></label><label>Ort<input value={newCompanyDetails.city} onChange={e=>setNewCompanyDetails(p=>({...p,city:e.target.value}))}/></label></div>
    <div className="field-grid"><label>Telefon<input type="tel" value={newCompanyDetails.phone} onChange={e=>setNewCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" value={newCompanyDetails.email} onChange={e=>setNewCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
+   <label>Företagslogotyp (JPG, PNG eller WebP, max 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setNewCompanyLogo(e.target.files?.[0]||null)}/></label>
+   {newCompanyLogo&&<small>Vald logotyp: {newCompanyLogo.name}</small>}
    <button className="auth-primary" disabled={busy||!newCompanyName.trim()}><Building2 size={16}/> Spara företag</button>
   </form></details>
   <CompanyInsight companies={companies} onEnterCompany={onEnterCompany}/>
@@ -188,6 +218,9 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
      <label>Adress<input maxLength="200" value={editingCompanyDetails.street_address} onChange={e=>setEditingCompanyDetails(p=>({...p,street_address:e.target.value}))}/></label>
      <div className="field-grid"><label>Postnummer<input maxLength="20" value={editingCompanyDetails.postal_code} onChange={e=>setEditingCompanyDetails(p=>({...p,postal_code:e.target.value}))}/></label><label>Ort<input maxLength="100" value={editingCompanyDetails.city} onChange={e=>setEditingCompanyDetails(p=>({...p,city:e.target.value}))}/></label></div>
      <div className="field-grid"><label>Telefon<input type="tel" maxLength="40" value={editingCompanyDetails.phone} onChange={e=>setEditingCompanyDetails(p=>({...p,phone:e.target.value}))}/></label><label>E-post<input type="email" maxLength="254" value={editingCompanyDetails.email} onChange={e=>setEditingCompanyDetails(p=>({...p,email:e.target.value}))}/></label></div>
+     <label>Företagslogotyp (JPG, PNG eller WebP, max 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setEditingCompanyLogo(e.target.files?.[0]||null)}/></label>
+     {editingCompanyDetails.logo_path&&<small>En logotyp är kopplad till företaget. Välj en ny fil för att byta.</small>}
+     {editingCompanyLogo&&<small>Ny logotyp vald: {editingCompanyLogo.name}</small>}
      <div className="field-grid"><button className="auth-primary" disabled={busy||!editingCompanyDetails.name.trim()}><Building2 size={16}/> Spara ändringar</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setEditingCompanyId('')}>Avbryt</button></div>
     </form>}
    </article>)}
