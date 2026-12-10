@@ -2831,3 +2831,11 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Regressionstest tillagt för kompakt rad, miniatyr, utfällbart innehåll och texten **Visa resultat**. CI för den nya koden ska kontrolleras; påstå inte att testerna är gröna innan Actions-resultatet finns.
 - Nästa steg: kontrollera CI och invänta automatisk Vercel Preview från aktuell branch-HEAD. Be användaren testa den först när deploymenten är READY och SHA stämmer.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen manuell Vercel-deployment.
+
+
+### Uppföljning – testassertion och CI för kompakt resultatrad
+- Regressionstestets textkontroll förenklades för att undvika onödig slash-escaping: `assert.match(source, /<span>Visa resultat/)`.
+- Korrigeringscommit: `e85a4bb6e290004e708724a3be5976b831f00f2a`.
+- Kontrollera GitHub Actions för senaste branch-HEAD innan teststatus anges. En tidigare körning (#1711) för den första versionen av ändringen låg i kö; den ersätter inte kontroll av korrigeringscommitten.
+- Senaste branch-HEAD vid denna notering: `e85a4bb6e290004e708724a3be5976b831f00f2a` (innan dokumentationsuppdateringarna).
+- Ingen manuell Vercel-deployment. Invänd automatisk Preview och verifiera SHA innan användartest.
