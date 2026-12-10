@@ -1,3 +1,16 @@
+# Senaste avstämning – 10 december 2026, korrigering av gammal logotyp i PDF
+
+- Användaren testade logotypbyte och rapporterade att PDF fortfarande visade den gamla logotypen. Den tidigare lösningen var alltså inte godkänd.
+- Identifierad orsak i PDF-flödet: exportfunktionerna använde `company.logo_path` som låg kvar i appens inlästa AuthGate-state. En ändring i Superuser-panelen uppdaterar inte automatiskt detta objekt.
+- **Korrigering i kod:** `getCompanyLogoDataUrl` hämtar nu alltid aktuell `logo_path` från `companies` via Supabase vid varje PDF-export, med `companyId` som filter. Den gamla sökvägen som skickas från minnet används inte längre. Företagsmappens ID valideras fortfarande innan Storage-URL skapas.
+- Kodändring på rätt branch: `src/pdfExport.js`, commit `edc80326d7374c236bf9802c561d2a0e59ffaa85`. En byggsyntaxmiss i första försöket rättades i commit `6c1b553c7f1244f317374b8346ea091a365e41f4`.
+- Strukturellt test tillagt i `src/appStructure.test.mjs`, commit `9c3c4f125bab0598ea24dbb367f588c871c32002`.
+- Vercel Preview för korrigerad kod-HEAD `6c1b553c7f1244f317374b8346ea091a365e41f4` byggs just nu. GitHub Actions run #1585 är köad vid senaste kontroll. Äldre felaktiga byggen ska inte användas för manuell test.
+- **Manuell kontroll återstår:** när Preview för commit `6c1b553` är READY, logga om/ladda om appen, exportera PDF och kontrollera att den nya logotypen visas. Testa både vanlig kalkyl-PDF och Fönster & dörrar om möjligt.
+- Ingen Production-publicering, ingen ändring av `main`, ingen Supabase-migration eller Storage-policyändring.
+
+---
+
 # Senaste avstämning – 10 december 2026, byte av företagslogotyp
 
 - **Genomfört i utvecklingsgrenen:** När en ny logotyp väljs för ett befintligt företag laddas den nya bilden upp till en ny, unik sökväg under företagets egen mapp i `company-logos`.
