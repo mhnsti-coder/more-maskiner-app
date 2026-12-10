@@ -23,8 +23,8 @@ Den här manualen är till för dig som redan är inne i ByggKalk. Välj avsnitt
 ## Takberäkning
 1. Välj takpannetyp och ange antingen takmåtten eller den totala takytan.
 2. Under **Råspont** väljer du **Inget**, **Endast lös råspont**, **Endast råspontluckor** eller **Båda**. Ett takbyte innebär inte automatiskt att råsponten behöver bytas.
-3. Vid val av endast lös råspont beräknas 100 % av takytan som lös råspont. Vid val av endast råspontluckor beräknas 100 % av takytan som råspontluckor.
-4. Vid valet **Båda** anger du en separat procentandel för respektive material. Varje andel kan vara 0–100 % och räknas på hela takytan. De två procenttalen behöver inte tillsammans bli 100 %. Exempel: 60 % lös råspont och 60 % råspontluckor på ett tak om 150 m² ger 90 m² av varje material.
+3. För varje material du ska byta väljer du om mängden anges i procent av takytan eller direkt i m². Detta gäller både när du väljer endast ett material och när du väljer **Båda**.
+4. Vid valet **Båda** gör du valet separat för lös råspont och råspontluckor. Du kan exempelvis ange 60 % lös råspont och 25 m² råspontluckor. En angiven yta i m² får inte överstiga takets totala yta.
 5. Välj längder för läkt och de råspontmaterial som ska användas.
 
 ## Trall
