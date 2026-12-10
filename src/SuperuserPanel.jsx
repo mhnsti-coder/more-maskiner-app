@@ -2,8 +2,10 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Search,UserPlus,RefreshCw,Shield,Building2,X,ChevronDown,ChevronLeft,Power,Link2,History,Send,Activity,MessageSquare} from 'lucide-react';
 import {supabase} from './supabase.js';
 import CompanyInsight from './CompanyInsight.jsx';
+import { getUserActivityStatus, formatActivityDate } from './userActivity.js';
 
 const roleLabel={owner:'Ägare',admin:'Administratör',member:'Medarbetare'};
+const activityStatusLabel={active:'Aktiv',recent:'Nyligen aktiv',inactive:'Inaktiv',never:'Aldrig inloggad'};
 const formatLastSignIn=value=>{
  if(!value)return 'Aldrig inloggad';
  const date=new Date(value), now=new Date();
@@ -87,7 +89,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
    const grouped=companies.map(company=>{
     const members=allUsers.flatMap(user=>(user.memberships||[]).filter(m=>m.company_id===company.id).map(m=>({
      id:user.id,full_name:m.full_name||user.full_name||'',email:user.email||'',role:m.role,
-     banned_until:user.banned_until||null,last_sign_in_at:user.last_sign_in_at||null,is_superuser:Boolean(user.is_superuser)
+     banned_until:user.banned_until||null,last_sign_in_at:user.last_sign_in_at||null,last_activity_at:user.last_activity_at||null,is_superuser:Boolean(user.is_superuser)
     }))).sort((a,b)=>(a.full_name||a.email).localeCompare(b.full_name||b.email,'sv'));
     return {...company,members};
    });
@@ -164,7 +166,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
   <section className="superuser-overview" aria-label="Systemöversikt"><article><span>Företag</span><strong>{companies.length}</strong><small>Registrerade företag</small></article><article><span>Användarkonton</span><strong>{users.length}</strong><small>Samtliga konton</small></article><article><span>Aktiva konton</span><strong>{users.filter(user=>!(user.banned_until&&new Date(user.banned_until)>new Date())).length}</strong><small>Kan logga in</small></article><article><span>Inaktiverade</span><strong>{users.filter(user=>Boolean(user.banned_until&&new Date(user.banned_until)>new Date())).length}</strong><small>Spärrade konton</small></article></section>
   <section className="admin-status presence-section"><div className="admin-section-title"><Activity size={18}/><b>Inloggade användare</b><button className="icon-button" onClick={loadPresence} disabled={presenceLoading} title="Uppdatera närvaro"><RefreshCw size={16}/></button></div>
    <p className="members-note">Aktiva användare uppdateras löpande. Efter utloggning eller två minuters inaktivitet tas personen bort från listan. Nyligen utloggade kan visas som ”Nyligen aktiv” under den perioden.</p>
-   {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senast aktiv: {new Date(user.last_activity_at).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</small></article>)}
+   {presenceLoading?<p>Hämtar närvaro…</p>:presence.length===0?<p>Ingen användare har varit aktiv de senaste två minuterna.</p>:presence.map(user=><article className="release-row presence-row" key={user.id}><div className="superuser-user-head"><div><b>{user.full_name||user.email||user.user_id}</b><small>{user.email} · {user.company_name}</small></div><span className={user.status==='active'?'presence-active':'presence-recent'}>{user.status==='active'?'Inloggad':'Nyligen aktiv'}</span></div><small>Senaste aktivitet: {formatActivityDate(user.last_activity_at)}</small></article>)}
    {presenceError&&<p className="auth-error">Närvarolistan kunde inte hämtas: {presenceError}</p>}
   </section>
   <details ref={createCompanyDetailsRef} className="admin-collapsible"><summary><span><Building2 size={18}/> Skapa nytt företag</span><small>Registrera företag och grunduppgifter i ByggKalk</small></summary><form className="member-invite-form company-profile-form" onSubmit={createCompany}>
@@ -208,6 +210,8 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
      const accountLabel=user.email||displayName;
      const companySummary=(user.memberships||[]).length?user.memberships.map(m=>m.company_name||'Okänt företag').join(', '):'Inget företag';
      const isExpanded=expandedUserId===user.id;
+     const isCurrentlyActive=presence.some(row=>row.user_id===user.id&&row.status==='active');
+     const activityStatus=getUserActivityStatus(user,{isActive:isCurrentlyActive});
      return <div className="superuser-user-entry" key={user.id}>
       <button type="button" className={'superuser-user-compact-row'+(isExpanded?' is-expanded':'')} aria-expanded={isExpanded} onClick={()=>{setExpandedUserId(isExpanded?'':user.id);setSelected('');setAccountActionTarget('');setDeleteTarget('');setMembershipActionTarget('');}}>
        <span className="superuser-compact-avatar">{displayName.slice(0,1).toUpperCase()}</span>
@@ -217,8 +221,11 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
         <small>{companySummary}{(user.memberships||[]).length?' · '+user.memberships.map(m=>roleLabel[m.role]||m.role).join(', '):''}</small>
        </span>
        <span className="superuser-compact-meta">
-        <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat':'Aktivt'}</span>
-        <small>Senast inloggad</small>
+        <span className={'user-activity-status is-'+activityStatus}>{activityStatusLabel[activityStatus]}</span>
+        <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Konto inaktiverat':'Konto aktivt'}</span>
+        <small>Senaste aktivitet</small>
+        <b>{formatActivityDate(user.last_activity_at)}</b>
+        <small>Senaste inloggning</small>
         <b>{formatLastSignIn(user.last_sign_in_at)}</b>
        </span>
        <span className="superuser-compact-chevron"><ChevronDown size={16}/></span>
@@ -233,7 +240,9 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
           {user.is_superuser&&<span className="superuser-account-role">Global Superuser</span>}
           <span className="superuser-account-email">{user.email||'Ingen e-postadress registrerad'}</span>
           <span className={banned?'superuser-account-status is-disabled':'superuser-account-status'}>{banned?'Inaktiverat konto':'Aktivt konto'}</span>
-          <small>Senast inloggad: {formatLastSignIn(user.last_sign_in_at)}</small>
+          <span className={'user-activity-status is-'+activityStatus}>Användarstatus: {activityStatusLabel[activityStatus]}</span>
+          <small>Senaste aktivitet: {formatActivityDate(user.last_activity_at)}</small>
+          <small>Senaste inloggning: {formatLastSignIn(user.last_sign_in_at)}</small>
          </div>
         </div>
        </header>
