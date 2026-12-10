@@ -20,3 +20,15 @@ test('project archive opens the existing window and door documentation in edit m
   assert.match(source, /initialProjectId=\{bundle\.project\.id\}/);
   assert.doesNotMatch(source, /placeholder="Namn på fasaden"/);
 });
+
+
+test('window and door section is grouped before project documents and edit button follows facade images', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  const facade = source.indexOf('<section className="project-facades">');
+  const documents = source.indexOf('<section className="project-documents">');
+  const edit = source.indexOf('project-edit-openings');
+  const gridEnd = source.indexOf('</div>\\n <button type="button" className="secondary-btn project-edit-openings"', facade);
+  assert.ok(facade >= 0 && documents > facade, 'facade section should appear before documents');
+  assert.ok(edit > gridEnd && gridEnd > facade, 'edit button should follow the facade image grid');
+  assert.doesNotMatch(source.slice(facade, documents), /Redigera Fönster & dörrar/);
+});
