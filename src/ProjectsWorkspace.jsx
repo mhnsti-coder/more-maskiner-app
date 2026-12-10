@@ -95,7 +95,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
    const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),companyLogoDataUrl?right-29:right,10,{align:'right'});if(companyLogoDataUrl){try{pdf.addImage(companyLogoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
    const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
    header();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,y);y+=9;
-   pdf.setFontSize(14);pdf.text(String(bundle.project.name||''),left,y);y+=7;
+   pdf.setFontSize(14);pdf.text('Märkning:',left,y);pdf.setFont('helvetica','normal');pdf.text(String(bundle.project.name||''),left+25,y);y+=7;
    pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(65,65,65);
    [bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean).forEach(line=>{const lines=pdf.splitTextToSize(String(line),right-left);ensure(lines.length*4+2);pdf.text(lines,left,y);y+=lines.length*4+2;});
    y+=3;
