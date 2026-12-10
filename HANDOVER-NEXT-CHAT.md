@@ -4,8 +4,8 @@
 - Läs alltid denna fil och `STATUS.md` innan nästa ändring.
 - Repo: `mhnsti-coder/more-maskiner-app`
 - Enda arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
-- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c89dd4f53667d5a0067ff54319cc305d453bd8d9`.
-- Vercel Preview READY för SHA `c89dd4f`: https://more-maskiner-pggz7zjzy-mhnsti-coder.vercel.app/
+- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c1a4ebbdb5a9c864d07dc3b37b8bb5ec33fa866a`.
+- Vercel Preview READY för SHA `c89dd4f`: https://more-maskiner-edyz7si41-mhnsti-coder.vercel.app/
 - Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app/
 
 ## Genomfört – användarstatus och aktivitet
@@ -35,8 +35,8 @@
 - Aktivitetshistoriken börjar nu. Den kan inte rekonstruera vad användare gjorde innan funktionen infördes. När befintliga användare öppnar den nya Preview-versionen registreras en första aktivitet.
 
 ## Verifiering
-- Vercel Preview-build för SHA `c89dd4f` är READY. `npm run build` lyckades via Vercel.
-- GitHub Actions run #1531 fallerar endast på det befintliga tralltestet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (testet förväntar 5,4 men får 3). Samma test fallerade på bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01` före detta arbete. Tester som berör aktivitetsfunktionen passerade.
+- Vercel Preview-build för SHA `c1a4ebb` är READY. `npm run build` lyckades via Vercel.
+- GitHub Actions run #1534 fallerar endast på det befintliga tralltestet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (testet förväntar 5,4 men får 3). Samma test fallerade på bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01` före detta arbete. Tester som berör aktivitetsfunktionen passerade.
 - CI stegen för build och Deno-check hoppades över efter testfelet. Vercel-builden är separat verifierad; Deno typecheck ska inte beskrivas som körd.
 - Supabase RLS/behörigheter för nya tabellen verifierades read-only efter migrationen.
 - Edge Function-versionerna och deras nya kod verifierades efter deployment.
