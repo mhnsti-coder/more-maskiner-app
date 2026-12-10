@@ -6,7 +6,7 @@ export function addByggKalkPdfFooter(pdf, pageWidth = 210) {
   const pageCount = pdf.getNumberOfPages();
   for (let page = 1; page <= pageCount; page += 1) {
     pdf.setPage(page);
-    pdf.addImage(BYGGKALK_PDF_MARK, 'JPEG', pageWidth - 30, 275, 18, 18, 'byggkalk-footer-mark', 'FAST');
+    pdf.addImage(BYGGKALK_PDF_MARK, 'JPEG', pageWidth - 30, 279, 14, 14);
   }
 }
 
