@@ -2839,3 +2839,13 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Kontrollera GitHub Actions för senaste branch-HEAD innan teststatus anges. En tidigare körning (#1711) för den första versionen av ändringen låg i kö; den ersätter inte kontroll av korrigeringscommitten.
 - Senaste branch-HEAD vid denna notering: `e85a4bb6e290004e708724a3be5976b831f00f2a` (innan dokumentationsuppdateringarna).
 - Ingen manuell Vercel-deployment. Invänd automatisk Preview och verifiera SHA innan användartest.
+
+
+## 10 december 2026 – enhetlig kortdesign för Fönster & dörrar
+- Användaren har testat den kompakta resultatraden i Vercel Preview och bekräftat att funktion och övrigt innehåll är bra. Den enda återstående synpunkten var att Fönster & dörrar-sektionen saknade samma inramade kortdesign som **Beräkningar**.
+- Avgränsad CSS-justering: hela Fönster & dörrar-sektionen får samma yttre marginal, padding, mörka bakgrund, kantlinje och rundade hörn som Beräkningar. Den kompakta miniatyrraden, **Visa resultat**, utfällbart innehåll, redigering och PDF-funktion lämnas oförändrade.
+- Ändrade filer: `src/projects.css`, `src/ProjectsWorkspace.test.mjs` (nytt strukturellt test för kortstilen). Ingen ändring i komponentlogik eller övriga projektsektioner.
+- Kodcommits: `3314638da222da8be3d788a143615d989134724e` (CSS), `c81f9ff3e9a26758f7aece18ac7ab91968fa8a9e` (test).
+- Ändringen är gjord endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+- GitHub Actions/CI för den nya testversionen är ännu inte verifierad. Det tidigare kända, orelaterade tralltestfelet ska lämnas orört.
+- Nästa steg: kontrollera CI och skapa/avvakta en Preview från aktuell branch-HEAD innan användaren testar kortdesignen. Ingen ny manuell deployment utan uttryckligt klartecken.
