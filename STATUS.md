@@ -3462,3 +3462,15 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 ### CI-kontroll för PDF-märkningen
 - GitHub Actions run #1684 på kodcommit `874d519aeb00f8b4d590b99607b7c23d1d7329f7`: alla tester passerade utom det redan kända tralltestet (förväntat 5,4 m, faktiskt 3 m). De nya PDF-märkningstesterna passerade. Build- och Deno-stegen hoppades över efter testfelet; CI är inte grön.
 - Vercel Preview deployment READY finns för den tidigare kodenheten `a3777d51a2d2164a22230f9d75f5dde041306be4`, men den skapades innan efterföljande PDF-export- och projektarkivändringar. Den är **inte** tillräcklig för att verifiera hela ändringen. Nästa Preview måste byggas från aktuell branch-HEAD.
+
+
+## 10 december 2026 – justerad placering och rena fasadnamn
+- Användarens två synpunkter från skärmbilderna är åtgärdade i utvecklingsgrenen:
+  1. Sektionen **Fönster & dörrar** har flyttats upp i projektvyn så den ligger före Beräkningar och Ritningar/dokument, i stället för att hamna sist.
+  2. Knappen **Redigera Fönster & dörrar** ligger efter fasadbildsgalleriet och sammanställningen i samma sektion, så den tydligt hör ihop med bilderna.
+  3. Rättat regexen som rensar lagringsprefixet `[BK-LEGACY:…]` från fasadnamn i redigeringsvyn. Etiketten ska nu visas rent, t.ex. **Framsida**.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
+- Senaste commit i denna ändring: `7e33fc0d48571cdca060b6cf117876f54c8d11f7`.
+- GitHub Actions run #1697 är startad/pågår vid senaste kontroll. En tidigare CI-körning (#1693) på mellanliggande commit fångade det gamla testassertionsblocket samt det kända tralltestfelet; testassertionerna har därefter justerats och en ny körning startats. Avvakta run #1697 innan CI-status anges.
+- Vercel Preview är ännu inte uppdaterad: senaste READY är commit `a3777d51a2d2164a22230f9d75f5dde041306be4`, äldre än denna ändring. Ingen ny deployment har startats manuellt.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
