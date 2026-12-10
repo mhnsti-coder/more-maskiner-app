@@ -160,7 +160,7 @@ export async function getCompanyLogoDataUrl(companyId, _logoPath) {
       .eq('id', companyId)
       .maybeSingle();
     if (companyError || !company?.logo_path || typeof company.logo_path !== 'string') return '';
-    const normalizedPath = company.logo_path.replace(/^\\/+/, '');
+    const normalizedPath = company.logo_path.replace(new RegExp('^/+'), '');
     if (normalizedPath.includes('..') || normalizedPath.split('/')[0] !== companyId) return '';
     const { data } = supabase.storage.from('company-logos').getPublicUrl(normalizedPath);
     if (!data?.publicUrl) return '';
