@@ -134,8 +134,8 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Välj en logotyp i JPG, PNG eller WebP.');
   if(file.size>5*1024*1024)throw new Error('Logotypen får vara högst 5 MB.');
   const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-  const path=companyId+'/logo-'+crypto.randomUUID()+'.'+extension;
-  const {error}=await supabase.storage.from('company-logos').upload(path,file,{upsert:true,contentType:file.type});
+  const path=companyId+'/logo';
+  const {error}=await supabase.storage.from('company-logos').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'0'});
   if(error)throw new Error('Logotypen kunde inte laddas upp: '+error.message);
   return path;
  };
