@@ -299,16 +299,21 @@ function App({company,session,onSignOut,onChangePassword}){
   const result=calculation.result;
   const selectedTool=tools.find(t=>t[0]===active);
   const saveCurrent=async()=>{
-    if(!result){setError(calculation.error||'Fyll i de uppgifter som behövs innan du sparar.');return}
-    const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result};
-    const response=editingCalculationId
-      ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
-      : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
-    const {data:row,error}=response;
-    if(error){setError('Beräkningen kunde inte uppdateras: '+error.message);return}
-    const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
-    setTitle('');setEditingCalculationId('');setError('');
+    if(!result){setError(calculation.error||'Fyll i de uppgifter som behövs innan du sparar.');return;}
+    setSavingToProject(true);setError('');setProjectSaveStatus('');
+    let targetProjectId=selectedProjectId||'';
+    try{
+      if(showCreateProject&&newProject.name.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
+      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:targetProjectId||null};
+      const response=editingCalculationId?await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single():await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
+      const {data:row,error}=response;if(error)throw error;
+      const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
+      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+      if(targetProjectId){setSavedProjects(await listProjects(company.id));setSelectedProjectId(targetProjectId);setProjectSaveStatus('Beräkningen är sparad i projektet.');}else setProjectSaveStatus('Beräkningen är sparad under Sparade beräkningar.');
+      setTitle('');setEditingCalculationId('');setError('');
+      if(showCreateProject){setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);}
+    }catch(error){setError('Beräkningen kunde inte sparas: '+(error.message||'Okänt fel'));}
+    finally{setSavingToProject(false);}
   };
   const [selectedProjectId,setSelectedProjectId]=useState('');
   const [showCreateProject,setShowCreateProject]=useState(false);
