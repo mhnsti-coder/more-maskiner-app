@@ -10,5 +10,5 @@ test('clicking an existing facade marker does not bubble into placement of a new
 test('project PDF uses the current ByggKalk PDF mark in the lower-right corner on every page', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   assert.match(source, /import \{ BYGGKALK_PDF_MARK \} from '\.\/byggkalkPdfMark\.js';/);
-  assert.match(source, /const pageCount=pdf\.getNumberOfPages\(\);[\s\S]*?for\(let page=1;page<=pageCount;page\+\+\)\{[\s\S]*?pdf\.setPage\(page\);[\s\S]*?pdf\.addImage\(BYGGKALK_PDF_MARK,'JPEG',180,279,14,14\);/);
+  assert.match(source, /const pageCount=pdf\.getNumberOfPages\(\);[\s\S]*?for\(let page=1;page<=pageCount;page\+\+\)\{[\s\S]*?pdf\.setPage\(page\);[\s\S]*?pdf\.addImage\('data:image/jpeg;base64,'+BYGGKALK_LOGO_JPEG,'JPEG',180,279,14,14\);/);
 });
