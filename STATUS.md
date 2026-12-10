@@ -3630,3 +3630,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run #1762 visade att npm-test och Vite-build passerade för föregående kodcommit `5f2b45e1f2f9f2c953c561585d6ed8ec4ff53d51`. Run #1763 för testcommit `ed660d5f4c34921e60615d7329b1df08523f0e44` pågår; verifiera den innan teststatus anges för senaste HEAD.
 - Deno-kontrollen i tidigare run #1758 fallerade på befintliga TypeScript-fel i `supabase/functions/superuser-admin/index.ts` (saknad typning för `body.logo_path`). Detta ligger utanför TRALL-ändringen och har inte ändrats.
 - Ingen Preview har ännu verifierats för aktuell kod. Lämna inte testlänk förrän Preview är READY från aktuell HEAD. Endast arbetsgrenen; ingen main, merge eller Production-publicering.
+
+
+## 10 december 2026 – jämförelse och val av standardlängd för TRALL
+- TRALL-beräkningen har kompletterats med ett läge där en vald standardlängd används ensam i kapplanen. Tillgängliga val: 5,4 / 4,8 / 4,2 / 3,6 / 3,0 m.
+- Resultatvyn räknar även separat på samtliga fem längder och visar grundantal, inköp inklusive spill samt om alternativet kan beräknas för angivna mått.
+- Den valda längden styr den aktiva kapplanen och därmed inköpsfördelningen. Sparad beräkning lagrar valet i indata; PDF-indata visar också vald standardlängd.
+- Ändrade filer: src/calculationEngine.js, src/calculationEngine.test.mjs, src/main.jsx.
+- Kodcommits: 081df3cd5d7faa5a1c38cf9e517d9907973522a8, e70f18b92240ec83a1cc4b1c146b8cd653ad6a1c, c57e562e887ef75f74df689f6a020586f918447b.
+- Test och CI för den nya ändringen är ännu inte verifierade. Kör tester och kontrollera hela CI innan funktionen lämnas för användartest.
+- Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge och ingen Production-publicering.
