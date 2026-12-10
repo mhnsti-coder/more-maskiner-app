@@ -3358,3 +3358,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Regressionstest tillagt i `src/appStructure.test.mjs` som kontrollerar att båda PDF-vägarna använder den aktuella logotypen och inte den gamla konstanten.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-publicering och ingen ändring av `main`.
 - Återstår: kontrollera CI/Preview och därefter manuellt exportera PDF från båda flödena. Punkten är inte klar förrän den nya logotypen syns i PDF.
+
+
+## 10 december 2026 – takuträkning: lös råspont som separat tillägg
+- Användarens önskemål: vid valet **Båda** ska råspontluckor alltid beräknas för 100 % av takytan. Lös råspont ska beräknas separat som ett extra material ovanpå luckorna, exempelvis 20 % av takytan.
+- Beräkningsmotorn är ändrad så att läget **Båda** ger 100 % råspontluckor plus den angivna mängden lös råspont. Lägena endast råspontluckor respektive endast lös råspont behåller sina separata funktioner.
+- Fältet har bytt etikett till **Tillägg lös råspont**. Standardvärdet är 20 %.
+- Regressionstest uppdaterat med användarens exempel: 150 m² takyta ger 150 m² råspontluckor och 30 m² lös råspont vid 20 % tillägg.
+- Ändrade filer: `src/calculationEngine.js`, `src/main.jsx`, `src/calculationEngine.test.mjs`.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Vercel-deployment, ingen ändring i `main` och ingen Production-publicering. Ändringen väntar på nästa tillgängliga Preview-deployment och manuell kontroll.
