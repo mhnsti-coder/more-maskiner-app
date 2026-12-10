@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X,FileText,Upload,Download} from 'lucide-react';
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,openProjectDocument,deleteProjectDocument} from './projectStore.js';
-import {jsPDF, addByggKalkPdfFooter} from './pdfExport.js';
+import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl} from './pdfExport.js';
 import { supabase } from './supabase.js';
 import './projects.css';
 
