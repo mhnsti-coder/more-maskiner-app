@@ -36,3 +36,12 @@
 .project-document-row .icon-button{flex:0 0 auto}
 @media(max-width:480px){.project-documents{padding:12px}.project-document-row{gap:7px}.project-document-info b{font-size:12px}}
 @media print{.project-documents{display:none!important}}
+
+.project-facade-item{margin-top:0}
+.project-facade-item summary>span:last-child{white-space:nowrap}
+.project-facade-preview{display:flex!important;align-items:center;gap:11px;min-width:0}
+.project-facade-preview>img{width:76px;height:58px;object-fit:cover;border-radius:7px;border:1px solid #444;flex:none}
+.project-facade-preview>span:last-child{display:grid;gap:4px;min-width:0}
+.project-facade-empty{width:76px;height:58px;display:grid;place-items:center;border:1px dashed #555;border-radius:7px;color:#999;font-size:10px;text-align:center;flex:none}
+.project-facade-content{padding-top:8px}
+.project-facade-content .facade-grid{margin-top:12px}
