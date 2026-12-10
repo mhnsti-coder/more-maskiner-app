@@ -3640,3 +3640,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommits: 081df3cd5d7faa5a1c38cf9e517d9907973522a8, e70f18b92240ec83a1cc4b1c146b8cd653ad6a1c, c57e562e887ef75f74df689f6a020586f918447b.
 - Test och CI för den nya ändringen är ännu inte verifierade. Kör tester och kontrollera hela CI innan funktionen lämnas för användartest.
 - Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge och ingen Production-publicering.
+
+## Förtydligande – fast Vercel Preview-arbetsadress (10 december 2026)
+- Den enda ordinarie arbets- och testadressen för appen är: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Det är branch-aliaset för utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Användaren har uttryckligen bekräftat att det alltid är denna adress vi arbetar mot.
+- Använd inte tillfälliga, hashade deployment-URL:er som ersättning för den fasta arbetsadressen. De får endast användas internt för felsökning om det behövs.
+- Före varje användartest ska aliasets aktuella deployment kontrolleras i Vercel och dess commit-SHA jämföras med avsedd branch-HEAD. Be inte användaren testa innan rätt kod finns på just detta alias.
+- Senast kontrollerad deployment på aliaset: commit `081df3cd5d7faa5a1c38cf9e517d9907973522a8`. Den innehåller inte de efterföljande UI-/jämförelseändringarna.
+- Försök att skapa ny Preview från commit `2a6bb57c4f29e828e33a37790ffbe1e09973123a` stoppades av Vercel med HTTP 402, kvoten `api-deployments-free-per-day` (100 API-deployments per dygn; Vercel angav 24 timmars väntan). Därför är den fasta adressen ännu inte uppdaterad.
+- Nästa steg: när kvoten återställts, skapa Preview från aktuell branch-HEAD och verifiera att just det fasta aliaset pekar på den nya READY-deploymenten. Ingen Production-publicering och ingen ändring i `main`.
