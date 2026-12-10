@@ -3435,3 +3435,15 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändrade filer: `src/projectStore.js`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Supabase-migration, ingen Production-publicering och ingen manuell Vercel-deployment.
 - Senaste GitHub Actions CI (commit `df64e96a54bc1454bf6fca702b7c4278e63fe19b`): 205 tester passerade, 1 befintligt tralltest fallerade (förväntat 5,4 m, faktiskt 3 m). De nya testerna för redigeringsflödet passerade. Build-steget kördes inte på grund av testfelet. Vercel Preview är inte uppdaterad och manuell appkontroll är ännu inte utförd.
+
+
+## 10 december 2026 – Fönster & dörrar: Preview stoppad av Vercel-kvot
+- Senaste utvecklingsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell branch-HEAD vid avstämningen: `d3f81147ca30acd1f5b4788fe7f1b9adbccd149f`.
+- Den senaste Vercel Preview som kunde hämtas är **READY** men byggd från äldre commit `64a3a62517315acbf41dff50995ec8d15fb3fdc0` (deployment `dpl_jYMRrcxdHwiDyia1gPmrWNjubZf8`). Den innehåller därför inte den fullständiga redigeringsfunktionen.
+- Försök att skapa ny Preview från aktuell branch-HEAD `d3f8114` gjordes efter användarens uttryckliga godkännande. Vercel avvisade anropet med **HTTP 402 payment_required**, resurs `api-deployments-free-per-day`, och meddelandet att gränsen är nådd och att nytt försök kan göras efter **24 timmar**.
+- Ingen ny deployment skapades. Ingen manuell CLI-deployment gjordes.
+- **Nästa steg:** vänta tills Vercels kvot har återställts och skapa därefter en Preview från exakt commit `d3f81147ca30acd1f5b4788fe7f1b9adbccd149f` på rätt utvecklingsgren. Kontrollera att deploymenten blir READY och att dess commit-SHA är aktuell innan användaren testar.
+- Efter READY: användaren testar knappen **Redigera Fönster & dörrar** från Projektarkivet, kontrollerar att befintliga fasadbilder och markeringar öppnas och att redigeringar sparas till samma projekt.
+- CI är inte grön: senaste kända körning hade 205 passerade tester och ett känt, orelaterat tralltest som fallerade (förväntat 5,4 m, faktiskt 3 m). De nya testerna för redigeringsfunktionen passerade; build-steget hoppades över efter testfelet.
+- Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen Supabase-migration.
