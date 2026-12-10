@@ -332,7 +332,7 @@ test('Project workspace supports private project documents and drawing files', (
 });
 
 test('Saved calculations PDF uses Swedish labels and formatted values', () => {
-  assert.match(main, /downloadSavedCalculationsPdf\(\{companyName:company\.name,companyLogoUrl:.*?,saved\}\)/);
+  assert.match(main, /downloadSavedCalculationsPdf\(\{companyId:company\.id,companyName:company\.name,companyLogoPath:company\.logo_path\|\|'',saved\}\)/);
   assert.match(pdfExport, /export async function downloadSavedCalculationsPdf/);
   assert.match(pdfExport, /flatten\(item\.data\|\|\{\}\)/);
   assert.match(pdfExport, /Indata \/ /);
