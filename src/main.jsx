@@ -46,7 +46,7 @@ const initial = {
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
   roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'none', looseRoofingUnit:'percent', looseRoofingPercent:'100', looseRoofingAreaM2:'0', roofingBoardsUnit:'percent', roofingBoardsPercent:'100', roofingBoardsAreaM2:'0' },
-  trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'', waste:'10' },
+  trall: { dimension:'28x120', long:'', short:'', boardLength:'', waste:'10' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
   percent: { amount:'', percent:'', mode:'decrease' },
@@ -121,7 +121,7 @@ function buildPurchaseRows(tool,input,result){
 function pdfInputDetails(tool,input,result){
   if(tool==='wall')return {virkesgrupp:input.group,virkeslangd:input.stock+' m',spill:input.waste+' %',ytor:(input.surfaces||[]).map((r,i)=>({yta:'Vägg/gavel '+(i+1),langd:r.length+' m',hojd:r.height+' m',dimensionEllerCc:r.selection+' mm',gavel:r.gable?'Ja':'Nej'}))};
   if(tool==='roof')return {takpannetyp:input.type,berakningssatt:input.mode==='area'?'Angiven takyta':'Takmått',nocklangd:input.ridge+' m',takfotTillNock:input.slope+' m',takarea:input.area+' m²',valdaInkopslangder:{strolakt:input.strapping+' m',barlakt:input.batten+' m',raspont:input.loose+' m',raspontlucka:input.board+' m'}};
-  if(tool==='trall')return {dimension:input.dimension+' mm',valdStandardlangd:(result?.selectedStockLengthM??input.boardLength??'–')+' m',langSida:input.long+' m',kortSida:input.short+' m',area:input.area||'Beräknas från måtten',spill:(input.waste??10)+' %'};
+  if(tool==='trall')return {dimension:input.dimension+' mm',valdStandardlangd:(result?.selectedStockLengthM??input.boardLength??'–')+' m',langSida:input.long+' m',kortSida:input.short+' m',spill:(input.waste??10)+' %'};
   if(tool==='fence')return input;
   if(tool==='trim')return {fonsterOchDorrar:(input.rows||[]).map((r,i)=>({rad:i+1,typ:r.kind==='door'?'Dörr':'Fönster',bredd:r.width+' dm',hojd:r.height+' dm',antal:r.count,foderbredd:r.trimWidth+' mm'}))};
   return input;
@@ -278,7 +278,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(active==='trall'&&d.long&&d.short) {
         const alternatives=TRALL_LENGTHS_M.map(length=>{
           try {
-            const candidate=calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,wastePercent:d.waste??10,boardLengthM:length,screwTable:materialRules.trallScrew});
+            const candidate=calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,wastePercent:d.waste??10,boardLengthM:length,screwTable:materialRules.trallScrew});
             const installedLpm=candidate.layoutRows.reduce((sum,row)=>sum+row.pieces.reduce((n,p)=>n+p.cutLengthM,0),0);
             const wasteLpm=Math.max(0,candidate.totalPurchasedLpm-installedLpm);
             const wastePercentOfPurchase=candidate.totalPurchasedLpm?100*wasteLpm/candidate.totalPurchasedLpm:0;
@@ -476,7 +476,7 @@ function App({company,session,onSignOut,onChangePassword}){
               <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={materialRules.trallScrew.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
-              <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
+              
               <Field label="Spillpåslag" unit="%" value={d.waste??'10'} onChange={v=>update('trall','waste',v)}/>
               <div className="hint">Brädraderna löper längs långsidan. Skarvar placeras på bjälkar och förskjuts mellan raderna. Spillbitar från 0,80 m återanvänds när de når ett lämpligt upplag. Ändstöd vid ytterkanten förutsätts.</div>
             </>}
