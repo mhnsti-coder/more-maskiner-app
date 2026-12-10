@@ -1,3 +1,12 @@
+# Senaste avstämning – 10 december 2026, PDF-logotyper manuellt verifierade
+
+- Användaren har nu testat PDF-exporten i Preview och bekräftat: **företagslogotypen visas som avsett. Punkten är godkänd i användartest.**
+- Detta kompletterar den tidigare kod- och Supabase-kontrollen nedan. Ingen ytterligare kod-, databas- eller Storage-ändring gjordes efter användarens test.
+- Arbetet är fortsatt begränsat till grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main` och ingen Production-publicering.
+- CI-anmärkningen från tidigare avstämning kvarstår separat: kontrollera nyaste körning innan CI-status beskrivs som grön. Användarens manuella PDF-godkännande ändrar inte CI-resultatet.
+
+---
+
 # Senaste avstämning – 10 december 2026, företagslogotyper i PDF
 
 - Repo: `mhnsti-coder/more-maskiner-app`
