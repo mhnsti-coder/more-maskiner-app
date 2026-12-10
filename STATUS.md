@@ -3148,3 +3148,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run #1534: 189/190 tester passerade. Det enda felet är det redan befintliga tralltestet som även fallerade på bascommit före detta arbete. Alla tester för aktivitetsfunktionen passerade. CI:s build- och Deno-steg hoppades över efter testfelet; separat Vercel-build lyckades. Deno typecheck ska inte anges som verifierad.
 - Nästa steg är manuell kontroll i Preview med global Superuser och minst en pilotanvändare: verifiera Aktiv under användning, att live-närvaro upphör efter två minuters inaktivitet, att Nyligen aktiv visas därefter samt att inloggning och aktivitet har separata tidsstämplar.
 - Ingen ändring har gjorts i `main`, ingen PR har mergats och ingen produktionspublicering har skett. Inga orelaterade kalkylfunktioner har ändrats.
+
+
+## 10 december 2026 – samlad förbättringsomgång
+- Databasen har fått `companies.logo_path` och en separat `company-logos`-bucket med åtkomst för superadministratören vid uppladdning, ändring och borttagning.
+- Kodändringar: företagslogotyper vid skapande/uppdatering och i PDF, val av lös råspont/råspontluckor/båda, takarea i inköpslistan samt skaparinformation och personfilter för projekt och sparade beräkningar.
+- Ändringarna är inte klarmarkerade förrän bygg, tester och Preview har verifierats. Produktion lämnas orörd.
