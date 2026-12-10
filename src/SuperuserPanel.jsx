@@ -3,6 +3,7 @@ import {Search,UserPlus,RefreshCw,Shield,Building2,X,ChevronDown,ChevronLeft,Pow
 import {supabase} from './supabase.js';
 import CompanyInsight from './CompanyInsight.jsx';
 import { getUserActivityStatus, formatActivityDate } from './userActivity.js';
+import { replaceCompanyLogo } from './companyLogoReplacement.js';
 
 const roleLabel={owner:'Ägare',admin:'Administratör',member:'Medarbetare'};
 const activityStatusLabel={active:'Aktiv',recent:'Nyligen aktiv',inactive:'Inaktiv',never:'Aldrig inloggad'};
@@ -133,7 +134,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Välj en logotyp i JPG, PNG eller WebP.');
   if(file.size>5*1024*1024)throw new Error('Logotypen får vara högst 5 MB.');
   const extension=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
-  const path=companyId+'/logo.'+extension;
+  const path=companyId+'/logo-'+crypto.randomUUID()+'.'+extension;
   const {error}=await supabase.storage.from('company-logos').upload(path,file,{upsert:true,contentType:file.type});
   if(error)throw new Error('Logotypen kunde inte laddas upp: '+error.message);
   return path;
@@ -154,17 +155,36 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
   if(!editingCompanyId||busy)return;
   setBusy(true);setError('');setNotice('');
   try{
-   let logo_path=editingCompanyDetails.logo_path||companies.find(company=>company.id===editingCompanyId)?.logo_path||'';
-   if(editingCompanyLogo)logo_path=await uploadCompanyLogo(editingCompanyId,editingCompanyLogo);
-   const result=await invoke('update_company',{
-    companyId:editingCompanyId,
-    ...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),
-    logo_path
-   });
-   if(!result?.success||!result.company)throw new Error('Servern bekräftade inte att företagsuppgifterna sparades.');
+   const previousLogoPath=editingCompanyDetails.logo_path||companies.find(company=>company.id===editingCompanyId)?.logo_path||'';
+   const updateCompany=async logo_path=>{
+    const result=await invoke('update_company',{
+     companyId:editingCompanyId,
+     ...Object.fromEntries(Object.entries(editingCompanyDetails).filter(([k])=>k!=='logo_path').map(([k,v])=>[k,v.trim()])),
+     logo_path
+    });
+    if(!result?.success||!result.company)throw new Error('Servern bekräftade inte att företagsuppgifterna sparades.');
+    return result;
+   };
+   let result,cleanupError=null;
+   if(editingCompanyLogo){
+    const replacement=await replaceCompanyLogo({
+     companyId:editingCompanyId,
+     file:editingCompanyLogo,
+     previousPath:previousLogoPath,
+     uploadLogo:uploadCompanyLogo,
+     updateCompany,
+     removeLogo:path=>supabase.storage.from('company-logos').remove([path])
+    });
+    result=replacement.updated;
+    cleanupError=replacement.cleanupError;
+   }else{
+    result=await updateCompany(previousLogoPath);
+   }
    setCompanies(current=>current.map(company=>company.id===editingCompanyId?{...company,...result.company}:company));
    setEditingCompanyId('');setEditingCompanyLogo(null);
-   setNotice('Företagsuppgifterna har uppdaterats.');
+   setNotice(cleanupError
+    ? 'Företagsuppgifterna och den nya logotypen har sparats, men den gamla logotypfilen kunde inte raderas: '+(cleanupError.message||cleanupError)
+    : 'Företagsuppgifterna har uppdaterats.');
   }catch(error){
    setError(error.message||'Företaget kunde inte uppdateras.');
   }finally{
