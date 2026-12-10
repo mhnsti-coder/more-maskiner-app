@@ -3434,4 +3434,4 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Tillagda regressionstester för redigeringsingången och projektkopplad laddning/sparning.
 - Ändrade filer: `src/projectStore.js`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Supabase-migration, ingen Production-publicering och ingen manuell Vercel-deployment.
-- Återstår: kontrollera automatiska tester/build och därefter testa i Vercel Preview när kvot/deployment är tillgänglig. Manuell appkontroll är ännu inte utförd.
+- CI efter första kopplingen till redigeringsvyn passerade de nya testerna, men ett separat befintligt tralltest fallerade (förväntat 5,4 m, faktiskt 3 m). Build-steget kördes därför inte. En mindre komplettering gjordes därefter för att nya markeringar utan ifyllda mått inte ska autosparas; senaste CI för den kompletteringen inväntas. Vercel Preview är inte uppdaterad och manuell appkontroll är ännu inte utförd.
