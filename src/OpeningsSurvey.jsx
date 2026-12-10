@@ -3,8 +3,7 @@ import { Camera, ImagePlus, Plus, Trash2, X, Printer, Check } from 'lucide-react
 import './openings-survey.css';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
 import { listProjects, saveProject, importLegacySurveyToProject } from './projectStore.js';
-import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
-import { jsPDF, getCompanyLogoDataUrl } from './pdfExport.js';
+import { jsPDF, getCompanyLogoDataUrl, addByggKalkPdfFooter } from './pdfExport.js';
 import { supabase } from './supabase.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
