@@ -1,3 +1,65 @@
+# Senaste överlämning – 10 december 2026, Superuser-aktivitetsstatus i Preview
+
+## Startläge
+- Läs alltid denna fil och `STATUS.md` innan nästa ändring.
+- Repo: `mhnsti-coder/more-maskiner-app`
+- Enda arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- Senaste verifierade kod-/test-HEAD före dokumentationsuppdateringen: `c89dd4f53667d5a0067ff54319cc305d453bd8d9`.
+- Vercel Preview READY för SHA `c89dd4f`: https://more-maskiner-pggz7zjzy-mhnsti-coder.vercel.app/
+- Branch-alias: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app/
+
+## Genomfört – användarstatus och aktivitet
+- Superuser-kontolistan visar fyra statusar: Aktiv, Nyligen aktiv, Inaktiv och Aldrig inloggad.
+- Senaste lyckade inloggning från Supabase Auth (`last_sign_in_at`) visas separat från senaste faktiska appaktivitet.
+- Ny helper: `src/userActivity.js`; automatiska tester finns i `src/userActivity.test.mjs`.
+- `AuthGate.jsx` skickar `activity` vid appstart och faktisk interaktion. Händelser throttlas. Heartbeat skickas bara under två minuter efter senaste faktiska interaktion; en öppen, orörd flik hålls inte aktiv.
+- `user-presence` Edge Function sparar faktisk aktivitet i en separat tabell och behåller den kortlivade närvarolistan. Status för aktiv session baseras på heartbeat som bara fortsätter efter interaktion.
+- `superuser-admin` hämtar senaste aktivitet för användarlistan. Behörighetskontrollen för global Superuser körs före åtgärderna.
+- UI och statusfärger finns i `src/SuperuserPanel.jsx` och `src/style.css`.
+
+## Supabase – redan genomfört med användarens godkännande
+- Projekt: More-maskiner.
+- Migration i repo: `supabase/migrations/20261210101303_create_user_last_activity.sql`.
+- Tillämpad databasversion: `20261210101303_create_user_last_activity`.
+- Tabellen `public.user_last_activity` innehåller `user_id` och `last_activity_at`, en rad per användare.
+- RLS är aktiverat. `anon` och `authenticated` saknar tabellbehörighet; `service_role` har åtkomst. Ingen klientpolicy har lagts till.
+- Edge Functions distribuerade i det delade Supabase-projektet: `user-presence` v6 och `superuser-admin` v21.
+- Befintliga Edge Function-åtgärder behölls så den äldre frontendversionen fortfarande kan använda heartbeat/signout/list. Backendändringen är därmed bakåtkompatibel.
+- Ingen användardata har raderats eller skrivits om. Ingen historisk aktivitetsdata har bakfyllts.
+
+## Statusregler och tolkning
+- Aktiv: användaren har en aktiv närvarosession och faktisk interaktion har skett inom det två minuter långa aktivitetsfönstret.
+- Nyligen aktiv: senaste registrerade faktiska aktivitet är högst sju dagar gammal men ingen aktiv session finns.
+- Inaktiv: ingen registrerad aktivitet på mer än sju dagar. Om en användare har ett Auth-inloggningstillfälle men ingen aktivitetsrad ännu visas den som Inaktiv tills appen registrerar en faktisk aktivitet.
+- Aldrig inloggad: varken aktivitetsrad eller lyckad Auth-inloggning finns.
+- Aktivitetshistoriken börjar nu. Den kan inte rekonstruera vad användare gjorde innan funktionen infördes. När befintliga användare öppnar den nya Preview-versionen registreras en första aktivitet.
+
+## Verifiering
+- Vercel Preview-build för SHA `c89dd4f` är READY. `npm run build` lyckades via Vercel.
+- GitHub Actions run #1531 fallerar endast på det befintliga tralltestet `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (testet förväntar 5,4 men får 3). Samma test fallerade på bascommit `4d674eca8bdce9ae1e9ed63c5a0646cda55c0c01` före detta arbete. Tester som berör aktivitetsfunktionen passerade.
+- CI stegen för build och Deno-check hoppades över efter testfelet. Vercel-builden är separat verifierad; Deno typecheck ska inte beskrivas som körd.
+- Supabase RLS/behörigheter för nya tabellen verifierades read-only efter migrationen.
+- Edge Function-versionerna och deras nya kod verifierades efter deployment.
+- Manuell kontroll i Preview återstår.
+
+## Nästa steg
+1. Använd Preview-länken ovan (inte produktionsadressen) och logga in som global Superuser.
+2. Öppna Superuser → användarlistan. Kontrollera status, Senaste aktivitet och Senast inloggad för befintliga pilottestkonton.
+3. Be en pilotanvändare öppna Preview-versionen en gång så att den första faktiska aktiviteten registreras.
+4. Kontrollera att användaren visas som Aktiv medan appen används och lämnar live-närvaron efter två minuters inaktivitet. Kontot ska därefter visas som Nyligen aktiv.
+5. Kontrollera att Aldrig inloggad endast visas när både Auth-inloggning och aktivitetsdata saknas.
+6. Rör inte trallberäkningen inom detta arbete. Det befintliga tralltestfelet fanns redan före ändringen och kräver en separat avstämning.
+7. Efter manuell verifiering kan användarna testa funktionen under piloten. Inga andra önskemålsändringar under pilotperioden; åtgärda endast allvarliga fel.
+
+## Skyddsregler
+- Arbeta endast i `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main`, mergea inte PR och publicera inte Production-frontend utan uttryckligt godkännande.
+- Supabase Edge Functions är redan uppdaterade i det delade projektet för att Preview-funktionen ska fungera. Gör inga fler Edge Function-deployments eller databasmigrationer utan uttryckligt godkännande.
+- Ändra inte andra kalkylfunktioner eller filer som inte behövs för den uttryckligen beställda uppgiften.
+- Skilj alltid på GitHub Actions-test, Vercel-build och manuell användarverifiering.
+
+---
+
 # Senaste överlämning – 7 december 2026, CI grön
 
 ## Verifierat nuläge
