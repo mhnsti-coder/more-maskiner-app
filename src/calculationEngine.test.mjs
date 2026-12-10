@@ -63,17 +63,17 @@ test('Reglar c/c: two 5 x 2.5 m walls reproduce Excel workbook quantities', () =
   assert.equal(result.totalStandingStuds, 20);
 });
 
-test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
-  it('splits roof area by percentage when both materials are selected', () => {
-    const result = calculateRoof({ knownAreaM2: 100, roofingMode: 'both', looseRoofingPercent: 30, roofBoardLengthM: 3.6 });
-    expect(result.looseRoofing.areaM2).toBe(30);
-    expect(result.looseRoofing.percent).toBe(30);
-    expect(result.roofingBoards.areaM2).toBe(70);
-    expect(result.roofingBoards.percent).toBe(70);
-    expect(result.looseRoofing.totalLpm).toBe(351);
-    expect(result.roofingBoards.pieces).toBe(37);
-  });
+test('Roof calculation splits the total area according to the selected material percentage', () => {
+  const result = calculateRoof({ knownAreaM2: 100, roofingMode: 'both', looseRoofingPercent: 30, roofBoardLengthM: 3.6 });
+  assert.equal(result.looseRoofing.areaM2, 30);
+  assert.equal(result.looseRoofing.percent, 30);
+  assert.equal(result.roofingBoards.areaM2, 70);
+  assert.equal(result.roofingBoards.percent, 70);
+  assert.equal(result.looseRoofing.totalLpm, 351);
+  assert.equal(result.roofingBoards.pieces, 37);
+});
 
+test('Roof calculation reproduces 140.8 m² concrete tile example from workbook', () => {
   const result = calculateRoof({ roofType: 'Betong', ridgeLengthM: 16, eaveToRidgeM: 4.4 });
   assert.equal(result.areaM2, 140.8);
   assert.equal(result.tileCount, 1268);
