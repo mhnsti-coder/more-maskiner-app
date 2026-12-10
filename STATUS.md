@@ -3496,3 +3496,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Det enda kvarvarande felet är det sedan tidigare kända tralltestet: `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4 m, faktiskt 3 m). Detta är utanför det aktuella uppdraget och ska inte ändras här.
 - Eftersom teststeget fallerar kördes inte build- eller Deno-checksteget. CI är därför fortfarande inte grön.
 - Ingen UI-kodändring efter den ursprungliga layout-/fasadnamnsändringen. Ingen Preview-deployment eller Production-publicering har gjorts.
+
+
+## 10 december 2026 – kompakt visning av Fönster & dörrar i Projektarkivet
+- Efter användarens manuella test av föregående Preview bekräftades att placering, redigeringsknapp och fasadnamn fungerar.
+- Ny avgränsad UI-ändring: Fönster & dörrar visas nu som en kompakt, utfällbar resultatrad i samma stil som sparade beräkningar.
+- Raden visar en liten miniatyr av första fasadbilden, rubriken **Fönster & dörrar**, antal fasadbilder/öppningar och åtgärden **Visa resultat**. När raden öppnas visas hela fasadbilden, markeringar, redigeringsflöde och PDF-åtgärder som tidigare.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/projects.css`, `src/ProjectsWorkspace.test.mjs`.
+- Kodcommits: `02be64600222cce9a6ee81280dbc7f7a75a4f8b2`, `9b09c6149ae313d685866411a7776b2a84ee23f9`, `b8f2eea8fe770ac3167ca72c8b960d8ed6cf00b2`.
+- Regressionstest tillagt för kompakt rad, miniatyr, utfällbart innehåll och texten **Visa resultat**. CI för den nya koden ska kontrolleras; påstå inte att testerna är gröna innan Actions-resultatet finns.
+- Nästa steg: kontrollera CI och invänta automatisk Vercel Preview från aktuell branch-HEAD. Be användaren testa den först när deploymenten är READY och SHA stämmer.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen manuell Vercel-deployment.
