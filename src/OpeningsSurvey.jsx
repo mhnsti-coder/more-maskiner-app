@@ -4,7 +4,7 @@ import './openings-survey.css';
 import { serializeLegacySurveyBackup } from './legacySurveyBackup.js';
 import { listProjects, saveProject, importLegacySurveyToProject } from './projectStore.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
-import { jsPDF } from './pdfExport.js';
+import { jsPDF, getCompanyLogoDataUrl } from './pdfExport.js';
 import { supabase } from './supabase.js';
 
 const DB='byggkalk-local', STORE='opening-surveys';
@@ -18,7 +18,7 @@ const fileData=file=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=
 
 export default function OpeningsSurvey({company,session}){
  const [surveys,setSurveys]=useState([]),[survey,setSurvey]=useState(null),[selected,setSelected]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[projects,setProjects]=useState([]),[targetProject,setTargetProject]=useState(''),[projectName,setProjectName]=useState(''),[syncStatus,setSyncStatus]=useState('idle'),[photoRevision,setPhotoRevision]=useState(0),[companyDetails,setCompanyDetails]=useState(company||{});
- useEffect(()=>{let active=true;if(company?.id){supabase.from('companies').select('name,organization_number,street_address,postal_code,city,phone,email').eq('id',company.id).maybeSingle().then(({data})=>{if(active&&data)setCompanyDetails(data);});}return()=>{active=false};},[company?.id]);
+ useEffect(()=>{let active=true;if(company?.id){supabase.from('companies').select('name,organization_number,street_address,postal_code,city,phone,email,logo_path').eq('id',company.id).maybeSingle().then(({data})=>{if(active&&data)setCompanyDetails(data);});}return()=>{active=false};},[company?.id]);
  const camera=useRef({}),library=useRef({}),syncQueue=useRef(Promise.resolve()),syncRevision=useRef(0),photoSyncRevision=useRef(0);
  const facade=survey&&survey.facades.find(f=>f.id===selected?.facadeId);
  const object=facade&&facade.objects.find(o=>o.id===selected?.objectId);
@@ -34,7 +34,9 @@ export default function OpeningsSurvey({company,session}){
 
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
- pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);
+ const companyLogo=await getCompanyLogoDataUrl(company?.id,companyDetails.logo_path);
+ if(companyLogo){try{pdf.addImage(companyLogo,undefined,168,8,27,12,undefined,'FAST');}catch{pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);}}
+ else pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=5;
  const companyLines=[companyDetails.name,companyDetails.organization_number?'Org.nr: '+companyDetails.organization_number:'',companyDetails.street_address,[companyDetails.postal_code,companyDetails.city].filter(Boolean).join(' '),companyDetails.phone?'Tel: '+companyDetails.phone:'',companyDetails.email].filter(Boolean);
