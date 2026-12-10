@@ -128,10 +128,6 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  <div className="section-title"><h2>{bundle.project.name}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
- <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary><div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div><button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> Redigera mått</button></details>})}
- </section>
-
  <section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
  <div className="facade-add"><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
@@ -144,6 +140,11 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onP
  <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div><button className="secondary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag</button>
  <button type="button" className="secondary-btn project-edit-openings" onClick={()=>setEditingOpenings(true)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
  </section>
+
+ <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary><div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div><button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> Redigera mått</button></details>})}
+ </section>
+
  <section className="project-documents">
   <div className="section-title"><h3><FileText size={18}/> Ritningar och dokument ({documents.length})</h3></div>
   <p>Samla PDF-ritningar, Word- och Excel-filer och andra projektunderlag här.</p>
