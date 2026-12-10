@@ -257,6 +257,13 @@ test('Trall calculates rows, mixed stock lengths, supports and screw quantity', 
   assert.ok(result.layoutRows.every(row => row.pieces.at(-1).endM === 4.35));
 });
 
+test('Trall single-length calculation keeps purchase rows on the selected standard length', () => {
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 3, boardLengthM: 4.2 });
+  assert.equal(result.selectedStockLengthM, 4.2);
+  assert.ok(result.recommendedStockCounts.length > 0);
+  assert.ok(result.recommendedStockCounts.every(row => row.boardLengthM === 4.2));
+});
+
 test('Trall dimension selection keeps the workbook screw and c/c table linked', () => {
   const expected = [
     ['22x95', 400, 50],
