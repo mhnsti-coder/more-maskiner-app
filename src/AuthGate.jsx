@@ -124,28 +124,46 @@ export default function AuthGate({ children }) {
 
   useEffect(() => {
     if (!session?.user?.id || !presenceSessionKey.current) return undefined;
-    let lastSent = 0;
-    const ping = async () => {
-      const now = Date.now();
-      if (now - lastSent < 15000) return;
-      lastSent = now;
+    let lastInteractionAt = Date.now();
+    let lastActivitySentAt = 0;
+    let lastHeartbeatSentAt = 0;
+    const sendPresence = async action => {
       try {
         const { error: presenceError } = await supabase.functions.invoke('user-presence', {
-          body: { action: 'heartbeat', sessionKey: presenceSessionKey.current, companyId: company?.id || null },
+          body: { action, sessionKey: presenceSessionKey.current, companyId: company?.id || null },
         });
         if (presenceError) console.warn('Närvaron kunde inte uppdateras:', presenceError.message);
       } catch (presenceError) {
         console.warn('Närvaron kunde inte uppdateras:', presenceError);
       }
     };
-    ping();
-    // Keep an open app session marked active even when the user is reading without interacting.
-    const heartbeatInterval = window.setInterval(ping, 30000);
+    const recordActivity = (force = false) => {
+      const now = Date.now();
+      lastInteractionAt = now;
+      if (!force && now - lastActivitySentAt < 15000) return;
+      lastActivitySentAt = now;
+      void sendPresence('activity');
+    };
+    const refreshHeartbeat = () => {
+      const now = Date.now();
+      // An open tab alone is not activity. Keep a session present only for
+      // two minutes after a real interaction, while storing that interaction separately.
+      if (now - lastInteractionAt >= 120000 || now - lastHeartbeatSentAt < 15000) return;
+      lastHeartbeatSentAt = now;
+      void sendPresence('heartbeat');
+    };
+    recordActivity(true);
+    const heartbeatInterval = window.setInterval(refreshHeartbeat, 30000);
     const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
-    events.forEach(event => window.addEventListener(event, ping, { passive: true }));
+    events.forEach(event => window.addEventListener(event, recordActivity, { passive: true }));
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') recordActivity();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.clearInterval(heartbeatInterval);
-      events.forEach(event => window.removeEventListener(event, ping));
+      events.forEach(event => window.removeEventListener(event, recordActivity));
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [session?.user?.id, company?.id]);
 
