@@ -2736,3 +2736,36 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändrade filer: `src/projectStore.js`, `src/OpeningsSurvey.jsx`, `src/ProjectsWorkspace.jsx`, `src/ProjectsWorkspace.test.mjs`, `src/openingsWorkflow.test.mjs`.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Supabase-migration, ingen Production-publicering och ingen manuell Vercel-deployment.
 - Senaste GitHub Actions CI (commit `df64e96a54bc1454bf6fca702b7c4278e63fe19b`): 205 tester passerade, 1 befintligt tralltest fallerade (förväntat 5,4 m, faktiskt 3 m). De nya testerna för redigeringsflödet passerade. Build-steget kördes inte på grund av testfelet. Vercel Preview är inte uppdaterad och manuell appkontroll är ännu inte utförd.
+
+
+## Fortsättning 10 december 2026 – vänta på Vercel-kvot innan test av Fönster & dörrar-redigering
+**Repo:** `mhnsti-coder/more-maskiner-app`  
+**Arbetsgren:** `byggkalk-boxar-och-fristaende-fonster-dorrar`  
+**Senaste branch-HEAD:** `d3f81147ca30acd1f5b4788fe7f1b9adbccd149f`
+
+### Genomfört
+- Funktionen för att redigera befintlig Fönster & dörrar-dokumentation från Projektarkivet är implementerad på utvecklingsgrenen.
+- Knappen **Redigera Fönster & dörrar** öppnar projektets sparade fasadbilder och markeringar. Befintliga markeringar kan ändras/flyttas/raderas och nya kan läggas till.
+- Ändringar sparas mot samma projekt och befintliga databasposter. Fasadbilder återanvänds och byts bara om användaren väljer en ny bild.
+- Fältet **Namn på fasaden** är borttaget; bildnamnet hämtas från filnamnet.
+- Tester för redigeringsflödet passerade i senaste kända CI.
+
+### Vercel – aktuell spärr
+- Senaste Preview är **READY på gammal commit** `64a3a62517315acbf41dff50995ec8d15fb3fdc0`, deployment `dpl_jYMRrcxdHwiDyia1gPmrWNjubZf8`.
+- Branchens senaste kod/dokumentations-HEAD är `d3f81147ca30acd1f5b4788fe7f1b9adbccd149f`. Den är alltså inte den version som ligger i Preview.
+- Användaren godkände ett nytt försök att skapa Preview från aktuell HEAD. Vercel svarade HTTP 402: `api-deployments-free-per-day`, kvoten är nådd och Vercel anger att man ska försöka igen efter 24 timmar.
+- Ingen ny deployment skapades. Inget CLI-försök gjordes. Ingen Production-deployment har gjorts.
+
+### Nästa steg – gör i denna ordning
+1. Vänta tills Vercels 24-timmarsgräns har släppt.
+2. Kontrollera aktuell branch-HEAD och försök skapa Preview från exakt `d3f81147ca30acd1f5b4788fe7f1b9adbccd149f` (eller nyare HEAD om enbart dokumentationsuppdateringar har gjorts).
+3. Kontrollera att deploymenten är **READY** och att commit-SHA motsvarar aktuell kod innan testlänk lämnas till användaren.
+4. Be användaren testa **Redigera Fönster & dörrar** från Projektarkivet. Kontrollera att sparade fasadbilder/markeringar visas, att redigering och borttagning fungerar och att ändringarna ligger kvar i samma projekt.
+5. Om testet visar fel: felsök endast det användaren rapporterar. Gör inga orelaterade ändringar.
+
+### CI och skyddsregler
+- Senaste kända CI: 205 tester passerade, ett sedan tidigare känt tralltest fallerade (förväntat 5,4 m, faktiskt 3 m). Nya tester för redigeringsfunktionen passerade. Build-steget kördes inte på grund av testfelet. Påstå inte att CI är grön.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Rör inte `main`, gör ingen merge och publicera inte till Production utan uttryckligt godkännande.
+- Ingen Supabase-migration behövs för den här redigeringsfunktionen.
+- Håll ändringen avgränsad. Användaren har uttryckligen bett om just denna ändring och ingen annan.
