@@ -41,3 +41,8 @@ test('window and door details use a compact result row with thumbnail and Visa r
   assert.match(source, /<span>Visa resultat/);
   assert.match(source, /project-facade-content/);
 });
+
+test('window and door section uses the same outer card styling as project calculations', async () => {
+  const styles = await readFile(new URL('./projects.css', import.meta.url), 'utf8');
+  assert.match(styles, /\.project-facades\{margin:18px 0;padding:15px;background:#1b1c1e;border:1px solid #383a3d;border-radius:11px;color:#eee\}/);
+});
