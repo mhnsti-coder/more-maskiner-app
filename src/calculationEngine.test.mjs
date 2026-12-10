@@ -244,16 +244,17 @@ test('Supplier comparison sums freight from each article row, as the workbook to
 });
 
 
-test('Trall board lengths and joist count reproduce the original workbook example', () => {
-  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 46.5, areaM2: 120 });
+test('Trall calculates rows, mixed stock lengths, supports and screw quantity', () => {
+  const result = calculateTrall({ dimension: '28x120', longSideM: 4.35, shortSideM: 3, areaM2: 120 });
   assert.equal(result.boardsPerM, 8.34);
-  assert.deepEqual(result.rowsByLength.map(row => [row.boardCount, row.totalLpm]), [
-    [372, 2009], [419, 2012], [465, 1953], [512, 1844], [605, 1815],
-  ]);
+  assert.equal(result.rowCount, 26);
+  assert.ok(result.baseStockCounts.length > 0);
+  assert.ok(result.recommendedStockCounts.every(row => row.purchaseCount >= row.count));
   assert.equal(result.joists, 9);
   assert.equal(result.ccMm, 600);
   assert.equal(result.screwsPerM2, 32);
   assert.equal(result.areaMismatch, true);
+  assert.ok(result.layoutRows.every(row => row.pieces.at(-1).endM === 4.35));
 });
 
 test('Trall dimension selection keeps the workbook screw and c/c table linked', () => {
@@ -479,16 +480,23 @@ test('Material sheet: Skalblock reproduces concrete and reinforcement quantities
   assert.equal(result.horizontalRebarLpm, 100);
 });
 
-test('Trallens bästa brädlängd utgår från långsidan mellan kortsidorna', () => {
+test('Trallens kapplan använder spillbitar, skarvstöd och separat spillpåslag', () => {
   const result = calculateTrall({ dimension: '28x120', longSideM: 8, shortSideM: 3 });
-  assert.equal(result.recommendedBoardLengthM, 5.4);
-  assert.equal(
-    result.rowsByLength.find(row => row.boardLengthM === result.recommendedBoardLengthM).totalLpm,
-    211,
-  );
-
-  // Om måtten vänds ska rekommendationen följa den nya långsidan,
-  // inte fortsätta använda det tidigare måttet.
-  const rotated = calculateTrall({ dimension: '28x120', longSideM: 3, shortSideM: 8 });
-  assert.equal(rotated.recommendedBoardLengthM, 3.6);
+  assert.equal(result.wastePercent, 10);
+  assert.equal(result.minReusableOffcutM, 0.8);
+  assert.equal(result.rowCount, 26);
+  assert.ok(result.recommendedStockCounts.length > 0);
+  assert.ok(result.layoutRows.length === result.rowCount);
+  for (const row of result.layoutRows) {
+    for (const piece of row.pieces) {
+      assert.ok(piece.cutLengthM > 0);
+      if (piece.jointSupportM !== null) {
+        assert.ok(result.supports.some(support => Math.abs(support - piece.jointSupportM) < 0.001));
+      }
+    }
+  }
+  const noWaste = calculateTrall({ dimension: '28x120', longSideM: 8, shortSideM: 3, wastePercent: 0 });
+  assert.equal(noWaste.wastePercent, 0);
+  assert.equal(noWaste.totalPurchaseCount, noWaste.baseStockCounts.reduce((sum,row)=>sum+row.count,0));
+  assert.ok(noWaste.reusedPieces >= 0);
 });
