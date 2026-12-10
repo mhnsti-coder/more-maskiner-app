@@ -3447,3 +3447,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Efter READY: användaren testar knappen **Redigera Fönster & dörrar** från Projektarkivet, kontrollerar att befintliga fasadbilder och markeringar öppnas och att redigeringar sparas till samma projekt.
 - CI är inte grön: senaste kända körning hade 205 passerade tester och ett känt, orelaterat tralltest som fallerade (förväntat 5,4 m, faktiskt 3 m). De nya testerna för redigeringsfunktionen passerade; build-steget hoppades över efter testfelet.
 - Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen Supabase-migration.
+
+
+## 10 december 2026 – projektmärkning och beräkningsnamn i PDF
+- Användarens förtydligande: PDF-raden **Märkning:** ska visa **projektnamnet**. Namnet från fältet **Namn på beräkningen** ska också följa med separat som **Beräkning:**.
+- Vanliga kalkyl-PDF:er visar nu projektnamnet som Märkning när beräkningen är kopplad till ett projekt. Fältet Namn på beräkningen visas separat som Beräkning.
+- PDF från Sparade beräkningar tar med projektnamnet som Märkning när projektkoppling finns och visar beräkningens eget namn separat.
+- Projektunderlag från Projektarkivet märker projektets namn uttryckligen med **Märkning:**.
+- Ändrade filer: `src/main.jsx`, `src/pdfExport.js`, `src/ProjectsWorkspace.jsx`, `src/appStructure.test.mjs`.
+- Senaste kodcommits: `a3777d51a2d2164a22230f9d75f5dde041306be4`, `06a333e57882d8ec571d50cca0b921637a84b841`, `c22088f692d65d6ea21fba931e0de6d34c2f23ed`, `385af6c0f7e6a4e89dde954571416c1068bd19a0`, `874d519aeb00f8b4d590b99607b7c23d1d7329f7`.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering. Ingen manuell Vercel-deployment har startats.
+- CI/Preview för den här ändringen är ännu inte verifierad. Kontrollera GitHub Actions och aktuell Vercel Preview innan användaren testar PDF:erna. Det sedan tidigare kända tralltestfelet ska hållas separat och inte ändras inom detta uppdrag.
