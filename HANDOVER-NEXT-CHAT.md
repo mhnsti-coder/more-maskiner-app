@@ -2849,3 +2849,14 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändringen är gjord endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 - GitHub Actions/CI för den nya testversionen är ännu inte verifierad. Det tidigare kända, orelaterade tralltestfelet ska lämnas orört.
 - Nästa steg: kontrollera CI och skapa/avvakta en Preview från aktuell branch-HEAD innan användaren testar kortdesignen. Ingen ny manuell deployment utan uttryckligt klartecken.
+
+
+## 10 december 2026 – redigering visar hela husets fasader
+- Användaren visade att **Redigera Fönster & dörrar** från Projektarkivet öppnade en vy med enbart redan sparade fasader. Det gjorde att användaren inte kunde lägga till exempelvis Baksida och Gavlar i samma projekt.
+- Orsak: vid redigering byggdes vyn enbart från `bundle.facades`, medan ny dokumentation använder de fyra fördefinierade sidorna Framsida, Baksida, Gavel 1 och Gavel 2.
+- Ändrat `src/OpeningsSurvey.jsx`: redigeringsläget visar nu alltid de fyra fasadplatserna. Befintliga bilder och markeringar kopplas till rätt sida; saknade sidor visas som tomma bildplatser. Eventuella extra/egna fasader i projektet behålls också.
+- Nya bilder på tomma sidor sparas nu som nya fasadposter med `saveFacade` i samma projekt. Befintliga fasadbilder uppdateras fortfarande via `replaceFacadeImage`, och markeringar sparas fortsatt mot respektive fasad. Målet är att återöppning av projektet ska visa alla tillagda sidor och tidigare markeringar.
+- Nytt regressionstest i `src/openingsWorkflow.test.mjs` kontrollerar att alla fyra sidor visas och att nya foton sparas till samma projekt.
+- Kodcommits: `7d5fbc50b6c889c24dac354ac0555e0664035485` (komponent), `f93105330306404d6330b7a44e976e4462261dee` (test).
+- Ändringen är endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+- CI och Preview för den nya ändringen är ännu inte verifierade. Kör/avvakta CI; rör inte det kända, orelaterade tralltestfelet. Ingen manuell Vercel-deployment utan uttryckligt klartecken.
