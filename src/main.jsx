@@ -46,7 +46,7 @@ const initial = {
   material: { group:'ohyvlat', item:'100', area:'', length:'4.8', waste:'10' },
   wall: { group:'reglarCc', stock:'3', waste:'10', surfaces:[{id:'surface-1',label:'Vägg 1',selection:'600',length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}], additionalTimber:[] },
   roof: { type:'Betong', mode:'dimensions', ridge:'', slope:'', area:'', batten:'4.8', strapping:'3.6', loose:'4.8', board:'3.6', roofingMode:'none', looseRoofingUnit:'percent', looseRoofingPercent:'100', looseRoofingAreaM2:'0', roofingBoardsUnit:'percent', roofingBoardsPercent:'100', roofingBoardsAreaM2:'0' },
-  trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'' },
+  trall: { dimension:'28x120', long:'', short:'', area:'', boardLength:'', waste:'10' },
   trim: { rows:[{id:'trim-1',kind:'window',width:'12',height:'12',count:'1',trimWidth:'95'}] },
   cubic: { thickness:'45', width:'120', length:'3.6', volume:'1' },
   percent: { amount:'', percent:'', mode:'decrease' },
@@ -106,9 +106,7 @@ function buildPurchaseRows(tool,input,result){
     if(result.looseRoofing.percent>0)add('Lös råspont',result.looseRoofing.pieces,'st',`à ${fmt(result.looseRoofing.pieceLengthM,2)} m · ${fmt(result.looseRoofing.areaM2)} m² (${fmt(result.looseRoofing.percent,0)} %)`);
     if(result.roofingBoards.percent>0)add('Råspontluckor',result.roofingBoards.pieces,'st',`à ${fmt(result.roofingBoards.pieceLengthM,2)} m · ${fmt(result.roofingBoards.areaM2)} m² (${fmt(result.roofingBoards.percent,0)} %)`);
   }else if(tool==='trall'){
-    const recommended=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(result.recommendedBoardLengthM))||result.rowsByLength?.[0];
-    const chosen=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(input.boardLength))||recommended;
-    if(chosen)add('Trallbrädor '+fmt(input.dimension)+' mm',chosen.boardCount,'st','à '+fmt(chosen.boardLengthM,1)+' m · vald längd');
+    result.recommendedStockCounts?.forEach(row=>add('Trallbrädor '+fmt(input.dimension)+' mm',row.purchaseCount,'st','à '+fmt(row.boardLengthM,1)+' m'));
     add('Bjälkar',result.joists,'st','c/c '+result.ccMm+' mm');add('Trallskruv',result.recommendedScrews,'st');
   }else if(tool==='trim'){
     add('Foder',result.recommendedTrimLpm,'löpmeter','inklusive beräknat tillägg');add('Smyg',result.revealLpm,'löpmeter','sammanlagd längd');
@@ -123,7 +121,7 @@ function buildPurchaseRows(tool,input,result){
 function pdfInputDetails(tool,input){
   if(tool==='wall')return {virkesgrupp:input.group,virkeslangd:input.stock+' m',spill:input.waste+' %',ytor:(input.surfaces||[]).map((r,i)=>({yta:'Vägg/gavel '+(i+1),langd:r.length+' m',hojd:r.height+' m',dimensionEllerCc:r.selection+' mm',gavel:r.gable?'Ja':'Nej'}))};
   if(tool==='roof')return {takpannetyp:input.type,berakningssatt:input.mode==='area'?'Angiven takyta':'Takmått',nocklangd:input.ridge+' m',takfotTillNock:input.slope+' m',takarea:input.area+' m²',valdaInkopslangder:{strolakt:input.strapping+' m',barlakt:input.batten+' m',raspont:input.loose+' m',raspontlucka:input.board+' m'}};
-  if(tool==='trall')return {dimension:input.dimension+' mm',langSida:input.long+' m',kortSida:input.short+' m',area:input.area||'Beräknas från måtten'};
+  if(tool==='trall')return {dimension:input.dimension+' mm',langSida:input.long+' m',kortSida:input.short+' m',area:input.area||'Beräknas från måtten',spill:(input.waste??10)+' %'};
   if(tool==='fence')return input;
   if(tool==='trim')return {fonsterOchDorrar:(input.rows||[]).map((r,i)=>({rad:i+1,typ:r.kind==='door'?'Dörr':'Fönster',bredd:r.width+' dm',hojd:r.height+' dm',antal:r.count,foderbredd:r.trimWidth+' mm'}))};
   return input;
@@ -131,7 +129,7 @@ function pdfInputDetails(tool,input){
 function pdfResultDetails(tool,result,input){
   if(tool==='wall')return {totalYta:result.totalAreaM2+' m²',beraknadLopmeter:result.totalExcelLpm,rekommenderadeInkopslangder:result.recommendedPurchaseCount,spill:result.wastePercent+' %',ytor:result.rows?.map(r=>({yta:r.label,area:r.areaM2+' m²',beraknadLopmeter:r.excelLpm,antalLangder:r.excelPieces,medSpill:r.excelWithWaste}))};
   if(tool==='roof')return {takarea:result.areaM2+' m²',antalTakpannor:result.tileCount,helaPallar:result.purchasePallets,nockpannor:result.ridgeCount,stralaktLopmeter:result.strapping.totalLpm,barlaktLopmeter:result.batten.totalLpm};
-  if(tool==='trall'){const recommended=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(result.recommendedBoardLengthM))||result.rowsByLength?.[0];const chosen=result.rowsByLength?.find(row=>Number(row.boardLengthM)===Number(input.boardLength))||recommended;return {valdBrädlängd:chosen?.boardLengthM+' m',spillForValdLangd:(chosen?fmt(chosen.totalLpm-result.boardsPerM*Number(input.short)*Number(input.long))+' löpm':'–'),antalBjalkar:result.joists,centrumavstand:result.ccMm+' mm',skruv:result.recommendedScrews+' st'};}
+  if(tool==='trall')return {brädorPerRad:result.rowCount,spillpåslag:result.wastePercent+' %',inköpslängder:result.recommendedStockCounts.map(row=>({brädlängd:row.boardLengthM+' m',antal:row.purchaseCount})),återanvändaSpillbitar:result.reusedPieces,minstaÅterbruk:result.minReusableOffcutM+' m',läggningsplan:result.layoutRows.map(row=>({rad:row.row,delar:row.pieces.map(piece=>({från:piece.startM+' m',till:piece.endM+' m',kaplängd:piece.cutLengthM+' m',inköpslängd:piece.sourceLengthM+' m',återbruk:piece.reused?'Ja':'Nej',skarvVid:piece.jointSupportM===null?'–':piece.jointSupportM+' m'}))})),bjälkar:result.joists,cC:result.ccMm+' mm',skruv:result.recommendedScrews+' st'};
   if(tool==='trim')return {totalSmyg:result.revealLpm+' löpm',beraknatFoder:result.excelTrimLpm+' löpm',rekommenderatFoder:result.recommendedTrimLpm+' löpm'};
   return result;
 }
@@ -277,7 +275,7 @@ function App({company,session,onSignOut,onChangePassword}){
         if(!ready) return {result:null};
         return {result:calculateRoof({roofType:d.type,ridgeLengthM:d.ridge,eaveToRidgeM:d.slope,knownAreaM2:d.mode==='area'?d.area:undefined,battenLengthM:d.batten,strappingLengthM:d.strapping,looseRoofingLengthM:d.loose,roofBoardLengthM:d.board,roofingMode:d.roofingMode||'none',looseRoofingUnit:d.looseRoofingUnit||'percent',looseRoofingPercent:d.looseRoofingPercent??100,looseRoofingAreaM2:d.looseRoofingAreaM2??0,roofingBoardsUnit:d.roofingBoardsUnit||'percent',roofingBoardsPercent:d.roofingBoardsPercent??100,roofingBoardsAreaM2:d.roofingBoardsAreaM2??0})};
       }
-      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,screwTable:materialRules.trallScrew})};
+      if(active==='trall'&&d.long&&d.short) return {result:calculateTrall({dimension:d.dimension,longSideM:d.long,shortSideM:d.short,areaM2:d.area||undefined,wastePercent:d.waste??10,screwTable:materialRules.trallScrew})};
       if(active==='trim'&&d.rows?.some(row=>[row.width,row.height,row.count].some(value=>String(value??'').trim()!==''))) return {result:calculateRevealAndTrimRows({rows:d.rows.map(row=>({id:row.id,label:row.kind==='door'?'Dörr':'Fönster',kind:row.kind,widthDm:row.width,heightDm:row.height,count:row.count,trimWidthMm:row.trimWidth}))})};
       if(active==='cubic'&&d.thickness&&d.width&&d.length) return {result:calculateCubicConversion({thicknessMm:d.thickness,widthMm:d.width,pieceLengthM:d.length,volumeM3:d.volume||1})};
       if(active==='percent'&&d.amount!==''&&d.percent!=='') return {result:calculatePercent({amount:d.amount,percent:d.percent,mode:d.mode})};
@@ -463,7 +461,7 @@ function App({company,session,onSignOut,onChangePassword}){
               <Select label="Tralldimension" value={d.dimension} onChange={v=>update('trall','dimension',v)} options={materialRules.trallScrew.map(s=>[s.dimension,`${s.dimension} mm – c/c ${s.ccMm} mm`])}/>
               <div className="field-grid"><Field label="Långsida" unit="m" value={d.long} onChange={v=>update('trall','long',v)}/><Field label="Kortsida" unit="m" value={d.short} onChange={v=>update('trall','short',v)}/></div>
               <Field label="Area (valfritt – annars räknas den från måtten)" unit="m²" value={d.area} onChange={v=>update('trall','area',v)}/>
-              <div className="hint">Trallbrädorna räknas kant i kant utan mellanrum. Bjälkarnas c/c och skruvåtgång hämtas automatiskt från vald dimension. Brädornas fem längdalternativ visas separat.</div>
+              <Field label="Spillpåslag" unit="%" value={d.waste??'10'} onChange={v=>update('trall','waste',v)}/>\n              <div className="hint">Brädraderna löper längs långsidan. Skarvar placeras på bjälkar och förskjuts mellan raderna. Spillbitar från 0,80 m återanvänds när de når ett lämpligt upplag. Ändstöd vid ytterkanten förutsätts.</div>
             </>}
             {active==='openings'&&<>
               <Field label="Projektnamn (valfritt)" type="text" value={d.projectName} onChange={v=>update('openings','projectName',v)} placeholder="Exempel: Villan på Ängsvägen"/>
