@@ -3480,3 +3480,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Senaste commit efter testjustering: `bb093ef8afd9f964995c267ae61969ed086da848`.
 - Senaste fullständiga CI-run #1697 på föregående testversion hade endast två fel: det kända tralltestet och regressionstestets kontrollsträng. Testkontrollen har därefter förenklats; **ny CI-körning för senaste commit är ännu inte tillgänglig/verifierad**.
 - Vercel Preview är fortfarande äldre commit `a3777d51a2d2164a22230f9d75f5dde041306be4`; ny Preview för denna layout-/etikettändring saknas.
+
+
+## 10 december 2026 – korrigerad testassertion för fasadnamn
+- Den faktiska UI-koden i `src/OpeningsSurvey.jsx` rensar lagringsprefixet `[BK-LEGACY:…]` genom `cleanFacadeLabel(f.name)` när befintliga projektfasader laddas. Projektarkivets fasadkort använder dessutom `facadeLabel(f.name)` för att visa ett rent namn.
+- CI-run #1701 visade att regressionstestets assertion hade en felaktigt dubbel-escapad matchning och därför jämförde mot felaktig text. Själva UI-funktionen ändrades inte.
+- Rättat endast assertionen i `src/openingsWorkflow.test.mjs`, så den matchar det faktiska uttrycket `label:cleanFacadeLabel(f.name)`.
+- Commit: `2aa313ae30b95ebfcd2938184e1afc05d7a324c9` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ny CI för denna commit har ännu inte rapporterats. Det sedan tidigare kända tralltestfelet (förväntat 5,4 m, faktiskt 3 m) lämnas orört och utanför uppdraget.
+- Ingen ändring i `main`, ingen merge och ingen Production-publicering. Ingen manuell Vercel-deployment.
