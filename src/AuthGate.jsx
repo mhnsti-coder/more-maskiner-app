@@ -155,14 +155,15 @@ export default function AuthGate({ children }) {
     recordActivity(true);
     const heartbeatInterval = window.setInterval(refreshHeartbeat, 30000);
     const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
-    events.forEach(event => window.addEventListener(event, recordActivity, { passive: true }));
+    const handleUserActivity = () => recordActivity();
+    events.forEach(event => window.addEventListener(event, handleUserActivity, { passive: true }));
     const handleVisibility = () => {
       if (document.visibilityState === 'visible') recordActivity();
     };
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.clearInterval(heartbeatInterval);
-      events.forEach(event => window.removeEventListener(event, recordActivity));
+      events.forEach(event => window.removeEventListener(event, handleUserActivity));
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [session?.user?.id, company?.id]);
