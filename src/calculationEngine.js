@@ -466,6 +466,11 @@ export function calculateTrall({ dimension = '28x120', longSideM, shortSideM, ar
         point - position <= Math.max(...TRALL_LENGTHS_M) + tolerance
       );
       let end = candidates.length ? candidates[candidates.length - 1] : longSide;
+      if (position < tolerance && inventory.length) {
+        const reusable = inventory.map(item => item.lengthM).sort((a,b)=>a-b)[0];
+        const reachable = candidates.filter(point => point - position <= reusable + tolerance);
+        if (reachable.length) end = reachable[reachable.length - 1];
+      }
       // Vid radstart: kapa ibland första brädan så att restbiten motsvarar
       // nästa rads första möjliga skarvstöd. Då blir spillbiten faktiskt användbar.
       if (position < tolerance && inventory.length === 0 && candidates.length) {
