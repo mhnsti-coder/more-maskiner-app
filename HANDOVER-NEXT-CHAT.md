@@ -2960,3 +2960,13 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - GitHub Actions run #1762 visade att npm-test och Vite-build passerade för föregående kodcommit `5f2b45e1f2f9f2c953c561585d6ed8ec4ff53d51`. Run #1763 för testcommit `ed660d5f4c34921e60615d7329b1df08523f0e44` pågår; verifiera den innan teststatus anges för senaste HEAD.
 - Deno-kontrollen i tidigare run #1758 fallerade på befintliga TypeScript-fel i `supabase/functions/superuser-admin/index.ts` (saknad typning för `body.logo_path`). Detta ligger utanför TRALL-ändringen och har inte ändrats.
 - Ingen Preview har ännu verifierats för aktuell kod. Lämna inte testlänk förrän Preview är READY från aktuell HEAD. Endast arbetsgrenen; ingen main, merge eller Production-publicering.
+
+
+## 10 december 2026 – TRALL: jämförelse av standardlängder
+- Nytt val i TRALL-inmatningen: vald standardlängd (5,4 / 4,8 / 4,2 / 3,6 / 3,0 m).
+- Resultatet räknar parallellt fram fem separata alternativ. Varje alternativ tillåter endast den valda standardlängden i sin kapplan; om längden inte räcker visas beräkningsfelet i jämförelsen.
+- Den valda längden används i aktiv kapplan och inköpsfördelning. Inmatningsvärdet lagras tillsammans med sparad beräkning och skrivs i PDF-indata.
+- Ändrade filer: src/calculationEngine.js, src/calculationEngine.test.mjs, src/main.jsx.
+- Commits: 081df3cd5d7faa5a1c38cf9e517d9907973522a8, e70f18b92240ec83a1cc4b1c146b8cd653ad6a1c, c57e562e887ef75f74df689f6a020586f918447b, STATUS 51af0302022693cbd1173f69ab630aa0355b080d.
+- Nästa steg: verifiera tester/CI för aktuell HEAD. Kontrollera även att köpunderlag, sparad beräkning och PDF visar samma val. Ingen manuell Preview-publicering utan klartecken.
+- Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen main, merge eller Production-publicering.
