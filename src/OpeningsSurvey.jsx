@@ -34,8 +34,8 @@ export default function OpeningsSurvey({company,session}){
  const createPdf=async()=>{if(!survey)return;setBusy(true);setMessage('Skapar PDF…');try{
  const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});const m=15,ph=297,cw=180;let y=15;
  const companyLogo=await getCompanyLogoDataUrl(company?.id,companyDetails.logo_path);
- if(companyLogo){try{pdf.addImage(companyLogo,undefined,168,8,27,12,undefined,'FAST');}catch{pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);}}
- else pdf.addImage(BYGGKALK_PDF_MARK,'JPEG',183,8,12,12);
+  if(companyLogo){try{pdf.addImage(companyLogo,undefined,168,8,27,12,undefined,'FAST');}catch{pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(75,75,75);pdf.text(String(companyDetails.name||company?.name||''),195,15,{align:'right'});}}
+  else {pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(75,75,75);pdf.text(String(companyDetails.name||company?.name||''),195,15,{align:'right'});}
  pdf.setFont('helvetica','bold');pdf.setFontSize(19);pdf.setTextColor(25,25,25);pdf.text('Fönster & dörrar – dokumentation',m,y);y+=9;
  pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(75,75,75);pdf.text('Hus / kund: '+(survey.name||'Ej angivet'),m,y);y+=5;pdf.text('Mätdatum: '+new Date(survey.updatedAt).toLocaleDateString('sv-SE'),m,y);y+=5;
  const companyLines=[companyDetails.name,companyDetails.organization_number?'Org.nr: '+companyDetails.organization_number:'',companyDetails.street_address,[companyDetails.postal_code,companyDetails.city].filter(Boolean).join(' '),companyDetails.phone?'Tel: '+companyDetails.phone:'',companyDetails.email].filter(Boolean);
@@ -45,6 +45,7 @@ export default function OpeningsSurvey({company,session}){
  if(y+30>ph-m){pdf.addPage();y=m;}else y+=2;pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.setTextColor(25,25,25);pdf.text('Sammanställning – alla fönster och dörrar',m,y);y+=8;
  const cols=[15,32,70,106,148,195];const row=(v,b)=>{pdf.setFont('helvetica',b?'bold':'normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.setDrawColor(190,190,190);pdf.line(15,y,195,y);v.forEach((t,i)=>pdf.text(pdf.splitTextToSize(String(t||'–'),cols[i+1]-cols[i]-3)[0],cols[i]+2,y+5));y+=8;};row(['Nr','Fasad','Typ','Modulmått (dm)','Anteckning'],true);
  rows.forEach(o=>{if(y>ph-m-8){pdf.addPage();y=m;}row([labelFor(o),o.facadeLabel,o.kind==='door'?'Dörr':'Fönster',o.width&&o.height?o.width+' × '+o.height:'–',o.notes||'–'],false);});
+  addByggKalkPdfFooter(pdf);
  const safe=(survey.name||'dokumentation').replace(/[^a-z0-9åäö_-]+/gi,'_');pdf.save('Fonster_dorrar_'+safe+'.pdf');setMessage('PDF-filen har skapats och sparats.');
  }catch(e){console.error(e);setMessage('PDF kunde inte skapas. Kontrollera bilderna.');}finally{setBusy(false);}};
 
