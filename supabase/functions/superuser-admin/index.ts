@@ -111,8 +111,9 @@ Deno.serve(async (req) => {
       city: String(body.city || "").trim(),
       phone: String(body.phone || "").trim(),
       email: String(body.email || "").trim(),
+      logo_path: String(body.logo_path || "").trim(),
     };
-    if (details.organization_number.length > 32 || details.street_address.length > 200 ||
+    if (details.logo_path.length > 500 || details.organization_number.length > 32 || details.street_address.length > 200 ||
         details.postal_code.length > 20 || details.city.length > 100 ||
         details.phone.length > 40 || details.email.length > 254 ||
         (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email))) {
@@ -120,7 +121,7 @@ Deno.serve(async (req) => {
     }
     const { data, error } = await admin.from("companies")
       .insert({ name: companyName, created_by: caller.id, updated_at: new Date().toISOString(), ...details })
-      .select("id,name,organization_number,street_address,postal_code,city,phone,email").single();
+      .select("id,name,organization_number,street_address,postal_code,city,phone,email,logo_path").single();
     if (error) return reply({ error: error.message }, 400, origin);
     const { error: membershipError } = await admin.from("company_members").upsert({
       user_id: caller.id, company_id: data.id, role: "admin", invited_by: caller.id,
@@ -142,16 +143,17 @@ Deno.serve(async (req) => {
       city: String(body.city || "").trim(),
       phone: String(body.phone || "").trim(),
       email: String(body.email || "").trim(),
+      logo_path: body.logo_path === undefined ? undefined : String(body.logo_path || "").trim(),
     };
     if (!validUuid(companyId)) return reply({ error: "Ogiltigt företags-ID." }, 400, origin);
     if (!details.name || details.name.length > 160 || details.organization_number.length > 32 ||
         details.street_address.length > 200 || details.postal_code.length > 20 ||
-        details.city.length > 100 || details.phone.length > 40 || details.email.length > 254 ||
+        details.city.length > 100 || details.phone.length > 40 || details.email.length > 254 || (details.logo_path !== undefined && details.logo_path.length > 500) ||
         (details.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email))) {
       return reply({ error: "Kontrollera företagsuppgifterna och e-postadressen." }, 400, origin);
     }
     const { data: existing, error: existingError } = await admin.from("companies")
-      .select("id,name,organization_number,street_address,postal_code,city,phone,email")
+      .select("id,name,organization_number,street_address,postal_code,city,phone,email,logo_path")
       .eq("id", companyId).maybeSingle();
     if (existingError || !existing) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
     const auditError = await audit("update_company_requested", null, {
@@ -163,7 +165,7 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.from("companies")
       .update({ ...details, updated_at: new Date().toISOString() })
       .eq("id", companyId)
-      .select("id,name,organization_number,street_address,postal_code,city,phone,email,updated_at")
+      .select("id,name,organization_number,street_address,postal_code,city,phone,email,logo_path,updated_at")
       .single();
     if (error) return reply({ error: "Företagsuppgifterna kunde inte uppdateras: " + error.message }, 400, origin);
     return reply({ success: true, company: data }, 200, origin);
