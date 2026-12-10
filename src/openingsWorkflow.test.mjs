@@ -46,5 +46,5 @@ test('project editing loads saved facade markers and persists edits directly to 
 test('legacy facade storage tags are removed from visible facade headings', () => {
   assert.match(component, /cleanFacadeLabel/);
   assert.ok(component.includes(String.raw`replace(/^\[BK-LEGACY`));
-  assert.match(component, /label:cleanFacadeLabel\\(f\\.name\\)/);
+  assert.match(component, /label:cleanFacadeLabel\(f\.name\)/);
 });
