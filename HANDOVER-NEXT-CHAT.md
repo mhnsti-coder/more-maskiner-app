@@ -2680,3 +2680,12 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändrade filer: src/calculationEngine.js, src/calculationEngine.test.mjs, src/main.jsx, src/HelpPanel.jsx, ANVANDARMANUAL.md.
 - Kodcommits: 14f12abe68608727e16b43b7a6b506a521bb3bd5, 5895f05ebcc36f990ae0a63a980500d9a6dfcc97, 940dbca164794bd92efa0e6a0d54d8aaa14d5ea0, df660c9bf823d7a868ecb00f3e8eaa6f0b7b22cb, c57e95fbbb2a729be788131bbadcc9fee5f4ae6f.
 - Endast arbetsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen Production-publicering och ingen Vercel-deployment. Tester och manuell Preview-kontroll återstår.
+
+
+## 10 december 2026 – verifiering av taktester och Vercel-kvot
+- Korrigerat två äldre regressionstester i `src/calculationEngine.test.mjs`: de anger nu uttryckligen `roofingMode: 'both'` och 100 % för båda materialen, eftersom standardläget numera är `none`. Testernas avsedda mängder för råspontmaterial behålls.
+- Commit: `427bcbd25e514bcd65220ba487e59e27f7c455cc`.
+- GitHub Actions run #1645: taktesterna passerar nu. Ett enda test återstår som fel: `Trallens bästa brädlängd utgår från långsidan mellan kortsidorna` (förväntat 5,4 m, faktiskt 3 m). Detta är det tidigare kända trallfelet och har inte ändrats eftersom det ligger utanför den aktuella takuppgiften. På grund av testfelet hoppades npm run build och Deno-kontrollen över; CI är alltså inte grön.
+- Försök att skapa ny Vercel Preview den 10 december 2026 stoppades av Vercel API med HTTP 402, resurs `api-deployments-free-per-day`, med beskedet att vänta 24 timmar. Senaste Preview är därför fortfarande byggd från äldre commit `a534dc606a5ed565d77e813475d64a31184c679b`; den innehåller inte de senaste takändringarna.
+- Ingen ändring i `main`, ingen Production-publicering och ingen Supabase-ändring.
+- Nästa steg: när Vercel-kvoten åter är tillgänglig, skapa Preview från aktuell branch-HEAD och verifiera takberäkningen manuellt. Håll trallfelet separat och ändra inte trallberäkningen utan ett uttryckligt nytt uppdrag.
