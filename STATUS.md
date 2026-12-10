@@ -3093,3 +3093,18 @@ Uttryckligen undantaget:
 - Buildloggen visar `vite build` slutförd och `Build Completed`. Den visar en befintlig varning om stor JavaScript-chunk, men inget byggfel.
 - Ingen GitHub Actions-körning har returnerats för de nya committen. Vercel-builden körde byggsteget men bekräftar inte `npm test`. Automatiska regressionstester ska därför inte beskrivas som körda eller godkända ännu.
 - Manuell kontroll i Preview återstår. Main och Production är orörda.
+
+
+## Aktuell avstämning – pilot och Superuser-status (10 december 2026)
+
+- Aktuell arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Branch-HEAD före denna dokumentationsuppdatering: `0f7aff47ceeec5786cbfc3169e1fdfddaa95a9b8`.
+- ByggKalk-piloten pågår med tre användare från ett pilotföretag. Beslutet är att låta piloten fortsätta ungefär ytterligare en vecka. Under pilotperioden görs inga önskemålsändringar; endast allvarliga fel motiverar undantag.
+- Ingen kod, databas, Supabase-konfiguration, användardata, `main` eller Production har ändrats i denna avstämning.
+- Superuser-panelens kontolista visar `last_sign_in_at` från Supabase Auth. Det är inte samma sak som senaste aktivitet i en redan inloggad session.
+- Närvarofunktionen är separat och bygger på heartbeat. Den visar korttidsnärvaro, men ger inte i nuläget en beständig historik över senaste aktivitet.
+- I användarens observation visas Johannes Ek och Anton Olofsson som ”Aldrig inloggad” trots att de har använt appen. Anton använde troligen en inbjudningslänk första gången. Det är inte fastställt hur Johannes loggade in. Ingen direkt kontroll av dessa användares Auth-data har gjorts; rotorsaken är därför inte fastställd.
+- Thomas hade ett registrerat senaste inloggningstillfälle. Att en befintlig session används igen behöver inte uppdatera `last_sign_in_at`.
+- **Beslut efter pilotperioden:** förbättra Superuser-vyn så att den skiljer på Aktiv, Nyligen aktiv, Inaktiv (föreslagen gräns: ingen aktivitet på 7 dagar) och Aldrig inloggad. Visa senaste inloggning och senaste aktivitet separat. Aktiv status ska baseras på faktisk användaraktivitet, inte enbart på att en inloggad flik står öppen.
+- Förbättringen är planerad, inte implementerad. Återuppta den först efter pilotperioden och efter ny genomgång av aktuella `STATUS.md` och `HANDOVER-NEXT-CHAT.md`. Kontrollera då relevanta Auth-/närvarodata read-only innan rotorsak eller lösning fastslås.
+- Nästa steg nu: låt piloten fortsätta utan ändringar och samla in återkoppling. Efter pilotperioden görs gemensam genomgång av resultat och eventuella fel innan säkerhet/behörigheter, abonnemang/betalning och produktionsförberedelser prioriteras.
+- Skyddsregler: arbeta endast i utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande. Inga databasändringar eller ändringar av användardata utan uttryckligt godkännande.
