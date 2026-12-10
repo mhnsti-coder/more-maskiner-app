@@ -498,5 +498,5 @@ test('Trallens kapplan använder spillbitar, skarvstöd och separat spillpåslag
   const noWaste = calculateTrall({ dimension: '28x120', longSideM: 8, shortSideM: 3, wastePercent: 0 });
   assert.equal(noWaste.wastePercent, 0);
   assert.equal(noWaste.totalPurchaseCount, noWaste.baseStockCounts.reduce((sum,row)=>sum+row.count,0));
-  assert.ok(noWaste.reusedPieces >= 0);
+  assert.ok(result.reusedPieces > 0, 'spillbit från föregående rad ska återanvändas');
 });
