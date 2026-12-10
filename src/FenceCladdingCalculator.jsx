@@ -53,10 +53,9 @@ export default function FenceCladdingCalculator({initialMode='fence',companyId='
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
           <p className="formula-note">{result.formula}</p>
         </>}
-        <div className="save-row"><input value={calculationTitle} onChange={e=>setCalculationTitle(e.target.value)} placeholder="Namn på beräkningen (valfritt)" aria-label="Namn på beräkningen"/></div>
+        <div className="save-row"><input value={calculationTitle} onChange={e=>setCalculationTitle(e.target.value)} placeholder="Namn på beräkningen (valfritt)" aria-label="Namn på beräkningen"/><button className="primary-btn" onClick={saveCalculation} disabled={!!result.error||saving}>{saving?"Sparar…":projectId||newProjectName.trim()?"Spara till projekt":"Spara beräkning"}</button></div>
         <div className="save-to-project-row"><label>Projekt (valfritt)<select value={projectId} onChange={e=>{setProjectId(e.target.value);if(e.target.value)setNewProjectName("");}}><option value="">Spara utan projekt</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label></div>
         <div className="save-to-project-row"><label>Skapa nytt projekt<input value={newProjectName} onChange={e=>{setNewProjectName(e.target.value);if(e.target.value.trim())setProjectId("");}} placeholder="Projektnamn (valfritt)"/></label></div>
-        <div className="save-row"><button className="primary-btn" onClick={saveCalculation} disabled={!!result.error||saving}>{saving?"Sparar…":projectId||newProjectName.trim()?"Spara till projekt":"Spara beräkning"}</button></div>
         {saveMessage&&<p className="project-save-status" role="status">{saveMessage}</p>}
         <div className="pdf-action-row"><button className="primary-btn" onClick={exportPdf} disabled={!!result.error}>Skapa PDF</button></div>
       </section>
