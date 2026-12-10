@@ -199,8 +199,8 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
    <form className="superuser-catalog-search" onSubmit={applyUserSearch}><div className="search-box"><Search size={16}/><input placeholder="Sök namn, e-post eller företag" value={query} onChange={e=>setQuery(e.target.value)}/></div><button type="submit" className="secondary-btn" disabled={loading}>Sök</button></form>
    <div className="superuser-filter-row">
     <button type="button" className={userFilter==='all'?'is-selected':''} onClick={()=>changeUserFilter('all')}>Alla</button>
-    <button type="button" className={userFilter==='active'?'is-selected':''} onClick={()=>changeUserFilter('active')}>Aktiva</button>
-    <button type="button" className={userFilter==='disabled'?'is-selected':''} onClick={()=>changeUserFilter('disabled')}>Inaktiverade</button>
+    <button type="button" className={userFilter==='active'?'is-selected':''} onClick={()=>changeUserFilter('active')}>Aktiva konton</button>
+    <button type="button" className={userFilter==='disabled'?'is-selected':''} onClick={()=>changeUserFilter('disabled')}>Spärrade konton</button>
     <button type="button" className={userFilter==='unassigned'?'is-selected':''} onClick={()=>changeUserFilter('unassigned')}>Utan företag</button>
    </div>
    {loading?<p>Hämtar användare…</p>:users.length===0?<p>Inga användare matchar sökningen.</p>:<div className="superuser-user-list">
