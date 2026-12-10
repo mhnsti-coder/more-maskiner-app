@@ -2699,3 +2699,13 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Ändrade filer: `src/calculationEngine.js`, `src/calculationEngine.test.mjs`, `src/main.jsx`, `src/HelpPanel.jsx`, `ANVANDARMANUAL.md`.
 - Kodcommits: `caa217aa9a3d2d451c5f14c72ab662e8c26c94e5` (tester), `eacff7fecbcbbf1fdda48df04ebe4777d650a162` (beräkningsmotor), `39aeddab28b621b36845fd486353d492c4382028` (UI), `568d26094ba243e8b5470c1dc4d13b36b5e259a2` (hjälp/manual), `0940602e85a259acc37714f0f3f8d62fe6c702bd` (manual).
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen Production-publicering och ingen Supabase-ändring. CI och ny Preview behöver verifieras innan funktionen kan testas i appen.
+
+
+## 10 december 2026 – ByggKalks logotyp i PDF-sidfoten
+- Ersatt den tidigare inbäddade PDF-markören med exakt den ByggKalk-logotyp som användaren bifogade 10 december 2026 (svart/guld/röd kvadratisk logotyp).
+- Den gemensamma funktionen `addByggKalkPdfFooter` använder nu den bifogade logotypen. Funktionen anropas av vanliga PDF-underlag, PDF från projektarkivet och fönster-/dörrdokumentation.
+- Företagets egen logotyp uppe till höger ska lämnas helt orörd; inga ändringar har gjorts i företagslogotypens hämtning, placering eller lagring.
+- Ändrad fil: `src/byggkalkPdfMark.js`. Befintlig placering och storlek i sidfoten behålls; endast bildinnehållet byttes.
+- Commit: `57ba4b2d5e6ac946092b8b643f6393010a0b5383`.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main` och ingen Production-publicering.
+- Nästa steg: kontrollera CI/Preview och manuellt exportera PDF från vanliga underlag, Projektarkivet och Fönster & Dörrar. Punkten är inte verifierad förrän logotypen syns korrekt i samtliga PDF:er.
