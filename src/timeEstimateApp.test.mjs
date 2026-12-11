@@ -115,18 +115,25 @@ test('search results can be hidden and reopened without clearing the search', ()
 });
 
 
-test('search results use compact source-backed multi-select dropdown filters', () => {
+test('Bjälklag search offers only source-backed material choices and a multi-select work-step menu', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /const workArtOptions = useMemo/);
-  assert.match(component, /const chapterOptions = useMemo/);
-  assert.match(component, /selectedWorkArts\.includes\(item\.workArtName\)/);
-  assert.match(component, /selectedChapters\.includes\(item\.chapterName\)/);
-  assert.match(component, /<details className="te-filter-dropdown">/);
-  assert.match(component, /<input type="checkbox" checked=\{selectedWorkArts\.includes\(option\)\}/);
-  assert.match(component, /<input type="checkbox" checked=\{selectedChapters\.includes\(option\)\}/);
-  assert.match(component, /Återställ alla/);
-  assert.match(component, /Alternativen hämtas från träffarna i sökningen/);
-  assert.match(component, /visibleItems\.slice\(0,100\)\.map/);
-  assert.match(component, /Inga arbetsmoment matchar de valda filtren/);
-  assert.doesNotMatch(component, /te-filter-chip|te-filter-options/);
+  assert.match(component, /const MATERIAL_TERMS/);
+  assert.match(component, /const materialOptions = useMemo/);
+  assert.match(component, /materialsForItem/);
+  assert.match(component, /<summary>Material/);
+  assert.match(component, /<summary>Arbetsmoment/);
+  assert.match(component, /selectedWorkItemIds/);
+  assert.match(component, /Lägg till valda/);
+  assert.match(component, /Klar/);
+  assert.match(component, /event\.currentTarget\.closest\('details'\)\.open = false/);
+  assert.match(component, /Återställ val/);
+  assert.doesNotMatch(component, /selectedWorkArts|selectedChapters|Arbetstyp|Delområde/);
+  const bjalklag = TIME_ESTIMATE_DATA.items.filter(item => [item.point, item.activity, item.chapterName, item.comment, item.workArtName].join(' ').toLocaleLowerCase('sv-SE').includes('bjälklag'));
+  assert.equal(bjalklag.length, 60);
+  const sourceText = bjalklag.map(item => [item.activity, item.comment, item.chapterName].join(' ')).join(' ').toLocaleLowerCase('sv-SE');
+  assert.match(sourceText, /trä/);
+  assert.match(sourceText, /betong/);
+  assert.match(sourceText, /stål/);
+  assert.match(component, /Ange mängd/);
+  assert.match(component, /item\.unit/);
 });
