@@ -54,6 +54,7 @@ export default function TimeEstimateCalculator({
   const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
   const [itemSearch, setItemSearch] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
+  const [showSearchResults, setShowSearchResults] = useState(true);
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
   const [recordId, setRecordId] = useState(editingId || '');
@@ -174,10 +175,11 @@ export default function TimeEstimateCalculator({
     <section className="te-panel">
       <h2>Arbetsmoment i tidsuppskattningen</h2>
       <label className="te-field"><span>Vad ska du bygga?</span>
-        <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') setSearchedQuery(itemSearch.trim()); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => setSearchedQuery(itemSearch.trim())} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
+        <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') setSearchedQuery(itemSearch.trim()); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => { setSearchedQuery(itemSearch.trim()); setShowSearchResults(true); }} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
       </label>
-      {searchedQuery && <div className="te-field te-work-item-select">
-        <span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span>
+      {searchedQuery && !showSearchResults && <button type="button" className="te-secondary te-show-results" onClick={() => setShowSearchResults(true)}>Visa sökresultat för ”{searchedQuery}”</button>}
+      {searchedQuery && showSearchResults && <div className="te-field te-work-item-select">
+        <div className="te-results-heading"><span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span><button type="button" className="te-hide-results" onClick={() => setShowSearchResults(false)}>Dölj sökresultat</button></div>
         <div className="te-search-results" role="list">
           {filteredItems.slice(0,100).map(item => {
             const alreadyAdded = lines.some(line => line.itemId === item.id);
@@ -199,7 +201,7 @@ export default function TimeEstimateCalculator({
         </small>}
         {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
       </div>}
-      {searchedQuery && <div className="te-search-hint">Tryck på Lägg till vid varje moment du vill ha med. Sökningen ligger kvar medan du väljer fler.</div>}
+      {searchedQuery && showSearchResults && <div className="te-search-hint">Tryck på Lägg till vid varje moment du vill ha med. Sökningen ligger kvar medan du väljer fler.</div>}
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>

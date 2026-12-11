@@ -103,3 +103,13 @@ test('one search result list allows adding several matching work items without c
   assert.match(component, /alreadyAdded \? 'Tillagd'/);
   assert.doesNotMatch(component, /<select value="" onChange=\{event => addSelectedItem/);
 });
+
+
+test('search results can be hidden and reopened without clearing the search', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /showSearchResults, setShowSearchResults/);
+  assert.match(component, /Dölj sökresultat/);
+  assert.match(component, /Visa sökresultat för/);
+  assert.match(component, /searchedQuery && showSearchResults/);
+  assert.match(component, /searchedQuery && !showSearchResults/);
+});
