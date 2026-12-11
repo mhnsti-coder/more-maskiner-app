@@ -39,10 +39,10 @@ test('the new catalog includes every work category and all extracted reference r
 
 test('work-item search is global and filters a dedicated work-item selector', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /const direct = allItems\\.filter/);
-  assert.match(component, /Vad ska du bygga\\?/);
+  assert.match(component, /const direct = allItems\.filter/);
+  assert.match(component, /Vad ska du bygga\?/);
   assert.match(component, /Välj arbetsmoment/);
-  assert.match(component, /filteredItems\\.slice\\(0,100\\)\\.map/);
+  assert.match(component, /filteredItems\.slice\(0,100\)\.map/);
   assert.doesNotMatch(component, /searchSuggestions/);
   assert.doesNotMatch(component, /te-search-shortcuts/);
   assert.doesNotMatch(component, /te-search-result-main/);
