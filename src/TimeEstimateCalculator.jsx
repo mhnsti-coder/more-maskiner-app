@@ -194,22 +194,24 @@ export default function TimeEstimateCalculator({
         <div className="te-results-heading"><span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span><button type="button" className="te-hide-results" onClick={() => setShowSearchResults(false)}>Dölj sökresultat</button></div>
         {filteredItems.length > 0 && <div className="te-search-filters">
           <div className="te-filter-heading">
-            <strong>Förfina sökningen</strong>
-            {(selectedWorkArts.length > 0 || selectedChapters.length > 0) && <button type="button" className="te-clear-filters" onClick={clearSearchFilters}>Rensa filter</button>}
+            <strong>Visa bara det som är relevant</strong>
+            {(selectedWorkArts.length > 0 || selectedChapters.length > 0) && <button type="button" className="te-clear-filters" onClick={clearSearchFilters}>Återställ alla</button>}
           </div>
-          <div className="te-filter-group">
-            <span>Arbetstyp</span>
-            <div className="te-filter-options">
-              {workArtOptions.map(option => <button type="button" key={option} className={selectedWorkArts.includes(option) ? 'te-filter-chip is-active' : 'te-filter-chip'} aria-pressed={selectedWorkArts.includes(option)} onClick={() => toggleFilter(setSelectedWorkArts, option)}>{option}</button>)}
-            </div>
+          <div className="te-filter-dropdowns">
+            <details className="te-filter-dropdown">
+              <summary>Arbetstyp <span>{selectedWorkArts.length ? `${selectedWorkArts.length} valda` : 'Alla'}</span></summary>
+              <div className="te-filter-menu">
+                {workArtOptions.map(option => <label key={option}><input type="checkbox" checked={selectedWorkArts.includes(option)} onChange={() => toggleFilter(setSelectedWorkArts, option)}/><span>{option}</span></label>)}
+              </div>
+            </details>
+            <details className="te-filter-dropdown">
+              <summary>Delområde <span>{selectedChapters.length ? `${selectedChapters.length} valda` : 'Alla'}</span></summary>
+              <div className="te-filter-menu">
+                {chapterOptions.map(option => <label key={option}><input type="checkbox" checked={selectedChapters.includes(option)} onChange={() => toggleFilter(setSelectedChapters, option)}/><span>{option}</span></label>)}
+              </div>
+            </details>
           </div>
-          <div className="te-filter-group">
-            <span>Delområde</span>
-            <div className="te-filter-options">
-              {chapterOptions.map(option => <button type="button" key={option} className={selectedChapters.includes(option) ? 'te-filter-chip is-active' : 'te-filter-chip'} aria-pressed={selectedChapters.includes(option)} onClick={() => toggleFilter(setSelectedChapters, option)}>{option}</button>)}
-            </div>
-          </div>
-          <small>Visar {visibleItems.length} av {filteredItems.length} träffar. Välj ett eller flera filter.</small>
+          <small>Visar {visibleItems.length} av {filteredItems.length} träffar. Alternativen hämtas från träffarna i sökningen.</small>
         </div>}
         <div className="te-search-results" role="list">
           {visibleItems.slice(0,100).map(item => {
