@@ -3370,3 +3370,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - GitHub Actions run **#1851**: success. Samtliga 240 tester passerar, `npm run build` passerar och Deno-kontrollen passerar.
 - Vercel har inte skapat en deployment för denna commit. Försök att skapa Preview stoppades av Vercels kvot: `api-deployments-free-per-day`, gränsen är nådd och Vercel anger att ny API-deployment kan göras om 24 timmar. Därför finns ingen verifierad Preview-URL för den slutliga koden ännu. Den tidigare Preview-länken är från en äldre commit och ska inte användas för att testa denna ändring.
 - Ingen Production-deployment har gjorts.
+
+
+## Dölj och visa sökresultat i Tidsuppskattning – 11 december 2026
+- Lagt till knappen **Dölj sökresultat** ovanför listan. När den används döljs träffarna så att användaren kan se och arbeta vidare med sin sammanställning.
+- Sökfrasen sparas. Knappen **Visa sökresultat för …** öppnar samma träfflista igen utan att användaren behöver söka på nytt.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
+- Kodcommit: `2e4906734c9c97e5cff196e1a9f3f79a436a1395`.
+- GitHub Actions run #1855 pågår vid dokumentationstillfället. Vercels tidigare kvotbegränsning gäller fortsatt; ingen Production-publicering har gjorts.
