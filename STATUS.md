@@ -1,3 +1,25 @@
+## AKTUELL ÖVERLÄMNING – Dagbok och manual uppdaterade (11 december 2026)
+
+**Denna överst placerade status ersätter äldre statusrader längre ned som anger äldre HEAD eller att Dagbok-PDF/manual fortfarande väntar på verifiering.**
+
+- Aktiv arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell branch-HEAD före denna dokumentationsuppdatering: `e4382a285a5652c2e36ddc106218864dc37db231` – `Dokumentera Dagbok i användarmanualen`.
+- Dagbokens PDF grupperar registreringar per projekt, visar projektsumma och registreringar med datum/arbetstid samt eventuell start/sluttid och rast. Kommentar visas som **Arbetsmoment / kommentar** och total arbetstid redovisas separat.
+- Användaren har manuellt testat Dagbok-PDF i Preview och bekräftat: **”Det ser bra ut.”**
+- Appens hjälpmodal i `src/HelpPanel.jsx` har uppdaterats med ett tydligt Dagbok-avsnitt och instruktioner för registrering, redigering, periodvisning och PDF.
+- `ANVANDARMANUAL.md` har också uppdaterats med Dagbok-instruktioner och det nya PDF-upplägget.
+- Användaren har bekräftat att manualen syns i appen.
+- CI för hjälpavsnittet: run **#1944**, success. CI för manualcommitten: run **#1945**, success. Båda körningarna är slutförda.
+- Relevanta commits:
+  - `e1ae5fdc3c58a0aa75d41028b92ab561ba7ee5c3` – Dagbok PDF per projekt.
+  - `c730795b6322716b73769e629e9c09d463accc37` – uppdatera hjälpavsnittet för Dagbok.
+  - `e4382a285a5652c2e36ddc106218864dc37db231` – dokumentera Dagbok i användarmanualen.
+- Vercel Preview för PDF-ändringen från `e1ae5fd` har rapporterats READY och användaren har testat PDF:en. Användaren har även sett manualuppdateringen i appen.
+- Nästa arbete ska utgå från aktuell branch-HEAD. Uppdatera alltid både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` vid varje avslutad kod-/dokumentationsleverans.
+- Endast utvecklingsgrenen. Ingen ändring i `main`, ingen merge och ingen Production-publicering utan uttryckligt godkännande. ByggKalk.se/Cloudflare-produktion ska lämnas orörd.
+
+---
+
 ## Senaste överlämning – Dagbok PDF per projekt (11 december 2026)
 
 - Ny kravpunkt och implementation på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`: Dagbokens PDF grupperar nu tidsregistreringarna i tydligt avgränsade projektblock.
