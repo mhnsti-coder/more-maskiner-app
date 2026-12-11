@@ -1,3 +1,12 @@
+## Verifiering – kompakta flervalsfilter i Tidsuppskattning (11 december 2026)
+- Aktuell kod-/dokumentations-HEAD vid verifiering: `bb9e87ed3e42ad6b0c69c4391b9b5fc8749638d0` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- GitHub Actions **#1878** för exakt HEAD: npm test **success**, Vite build **success**, Deno setup och `deno check` **success**. Jobbets sista checkout-städsteg var fortfarande in_progress vid senaste avläsningen; inga test-, build- eller Deno-fel rapporterade.
+- Vercel Preview-försök för exakt HEAD misslyckades med HTTP 402 `payment_required`, resurs `api-deployments-free-per-day`, retryAfter 86400. Ingen Preview för slutlig HEAD har skapats.
+- Vercel hade en äldre Preview READY från kodcommit `501aa84c14beacf4f7a942d0569fa3a3c8ebf6c0` (komponent + CSS), men den innehåller inte senaste test- och dokumentationscommits och ska inte skickas till användaren för sluttest.
+- Nästa steg: när Vercel-kvoten åter är tillgänglig, skapa Preview från exakt aktuell HEAD, verifiera READY och SHA, och först därefter be användaren testa. Ingen Production-publicering.
+
+---
+
 ## Pågående ändring – kompakta dynamiska filter i Tidsuppskattning (11 december 2026)
 
 - Användarens krav: ersätta de stora synliga filterchippen med kompakta rullgardinsmenyer där flera alternativ kan väljas samtidigt. Menyerna ska bara visa alternativ som faktiskt finns bland sökträffarna.
