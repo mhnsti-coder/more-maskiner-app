@@ -306,3 +306,10 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - Menyernas kryssrutor visas först när menyn öppnas; panelen ska vara kompakt på mobil.
 - Befintlig mängdinmatning, enhet, referenstidsberäkning, individuell egen uppskattad tid och separata totalsummor ska lämnas oförändrade. Referens- och egen tid är oberoende per arbetsrad.
 - Kodcommits för första implementationen: `de2dc20eef50ed27c1cc1d24dcbc24cbfba78985`, `501aa84c14beacf4f7a942d0569fa3a3c8ebf6c0`, `5d909d3b0385c9f2db4314570641da798c8974f8`. CI/Preview-verifiering återstår.
+
+
+## Verifieringsstatus för filterändringen – 11 december 2026
+- Aktuell HEAD vid verifiering: `bb9e87ed3e42ad6b0c69c4391b9b5fc8749638d0`.
+- GitHub Actions #1878: npm test, Vite build och Deno check rapporterade success. Sista workflow-städsteget var ännu in progress vid senaste kontroll.
+- Vercel Preview för exakt HEAD blockerad av HTTP 402 `api-deployments-free-per-day` (retryAfter 86400). En äldre Preview från kodcommit `501aa84` är READY men är inte från slutlig HEAD och ska inte användas för användartest.
+- Nästa steg är Preview från exakt HEAD när kvoten tillåter; ingen Production-publicering.
