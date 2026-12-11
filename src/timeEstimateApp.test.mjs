@@ -52,3 +52,9 @@ test('work-item search is global and provides visible search suggestions', () =>
   const trallLink = TIME_ESTIMATE_DATA.conditions.find(item => item.key.includes('24:1') && item.key.includes('104'));
   assert.ok(trallLink?.text.includes('Trallgolv mäts i arbetsart 23 punkt 401–403.'));
 });
+
+test('global search renders with an empty query without a removed category state', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /if \(!query\) return \[\];/);
+  assert.doesNotMatch(component, /categoryItems/);
+});
