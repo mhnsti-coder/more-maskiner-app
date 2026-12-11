@@ -53,6 +53,7 @@ function calculateBaseLine(line, item) {
   const point = String(item.point).replace(/^0+(?=\d)/, '');
   const key = `${art}-${point}`;
   const quantity = number(line.quantity);
+  const referenceRate = number(line.referenceRateOverride) ?? item.referenceRate;
 
   if (art === 51 && point === '101') {
     return { hours: null, status: 'Beräknas som 6 % av övriga kvalificerade referenstimmar.' , percentageBase: true };
@@ -69,7 +70,7 @@ function calculateBaseLine(line, item) {
       if (!linked) return { hours: null, status: 'Källans hänvisade mätregel saknas i datakatalogen.' };
       return { hours: quantity * linked.referenceRate, status: `Över 75 %: beräknat enligt arbetsart 18 punkt ${linkedPoint} (PDF s. ${linked.pdfPage}).` };
     }
-    return { hours: quantity * item.referenceRate * (percent / 100), status: 'Beräknat på hela ytan och behandlad andel enligt kommentaren.' };
+    return { hours: quantity * referenceRate * (percent / 100), status: 'Beräknat på hela ytan och behandlad andel enligt kommentaren.' };
   }
 
   if (art === 36 && point === '110') {
@@ -82,7 +83,7 @@ function calculateBaseLine(line, item) {
     if (height <= 2.8) return { hours: 0, status: 'Ersättning enligt punkten utgår först över 2,80 m.' };
     const max = line.wallType === '303' ? 5 : 3;
     const note = passages > max ? `Kontrollera arbetsberedningen: normal maxnivå är ${max} passager för vald väggtyp.` : 'Faktiska passager enligt arbetsberedningen.';
-    return { hours: quantity * item.referenceRate * passages, status: note };
+    return { hours: quantity * referenceRate * passages, status: note };
   }
 
   if (heightPoints.has(key)) {
@@ -91,7 +92,7 @@ function calculateBaseLine(line, item) {
       return { hours: null, status: 'Ange kvalificerad nettoyta och höjd från arbetsplan till ovankant material.' };
     }
     const steps = heightSteps(height, Boolean(line.heightFromLift));
-    return { hours: quantity * item.referenceRate * steps, status: `${steps} påbörjade höjdsteg enligt källregeln.` };
+    return { hours: quantity * referenceRate * steps, status: `${steps} påbörjade höjdsteg enligt källregeln.` };
   }
 
   if (quantity === null || quantity <= 0) return { hours: null, status: 'Ange mängd för att beräkna referenstiden.' };
@@ -100,7 +101,7 @@ function calculateBaseLine(line, item) {
   if (art === 23 && item.unit === 'm') measuredQuantity = Math.max(1, quantity);
   if (art === 36 && ['001','002','003'].includes(point) && line.roofScaffold) measuredQuantity = Math.max(5, quantity);
 
-  let hours = item.referenceRate * measuredQuantity;
+  let hours = referenceRate * measuredQuantity;
   if (art === 18 && item.unit === 'm³') {
     const factor = concreteFactor(item, line.concreteMethod);
     if (factor === null) return { hours: null, status: 'Välj gjutmetod för att beräkna rätt metodfaktor.' };
@@ -139,7 +140,8 @@ export function calculateTimeEstimate(lines = []) {
       ownHours: number(line.ownTime) !== null && number(line.ownTime) >= 0 ? number(line.ownTime) : null,
       referenceStatus: calculated.status || '',
       sourcePage: item?.pdfPage || null,
-      referenceRate: item?.referenceRate ?? null,
+      referenceRate: item ? (number(line.referenceRateOverride) ?? item.referenceRate ?? null) : null,
+      sourceReferenceRate: item?.referenceRate ?? null,
       unit: line.custom ? line.unit : item?.unit || '',
       activity: line.custom ? line.description : item?.activity || 'Arbetsmoment',
       workArtName: item?.workArtName || 'Eget arbetsmoment',

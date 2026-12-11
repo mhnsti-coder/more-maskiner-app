@@ -29,6 +29,7 @@ function newLine(item) {
     id: crypto.randomUUID(),
     itemId: item.id,
     quantity: '',
+    referenceRateOverride: item.referenceRate == null ? '' : String(item.referenceRate),
     ownTime: '',
     isRenovation: false,
     preCut: false,
@@ -51,7 +52,6 @@ export default function TimeEstimateCalculator({
 }) {
   const [lines, setLines] = useState(() => initialValue?.lines || []);
   const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
-  const [selectedItemId, setSelectedItemId] = useState('');
   const [itemSearch, setItemSearch] = useState('');
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
@@ -85,7 +85,6 @@ export default function TimeEstimateCalculator({
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
   }, [allItems, itemSearch, searchAliases]);
-  const selectedItem = findTimeEstimateItem(selectedItemId);
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
   const projectName = selectedProject?.name || (projectChoice === '__new__' ? newProject.name : '');
@@ -94,7 +93,8 @@ export default function TimeEstimateCalculator({
     setLines(current => current.map(line => line.id === id ? { ...line, [key]: value } : line));
     setStatus('');
   };
-  const addSelectedItem = () => {
+  const addSelectedItem = itemId => {
+    const selectedItem = findTimeEstimateItem(itemId);
     if (!selectedItem) return;
     if (selectedItem.workArt === 51 && selectedItem.point === '101' && lines.some(line => {
       const existing = findTimeEstimateItem(line.itemId);
@@ -104,7 +104,6 @@ export default function TimeEstimateCalculator({
       return;
     }
     setLines(current => [...current, newLine(selectedItem)]);
-    setSelectedItemId('');
     setItemSearch('');
     setError('');
     setStatus('');
@@ -165,10 +164,10 @@ export default function TimeEstimateCalculator({
     <section className="te-panel">
       <h2>1. Lägg till arbetsmoment</h2>
       <label className="te-field"><span>Vad ska du bygga?</span>
-        <input value={itemSearch} onChange={event => { setItemSearch(event.target.value); setSelectedItemId(''); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" />
+        <input value={itemSearch} onChange={event => { setItemSearch(event.target.value); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" />
       </label>
       {itemSearch.trim() && <label className="te-field te-work-item-select"><span>Välj arbetsmoment</span>
-        <select value={selectedItemId} onChange={event => setSelectedItemId(event.target.value)}>
+        <select value="" onChange={event => addSelectedItem(event.target.value)}>
           <option value="">Välj arbetsmoment för ”{itemSearch.trim()}”</option>
           {filteredItems.slice(0,100).map(item => <option key={item.id} value={item.id}>
             {item.activity} · {item.workArtName} · Punkt {item.point} · {item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}
@@ -180,14 +179,7 @@ export default function TimeEstimateCalculator({
         </small>}
         {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
       </label>}
-      {selectedItem && <div className="te-source-preview">
-        <b>{selectedItem.chapterCode} {selectedItem.chapterName} · Punkt {selectedItem.point}</b>
-        <span>{selectedItem.unscheduled ? 'Referenstid saknas i underlaget.' : `Referenstid: ${decimal(selectedItem.referenceRate)} tim/${selectedItem.unit}`}</span>
-        {selectedItem.comment && <p>{selectedItem.comment}</p>}
-        {conditionsFor(selectedItem).map((condition, index) => <p key={index}>{condition.meaning || condition.text} <small>(PDF s. {condition.pdfPage})</small></p>)}
-        <small>Källa: Ny- och Ombyggnadslistan 2023, Version 2, s. {selectedItem.pdfPage || '–'}.</small>
-      </div>}
-      <button type="button" className="te-primary" disabled={!selectedItem} onClick={addSelectedItem}><Plus size={17}/> Lägg till arbetsmoment</button>
+      <div className="te-search-hint">Välj ett arbetsmoment i listan så läggs det direkt till nedan. Fyll sedan i mängden.</div>
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>
@@ -217,11 +209,18 @@ export default function TimeEstimateCalculator({
               <button type="button" className="te-remove" aria-label="Ta bort arbetsmoment" onClick={() => removeLine(line.id)}><Trash2 size={17}/></button>
             </div>
             {line.custom && <label className="te-field"><span>Beskrivning</span><input value={line.description || ''} onChange={event => updateLine(line.id, 'description', event.target.value)}/></label>}
+            {!line.custom && <div className="te-source-details"><b>{item?.chapterCode} {item?.chapterName} · Punkt {item?.point}</b>{item?.comment && <p>{item.comment}</p>}{conditionsFor(item).map((condition,index)=><p key={index}>{condition.meaning || condition.text} <small>(PDF s. {condition.pdfPage})</small></p>)}<small>Källa: Ny- och Ombyggnadslistan 2023, Version 2, s. {item?.pdfPage || '–'}.</small></div>}
+            {!line.custom && item && !isUnscheduled && <div className="te-reference-rate">
+              <label className="te-field"><span>Referenstid per {item.unit} (timmar)</span>
+                <input value={line.referenceRateOverride ?? String(item.referenceRate)} onChange={event => updateLine(line.id, 'referenceRateOverride', event.target.value)} inputMode="decimal" aria-label="Justerad referenstid per enhet"/>
+              </label>
+              <small>Ursprungligt källvärde: {decimal(item.referenceRate)} tim/{item.unit}. Ändringar påverkar bara denna beräkning.</small>
+            </div>}
             <div className="te-line-inputs">
-              {showQuantity && <label className="te-field"><span>{item?.workArt === 42 && ['301','302','303','304','305','306'].includes(item.point) ? 'Hela ytans mängd' : 'Mängd'}{line.unit || item?.unit ? ` (${line.unit || item.unit})` : ''}</span>
-                <input value={line.quantity || ''} onChange={event => updateLine(line.id, 'quantity', event.target.value)} inputMode="decimal" placeholder="Ange mängd"/>
+              {showQuantity && <label className="te-field te-quantity-field"><span>{item?.workArt === 42 && ['301','302','303','304','305','306'].includes(item.point) ? 'Hela ytans mängd' : 'Ange mängd'}{line.unit || item?.unit ? ` (${line.unit || item.unit})` : ''}</span>
+                <input value={line.quantity || ''} onChange={event => updateLine(line.id, 'quantity', event.target.value)} inputMode="decimal" placeholder="0"/>
               </label>}
-              <label className="te-field te-own-time"><span>Egen uppskattad tid (timmar)</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="decimal" placeholder="Ange egen tid"/></label>
+              <label className="te-field te-own-time"><span>Egen uppskattad tid (timmar)</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="decimal" placeholder="Valfritt"/></label>
             </div>
             {isUnscheduled && <div className="te-warning"><Info size={16}/> Referenstid saknas i underlaget. Ange snickarens egen uppskattade tid.</div>}
             {special === 'common-work-percent' && <div className="te-hint">Punkt 101 beräknas som 6 % av övriga kvalificerade referenstimmar i uppskattningen.</div>}

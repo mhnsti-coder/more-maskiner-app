@@ -83,3 +83,14 @@ test('untimed and custom lines have no reference time but remain in own-time tot
   assert.equal(result.totalOwnHours, 5);
   assert.equal(result.missingReferenceCount, 2);
 });
+
+
+test('manual reference-rate adjustment changes only the calculated reference result and preserves source rate', () => {
+  const item = find(23,'410');
+  const result = calculateTimeEstimate([{itemId:item.id,quantity:'10',referenceRateOverride:'0.8',ownTime:'12'}]);
+  assert.equal(result.lines[0].referenceHours, 8);
+  assert.equal(result.lines[0].referenceRate, 0.8);
+  assert.equal(result.lines[0].sourceReferenceRate, 0.64);
+  assert.equal(result.lines[0].ownHours, 12);
+  assert.equal(result.totalOwnHours, 12);
+});

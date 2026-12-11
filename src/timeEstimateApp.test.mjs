@@ -61,3 +61,14 @@ test('global search renders with an empty query without a removed category state
   assert.match(component, /if \(!query\) return \[\];/);
   assert.doesNotMatch(component, /categoryItems/);
 });
+
+
+test('selecting a work item adds it directly to the estimate and shows quantity and editable reference rate', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /onChange=\{event => addSelectedItem\(event\.target\.value\)\}/);
+  assert.doesNotMatch(component, /Lägg till arbetsmoment<\/button>/);
+  assert.match(component, /Ange mängd/);
+  assert.match(component, /Referenstid per/);
+  assert.match(component, /Ursprungligt källvärde/);
+  assert.match(component, /Egen uppskattad tid/);
+});
