@@ -66,3 +66,12 @@
 .te-source-details{padding:10px 12px;border:1px solid var(--border,#454545);border-radius:9px;background:var(--surface,#202020);font-size:12px;line-height:1.45;margin:8px 0 12px}
 .te-source-details p{margin:5px 0}
 .te-source-details small{color:var(--muted,#aaa)}
+
+.te-search-row{display:flex;align-items:stretch;gap:8px}
+.te-search-row .te-field{flex:1}
+.te-search-row input{min-width:0;flex:1}
+.te-search-button{flex:0 0 auto;white-space:nowrap;min-width:92px;justify-content:center}
+.te-work-list{margin-top:22px;padding-top:18px;border-top:1px solid var(--border,#3d3d3d)}
+.te-work-list-title{font-size:19px;margin:0 0 14px}
+.te-work-list .te-empty{margin:0 0 16px}
+@media(max-width:420px){.te-search-row{gap:6px}.te-search-button{min-width:78px;padding-left:12px;padding-right:12px}}

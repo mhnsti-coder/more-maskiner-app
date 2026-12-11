@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Trash2, Save, Printer, Info, Clock3 } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, Save, Printer, Info, Clock3, Search } from 'lucide-react';
 import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
 import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
@@ -53,6 +53,7 @@ export default function TimeEstimateCalculator({
   const [lines, setLines] = useState(() => initialValue?.lines || []);
   const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
   const [itemSearch, setItemSearch] = useState('');
+  const [searchedQuery, setSearchedQuery] = useState('');
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
   const [recordId, setRecordId] = useState(editingId || '');
@@ -64,7 +65,7 @@ export default function TimeEstimateCalculator({
 
   const allItems = useMemo(() => [...TIME_ESTIMATE_DATA.items, ...TIME_ESTIMATE_DATA.unscheduled], []);
     const searchAliases = useMemo(() => {
-    const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
+    const query = searchedQuery.trim().toLocaleLowerCase('sv-SE');
     if (!query) return [];
     if (query.includes('trall')) {
       // The source comment under work type 24, point 104 directs visible trall floors to work type 23, points 401–403.
@@ -74,7 +75,7 @@ export default function TimeEstimateCalculator({
       );
     }
     return [];
-  }, [allItems, itemSearch]);
+  }, [allItems, searchedQuery]);
   const filteredItems = useMemo(() => {
     const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
     if (!query) return [];
@@ -84,7 +85,7 @@ export default function TimeEstimateCalculator({
     );
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
-  }, [allItems, itemSearch, searchAliases]);
+  }, [allItems, searchedQuery, searchAliases]);
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
   const projectName = selectedProject?.name || (projectChoice === '__new__' ? newProject.name : '');
@@ -105,6 +106,7 @@ export default function TimeEstimateCalculator({
     }
     setLines(current => [...current, newLine(selectedItem)]);
     setItemSearch('');
+    setSearchedQuery('');
     setError('');
     setStatus('');
   };
@@ -162,24 +164,24 @@ export default function TimeEstimateCalculator({
     </header>
 
     <section className="te-panel">
-      <h2>1. Lägg till arbetsmoment</h2>
+      <h2>Arbetsmoment i tidsuppskattningen</h2>
       <label className="te-field"><span>Vad ska du bygga?</span>
-        <input value={itemSearch} onChange={event => { setItemSearch(event.target.value); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" />
+        <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') setSearchedQuery(itemSearch.trim()); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => setSearchedQuery(itemSearch.trim())} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
       </label>
-      {itemSearch.trim() && <label className="te-field te-work-item-select"><span>Välj arbetsmoment</span>
+      {searchedQuery && <label className="te-field te-work-item-select"><span>Välj arbetsmoment</span>
         <select value="" onChange={event => addSelectedItem(event.target.value)}>
-          <option value="">Välj arbetsmoment för ”{itemSearch.trim()}”</option>
+          <option value="">Välj arbetsmoment för ”{searchedQuery}”</option>
           {filteredItems.slice(0,100).map(item => <option key={item.id} value={item.id}>
             {item.activity} · {item.workArtName} · Punkt {item.point} · {item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}
           </option>)}
         </select>
         {filteredItems.length === 0 && <small className="te-search-empty">
-          Inga direkta arbetsmoment hittades för ”{itemSearch.trim()}”.
-          {/(altan|terrass)/i.test(itemSearch) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
+          Inga arbetsmoment hittades för ”{searchedQuery}”.
+          {/(altan|terrass)/i.test(searchedQuery) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </small>}
         {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
       </label>}
-      <div className="te-search-hint">Välj ett arbetsmoment i listan så läggs det direkt till nedan. Fyll sedan i mängden.</div>
+      {searchedQuery && <div className="te-search-hint">Välj ett arbetsmoment så läggs det direkt till i listan nedan.</div>}
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>
@@ -192,10 +194,8 @@ export default function TimeEstimateCalculator({
         <label className="te-field"><span>Egen uppskattad tid (timmar)</span><input value={customDraft.ownTime} onChange={event => setCustomDraft(value => ({ ...value, ownTime: event.target.value }))} inputMode="decimal" placeholder="Ange egen tid"/></label>
         <button type="button" className="te-primary" onClick={addCustomLine}><Plus size={16}/> Lägg till egen rad</button>
       </div>}
-    </section>
-
-    <section className="te-panel">
-      <h2>2. Dina arbetsmoment</h2>
+      <div className="te-work-list">
+        <h3 className="te-work-list-title">Dina arbetsmoment</h3>
       {!calculation.lines.length ? <p className="te-empty">Du har inte lagt till några arbetsmoment ännu.</p> : <div className="te-line-list">
         {calculation.lines.map((line, index) => {
           const item = line.item;
@@ -259,10 +259,11 @@ export default function TimeEstimateCalculator({
         <div><span>Total referenstid</span><strong>{formatHours(calculation.totalReferenceHours)}</strong></div>
         <div><span>Total egen uppskattad tid</span><strong>{formatHours(calculation.totalOwnHours)}</strong></div>
       </div>
+      </div>
     </section>
 
     <section className="te-panel">
-      <h2>3. Spara i projekt</h2>
+      <h2>2. Spara i projekt</h2>
       <label className="te-field"><span>Namn på tidsuppskattningen</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} /></label>
       <label className="te-field"><span>Välj befintligt projekt eller skapa nytt</span>
         <select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}>

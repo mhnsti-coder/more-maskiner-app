@@ -72,3 +72,13 @@ test('selecting a work item adds it directly to the estimate and shows quantity 
   assert.match(component, /Ursprungligt källvärde/);
   assert.match(component, /Egen uppskattad tid/);
 });
+
+
+test('search is submitted in place and the work rows and totals share one panel', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /setSearchedQuery\(itemSearch\.trim\(\)\)/);
+  assert.match(component, /te-search-button/);
+  assert.match(component, /te-work-list-title/);
+  assert.doesNotMatch(component, /<h2>2\. Dina arbetsmoment<\/h2>/);
+  assert.match(component, /<h2>2\. Spara i projekt<\/h2>/);
+});
