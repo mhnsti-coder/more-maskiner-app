@@ -3977,3 +3977,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 
 - Efter dokumentationsuppdateringen gjordes två små avgränsade korrigeringar: materialbyte rensar tidigare markerade arbetsmoment (`a6da9842c71a371cf693e2670523d4cbed74a962`) och **Klar**-knappen hålls synlig i den rullande menyn (`12c1fae37d34d6f534e78ea45721c9206c7467d7`).
+
+
+## Tidsuppskattning – Preview-test godkänt och manual uppdaterad (11 december 2026)
+- Den nya funktionen för Tidsuppskattning är implementerad på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Vercel Preview skapades från commit `82098f3ef1122a389eca35b36da74aeff527e5d7` och blev **READY**: https://more-maskiner-79azm9nje-mhnsti-coder.vercel.app.
+- Användaren har manuellt testat flödet **skapa tidsuppskattning och spara i projekt** och bekräftat att det fungerar.
+- PDF-underlaget kontrollerades också av användaren; den tidigare upplevda avvikelsen berodde på att användaren först tittade på fel totalsumma. Användaren bekräftade därefter att det var ett eget misstag, inte ett PDF-fel.
+- `ANVANDARMANUAL.md` har kompletterats med instruktioner för sökning, materialurval, flerval av arbetsmoment, mängd/enhet, referenstid, egen tid, totalsummor, sparande i projekt och PDF.
+- Detta är användarens manuella funktionsgodkännande för det testade flödet. Ingen Production-publicering, merge eller ändring i `main`.
