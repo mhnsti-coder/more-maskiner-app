@@ -3832,3 +3832,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Commit: `2af09dd554f5b5b521b7a45f600779efc60ce2c6`.
 - GitHub Actions run **#1819**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview READY från samma commit: https://more-maskiner-gfb2mtklt-mhnsti-coder.vercel.app. HTML och JS svarar HTTP 200; kontrollerat att nya söketiketten finns och att den synliga arbetskategoriväljaren saknas.
+
+
+## Felrättning – svart skärm vid öppning av Tidsuppskattning – 11 december 2026
+- Orsak hittad i `src/TimeEstimateCalculator.jsx`: den synliga arbetskategoriväljaren togs bort, men den tomma sökningens kodväg refererade fortfarande till det borttagna tillståndet `categoryItems`. När komponenten renderades uppstod ett JavaScript ReferenceError och appen visade svart skärm.
+- Rättat genom att den tomma sökningen returnerar en tom resultatlista i stället för att läsa den borttagna kategorilistan. Global sökning fungerar oförändrat när användaren skriver.
+- Regressionstest tillagt som säkerställer att komponenten inte längre refererar till `categoryItems` och att tom sökning returnerar en tom lista.
+- Kodcommit: `e257b21cc26327b5f484956646a18c52eff3d2eb`.
+- GitHub Actions run **#1823**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview från kodcommit READY: https://more-maskiner-n4exy6af0-mhnsti-coder.vercel.app. HTML och JS svarar HTTP 200; levererad JS-bundle innehåller rättningen.
+- Ingen ändring utanför Tidsuppskattning. Ingen Production-publicering, ingen main-ändring, ingen merge.
