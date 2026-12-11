@@ -231,7 +231,7 @@ export default function TimeEstimateCalculator({
                   const alreadyAdded = lines.some(line => line.itemId === item.id);
                   return <label key={item.id} className={alreadyAdded ? 'te-choice-added' : ''}>
                     <input type="checkbox" checked={selectedWorkItemIds.includes(item.id)} disabled={alreadyAdded} onChange={() => toggleChoice(setSelectedWorkItemIds, item.id)}/>
-                    <span><b>{item.activity}</b><small>{item.workArtName} · Punkt {item.point} · {item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}</small></span>
+                    <span><b>{item.activity}</b><small>{alreadyAdded ? 'Tillagd' : `${item.workArtName} · Punkt ${item.point} · ${item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}`}</small></span>
                   </label>;
                 })}
                 <button type="button" className="te-filter-done" onClick={event => { event.currentTarget.closest('details').open = false; }}>Klar</button>
