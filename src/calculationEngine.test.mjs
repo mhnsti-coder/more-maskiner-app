@@ -503,7 +503,7 @@ test('Trall: exakt standardlängd för hela raden ger en obruten bräda per rad 
 
   const longer = calculateTrall({ dimension: '28x120', longSideM: 3, shortSideM: 1, boardLengthM: 4.8 });
   assert.equal(longer.totalPurchaseCount, 9);
-  assert.equal(longer.totalPurchasedLpm, 43.2);
+  assert.ok(Math.abs(longer.totalPurchasedLpm - 43.2) < 1e-10);
   assert.equal(longer.layoutRows.every(row => row.pieces.length === 1 && row.pieces[0].cutLengthM === 3), true);
   assert.ok(longer.totalPurchasedLpm > exact.totalPurchasedLpm);
 });
