@@ -609,3 +609,9 @@
  .diary-entry-head button{flex:1}
  .diary-form-modal{padding:18px 14px}
 }
+
+.diary-entry-actions-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.diary-custom-period{display:flex;align-items:center;gap:6px;color:#b9b9b9;font-size:12px}
+.diary-custom-period input{accent-color:#d93434}
+.diary-entry-actions-top>input[type=date]{min-height:40px;max-width:145px;padding:7px 8px;background:#101112;border:1px solid #3a3b3e;border-radius:8px;color:#f4f4f5;color-scheme:dark}
+@media(max-width:620px){.diary-entry-actions-top{width:100%}.diary-entry-actions-top>input[type=date]{flex:1;min-width:0}.diary-entry-actions-top .secondary-btn,.diary-entry-actions-top .primary-btn{flex:1}}
