@@ -22,7 +22,7 @@ const durationHours = (start,end,breakMinutes) => {
   if(minutes<=0)minutes+=1440;
   return Math.max(0,minutes-Number(breakMinutes||0))/60;
 };
-const blankForm = date => ({id:'',project_id:'',work_date:date,entry_type:'hours',hours:'',start_time:'07:00',end_time:'16:00',break_minutes:'0',comment:''});
+const blankForm = date => ({id:'',project_id:'',work_date:date,entry_type:'hours',hours:'',start_time:'',end_time:'',break_minutes:'0',comment:''});
 
 export default function ProjectDiary({company,session,onBack}) {
   const today=isoDate(new Date());
@@ -59,11 +59,11 @@ export default function ProjectDiary({company,session,onBack}) {
   const dailyGroups=useMemo(()=>{const map=new Map();visibleEntries.forEach(item=>{if(!map.has(item.work_date))map.set(item.work_date,[]);map.get(item.work_date).push(item);});return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]));},[visibleEntries]);
   const computedHours=form.entry_type==='time_range'?durationHours(form.start_time,form.end_time,form.break_minutes):Number(String(form.hours).replace(',','.'))||0;
   const openNew=()=>{setForm(blankForm(selectedDate));setEditing(false);setShowForm(true);setError('');setNotice('');};
-  const openEdit=item=>{setForm({id:item.id,project_id:item.project_id,work_date:item.work_date,entry_type:item.entry_type,hours:String(item.hours),start_time:item.start_time||'07:00',end_time:item.end_time||'16:00',break_minutes:String(item.break_minutes||0),comment:item.comment||''});setEditing(true);setShowForm(true);setError('');setNotice('');};
+  const openEdit=item=>{setForm({id:item.id,project_id:item.project_id,work_date:item.work_date,entry_type:item.entry_type,hours:String(item.hours),start_time:item.start_time||'',end_time:item.end_time||'',break_minutes:String(item.break_minutes||0),comment:item.comment||''});setEditing(true);setShowForm(true);setError('');setNotice('');};
   const save=async event=>{
     event.preventDefault();setSaving(true);setError('');setNotice('');
     if(!form.project_id){setError('Välj ett projekt.');setSaving(false);return;}
-    if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
+    if(form.entry_type==='time_range'&&(!form.start_time||!form.end_time||form.end_time<=form.start_time)){setError('Sluttiden måste vara senare än starttiden.');setSaving(false);return;}\n    if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
     const project=projects.find(item=>item.id===form.project_id);
     if(!project){setError('Projektet kunde inte hittas.');setSaving(false);return;}
     const payload={company_id:company.id,user_id:session.user.id,project_id:project.id,project_name:project.name,work_date:form.work_date,entry_type:form.entry_type,hours:Number(computedHours.toFixed(2)),start_time:form.entry_type==='time_range'?form.start_time:null,end_time:form.entry_type==='time_range'?form.end_time:null,break_minutes:form.entry_type==='time_range'?Number(form.break_minutes):0,comment:form.comment.trim()};
@@ -76,7 +76,7 @@ export default function ProjectDiary({company,session,onBack}) {
   const shiftPeriod=direction=>{const d=parseDate(selectedDate);if(view==='day')d.setDate(d.getDate()+direction);else if(view==='week')d.setDate(d.getDate()+7*direction);else d.setMonth(d.getMonth()+direction);setSelectedDate(isoDate(d));};
   const exportPdf=async()=>{
     const projectRows=byProject.map(item=>[item.name,fmtHours(item.hours)+' tim']);
-    const sections=dailyGroups.map(([date,items])=>({title:dateLabel(date),rows:items.flatMap(item=>[[item.project_name,fmtHours(item.hours)+' tim'],...(item.comment?[[ 'Kommentar',item.comment ]]:[])])}));
+    const weekMap=new Map();dailyGroups.forEach(([date,items])=>{const monday=isoDate(mondayOf(parseDate(date)));if(!weekMap.has(monday))weekMap.set(monday,[]);weekMap.get(monday).push({date,items});});\n    const sections=[...weekMap.entries()].map(([monday,days])=>({title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows:days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']])))}));
     const subtitle=`Period: ${range[0]} – ${range[1]} · ${projectFilter==='all'?'Samtliga projekt':projects.find(item=>item.id===projectFilter)?.name||''}`;
     await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:'Projektdagbok',subtitle,sections:[{title:'Summering per projekt',rows:projectRows},...sections,{title:'Total arbetstid',rows:[['Totalt',fmtHours(total)+' tim']]}],filename:'byggkalk-projektdagbok'});
   };
