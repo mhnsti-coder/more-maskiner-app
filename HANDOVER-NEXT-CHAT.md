@@ -1,3 +1,26 @@
+## Senaste överlämning – Dagboken (11 december 2026)
+
+- Aktuell branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste verifierade GitHub-HEAD: `2b0951c38fe92bde973c169af0de4fa808fe27e7` – committen **Fix missing diary navigation icon import**.
+- Dagbokens nya arbetsflöde är implementerat på utvecklingsgrenen:
+  - **Registrera tid** sker direkt i ett sammanhållet formulär: välj projekt, ange tid och skriv kommentar eller välj en sparad kommentar.
+  - Sparade kommentarer väljs i en rullgardinsmeny, inte som chippar under textfältet.
+  - Befintliga poster har en tydlig **Redigera**-knapp. Redigeringen öppnar samma tidsrapport med befintliga värden och sparas med **Uppdatera**.
+  - Separat kommentars-popup är borttagen.
+- Databasbehörigheter har lagts till för `authenticated` på `public.project_diary_entries` och `public.project_diary_comments` (SELECT, INSERT, UPDATE, DELETE). Befintliga RLS-policyer har behållits; ingen avsiktlig ändring av företags-/användarisoleringen.
+- Relevanta commits i arbetsgrenen:
+  - `c14a4e4dccc0d3380b50a490fbce749195d481b4` – behörigheter för dagboksanteckningar.
+  - `d61b032f33debf5c28f77f4db49fba18aa0e4424` – behörigheter för sparade kommentarer.
+  - `c9d2c6d91c09559bffec53c09c75f02baa35895a`, `a6bd38d169928412a84ceb040c8d5d77cfc7824b`, `4375ed34cd262ceed000f9bc56ce59263ebcd439`, `36c24376a67db126e91fc22c60f5203d16b16913`, `53182dc50fbc5c3f635d16ab6566a09a79b0c0bf` – formulär, redigering, sparstatus och kommentarshantering.
+  - `2b0951c38fe92bde973c169af0de4fa808fe27e7` – återställer saknad `ChevronRight`-import i `src/ProjectDiary.jsx`, som användes för datum-/månadsväxling och kunde orsaka svart skärm.
+- GitHub Actions **run #1940**: godkänd (CI green).
+- **Vercel Preview saknas ännu för exakt HEAD `2b0951c3`**. Senaste kontroll gav ingen deployment (`deployment: null`). Testa inte en äldre Preview som om den innehöll senaste Dagbokskoden.
+- Nästa steg: invänta/skapa Preview från exakt HEAD, kontrollera att den är READY och att commit-SHA stämmer. Öppna sedan Dagboken och testa att den inte ger svart skärm, registrera tid, spara kommentar, välj sparad kommentar och redigera en befintlig post. Kontrollera även att sparandet fungerar mot databasen.
+- CI green är inte samma sak som manuell funktionsverifiering. Den tidigare svarta skärmen är inte bekräftat löst förrän Dagboken har öppnats i rätt Preview.
+- **Produktion är orörd.** Arbeta endast på ovanstående utvecklingsgren. Ingen ändring i `main`, ingen merge och ingen Production-publicering utan uttryckligt godkännande.
+
+---
+
 ## Senaste överlämning – Tidsuppskattningens kompakta filter (11 december 2026)
 - Aktuell branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`; aktuell HEAD: `bb9e87ed3e42ad6b0c69c4391b9b5fc8749638d0`.
 - Stora filterchippar har ersatts av två kompakta rullgardinsmenyer med flerval: **Arbetstyp** och **Delområde**. Alternativen hämtas dynamiskt från de aktuella sökträffarnas befintliga källfält `workArtName` och `chapterName`. Kryssrutorna visas först när menyn öppnas. Flera val kan göras; **Återställ alla** visar alla sökträffar igen.
