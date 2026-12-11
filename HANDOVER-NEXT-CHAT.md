@@ -1,3 +1,15 @@
+## Senaste överlämning – Tidsuppskattningens kompakta filter (11 december 2026)
+- Aktuell branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`; aktuell HEAD: `bb9e87ed3e42ad6b0c69c4391b9b5fc8749638d0`.
+- Stora filterchippar har ersatts av två kompakta rullgardinsmenyer med flerval: **Arbetstyp** och **Delområde**. Alternativen hämtas dynamiskt från de aktuella sökträffarnas befintliga källfält `workArtName` och `chapterName`. Kryssrutorna visas först när menyn öppnas. Flera val kan göras; **Återställ alla** visar alla sökträffar igen.
+- Arbetsmoment kan fortsatt läggas till flera från samma sökning. Befintlig mängd/enhet, referenstid och egen uppskattad tid per arbetsrad är orörda. De två tidsvärdena och totalsummorna är fortsatt separata; referensvärdet i katalogen skrivs inte över av snickarens egen tid.
+- Ändrade appfiler: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`. Dokumentation: `STATUS.md`, `HANDOVER-NEXT-CHAT.md`, `TIDSUPPSKATTNING-SPEC.md`.
+- Kodcommits: `de2dc20eef50ed27c1cc1d24dcbc24cbfba78985`, `501aa84c14beacf4f7a942d0569fa3a3c8ebf6c0`, `5d909d3b0385c9f2db4314570641da798c8974f8`; dokumentationscommits: `a2e3521492df00795b2a76a24675fd321012ef0d`, `bc319d983cbd9a53aba107cf3fbcf16865a9f65d`, `bb9e87ed3e42ad6b0c69c4391b9b5fc8749638d0`.
+- CI run **#1878**: npm test, Vite build och Deno check har alla rapporterats som success; workflow-städsteget var ännu in progress vid senaste kontroll.
+- Vercel kunde inte skapa Preview för HEAD på grund av HTTP 402 `api-deployments-free-per-day` (retryAfter 86400). Den READY-preview som finns från `501aa84` är inte från slutlig HEAD. Skicka inte den för sluttest. Vänta tills en ny Preview är READY från exakt `bb9e87e`.
+- Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+---
+
 ## Pågående ändring – kompakta dynamiska filter i Tidsuppskattning (11 december 2026)
 
 - Användarens krav: ersätta de stora synliga filterchippen med kompakta rullgardinsmenyer där flera alternativ kan väljas samtidigt. Menyerna ska bara visa alternativ som faktiskt finns bland sökträffarna.
