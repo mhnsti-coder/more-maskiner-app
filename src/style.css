@@ -625,3 +625,5 @@
 .diary-comment-option:last-child{border-bottom:0}
 .diary-comment-option input{flex-shrink:0;accent-color:#d93434;margin-top:2px}
 .diary-comment-option span{overflow-wrap:anywhere}
+
+.diary-comment-backdrop{z-index:22}
