@@ -3892,3 +3892,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommit: `dbfe91789fdfaeea15e5ac70a966e34fe6d59647`.
 - GitHub Actions run **#1842** körs; Vercel Preview är READY: https://more-maskiner-m688m6y9w-mhnsti-coder.vercel.app.
 - Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
+
+
+## Flera arbetsmoment från samma sökning – 11 december 2026
+- Sökresultaten i Tidsuppskattning visas nu som en lista i stället för en enkelvalsmeny.
+- Varje träff har en egen **Lägg till**-knapp. Användaren kan lägga till flera träffar från samma sökning; sökordet och resultatlistan ligger kvar.
+- Redan tillagda moment markeras **Tillagd** och kan inte råka läggas till en gång till från samma resultatlista.
+- Resultatlistan har begränsad höjd och intern rullning för mobilanvändning.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
+- Kodcommit: `6c94ce6515d5a931859b4ee1e62b6b6071dee995`.
+- GitHub Actions run **#1846** körs/verifieras separat; Vercel Preview byggs från denna commit.
+- Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
