@@ -106,7 +106,7 @@ export default function TimeEstimateCalculator({
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
   }, [allItems, searchedQuery, searchAliases]);
   const materialOptions = useMemo(() => [...new Set(filteredItems.flatMap(materialsForItem))].sort((a, b) => a.localeCompare(b, 'sv-SE')), [filteredItems]);
-  const materialFilteredItems = useMemo(() => filteredItems.filter(item =>
+  const visibleItems = useMemo(() => filteredItems.filter(item =>
     !selectedMaterials.length || materialsForItem(item).some(material => selectedMaterials.includes(material))
   ), [filteredItems, selectedMaterials]);
   const toggleChoice = (setter, value) => setter(current =>
@@ -118,7 +118,7 @@ export default function TimeEstimateCalculator({
   };
   const clearSearchFilters = () => { setSelectedMaterials([]); setSelectedWorkItemIds([]); };
   const addChosenItems = () => {
-    const chosen = materialFilteredItems.filter(item => selectedWorkItemIds.includes(item.id));
+    const chosen = visibleItems.filter(item => selectedWorkItemIds.includes(item.id));
     chosen.forEach(item => addSelectedItem(item.id, true));
     setSelectedWorkItemIds([]);
     setShowSearchResults(true);
@@ -227,7 +227,7 @@ export default function TimeEstimateCalculator({
             <details className="te-filter-dropdown">
               <summary>Arbetsmoment <span>{selectedWorkItemIds.length ? `${selectedWorkItemIds.length} valda` : 'Välj flera'}</span></summary>
               <div className="te-filter-menu te-work-choice-menu">
-                {materialFilteredItems.slice(0,100).map(item => {
+                {visibleItems.slice(0,100).map(item => {
                   const alreadyAdded = lines.some(line => line.itemId === item.id);
                   return <label key={item.id} className={alreadyAdded ? 'te-choice-added' : ''}>
                     <input type="checkbox" checked={selectedWorkItemIds.includes(item.id)} disabled={alreadyAdded} onChange={() => toggleChoice(setSelectedWorkItemIds, item.id)}/>
@@ -238,7 +238,7 @@ export default function TimeEstimateCalculator({
               </div>
             </details>
           </div>
-          <small>{materialFilteredItems.length} arbetsmoment hittades. Välj material om du vill begränsa listan och markera sedan ett eller flera arbetsmoment.</small>
+          <small>{visibleItems.length} arbetsmoment hittades. Välj material om du vill begränsa listan och markera sedan ett eller flera arbetsmoment.</small>
           {selectedWorkItemIds.length > 0 && <button type="button" className="te-primary te-add-chosen" onClick={addChosenItems}><Plus size={16}/> Lägg till valda ({selectedWorkItemIds.length})</button>}
         </div>}
         {filteredItems.length === 0 && <small className="te-search-empty">
