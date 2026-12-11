@@ -280,3 +280,12 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - GitHub Actions run #1855 pågår vid dokumentationstillfället. Vercels tidigare kvotbegränsning gäller fortsatt; ingen Production-publicering har gjorts.
 
 - Slutkontroll för commit `2e4906734c9c97e5cff196e1a9f3f79a436a1395`: GitHub Actions run **#1855 godkänd**. Tester, Vite-build och Deno-kontroll passerar.
+
+
+## Sökfilter för Tidsuppskattning – 11 december 2026
+- Global sökning kan nu förfinas med två filtergrupper som hämtas dynamiskt från träffarnas källmetadata: **Arbetstyp** (`workArtName`) och **Delområde** (`chapterName`). Inga manuellt påhittade kategorier eller referenstider läggs till.
+- Flera val kan göras inom respektive filtergrupp. Filtergrupperna kombineras så att båda måste stämma; flera val inom samma grupp visar träffar som matchar något av valen.
+- Standardläget visar alla sökträffar. Det finns en tydlig **Rensa filter**-åtgärd. Ny sökning återställer tidigare filter.
+- Lägg till-knapparna och möjligheten att lägga till flera arbetsmoment från samma sökning är oförändrade. Referenstider, mängder, beräkningsregler och övriga boxar påverkas inte.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i main och ingen Production-publicering.
