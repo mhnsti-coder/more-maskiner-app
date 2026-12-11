@@ -3784,3 +3784,8 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Dokumentationscommit: `351fd5df892fdd2aaf71ca26bf5e489156da582b`. Ingen appkod, Supabase-tabell eller migration har ännu ändrats för Tidsuppskattning.
 - Nästa steg: implementera endast den nya boxen och de minsta nödvändiga anslutningarna till meny, routing, befintligt projektsparande/redigering och PDF. Återanvänd gemensamma funktioner utan att ändra deras beteende för andra boxar.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och inget arbete på ByggKalk.se.
+
+
+## 11 december 2026 – Tidsuppskattning: placering på startsidan
+
+- Ytterligare fast UI-beslut: den nya fristående boxen **Tidsuppskattning** ska ligga direkt under **Projektarkiv** på appens första sida. Den ska inte ligga inuti Projektarkiv. Inga andra boxar får flyttas eller ändras.
