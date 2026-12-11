@@ -85,7 +85,6 @@ export default function TimeEstimateCalculator({
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
   }, [allItems, itemSearch, searchAliases]);
-  const searchSuggestions = ['Staket','Trall','Altan','Räcke','Panel','Golv','Fönster','Dörr'];
   const selectedItem = findTimeEstimateItem(selectedItemId);
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
@@ -168,20 +167,19 @@ export default function TimeEstimateCalculator({
       <label className="te-field"><span>Vad ska du bygga?</span>
         <input value={itemSearch} onChange={event => { setItemSearch(event.target.value); setSelectedItemId(''); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" />
       </label>
-      {itemSearch.trim() ? <div className="te-search-results">
-        <div className="te-search-results-head"><b>Sökresultat från alla arbetskategorier</b><span>{filteredItems.length} träffar</span></div>
-        {filteredItems.length ? filteredItems.slice(0,30).map(item => <button type="button" key={item.id} className={selectedItemId===item.id?'te-search-result is-selected':'te-search-result'} onClick={() => setSelectedItemId(item.id)}>
-          <span className="te-search-result-main"><b>{item.activity}</b><small>{item.workArt} – {item.workArtName} · Punkt {item.point}</small></span>
-          <span className="te-search-result-meta"><b>{item.referenceRate===null || item.unscheduled ? 'Saknar tid' : decimal(item.referenceRate)+' tim/'+item.unit}</b><small>PDF s. {item.pdfPage || '–'}</small></span>
-        </button>) : <div className="te-search-empty">
-          Inget direkt arbetsmoment hittades för ”{itemSearch}”.
-          {/(altan|terrass)/i.test(itemSearch) ? ' Underlaget har inget separat moment med namnet altan eller terrass. Sök på trall för källans hänvisade trallmoment, eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
-        </div>}
-        {filteredItems.length>30 && <small className="te-search-more">Visar de 30 första träffarna. Förfina sökningen för att se färre resultat.</small>}
-      </div> : <div className="te-search-shortcuts">
-        <span>Exempel på vad du kan söka efter</span>
-        <div>{searchSuggestions.map(term => <button type="button" key={term} onClick={() => setItemSearch(term)}>{term}</button>)}</div>
-      </div>}
+      {itemSearch.trim() && <label className="te-field te-work-item-select"><span>Välj arbetsmoment</span>
+        <select value={selectedItemId} onChange={event => setSelectedItemId(event.target.value)}>
+          <option value="">Välj arbetsmoment för ”{itemSearch.trim()}”</option>
+          {filteredItems.slice(0,100).map(item => <option key={item.id} value={item.id}>
+            {item.activity} · {item.workArtName} · Punkt {item.point} · {item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}
+          </option>)}
+        </select>
+        {filteredItems.length === 0 && <small className="te-search-empty">
+          Inga direkta arbetsmoment hittades för ”{itemSearch.trim()}”.
+          {/(altan|terrass)/i.test(itemSearch) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
+        </small>}
+        {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
+      </label>}
       {selectedItem && <div className="te-source-preview">
         <b>{selectedItem.chapterCode} {selectedItem.chapterName} · Punkt {selectedItem.point}</b>
         <span>{selectedItem.unscheduled ? 'Referenstid saknas i underlaget.' : `Referenstid: ${decimal(selectedItem.referenceRate)} tim/${selectedItem.unit}`}</span>

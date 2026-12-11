@@ -37,15 +37,18 @@ test('the new catalog includes every work category and all extracted reference r
   assert.equal(TIME_ESTIMATE_DATA.workTypes.length, 17);
 });
 
-test('work-item search is global and provides visible search suggestions', () => {
+test('work-item search is global and filters a dedicated work-item selector', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /Sökresultat från alla arbetskategorier/);
-  assert.match(component, /searchSuggestions = \['Staket','Trall','Altan'/);
-  assert.match(component, /const direct = allItems\.filter/);
-  assert.match(component, /Vad ska du bygga\?/);
+  assert.match(component, /const direct = allItems\\.filter/);
+  assert.match(component, /Vad ska du bygga\\?/);
+  assert.match(component, /Välj arbetsmoment/);
+  assert.match(component, /filteredItems\\.slice\\(0,100\\)\\.map/);
+  assert.doesNotMatch(component, /searchSuggestions/);
+  assert.doesNotMatch(component, /te-search-shortcuts/);
+  assert.doesNotMatch(component, /te-search-result-main/);
   assert.doesNotMatch(component, /Arbetskategori/);
   assert.doesNotMatch(component, /setWorkArt/);
-  assert.match(component, /Inget direkt arbetsmoment hittades/);
+  assert.match(component, /Inga direkta arbetsmoment hittades/);
   const fence = TIME_ESTIMATE_DATA.items.find(item => item.workArt === 23 && item.point === '410');
   assert.equal(fence.activity.includes('staket eller plank'), true);
   assert.equal(fence.referenceRate, 0.64);
