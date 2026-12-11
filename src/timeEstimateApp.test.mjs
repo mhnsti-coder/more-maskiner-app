@@ -42,7 +42,7 @@ test('work-item search is global and filters a dedicated work-item selector', ()
   assert.match(component, /const direct = allItems\.filter/);
   assert.match(component, /Vad ska du bygga\?/);
   assert.match(component, /Välj arbetsmoment/);
-  assert.match(component, /filteredItems\.slice\(0,100\)\.map/);
+  assert.match(component, /visibleItems\.slice\(0,100\)\.map/);
   assert.doesNotMatch(component, /searchSuggestions/);
   assert.doesNotMatch(component, /te-search-shortcuts/);
   assert.doesNotMatch(component, /te-search-result-main/);
