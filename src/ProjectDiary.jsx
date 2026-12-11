@@ -37,7 +37,10 @@ export default function ProjectDiary({company,session,onBack}) {
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
-  const [projectFilter,setProjectFilter]=useState('all');\n  const [customPdfPeriod,setCustomPdfPeriod]=useState(false);\n  const [pdfFrom,setPdfFrom]=useState(today);\n  const [pdfTo,setPdfTo]=useState(today);
+  const [projectFilter,setProjectFilter]=useState('all');
+  const [customPdfPeriod,setCustomPdfPeriod]=useState(false);
+  const [pdfFrom,setPdfFrom]=useState(today);
+  const [pdfTo,setPdfTo]=useState(today);
 
   const range=useMemo(()=>periodFor(parseDate(selectedDate),view),[selectedDate,view]);
   const load=async()=>{
