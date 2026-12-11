@@ -1,3 +1,15 @@
+## Rättning av byggfel i Dagbokens kommentarslista – 12 december 2026
+
+- Vercel Preview för committerna `952f57b` och `11dfdd2` misslyckades. Byggloggen visade Vite/JSX-felet **Unexpected token** i `src/ProjectDiary.jsx` vid position 18697.
+- Orsak: en extra avslutande klammerparentes efter det villkorliga JSX-blocket för sparade kommentarer.
+- Felet är rättat genom att ta bort den extra klammerparentesen. Den avsedda UI-lösningen kvarstår: vanligt skrivbart kommentarsfält plus separat knapp som visar en egen rullningsbar lista med sparade kommentarer.
+- Rättningscommit: `e67019026e6a86f82f9dd2a6175f2d5df92fd589`.
+- Ändrad fil i rättningscommit: `src/ProjectDiary.jsx`. Tidigare CSS-commit `11dfdd2d4ad5c0c5b8e0cd4d97f5ce8259956b36` innehåller stilen för listan.
+- Ny Vercel Preview och CI måste kontrolleras för rättningscommitten innan användaren testar. Testa inte de felaktiga deployments.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen merge, ingen `main`, ingen Production-publicering. ByggKalk.se är orörd.
+
+---
+
 ## Dagbok – åtgärd för iOS-kommentarsväljaren (12 december 2026)
 
 - Användaren rapporterade att när hen skulle spara en tidsregistrering på iPhone öppnades den inbyggda iOS-listan för sparade kommentarer över formulärets nederkant och skymde knapparna.
