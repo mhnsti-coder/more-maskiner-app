@@ -82,3 +82,13 @@ test('search is submitted in place and the work rows and totals share one panel'
   assert.doesNotMatch(component, /<h2>2\. Dina arbetsmoment<\/h2>/);
   assert.match(component, /<h2>2\. Spara i projekt<\/h2>/);
 });
+
+
+test('searching for altan finds the source-referenced trall construction items', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /query\.includes\('altan'\)/);
+  assert.match(component, /item\.workArt === 23 && \['401','402','403'\]\.includes\(item\.point\)/);
+  const items = TIME_ESTIMATE_DATA.items.filter(item => item.workArt === 23 && ['401','402','403'].includes(item.point));
+  assert.equal(items.length, 3);
+  assert.deepEqual(items.map(item => item.unit), ['m','m','m']);
+});

@@ -67,6 +67,12 @@ export default function TimeEstimateCalculator({
     const searchAliases = useMemo(() => {
     const query = searchedQuery.trim().toLocaleLowerCase('sv-SE');
     if (!query) return [];
+    if (query.includes('altan')) {
+      // The source directs visible trall floors to work type 23, points 401–403; expose these when users search for an altan.
+      return allItems.filter(item =>
+        item.workArt === 23 && ['401','402','403'].includes(item.point)
+      );
+    }
     if (query.includes('trall')) {
       // The source comment under work type 24, point 104 directs visible trall floors to work type 23, points 401–403.
       return allItems.filter(item =>
