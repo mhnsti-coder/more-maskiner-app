@@ -3771,3 +3771,16 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Rör inte den separata webbplatsen ByggKalk.se.
 - Gör bara den ändring användaren uttryckligen beställt. Inga sidoförbättringar eller redesign.
 - Var tydlig med skillnaden mellan kodändring, testresultat, CI, Vercel Preview och användarens manuella godkännande.
+
+
+---
+
+## 11 december 2026 – Tidsuppskattning: omfattning beslutad, utveckling nästa steg
+- Användaren har gett klartecken att gå vidare med **endast** den nya fristående boxen Tidsuppskattning. Inga ändringar i befintliga boxars funktion eller design, inga sidoförbättringar.
+- Den fullständiga kravbilden och besluten är nu samlade i `TIDSUPPSKATTNING-SPEC.md`.
+- Beslutade användarkrav: arbetskategori → arbetsmoment → mängd med rätt enhet; flera moment och arbetskategorier i samma uppskattning; korta relevanta följdfrågor; separat låst referenstid och separat redigerbar egen uppskattad tid (ingen automatisk kopiering); egna arbetsrader; hantering av de tio ej tidsatta fallen utan påhittad referenstid; spara i befintligt/nytt projekt; öppna/redigera i Tidsuppskattning-boxen och spara samma post igen; PDF med företagets logotyp uppe till höger i sidhuvudet och ByggKalk-logotypen nere till vänster i sidfoten.
+- Beräkningsunderlaget innehåller 979 arbetsmoment, 17 arbetsarter, 256 dokumenterade punktvillkor, 237 bestämmelse-/kommentarrader och 10 identifierade ej tidsatta fall. Fyra formelundantag i arbetsart 42 (303–306) ska hanteras som formelposter, inte saknade tider.
+- Källtolkningar som inte är fastställda får inte gissas. Särskilt arbetsart 30:s 2,5/5-procentsreduktion ska inte automatiseras innan kumulativ/ersättande tolkning verifierats. Objekt-/vintertillägg och ställningspassager kräver faktiska förutsättningar.
+- Dokumentationscommit: `351fd5df892fdd2aaf71ca26bf5e489156da582b`. Ingen appkod, Supabase-tabell eller migration har ännu ändrats för Tidsuppskattning.
+- Nästa steg: implementera endast den nya boxen och de minsta nödvändiga anslutningarna till meny, routing, befintligt projektsparande/redigering och PDF. Återanvänd gemensamma funktioner utan att ändra deras beteende för andra boxar.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och inget arbete på ByggKalk.se.
