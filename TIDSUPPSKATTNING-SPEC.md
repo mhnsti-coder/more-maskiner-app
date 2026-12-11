@@ -168,3 +168,16 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - Snickaren anger uppmätt mängd enligt källans mätbestämmelser; boxen visar rätt källenhet och relevanta punktvillkor, men gör inte en generell geometrisk mängdavläsning åt användaren.
 - Källarbetsbokens egen kontrollnotering gäller fortfarande: punktnummer/enheter och referenstider är avstämda på angiven nivå, men varje aktivitetstext och kommentar är inte manuellt korrekturläst ord för ord. Käll-PDF:en är överordnad vid avvikelse.
 - Ingen Production-publicering, ingen ändring i `main`, ingen merge och inget arbete på ByggKalk.se.
+
+
+## Sökförbättring – 11 december 2026
+- Efter användarens Preview-feedback har sökningen ändrats så att en ifylld sökfras söker över samtliga 17 arbetsarter, inte bara den valda kategorin.
+- Under sökfältet visas nu en klickbar lista med träffar från alla arbetskategorier, inklusive arbetsart, punkt, enhet, referenstid och PDF-sida. Val av träff byter vald arbetskategori automatiskt.
+- När sökfältet är tomt visas exempel på sökord: Staket, Trall, Altan, Räcke, Panel, Golv, Fönster och Dörr.
+- Sökordet **staket** hittar arbetsart 23, punkt 410: tillverkning och montering av staket eller plank t.o.m. 2,0 m, 0,64 tim/m², PDF s. 112. Källkommentaren anger att den inte avser bullerplank.
+- Sökordet **trall** hittar relevanta källposter. Källan säger uttryckligen att synliga trallgolv mäts i arbetsart 23 punkt 401–403; de tre posterna heter i listan ”Övrigt konstruktionsvirke” och har enheten meter. Sökningen visar dem som källhänvisade träffar, utan att döpa om källmomenten.
+- **Altan/terrass** finns inte som separat namngivet arbetsmoment i källförteckningen. Sökningen ger därför ingen påhittad direkt match; användaren får besked om att välja trallrelaterad källpost eller lägga till altanen som eget arbetsmoment.
+- Rättningen är begränsad till `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css` och söktest i `src/timeEstimateApp.test.mjs`.
+- Rättningscommit: `69474e5cf812ef6315ba651606b0908561fd3a47`.
+- GitHub Actions run **#1815**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från exakt samma commit: https://more-maskiner-knglinkdj-mhnsti-coder.vercel.app. HTML och nya JS/CSS svarar HTTP 200; JS-bundle innehåller den globala sökningen.
