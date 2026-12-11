@@ -114,3 +114,22 @@ Under Hantera medlemmar kan behöriga administratörer se företagets användare
 - Kontrollera att mått anges i rätt enhet enligt fältets märkning.
 - Grundberäkning och inköpsförslag är två olika resultat.
 - ByggKalk räknar materialåtgång utifrån inmatade uppgifter. Resultatet är inte en fullständig konstruktionshandling eller automatisk stomlista.
+
+
+## Tidsuppskattning – skapa en tidskalkyl och spara i projekt
+
+Tidsuppskattning används för att sammanställa arbetsmoment och beräkna en referenstid för arbetet.
+
+1. Öppna **Tidsuppskattning**.
+2. Skriv vad du ska bygga eller vilket arbete du vill hitta i sökfältet och sök.
+3. Om materialval visas kan du välja ett eller flera material som finns representerade bland sökträffarna.
+4. Öppna listan **Arbetsmoment** och markera ett eller flera relevanta moment. Tryck på **Klar** när du är färdig med urvalet.
+5. Tryck på **Lägg till valda** för att lägga in momenten i tidsuppskattningen. Du kan söka igen och lägga till fler moment.
+6. Fyll i mängden för varje arbetsmoment. Använd den enhet som visas på raden; enheten kommer från källunderlaget.
+7. Referenstiden räknas fram från mängden och momentets referenstid per enhet. Om du vill kan du justera referenstiden för den aktuella raden. Källans ursprungliga referensvärde bevaras.
+8. Fyll vid behov i **Egen tid** för din egen uppskattning. Den redovisas separat och ändrar inte referenstiden.
+9. Kontrollera arbetsraderna och totalsummorna för **Total referenstid** och **Total egen uppskattad tid**.
+10. Välj att spara tidsuppskattningen i ett projekt och välj det projekt den hör till. Den sparade tidsuppskattningen kopplas då till projektet.
+11. Skapa PDF om du vill ha ett underlag att spara eller dela.
+
+Du kan dölja sökresultaten medan du arbetar med sammanställningen och visa dem igen när du vill fortsätta välja arbetsmoment. Kontrollera alltid mängder, enheter och källhänvisningar innan du använder tidsunderlaget.
