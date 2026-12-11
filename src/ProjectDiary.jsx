@@ -95,6 +95,8 @@ export default function ProjectDiary({company,session,onBack}) {
       const group=groupedProjects.get(key);
       group.hours+=Number(item.hours||0);
       group.entries.push({
+        sortDate:item.work_date,
+        sortTime:item.start_time||'',
         date:dateLabel(item.work_date),
         hours:fmtHours(item.hours)+' tim',
         time:item.start_time&&item.end_time
@@ -104,7 +106,9 @@ export default function ProjectDiary({company,session,onBack}) {
       });
     });
     const projectGroups=[...groupedProjects.values()]
-      .map(group=>({...group,entries:group.entries.sort((a,b)=>a.date.localeCompare(b.date,'sv'))}))
+      .map(group=>({...group,entries:group.entries
+        .sort((a,b)=>a.sortDate.localeCompare(b.sortDate)||(a.sortTime||'').localeCompare(b.sortTime||''))
+        .map(({sortDate,sortTime,...entry})=>entry)}))
       .sort((a,b)=>a.name.localeCompare(b.name,'sv'));
     const pdfTotal=selectedEntries.reduce((sum,item)=>sum+Number(item.hours||0),0);
     const subtitle=`Period: ${exportRange[0]} – ${exportRange[1]} · ${projectFilter==='all'?'Samtliga projekt':projects.find(item=>item.id===projectFilter)?.name||''}`;
