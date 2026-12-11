@@ -3363,3 +3363,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Kodcommit: `6c94ce6515d5a931859b4ee1e62b6b6071dee995`.
 - GitHub Actions run **#1846** körs/verifieras separat; Vercel Preview byggs från denna commit.
 - Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
+
+
+## Slutkontroll – flerval från sökresultat, 11 december 2026
+- Slutlig kodcommit efter testkorrigering: `2114fc37d750d6558277720688c217bacc653863`.
+- GitHub Actions run **#1851**: success. Samtliga 240 tester passerar, `npm run build` passerar och Deno-kontrollen passerar.
+- Vercel har inte skapat en deployment för denna commit. Försök att skapa Preview stoppades av Vercels kvot: `api-deployments-free-per-day`, gränsen är nådd och Vercel anger att ny API-deployment kan göras om 24 timmar. Därför finns ingen verifierad Preview-URL för den slutliga koden ännu. Den tidigare Preview-länken är från en äldre commit och ska inte användas för att testa denna ändring.
+- Ingen Production-deployment har gjorts.
