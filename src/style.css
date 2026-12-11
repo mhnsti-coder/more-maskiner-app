@@ -674,3 +674,13 @@
  .diary-main-section-heading h2{font-size:19px}
  .diary-entry-head{align-items:flex-start}
 }
+
+
+/* Dagbok: ersätt iOS native select med en kontrollerad kommentarslista */
+.diary-saved-comment-picker{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.diary-saved-comment-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:1px solid #414348;border-radius:8px;background:#242629;color:#eee;text-align:left;font:inherit;font-size:13px;font-weight:650}
+.diary-saved-comment-toggle:focus-visible,.diary-saved-comment-options button:focus-visible{outline:2px solid #e45b60;outline-offset:2px}
+.diary-saved-comment-options{display:flex;flex-direction:column;max-height:180px;overflow-y:auto;border:1px solid #383a3d;border-radius:8px;background:#17191b;-webkit-overflow-scrolling:touch}
+.diary-saved-comment-options button{width:100%;padding:11px 12px;border:0;border-bottom:1px solid #303236;background:transparent;color:#eee;text-align:left;font:inherit;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.diary-saved-comment-options button:last-child{border-bottom:0}
+.diary-saved-comment-options button:active{background:#302326}
