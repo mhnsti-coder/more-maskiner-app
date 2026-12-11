@@ -313,3 +313,17 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - GitHub Actions #1878: npm test, Vite build och Deno check rapporterade success. Sista workflow-städsteget var ännu in progress vid senaste kontroll.
 - Vercel Preview för exakt HEAD blockerad av HTTP 402 `api-deployments-free-per-day` (retryAfter 86400). En äldre Preview från kodcommit `501aa84` är READY men är inte från slutlig HEAD och ska inte användas för användartest.
 - Nästa steg är Preview från exakt HEAD när kvoten tillåter; ingen Production-publicering.
+
+
+## Rättat urval i Tidsuppskattning – 11 december 2026
+- Den tidigare lösningen med menyerna **Arbetstyp** och **Delområde** är ersatt. De motsvarade inte användarens överenskommelse.
+- Nytt flöde: sök exempelvis **Bjälklag** → välj frivilligt material (endast material som kan utläsas ur de aktuella källposternas aktivitetstext/kommentar) → öppna **Arbetsmoment** och markera ett eller flera moment i samma meny → tryck **Klar** för att stänga menyn → tryck **Lägg till valda**.
+- Materialnamnen som kan visas är Trä, Betong och Stål, men varje alternativ visas endast om minst en av de aktuella sökträffarna faktiskt innehåller motsvarande materialterm. Inga material eller arbetsmoment läggs till i källkatalogen. Katalogen saknar ett separat materialfält; klassningen görs därför genom träff i källpostens aktivitet, kommentar eller delområdestext och ska inte beskrivas som separat verifierad metadata.
+- För sökningen **Bjälklag** innehåller källan 60 träffar och källtexterna innehåller uttryckligen trä, betong och stål. Arbetsmomentmenyn visar de faktiska källposterna med arbetsmoment, arbetsart, punkt och referenstid/enhet.
+- När valda moment läggs till visas deras befintliga mängdfält direkt med källans enhet, exempelvis m² eller m (löpmeter). Befintlig beräkningsmotor, referenstid, egen tid, följdfrågor, projektflöde och PDF-flöde har inte avsiktligt ändrats.
+- Varje meny har en synlig **Klar**-knapp som stänger den. Valda arbetsmoment läggs till via **Lägg till valda**. Sökningen ligger kvar så att fler moment kan väljas.
+- Kodändringar: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
+- Kodcommits: `63be671fb702a879a0995110b51b3bd853d6b88b`, `76e63a19fc0a4d767e3c2cf0eb7494e88059dd9a`, `51ec31bdf192b5954b05873b46f09fa4a7fe1edb`, `fad277e607c0848cea6cac2d2eba81acaa424eeb`, `b00fb16ffe40ddfa760ee5f36145e517a50cd5e6`.
+- Aktuell kod-HEAD vid dokumentation: `b00fb16ffe40ddfa760ee5f36145e517a50cd5e6` på endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- GitHub Actions-test/build har ännu inte körts/verifierats för dessa commits. Vercel-status för HEAD rapporterar `failure` med build-rate-limit; ingen Preview från denna HEAD är verifierad. Användaren ska inte testa en äldre Preview som om den innehöll denna ändring.
+- Ingen ändring i `main`, ingen merge och ingen Production-publicering.
