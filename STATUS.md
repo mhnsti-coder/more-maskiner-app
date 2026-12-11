@@ -3723,3 +3723,51 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Teständringens commit: `86cbf65fb8945a848db2bed3c547b690d8a546fe`.
 - CI för denna nya commit ska kontrolleras innan arbetet betraktas som grönt. Vercel Preview behövs inte för enbart denna teständring; ingen ny användartestning begärs på grund av den.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+---
+
+# AKTUELL ÖVERLÄMNING – 11 december 2026
+
+## Appens aktuella arbetsläge
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Enda arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste appkodcommit i denna arbetssekvens: `86cbf65fb8945a848db2bed3c547b690d8a546fe`. Därefter har endast dokumentation ändrats.
+- GitHub Actions run **#1799** för kodcommitten `86cbf65fb8945a848db2bed3c547b690d8a546fe` är **success**. Den föregående run #1796 föll på en exakt flyttalsjämförelse i ett TRALL-test; testet ändrades till en toleransjämförelse. Själva beräkningsmotorn ändrades inte i denna rättning.
+- Senaste dokumentationsuppdatering före denna notering var branch-HEAD `86cbf65fb8945a848db2bed3c547b690d8a546fe`. Denna och de nya överlämningsnoteringarna är dokumentationsändringar.
+- Fast Preview-arbetsadress: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app. Kontrollera alltid att aktuell deployment är READY och att dess SHA motsvarar avsedd branch-HEAD innan användaren ombeds testa.
+- Ingen ny funktionell appändring har gjorts för Tidsuppskattning. Ingen databasändring eller Supabase-migration har gjorts för den funktionen.
+
+## Senaste godkända funktionella arbete
+- TRALL: automatisk rekommendation av bästa standardlängd, snickaren kan välja en annan längd, resultat/inköpsantal/spill följer valet och PDF visar den aktiva valda längden.
+- Den detaljerade kaplistan/läggningsplanen är borttagen från snickarens resultatvy.
+- Användaren har uttryckligen testat och godkänt TRALL: **”Nu funkar det som jag vill. Check på den.”**
+- Ändra inte TRALL igen utan ny uttrycklig beställning eller felrapport.
+- Projektarkivets Redigera för Fönster & dörrar öppnar den vanliga huvudboxen med valt projekt; användaren har godkänt navigeringsflödet.
+- Äldre historiska avsnitt i filen kan innehålla status som senare har ersatts. Denna aktuella överlämning och de senast daterade avsnitten gäller före äldre noteringar.
+
+## Ny separat funktion: Tidsuppskattning
+- Ett nytt separat produktunderlag är skapat: `TIDSUPPSKATTNING-SPEC.md`. Läs den filen tillsammans med denna status och `HANDOVER-NEXT-CHAT.md`.
+- Funktionen ska bli en egen ByggKalk-box, **Tidsuppskattning**, fristående från befintliga beräkningsboxar.
+- Källan är Ny- och Ombyggnadslistan 2023, Version 2 (224 sidor). Sammanställt Excel-underlag är `ByggKalk_Tidsuppskattning_Fardigt_underlag_v20.xlsx`, levererat till användaren i chatten 11 december 2026.
+- Arbetsboken omfattar 979 arbetsmomentsposter från 17 arbetsarter, 256 dokumenterade punktvillkor, 237 bestämmelse-/kommentarrader och 10 identifierade fall utan publicerad referenstid.
+- Källkontroll: samtliga 979 punktnummer och enheter hittades på angivna PDF-sidor. 975 av 979 referenstider matchade direkta tabellvärden; fyra undantag gäller arbetsart 42 punkterna 303–306 där tabellen markerar * och fullpris/tid framgår av kommentaren. Detta är inte samma sak som att varje aktivitetstext och kommentar har korrekturlästs manuellt ord för ord. Var tydlig med begränsningen.
+- Grundidén: snickaren väljer arbetsart/kapitel/arbetsmoment och anger mängd. ByggKalk hanterar enheter, mätregler, tillägg, avdrag, procentsatser och beroenden i bakgrunden. Flera rader kan kombineras, tid visas per rad och som total, och uppskattningen ska kunna sparas i projekt, öppnas/redigeras och exporteras till PDF.
+- UX-kravet är att det ska vara busenkelt för snickaren. Han ska inte behöva tolka listans tekniska regler eller själv räkna ut tillägg.
+- Viktigt: källan får inte förenklas på ett sätt som ändrar villkoren. Hitta aldrig på referenstider. Poster utan referenstid ska inte få ett automatiskt påhittat värde.
+- Öppna tolkningsfrågor finns dokumenterade, bland annat badrums-/toalettreduktioner i arbetsart 30, projektspecifika objekt-/vintertillägg och faktiska ställningspassager. De måste beslutas innan motsvarande automatisering.
+- **Ingen kodning får börja innan användaren har granskat och uttryckligen godkänt underlaget och beräkningslogiken.** I nuläget är endast källunderlaget sammanställt; produktlogik och implementation är inte godkända.
+- Om Excel-underlaget inte följer med till nästa chatt ska användaren ombes bifoga v20-arbetsboken igen. Anta inte att en sandbox-länk överlever chattbyte.
+
+## Nästa steg
+1. I nästa chatt läs `STATUS.md`, `HANDOVER-NEXT-CHAT.md` och `TIDSUPPSKATTNING-SPEC.md` från denna gren.
+2. Be användaren bifoga Excel-underlaget v20 om det inte redan finns tillgängligt.
+3. Gå igenom öppna produkt- och beräkningsbeslut tillsammans med användaren.
+4. Avvakta uttryckligt godkännande. Börja inte koda, skapa tabeller eller migreringar i Supabase eller ändra befintliga boxar innan dess.
+
+## Oförändrade skyddsregler
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Rör inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
+- Rör inte den separata webbplatsen ByggKalk.se.
+- Gör bara den ändring användaren uttryckligen beställt. Inga sidoförbättringar eller redesign.
+- Var tydlig med skillnaden mellan kodändring, testresultat, CI, Vercel Preview och användarens manuella godkännande.
