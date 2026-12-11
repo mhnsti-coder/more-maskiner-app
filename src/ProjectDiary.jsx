@@ -89,7 +89,16 @@ export default function ProjectDiary({company,session,onBack}) {
     const dayMap=new Map();selectedEntries.forEach(item=>{if(!dayMap.has(item.work_date))dayMap.set(item.work_date,[]);dayMap.get(item.work_date).push(item);});
     const weekMap=new Map();[...dayMap.entries()].forEach(([date,items])=>{const monday=isoDate(mondayOf(parseDate(date)));if(!weekMap.has(monday))weekMap.set(monday,[]);weekMap.get(monday).push({date,items});});
     const sections=[...weekMap.entries()].map(([monday,days])=>{
-      const rows=days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.start_time&&item.end_time?[[ 'Tid',String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min' ]]:[]),...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']));
+      const rows=[];
+      days.forEach(({date,items})=>{
+        items.forEach(item=>{
+          rows.push([dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim']);
+          if(item.start_time&&item.end_time)rows.push(['Tid',String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min']);
+          if(item.comment)rows.push(['Kommentar',item.comment]);
+        });
+        const dayHours=items.reduce((sum,item)=>sum+Number(item.hours||0),0);
+        rows.push(['Dagens summa',fmtHours(dayHours)+' tim']);
+      });
       const weekHours=days.reduce((sum,day)=>sum+day.items.reduce((daySum,item)=>daySum+Number(item.hours||0),0),0);
       rows.push(['Veckosumma',fmtHours(weekHours)+' tim']);
       return {title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows};
