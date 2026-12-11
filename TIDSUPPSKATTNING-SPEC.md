@@ -3,7 +3,7 @@
 Uppdaterad: 11 december 2026
 
 ## Status
-Användaren har godkänt att arbetet med den nya boxen Tidsuppskattning går vidare enligt denna avgränsning. Detta dokument beskriver vad som får byggas. Ingen funktionell appkod, databasstruktur eller Supabase-migration för Tidsuppskattning har ännu skapats.
+Användaren har godkänt att arbetet med den nya boxen Tidsuppskattning går vidare enligt denna avgränsning. Den första implementationen är nu inlagd i utvecklingsgrenen. Ingen ny databasstruktur eller Supabase-migration har skapats; befintlig sparad-beräkningstabell återanvänds.
 
 ## Absolut omfattning
 - Skapa endast en ny, fristående ByggKalk-box med namnet **Tidsuppskattning**.
@@ -144,3 +144,27 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - **Tidsuppskattning** ska visas som en egen fristående box direkt under boxen **Projektarkiv** på appens första sida.
 - Den ska inte ligga inuti Projektarkiv och inte vara en underfunktion till en annan box.
 - Ändra inte ordning, placering, utseende eller beteende för några andra boxar. Lägg endast till den nya boxen på den överenskomna platsen.
+
+
+## Implementation status – 11 december 2026
+- Implementationscommit: `7af2d0d6bc153a2972f38c4f12fce4a7c01dbf81` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ny fristående box **Tidsuppskattning** ligger direkt under Projektarkiv på startsidan.
+- Importerad datakatalog: 979 arbetsmoment från 17 arbetsarter, 256 verifierade punktvillkor, 25 verifierade källregelposter, 19 beräkningsmodellrader och 10 ej tidsatta fall.
+- Två oberoende tidsfält per rad: låst referenstid och redigerbar egen uppskattad tid. Egen tid kopieras aldrig automatiskt från referenstiden.
+- Implementerade beräkningsregler: grundtid × mängd; ombyggnad +9 % med källans undantag; arbetsart 51 punkt 101 6 % av kvalificerade timmar; höjdtillägg; metodfaktorer för relevanta betongmoment; reduktion för uttryckligen kvalificerade färdigkapade delar; arbetsart 50:s trösklar >600/>1000; arbetsart 36 punkt 110 med faktiska passager; arbetsart 42 punkterna 301–306 inklusive >75 %-hänvisningen för 305/306; minsta 1 m för arbetsart 23:s metermätta poster och minsta 5 m² när takställning markeras.
+- De 256 verifierade punktvillkoren kopplas till arbetsmoment och visas när punkt eller punktintervall matchar.
+- Eget arbetsmoment och ej tidsatta poster saknar referenstid och påverkar endast egen uppskattad tid.
+- Sparande i nytt/befintligt projekt och redigering återanvänder `build_saved_calculations`; redigering uppdaterar samma post. Ingen migration eller ny tabell.
+- Egen PDF-export för Tidsuppskattning: företagets logotyp uppe till höger i sidhuvudet, ByggKalk-logotyp nere till vänster i sidfoten, rader, källsidor och separata totalsummor.
+- Ändrade/nya appfiler är begränsade till: `src/HomeScreen.jsx`, `src/main.jsx`, `src/ProjectsWorkspace.jsx`, `src/pdfExport.js`, samt nya `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateData.js`, `src/timeEstimateEngine.js`, `src/timeEstimateEngine.test.mjs`, `src/timeEstimateApp.test.mjs`.
+- GitHub Actions run **#1811**: success. `npm test`: 233 passerade, 0 fel. `npm run build`: success. Deno check för Supabase-funktionerna: success.
+- Vercel Preview är **READY** från exakt samma commit: https://more-maskiner-otab991z8-mhnsti-coder.vercel.app. Preview-roten och byggda JS/CSS-filer svarar HTTP 200.
+- Användarens manuella genomgång av hela arbetsflödet, projektredigering och PDF återstår. CI och HTTP-kontroll är inte samma sak som manuell funktionell acceptans.
+
+### Medvetna begränsningar som ska vara synliga
+- Arbetsart 30:s reduktion vid fler än 50/100 badrum/toaletter är inte automatiserad eftersom kumulativ/ersättande tolkning inte är fastställd.
+- Objekt- och vintertillägg har inte schabloniserats eller lagts på automatiskt; de kräver avtalade projektspecifika uppgifter.
+- Ställningspassager kräver faktiska indata. Exceptionell ställningsförankring är ej tidsatt.
+- Snickaren anger uppmätt mängd enligt källans mätbestämmelser; boxen visar rätt källenhet och relevanta punktvillkor, men gör inte en generell geometrisk mängdavläsning åt användaren.
+- Källarbetsbokens egen kontrollnotering gäller fortfarande: punktnummer/enheter och referenstider är avstämda på angiven nivå, men varje aktivitetstext och kommentar är inte manuellt korrekturläst ord för ord. Käll-PDF:en är överordnad vid avvikelse.
+- Ingen Production-publicering, ingen ändring i `main`, ingen merge och inget arbete på ByggKalk.se.
