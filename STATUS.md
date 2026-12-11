@@ -1,3 +1,15 @@
+## Dagbokens PDF – kronologisk sortering inom projekt – 12 december 2026
+
+- PDF-exportens projektgruppering och visuella layout behålls.
+- Varje projekts registreringar sorteras nu efter det faktiska arbetsdatumet (`work_date`) i stigande ordning, äldsta datum först. Tidigare sorterades de felaktigt efter formaterad datumtext, vilket kunde ge fel ordning.
+- Vid flera registreringar samma datum sorteras poster med starttid i stigande ordning. Poster utan starttid får tom sorteringstid.
+- Sorteringsnycklarna används endast internt och tas bort innan data skickas till PDF-renderaren; PDF-innehållet och övriga funktioner påverkas inte.
+- Kodcommit: `9ab34d519913c0fe30aee1fac1391c98dddab817`, fil `src/ProjectDiary.jsx`.
+- Nästa steg: verifiera CI och att Vercel Preview för rätt commit blir READY; användaren ska därefter testa PDF:en.
+- Fortsatt endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge, ingen `main`, ingen Production-publicering. ByggKalk.se är orörd.
+
+---
+
 ## Rättning av byggfel i Dagbokens kommentarslista – 12 december 2026
 
 - Vercel Preview för committerna `952f57b` och `11dfdd2` misslyckades. Byggloggen visade Vite/JSX-felet **Unexpected token** i `src/ProjectDiary.jsx` vid position 18697.
