@@ -3789,3 +3789,22 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 ## 11 december 2026 – Tidsuppskattning: placering på startsidan
 
 - Ytterligare fast UI-beslut: den nya fristående boxen **Tidsuppskattning** ska ligga direkt under **Projektarkiv** på appens första sida. Den ska inte ligga inuti Projektarkiv. Inga andra boxar får flyttas eller ändras.
+
+
+---
+
+## 11 december 2026 – Tidsuppskattning: första implementation klar för Preview-test
+- Ny fristående box **Tidsuppskattning** implementerad på endast `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Placering: egen box direkt under Projektarkiv på appens första sida. Övriga boxar har inte flyttats eller fått ändrad funktion.
+- Kodcommit: `7af2d0d6bc153a2972f38c4f12fce4a7c01dbf81`.
+- Datakatalogen innehåller 979 arbetsmoment/17 arbetsarter, 256 verifierade punktvillkor, 25 verifierade källregelposter och 10 ej tidsatta fall. Arbetsart 42 punkterna 303–306 hanteras som formelposter, inte saknade tider.
+- Boxen har två separata fält per rad: låst referenstid och egen redigerbar uppskattad tid. Ingen automatisk kopiering. Separata totalsummor.
+- Flera arbetsmoment och arbetskategorier, egna arbetsrader, relevanta följdfrågor, beräkningsregler enligt specifikationen, sparande i nytt/befintligt projekt, redigering via Projektarkivet och separat PDF-export är implementerade.
+- PDF-layout: företagets logotyp uppe till höger i sidhuvudet och ByggKalk-logotyp nere till vänster i sidfoten. Övriga PDF-exporter har inte ändrats.
+- Återanvänder befintlig `build_saved_calculations`-tabell; ingen ny Supabase-tabell eller migration.
+- Ändrade befintliga filer endast för minsta nödvändiga anslutningar: `HomeScreen.jsx`, `main.jsx`, `ProjectsWorkspace.jsx`, `pdfExport.js`. Nya isolerade filer för box, CSS, data, beräkningsmotor och tester.
+- GitHub Actions run **#1811**: **success**. Testresultat: **233 pass, 0 fail**. Vite build: success. Deno check: success.
+- Vercel Preview: **READY**, exakt commit `7af2d0d6bc153a2972f38c4f12fce4a7c01dbf81`. URL: https://more-maskiner-otab991z8-mhnsti-coder.vercel.app. HTML, JS och CSS svarade HTTP 200.
+- Ingen manuell användaracceptans ännu. Nästa steg är att användaren testar Preview-flödet och rapporterar eventuella avvikelser; därefter endast riktade rättningar inom Tidsuppskattning.
+- Kvarstående medvetna begränsningar: arbetsart 30:s badrumsreduktion automatiseras inte på grund av olöst tolkning; objekt-/vintertillägg läggs inte på automatiskt; ställningspassager kräver faktiska uppgifter; mängden anges av snickaren enligt källans mätregler. Se `TIDSUPPSKATTNING-SPEC.md`.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och inget arbete på ByggKalk.se.
