@@ -3821,3 +3821,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Rättningscommit: `69474e5cf812ef6315ba651606b0908561fd3a47`.
 - GitHub Actions run **#1815**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview READY från exakt samma commit: https://more-maskiner-knglinkdj-mhnsti-coder.vercel.app. HTML och nya JS/CSS svarar HTTP 200; JS-bundle innehåller den globala sökningen.
+
+
+## UX-justering – sök först, ingen arbetskategori – 11 december 2026
+- Efter användarens mobiltest togs den synliga väljaren **Arbetskategori** bort helt ur Tidsuppskattningens första steg. Den interna arbetsartsindelningen ska inte belasta snickarens arbetsflöde.
+- Sökfältet ligger nu överst och har etiketten **Vad ska du bygga?** med exempel i platshållaren (staket, altan, trall, innervägg).
+- Sökning sker globalt över alla arbetsarter. Sökförslag visas när fältet är tomt. När användaren skriver visas sökresultat och användaren väljer direkt det arbetsmoment som ska läggas till.
+- Arbetsart, punkt, källhänvisning och referenstid visas först som information för det valda arbetsmomentet – inte som ett val som snickaren måste göra.
+- Ändringen är begränsad till `src/TimeEstimateCalculator.jsx` och uppdaterat test i `src/timeEstimateApp.test.mjs`. Ingen annan appfunktion eller annan box ändrad.
+- Commit: `2af09dd554f5b5b521b7a45f600779efc60ce2c6`.
+- GitHub Actions run **#1819**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från samma commit: https://more-maskiner-gfb2mtklt-mhnsti-coder.vercel.app. HTML och JS svarar HTTP 200; kontrollerat att nya söketiketten finns och att den synliga arbetskategoriväljaren saknas.
