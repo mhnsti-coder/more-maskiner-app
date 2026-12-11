@@ -40,7 +40,10 @@ export default function ProjectDiary({company,session,onBack}) {
   const [projectFilter,setProjectFilter]=useState('all');
   const [customPdfPeriod,setCustomPdfPeriod]=useState(false);
   const [pdfFrom,setPdfFrom]=useState(today);
-  const [pdfTo,setPdfTo]=useState(today);\n  const [selectedComments,setSelectedComments]=useState([]);\n  const [newComment,setNewComment]=useState('');\n  const [showCommentPicker,setShowCommentPicker]=useState(false);
+  const [pdfTo,setPdfTo]=useState(today);
+  const [selectedComments,setSelectedComments]=useState([]);
+  const [newComment,setNewComment]=useState('');
+  const [showCommentPicker,setShowCommentPicker]=useState(false);
 
   const range=useMemo(()=>periodFor(parseDate(selectedDate),view),[selectedDate,view]);
   const load=async()=>{
