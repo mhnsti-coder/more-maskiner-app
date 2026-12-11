@@ -81,7 +81,7 @@ export default function ProjectDiary({company,session,onBack}) {
     const exportRange=customPdfPeriod?[pdfFrom,pdfTo]:range;
     if(!exportRange[0]||!exportRange[1]||exportRange[0]>exportRange[1]){setError('Välj en giltig PDF-period.');return;}
     setError('');
-    const {data:pdfEntries,error:pdfError}=await supabase.from('project_diary_entries').select('id,project_id,project_name,work_date,hours,comment').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',exportRange[0]).lte('work_date',exportRange[1]).order('work_date').order('created_at');
+    const {data:pdfEntries,error:pdfError}=await supabase.from('project_diary_entries').select('id,project_id,project_name,work_date,hours,comment,start_time,end_time,break_minutes').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',exportRange[0]).lte('work_date',exportRange[1]).order('work_date').order('created_at');
     if(pdfError){setError('Kunde inte hämta underlaget till PDF.');return;}
     const selectedEntries=projectFilter==='all'?pdfEntries||[]:(pdfEntries||[]).filter(item=>item.project_id===projectFilter);
     const projectMap=new Map();selectedEntries.forEach(item=>projectMap.set(item.project_id,{name:item.project_name,hours:(projectMap.get(item.project_id)?.hours||0)+Number(item.hours||0)}));
@@ -89,7 +89,7 @@ export default function ProjectDiary({company,session,onBack}) {
     const dayMap=new Map();selectedEntries.forEach(item=>{if(!dayMap.has(item.work_date))dayMap.set(item.work_date,[]);dayMap.get(item.work_date).push(item);});
     const weekMap=new Map();[...dayMap.entries()].forEach(([date,items])=>{const monday=isoDate(mondayOf(parseDate(date)));if(!weekMap.has(monday))weekMap.set(monday,[]);weekMap.get(monday).push({date,items});});
     const sections=[...weekMap.entries()].map(([monday,days])=>{
-      const rows=days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']]));
+      const rows=days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.start_time&&item.end_time?[[ 'Tid',String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min' ]]:[]),...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']));
       const weekHours=days.reduce((sum,day)=>sum+day.items.reduce((daySum,item)=>daySum+Number(item.hours||0),0),0);
       rows.push(['Veckosumma',fmtHours(weekHours)+' tim']);
       return {title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows};
