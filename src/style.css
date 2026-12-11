@@ -551,6 +551,7 @@
 
 /* Projektdagbok – följer ByggKalks befintliga mörka kortdesign */
 .project-diary{max-width:1120px;margin:0 auto}
+.diary-primary-action{min-width:220px;min-height:48px;margin:12px 0 8px}
 .diary-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
 .diary-view-switch{display:flex;gap:5px;padding:4px;background:#191a1c;border:1px solid #303236;border-radius:10px}
 .diary-view-switch button{border:0;border-radius:7px;padding:9px 13px;background:transparent;color:#aaa;font-weight:700}
@@ -595,6 +596,7 @@
 .diary-calculated-time b{color:#fff}
 .diary-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
 @media(max-width:620px){
+ .diary-primary-action{width:100%;margin:10px 0}
  .diary-toolbar{align-items:stretch}
  .diary-view-switch{flex:1;justify-content:space-around}
  .diary-period{order:3;width:100%;justify-content:space-between}
