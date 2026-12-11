@@ -3458,3 +3458,13 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Den faktiska hjälpen ligger i `src/HelpPanel.jsx`. Ett nytt avsnitt **Tidsuppskattning** är nu tillagt där med instruktioner för sökning, materialval, flerval, Klar/Lägg till valda, mängd/enhet, referenstid, egen tid, totalsummor, spara i projekt och PDF.
 - `ANVANDARMANUAL.md`, `STATUS.md` och denna överlämningsfil innehåller också dokumentationen.
 - Denna kodändring behöver CI/Preview-verifieras. Be inte användaren leta efter den i appen förrän en Preview från aktuell kod är READY. Ingen Production-publicering, ingen ändring i main.
+
+
+## Avslut – Tidsuppskattning i appens användarmanual (11 december 2026)
+- Användaren har nu bekräftat att avsnittet **Tidsuppskattning** är på plats i appens hjälp-/användarmanual.
+- Den faktiska appkomponenten är `src/HelpPanel.jsx`. Avsnittet beskriver sökning, materialval när alternativ finns, val av flera arbetsmoment, Klar/Lägg till valda, mängd och enhet, referenstid, egen tid, totalsummor, sparande i projekt och PDF.
+- Den separata filen `ANVANDARMANUAL.md` samt `STATUS.md` och `HANDOVER-NEXT-CHAT.md` innehåller också dokumentationen.
+- Användaren har tidigare testat att skapa en tidsuppskattning och spara den i ett projekt och bekräftat att det fungerar.
+- **Status: KLART och användarbekräftat. Inga utestående åtgärder för denna leverans.**
+- Senaste dokumentations-/branchcommit som användes för publiceringsförsöket: `4d170f774dc611ce5e2122ac95e0c39ddff16c89`. Användaren har därefter bekräftat att manualen nu visas i appen.
+- Fortsättningsregler gäller: arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering utan uttryckligt godkännande.
