@@ -3435,6 +3435,8 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Varje meny har en synlig **Klar**-knapp som stänger den. Valda arbetsmoment läggs till via **Lägg till valda**. Sökningen ligger kvar så att fler moment kan väljas.
 - Kodändringar: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
 - Kodcommits: `63be671fb702a879a0995110b51b3bd853d6b88b`, `76e63a19fc0a4d767e3c2cf0eb7494e88059dd9a`, `51ec31bdf192b5954b05873b46f09fa4a7fe1edb`, `fad277e607c0848cea6cac2d2eba81acaa424eeb`, `b00fb16ffe40ddfa760ee5f36145e517a50cd5e6`.
-- Aktuell kod-HEAD vid dokumentation: `b00fb16ffe40ddfa760ee5f36145e517a50cd5e6` på endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell kod-HEAD vid dokumentation: `12c1fae37d34d6f534e78ea45721c9206c7467d7` på endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
 - GitHub Actions-test/build har ännu inte körts/verifierats för dessa commits. Vercel-status för HEAD rapporterar `failure` med build-rate-limit; ingen Preview från denna HEAD är verifierad. Användaren ska inte testa en äldre Preview som om den innehöll denna ändring.
 - Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+- Efter dokumentationsuppdateringen gjordes två små avgränsade korrigeringar: materialbyte rensar tidigare markerade arbetsmoment (`a6da9842c71a371cf693e2670523d4cbed74a962`) och **Klar**-knappen hålls synlig i den rullande menyn (`12c1fae37d34d6f534e78ea45721c9206c7467d7`).
