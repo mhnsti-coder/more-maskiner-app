@@ -115,16 +115,18 @@ test('search results can be hidden and reopened without clearing the search', ()
 });
 
 
-test('search results can be narrowed by source-backed work type and chapter facets', () => {
+test('search results use compact source-backed multi-select dropdown filters', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
   assert.match(component, /const workArtOptions = useMemo/);
   assert.match(component, /const chapterOptions = useMemo/);
   assert.match(component, /selectedWorkArts\.includes\(item\.workArtName\)/);
   assert.match(component, /selectedChapters\.includes\(item\.chapterName\)/);
-  assert.match(component, /Arbetstyp/);
-  assert.match(component, /Delområde/);
-  assert.match(component, /Rensa filter/);
+  assert.match(component, /<details className="te-filter-dropdown">/);
+  assert.match(component, /<input type="checkbox" checked=\{selectedWorkArts\.includes\(option\)\}/);
+  assert.match(component, /<input type="checkbox" checked=\{selectedChapters\.includes\(option\)\}/);
+  assert.match(component, /Återställ alla/);
+  assert.match(component, /Alternativen hämtas från träffarna i sökningen/);
   assert.match(component, /visibleItems\.slice\(0,100\)\.map/);
   assert.match(component, /Inga arbetsmoment matchar de valda filtren/);
-  assert.match(component, /aria-pressed/);
+  assert.doesNotMatch(component, /te-filter-chip|te-filter-options/);
 });
