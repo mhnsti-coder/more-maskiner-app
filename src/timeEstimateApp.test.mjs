@@ -36,3 +36,17 @@ test('the new catalog includes every work category and all extracted reference r
   assert.equal(TIME_ESTIMATE_DATA.items.length, 979);
   assert.equal(TIME_ESTIMATE_DATA.workTypes.length, 17);
 });
+
+test('work-item search is global and provides visible search suggestions', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /Sökresultat från alla arbetskategorier/);
+  assert.match(component, /searchSuggestions = \['Staket','Trall','Altan'/);
+  assert.match(component, /const direct = allItems\.filter/);
+  assert.match(component, /setWorkArt\(String\(item\.workArt\)\)/);
+  assert.match(component, /Inget direkt arbetsmoment hittades/);
+  const fence = TIME_ESTIMATE_DATA.items.find(item => item.workArt === 23 && item.point === '410');
+  assert.equal(fence.activity.includes('staket eller plank'), true);
+  assert.equal(fence.referenceRate, 0.64);
+  const trallLink = TIME_ESTIMATE_DATA.conditions.find(item => item.key.includes('24:1') && item.key.includes('104'));
+  assert.ok(trallLink?.text.includes('Trallgolv mäts i arbetsart 23 punkt 401–403.'));
+});

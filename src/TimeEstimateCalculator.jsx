@@ -65,11 +65,29 @@ export default function TimeEstimateCalculator({
 
   const allItems = useMemo(() => [...TIME_ESTIMATE_DATA.items, ...TIME_ESTIMATE_DATA.unscheduled], []);
   const categoryItems = useMemo(() => allItems.filter(item => item.workArt === Number(workArt)), [allItems, workArt]);
-  const filteredItems = useMemo(() => categoryItems.filter(item => {
+  const searchAliases = useMemo(() => {
     const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
-    if (!query) return true;
-    return [item.point, item.activity, item.chapterName, item.comment].join(' ').toLocaleLowerCase('sv-SE').includes(query);
-  }), [categoryItems, itemSearch]);
+    if (!query) return [];
+    if (query.includes('trall')) {
+      // The source comment under work type 24, point 104 directs visible trall floors to work type 23, points 401–403.
+      return allItems.filter(item =>
+        (item.workArt === 23 && ['401','402','403'].includes(item.point)) ||
+        (item.workArt === 24 && ['104','109'].includes(item.point))
+      );
+    }
+    return [];
+  }, [allItems, itemSearch]);
+  const filteredItems = useMemo(() => {
+    const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
+    if (!query) return categoryItems;
+    const direct = allItems.filter(item =>
+      [item.point, item.activity, item.chapterName, item.comment, item.workArtName]
+        .join(' ').toLocaleLowerCase('sv-SE').includes(query)
+    );
+    const merged = [...direct, ...searchAliases];
+    return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
+  }, [allItems, categoryItems, itemSearch, searchAliases]);
+  const searchSuggestions = ['Staket','Trall','Altan','Räcke','Panel','Golv','Fönster','Dörr'];
   const selectedItem = findTimeEstimateItem(selectedItemId);
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
@@ -159,14 +177,28 @@ export default function TimeEstimateCalculator({
           <input value={itemSearch} onChange={event => setItemSearch(event.target.value)} placeholder="Sök på moment eller punkt…" />
         </label>
       </div>
-      <label className="te-field"><span>Välj arbetsmoment</span>
+      {itemSearch.trim() ? <div className="te-search-results">
+        <div className="te-search-results-head"><b>Sökresultat från alla arbetskategorier</b><span>{filteredItems.length} träffar</span></div>
+        {filteredItems.length ? filteredItems.slice(0,30).map(item => <button type="button" key={item.id} className={selectedItemId===item.id?'te-search-result is-selected':'te-search-result'} onClick={() => {setSelectedItemId(item.id);setWorkArt(String(item.workArt));}}>
+          <span className="te-search-result-main"><b>{item.activity}</b><small>{item.workArt} – {item.workArtName} · Punkt {item.point}</small></span>
+          <span className="te-search-result-meta"><b>{item.referenceRate===null || item.unscheduled ? 'Saknar tid' : decimal(item.referenceRate)+' tim/'+item.unit}</b><small>PDF s. {item.pdfPage || '–'}</small></span>
+        </button>) : <div className="te-search-empty">
+          Inget direkt arbetsmoment hittades för ”{itemSearch}”.
+          {/(altan|terrass)/i.test(itemSearch) ? ' Underlaget har inget separat moment med namnet altan eller terrass. Sök på trall för källans hänvisade trallmoment, eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller välj arbetskategori.'}
+        </div>}
+        {filteredItems.length>30 && <small className="te-search-more">Visar de 30 första träffarna. Förfina sökningen för att se färre resultat.</small>}
+      </div> : <div className="te-search-shortcuts">
+        <span>Exempel på vad du kan söka efter</span>
+        <div>{searchSuggestions.map(term => <button type="button" key={term} onClick={() => setItemSearch(term)}>{term}</button>)}</div>
+      </div>}
+      {!itemSearch.trim() && <label className="te-field"><span>Välj arbetsmoment i {TIME_ESTIMATE_DATA.workTypes.find(type=>String(type.id)===workArt)?.name || 'vald arbetskategori'}</span>
         <select value={selectedItemId} onChange={event => setSelectedItemId(event.target.value)}>
           <option value="">Välj ett arbetsmoment</option>
           {filteredItems.map(item => <option key={item.id} value={item.id}>
             {item.unscheduled ? 'Saknar referenstid · ' : ''}{item.point} – {item.activity}{item.unit ? ` (${item.unit})` : ''}
           </option>)}
         </select>
-      </label>
+      </label>}
       {selectedItem && <div className="te-source-preview">
         <b>{selectedItem.chapterCode} {selectedItem.chapterName} · Punkt {selectedItem.point}</b>
         <span>{selectedItem.unscheduled ? 'Referenstid saknas i underlaget.' : `Referenstid: ${decimal(selectedItem.referenceRate)} tim/${selectedItem.unit}`}</span>
