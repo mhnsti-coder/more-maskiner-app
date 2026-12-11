@@ -3440,3 +3440,14 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ingen ändring i `main`, ingen merge och ingen Production-publicering.
 
 - Efter dokumentationsuppdateringen gjordes två små avgränsade korrigeringar: materialbyte rensar tidigare markerade arbetsmoment (`a6da9842c71a371cf693e2670523d4cbed74a962`) och **Klar**-knappen hålls synlig i den rullande menyn (`12c1fae37d34d6f534e78ea45721c9206c7467d7`).
+
+
+## Senaste överlämning – Tidsuppskattning testad och godkänd (11 december 2026)
+- Aktiv arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste Preview som testades: https://more-maskiner-79azm9nje-mhnsti-coder.vercel.app
+- Preview byggdes från commit `82098f3ef1122a389eca35b36da74aeff527e5d7` och Vercel rapporterade **READY**.
+- Användaren har testat att skapa en tidsuppskattning och spara den i ett projekt. Resultat: **fungerar**. Betrakta detta testflöde som manuellt godkänt.
+- PDF:en visade 20 h för de tre rader som fanns i den visade sammanställningen. Användaren kontrollerade därefter att hen själv hade tittat på fel och bekräftade att detta inte var ett fel i PDF:en.
+- `ANVANDARMANUAL.md` är uppdaterad med ett nytt avsnitt om Tidsuppskattning: sökning, materialurval, flerval av arbetsmoment, mängder/enheter, referenstid, egen tid, totalsummor, spara i projekt och PDF.
+- Nästa arbete ska utgå från denna godkända funktion. Ändra inte det testade sparflödet utan ny beställning eller felrapport.
+- Fortsätt endast på utvecklingsgrenen. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
