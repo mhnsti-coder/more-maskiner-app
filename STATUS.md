@@ -3808,3 +3808,16 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ingen manuell användaracceptans ännu. Nästa steg är att användaren testar Preview-flödet och rapporterar eventuella avvikelser; därefter endast riktade rättningar inom Tidsuppskattning.
 - Kvarstående medvetna begränsningar: arbetsart 30:s badrumsreduktion automatiseras inte på grund av olöst tolkning; objekt-/vintertillägg läggs inte på automatiskt; ställningspassager kräver faktiska uppgifter; mängden anges av snickaren enligt källans mätregler. Se `TIDSUPPSKATTNING-SPEC.md`.
 - Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge, ingen Production-publicering och inget arbete på ByggKalk.se.
+
+
+## Sökförbättring – 11 december 2026
+- Efter användarens Preview-feedback har sökningen ändrats så att en ifylld sökfras söker över samtliga 17 arbetsarter, inte bara den valda kategorin.
+- Under sökfältet visas nu en klickbar lista med träffar från alla arbetskategorier, inklusive arbetsart, punkt, enhet, referenstid och PDF-sida. Val av träff byter vald arbetskategori automatiskt.
+- När sökfältet är tomt visas exempel på sökord: Staket, Trall, Altan, Räcke, Panel, Golv, Fönster och Dörr.
+- Sökordet **staket** hittar arbetsart 23, punkt 410: tillverkning och montering av staket eller plank t.o.m. 2,0 m, 0,64 tim/m², PDF s. 112. Källkommentaren anger att den inte avser bullerplank.
+- Sökordet **trall** hittar relevanta källposter. Källan säger uttryckligen att synliga trallgolv mäts i arbetsart 23 punkt 401–403; de tre posterna heter i listan ”Övrigt konstruktionsvirke” och har enheten meter. Sökningen visar dem som källhänvisade träffar, utan att döpa om källmomenten.
+- **Altan/terrass** finns inte som separat namngivet arbetsmoment i källförteckningen. Sökningen ger därför ingen påhittad direkt match; användaren får besked om att välja trallrelaterad källpost eller lägga till altanen som eget arbetsmoment.
+- Rättningen är begränsad till `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css` och söktest i `src/timeEstimateApp.test.mjs`.
+- Rättningscommit: `69474e5cf812ef6315ba651606b0908561fd3a47`.
+- GitHub Actions run **#1815**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från exakt samma commit: https://more-maskiner-knglinkdj-mhnsti-coder.vercel.app. HTML och nya JS/CSS svarar HTTP 200; JS-bundle innehåller den globala sökningen.
