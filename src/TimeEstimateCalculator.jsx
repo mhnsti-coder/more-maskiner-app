@@ -112,6 +112,10 @@ export default function TimeEstimateCalculator({
   const toggleChoice = (setter, value) => setter(current =>
     current.includes(value) ? current.filter(item => item !== value) : [...current, value]
   );
+  const toggleMaterial = value => {
+    toggleChoice(setSelectedMaterials, value);
+    setSelectedWorkItemIds([]);
+  };
   const clearSearchFilters = () => { setSelectedMaterials([]); setSelectedWorkItemIds([]); };
   const addChosenItems = () => {
     const chosen = materialFilteredItems.filter(item => selectedWorkItemIds.includes(item.id));
@@ -216,7 +220,7 @@ export default function TimeEstimateCalculator({
             {materialOptions.length > 0 && <details className="te-filter-dropdown">
               <summary>Material <span>{selectedMaterials.length ? `${selectedMaterials.length} valda` : 'Alla'}</span></summary>
               <div className="te-filter-menu">
-                {materialOptions.map(option => <label key={option}><input type="checkbox" checked={selectedMaterials.includes(option)} onChange={() => toggleChoice(setSelectedMaterials, option)}/><span>{option}</span></label>)}
+                {materialOptions.map(option => <label key={option}><input type="checkbox" checked={selectedMaterials.includes(option)} onChange={() => toggleMaterial(option)}/><span>{option}</span></label>)}
                 <button type="button" className="te-filter-done" onClick={event => { event.currentTarget.closest('details').open = false; }}>Klar</button>
               </div>
             </details>}
