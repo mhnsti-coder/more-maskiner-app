@@ -1,3 +1,15 @@
+## Dagbokens tydligare sidstruktur – 11 december 2026
+
+- Dagbokens översta del har fått en tydligare huvudhandling: rubriken **Registrera arbetstid**, följd av förklaringen ”Tryck här för att lägga in arbetstid på ett av företagets projekt.” och den röda knappen **Registrera tid** (utan extra text i knappen).
+- Efter registreringsdelen kommer en avdelare och avsnittet **Överblick**, med periodväljare, total arbetstid, antal projekt och tid per projekt.
+- En andra avdelare skiljer överblicken från **Registreringar dag för dag**, där PDF-åtgärden och de enskilda dagliga posterna ligger kvar.
+- Ändrade filer: `src/ProjectDiary.jsx` och `src/style.css`. Ingen ändring av datahämtning, beräkningar, sparflöden, PDF-export eller databasen.
+- Kodcommits: `9d98c266713c35536b538c0285861f1d8e77574c` (komponent) och `8c591b378deb23d7e9597cf5ca5cd8c6ba023ea5` (styling).
+- CI och Vercel Preview för den nya layouten återstår att kontrollera. Testa inte en äldre Preview som om den innehöll layoutändringen.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering. ByggKalk.se/Cloudflare-produktion är orörd.
+
+---
+
 ## AKTUELL ÖVERLÄMNING – Dagbok och manual uppdaterade (11 december 2026)
 
 **Denna överst placerade status ersätter äldre statusrader längre ned som anger äldre HEAD eller att Dagbok-PDF/manual fortfarande väntar på verifiering.**
