@@ -125,6 +125,8 @@ test('Bjälklag search offers only source-backed material choices and a multi-se
   assert.match(component, /selectedWorkItemIds/);
   assert.match(component, /Lägg till valda/);
   assert.match(component, /Klar/);
+  assert.match(component, /Markera flera arbetsmoment i menyn och tryck på Lägg till valda/);
+  assert.doesNotMatch(component, /Tryck på Lägg till vid varje moment/);
   assert.match(component, /event\.currentTarget\.closest\('details'\)\.open = false/);
   assert.match(component, /Återställ val/);
   assert.doesNotMatch(component, /selectedWorkArts|selectedChapters|Arbetstyp|Delområde/);
