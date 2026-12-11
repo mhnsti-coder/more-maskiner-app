@@ -113,3 +113,18 @@ test('search results can be hidden and reopened without clearing the search', ()
   assert.match(component, /searchedQuery && showSearchResults/);
   assert.match(component, /searchedQuery && !showSearchResults/);
 });
+
+
+test('search results can be narrowed by source-backed work type and chapter facets', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /const workArtOptions = useMemo/);
+  assert.match(component, /const chapterOptions = useMemo/);
+  assert.match(component, /selectedWorkArts\.includes\(item\.workArtName\)/);
+  assert.match(component, /selectedChapters\.includes\(item\.chapterName\)/);
+  assert.match(component, /Arbetstyp/);
+  assert.match(component, /Delområde/);
+  assert.match(component, /Rensa filter/);
+  assert.match(component, /visibleItems\.slice\(0,100\)\.map/);
+  assert.match(component, /Inga arbetsmoment matchar de valda filtren/);
+  assert.match(component, /aria-pressed/);
+});
