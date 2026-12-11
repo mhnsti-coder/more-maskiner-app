@@ -18,9 +18,8 @@ const periodFor = (date,view) => {
 const durationHours = (start,end,breakMinutes) => {
   if(!start||!end)return 0;
   const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
-  let minutes=eh*60+em-(sh*60+sm);
-  if(minutes<=0)minutes+=1440;
-  return Math.max(0,minutes-Number(breakMinutes||0))/60;
+  const minutes=eh*60+em-(sh*60+sm);
+  return minutes>0?Math.max(0,minutes-Number(breakMinutes||0))/60:0;
 };
 const blankForm = date => ({id:'',project_id:'',work_date:date,entry_type:'hours',hours:'',start_time:'',end_time:'',break_minutes:'0',comment:''});
 
