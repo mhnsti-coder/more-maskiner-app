@@ -138,3 +138,9 @@ De 17 arbetsarterna är: 10 Rivning; 15 Formsättning; 17 Armering; 18 Betonggju
 
 ## Nästa steg
 Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om källmaterialet inte styrker en regel tillräckligt ska den inte automatiseras. Efter faktisk utveckling uppdateras STATUS.md och HANDOVER-NEXT-CHAT.md med exakta ändrade filer, commit, testresultat och kvarstående verifiering.
+
+
+## Placering på appens första sida – fast beslut
+- **Tidsuppskattning** ska visas som en egen fristående box direkt under boxen **Projektarkiv** på appens första sida.
+- Den ska inte ligga inuti Projektarkiv och inte vara en underfunktion till en annan box.
+- Ändra inte ordning, placering, utseende eller beteende för några andra boxar. Lägg endast till den nya boxen på den överenskomna platsen.
