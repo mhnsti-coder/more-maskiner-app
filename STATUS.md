@@ -3986,3 +3986,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - PDF-underlaget kontrollerades också av användaren; den tidigare upplevda avvikelsen berodde på att användaren först tittade på fel totalsumma. Användaren bekräftade därefter att det var ett eget misstag, inte ett PDF-fel.
 - `ANVANDARMANUAL.md` har kompletterats med instruktioner för sökning, materialurval, flerval av arbetsmoment, mängd/enhet, referenstid, egen tid, totalsummor, sparande i projekt och PDF.
 - Detta är användarens manuella funktionsgodkännande för det testade flödet. Ingen Production-publicering, merge eller ändring i `main`.
+
+
+## Rättelse – hjälpen i själva appen uppdaterad (11 december 2026)
+- Den första manualuppdateringen gällde endast `ANVANDARMANUAL.md` och gjorde inte avsnittet synligt i appens hjälpmodal. Detta förbises först.
+- Nu har även `src/HelpPanel.jsx` uppdaterats med ett eget avsnitt **Tidsuppskattning** som beskriver sökning, materialval, flerval av arbetsmoment, Klar/Lägg till valda, mängder/enheter, referenstid, egen tid, totalsummor, sparande i projekt och PDF.
+- Appens hjälpavsnitt behöver byggas och publiceras till Preview innan användaren kan se ändringen i appen. Ingen Production-publicering.
