@@ -77,7 +77,7 @@ export default function TimeEstimateCalculator({
     return [];
   }, [allItems, searchedQuery]);
   const filteredItems = useMemo(() => {
-    const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
+    const query = searchedQuery.trim().toLocaleLowerCase('sv-SE');
     if (!query) return [];
     const direct = allItems.filter(item =>
       [item.point, item.activity, item.chapterName, item.comment, item.workArtName]
