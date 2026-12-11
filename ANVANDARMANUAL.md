@@ -58,6 +58,31 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 - Välj Skapa PDF för att spara eller skriva ut ett beräkningsunderlag.
 - PDF-filerna visar företagets egen logotyp i sidhuvudet och ByggKalks logotyp i sidfoten. Samma ByggKalk-logotyp används i PDF från vanliga beräkningar, Sparade beräkningar och Projektarkivet. När företagets logotyp byts används den aktuella logotypen i PDF-exporten.
 
+## Dagbok – registrera och följ upp arbetstid
+
+Dagboken är personlig och visar dina egna tidsregistreringar på företagets projekt.
+
+1. Öppna **Dagbok** från startsidan.
+2. Tryck på **Registrera tid**.
+3. Välj projekt och datum för arbetet.
+4. Välj hur tiden ska anges:
+   - **Antal timmar:** skriv in den totala arbetstiden, till exempel 7,5 timmar.
+   - **Start och sluttid:** ange när arbetet började och slutade. Välj även rast. Dagboken räknar då ut arbetstiden automatiskt efter avdrag för rast.
+5. Skriv en kommentar om arbetet om du vill. Du kan välja en tidigare sparad kommentar eller skriva en ny. Nya kommentarer kan återanvändas vid kommande registreringar.
+6. Tryck på **Spara tid**. Du kan registrera flera arbetspass på samma projekt och flera projekt samma dag. Du kan även välja ett tidigare datum för att efterregistrera arbetstid.
+7. Växla mellan **Dag**, **Vecka** och **Månad** för att se olika perioder. Använd pilarna för att bläddra eller tryck på **Idag** för att återgå till dagens datum.
+8. Översikten visar total arbetstid och hur tiden fördelas per projekt. Under registreringarna visas varje arbetspass med projekt, arbetstid och eventuell kommentar.
+9. Använd filtret **Visa** för att visa ett visst projekt. Vid varje registrering kan du välja **Redigera** eller ta bort registreringen.
+10. Tryck på **PDF** för att skapa en rapport. Som standard används perioden som visas i dagboken. Markera **Egen PDF-period** om du vill ange ett eget från- och tilldatum. Rapporten omfattar det projekt som är valt i projektfiltret eller samtliga projekt om **Alla projekt** är valt.
+
+### Så är Dagbok-PDF:en uppbyggd
+- Arbetstiden grupperas per projekt.
+- Varje projekt visar projektnamn och summerad arbetstid.
+- Under projektet listas datum och arbetstid för varje registrering.
+- Starttid, sluttid och rast visas när de har registrerats.
+- Kommentarer visas som **Arbetsmoment / kommentar**.
+- Total arbetstid för hela rapporten visas separat.
+
 ## Interninfo – meddelanden inom företaget
 
 Alla medarbetare och administratörer kan skicka interninfo.
@@ -114,7 +139,6 @@ Under Hantera medlemmar kan behöriga administratörer se företagets användare
 - Kontrollera att mått anges i rätt enhet enligt fältets märkning.
 - Grundberäkning och inköpsförslag är två olika resultat.
 - ByggKalk räknar materialåtgång utifrån inmatade uppgifter. Resultatet är inte en fullständig konstruktionshandling eller automatisk stomlista.
-
 
 ## Tidsuppskattning – skapa en tidskalkyl och spara i projekt
 
