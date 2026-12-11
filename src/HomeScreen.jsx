@@ -24,7 +24,7 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
       <button className="home-card home-card-quiet" onClick={onProjects}><span className="home-card-icon"><FolderOpen/></span><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla projekt, bilder och dokumentation.</span><span className="home-card-arrow">Öppna →</span></button>
       <button className="home-card home-card-quiet" onClick={()=>onOpen('time-estimate')}><span className="home-card-icon"><ClipboardList/></span><b className="home-card-title">Tidsuppskattning</b><span className="home-card-desc">Beräkna och samla arbetstid för projekt.</span><span className="home-card-arrow">Öppna →</span></button>
       <button className="home-card home-card-quiet" onClick={onSaved}><span className="home-card-icon"><Save/></span><b className="home-card-title">Sparade beräkningar</b><span className="home-card-desc">{savedCount} sparade beräkningar.</span><span className="home-card-arrow">Öppna →</span></button>
-      <button className="home-card home-card-quiet" onClick={onDiary}><span className="home-card-icon"><CalendarDays/></span><b className="home-card-title">Projektdagbok</b><span className="home-card-desc">Följ arbetstid och anteckningar per projekt.</span><span className="home-card-arrow">Öppna →</span></button>
+      <button className="home-card home-card-quiet" onClick={onDiary}><span className="home-card-icon"><CalendarDays/></span><b className="home-card-title">Dagbok</b><span className="home-card-desc">Följ arbetstid och anteckningar per projekt.</span><span className="home-card-arrow">Öppna →</span></button>
     </div>
   </div>;
 }
