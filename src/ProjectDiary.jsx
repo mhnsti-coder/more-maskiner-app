@@ -75,8 +75,9 @@ export default function ProjectDiary({company,session,onBack}) {
     const result=form.id?await supabase.from('project_diary_entries').update(payload).eq('id',form.id).eq('user_id',session.user.id):await supabase.from('project_diary_entries').insert(payload);
     if(result.error){setError('Kunde inte spara tidsregistreringen: '+result.error.message);setSaving(false);return;}
     const commentsToRemember=[...new Set([...selectedComments,...newComment.split('\n').map(value=>value.trim()).filter(Boolean)])].filter(comment=>comment.length>0&&comment.length<=500);
-    if(commentsToRemember.length){const {error:commentSaveError}=await supabase.from('project_diary_comments').upsert(commentsToRemember.map(comment=>({company_id:company.id,user_id:session.user.id,comment})),{onConflict:'company_id,user_id,comment',ignoreDuplicates:true});if(commentSaveError){setNotice('Tidsregistreringen sparades, men kommentarerna kunde inte sparas som snabbval.');}}
-    setShowForm(false);setSelectedDate(payload.work_date);setNotice('Tidsregistreringen är sparad.');setSaving(false);await load();
+    let saveNotice='Tidsregistreringen är sparad.';
+    if(commentsToRemember.length){const {error:commentSaveError}=await supabase.from('project_diary_comments').upsert(commentsToRemember.map(comment=>({company_id:company.id,user_id:session.user.id,comment})),{onConflict:'company_id,user_id,comment',ignoreDuplicates:true});if(commentSaveError){saveNotice='Tidsregistreringen sparades, men kommentarerna kunde inte sparas som snabbval.';}}
+    setShowForm(false);setSelectedDate(payload.work_date);setNotice(saveNotice);setSaving(false);await load();
   };
   const remove=async id=>{if(!window.confirm('Ta bort tidsregistreringen?'))return;const {error:deleteError}=await supabase.from('project_diary_entries').delete().eq('id',id).eq('user_id',session.user.id);if(deleteError)setError('Kunde inte ta bort registreringen.');else await load();};
   const shiftPeriod=direction=>{const d=parseDate(selectedDate);if(view==='day')d.setDate(d.getDate()+direction);else if(view==='week')d.setDate(d.getDate()+7*direction);else d.setMonth(d.getMonth()+direction);setSelectedDate(isoDate(d));};
