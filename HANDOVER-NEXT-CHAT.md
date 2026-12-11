@@ -3158,3 +3158,55 @@ Gå därefter vidare med användarens granskning och beslut. Be inte användaren
 - ByggKalk.se är ett separat webbprojekt. Rör inte webbplatsen.
 - Gör endast det användaren uttryckligen beställt. Inga spontana förbättringar, redesign eller ändringar i andra boxar.
 - Uppdatera alltid `STATUS.md` och `HANDOVER-NEXT-CHAT.md` efter faktiskt utvecklingsarbete.
+
+
+---
+
+# AKTUELL ÖVERLÄMNING – Tidsuppskattning beslutad (11 december 2026)
+
+## Senaste dokumentationsläge
+- `TIDSUPPSKATTNING-SPEC.md` innehåller nu den beslutade omfattningen, UX-kraven, tidsfälten, projektflödet, PDF-layouten, källreglerna och öppna tolkningsbegränsningar.
+- Dokumentationscommits:
+  - Specifikation: `351fd5df892fdd2aaf71ca26bf5e489156da582b`
+  - STATUS.md: `2e8407a69330f832a65dcd9ac1b0ae988de08421`
+- Dessa commits är endast dokumentation. Ingen appkod, Supabase-tabell eller migration har ännu ändrats för Tidsuppskattning.
+
+## Användarens klartecken och avgränsning
+Användaren har sagt: **”Då kör vi och du gör endast det vi kommit överens om. Inget annat.”**
+Detta är klartecken att gå vidare med den nya boxen, strikt enligt `TIDSUPPSKATTNING-SPEC.md`.
+
+**Endast en ny box: Tidsuppskattning.** Rör inte befintliga boxars beräkningslogik, UI eller beteende. Gör inga sidoförbättringar eller redesign.
+
+## Beslutade funktioner
+- Meny med arbetskategorier/arbetsarter och val av arbetsmoment.
+- Snickaren anger mängd; rätt enhet och mätregel styrs av källan.
+- Flera arbetsmoment från olika arbetsarter i samma tidsuppskattning.
+- Korta följdfrågor endast när valt moment kräver uppgifter enligt källan.
+- Två alltid separata tidsfält per rad:
+  - **Referenstid**: automatisk och låst.
+  - **Egen uppskattad tid**: separat och redigerbar.
+- Egen tid får inte automatiskt fyllas med referenstiden. Fälten påverkar inte varandra.
+- Separata totalsummor för referenstid och egen uppskattad tid.
+- Egna arbetsmoment med beskrivning och egen tid; ingen påhittad referenstid.
+- Tio identifierade ej tidsatta fall visas som **”Referenstid saknas i underlaget”**; snickaren anger egen tid.
+- Spara till befintligt eller nytt projekt.
+- Redigera från Projektarkivet ska öppna just Tidsuppskattning-boxen med tidigare data. Spara igen uppdaterar samma post.
+- PDF: företagets logotyp uppe till höger i sidhuvudet; ByggKalk-logotyp nere till vänster i sidfoten; projektuppgifter, rader, mängder, enheter, separata tider, relevanta tillägg/förutsättningar, källreferenser och två separata totalsummor.
+
+## Käll- och säkerhetsgränser
+- Primärkälla: Ny- och Ombyggnadslistan 2023, Version 2. Arbetsbok v20 är strukturerat granskningsunderlag.
+- 979 arbetsmoment från 17 arbetsarter; 256 dokumenterade punktvillkor; 237 bestämmelse-/kommentarrader; 10 ej tidsatta fall.
+- Arbetsart 42 punkterna 303–306 är formel-/andelstidsberäkningar, inte saknade referenstider.
+- Arbetsart 30:s 2,5 %/>50 och 5 %/>100 badrum/toaletter har olöst kumulativ/ersättande tolkning. Automatisera inte förrän verifierat.
+- Objekt-/vintertillägg och ställningspassager får inte få schablonvärden; kräv faktiska förutsättningar.
+- Om en bestämmelse eller kommentar inte är tillräckligt verifierad mot PDF-originalet får den inte implementeras som automatisk regel.
+- Hitta aldrig på tider eller villkor. Skilj på källregel, produktval och oavgjord tolkning.
+
+## Nästa tekniska steg
+1. Kontrollera aktuell branch-HEAD innan första kodändringen; använd endast `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+2. Inspektera befintliga projekt- och PDF-flöden och återanvänd dem med minsta möjliga anslutningar. Ändra inte deras beteende för andra boxar.
+3. Bygg den nya boxen och dess isolerade data-/beräknings-/UI-delar samt riktade tester.
+4. Använd inte ny Supabase-migration om befintlig sparstruktur räcker.
+5. Uppdatera STATUS.md och HANDOVER-NEXT-CHAT.md efter faktiskt utvecklingsarbete med exakta filer, commits, CI och Preview-status.
+6. Be inte användaren testa förrän Vercel Preview är READY från exakt aktuell branch-HEAD. Ingen Production-publicering.
+
