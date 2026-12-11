@@ -1,3 +1,11 @@
+## Dagbok – rättning av svart skärm vid ny tidsregistrering – 12 december 2026
+- Användaren rapporterade att appen blev svart när **Registrera tid** trycktes på iPhone, så formuläret och efterföljande tester inte gick att öppna.
+- Kodgranskning hittade att `ChevronDown` användes i knappen för sparade kommentarer i `src/ProjectDiary.jsx`, men inte importerades från `lucide-react`. När formuläret renderades och sparade kommentarer fanns kunde detta ge ett JavaScript-fel (`ChevronDown is not defined`) och krascha vyn.
+- Rättning: lägg till `ChevronDown` i ikonimporten. Ingen ändring av formulärfält, validering, sparande, databas eller PDF-flöde.
+- Ändrad kodfil: `src/ProjectDiary.jsx`. Ändringen görs endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Rättningen är ännu inte användartestad; invänta ny Vercel Preview och be användaren testa att öppna **Registrera tid** innan kommentarer/PDF testas.
+- Ingen ändring i `main`, ingen merge och ingen Production-publicering. ByggKalk.se lämnas orörd.
+
 ## Dagbokens PDF – kronologisk sortering inom projekt – 12 december 2026
 
 - PDF-exportens projektgruppering och visuella layout behålls.
