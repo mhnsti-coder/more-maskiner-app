@@ -48,7 +48,7 @@ test('work-item search is global and filters a dedicated work-item selector', ()
   assert.doesNotMatch(component, /te-search-result-main/);
   assert.doesNotMatch(component, /Arbetskategori/);
   assert.doesNotMatch(component, /setWorkArt/);
-  assert.match(component, /Inga direkta arbetsmoment hittades/);
+  assert.match(component, /Inga arbetsmoment hittades/);
   const fence = TIME_ESTIMATE_DATA.items.find(item => item.workArt === 23 && item.point === '410');
   assert.equal(fence.activity.includes('staket eller plank'), true);
   assert.equal(fence.referenceRate, 0.64);
