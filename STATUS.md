@@ -1,3 +1,15 @@
+## Dagbok – åtgärd för iOS-kommentarsväljaren (12 december 2026)
+
+- Användaren rapporterade att när hen skulle spara en tidsregistrering på iPhone öppnades den inbyggda iOS-listan för sparade kommentarer över formulärets nederkant och skymde knapparna.
+- Rotorsak i UI:t: sparade kommentarer presenterades med ett native `<select>`, vars iOS-väljare öppnas som en systemoverlay.
+- Väljaren är ersatt med en vanlig knapp **Välj bland sparade kommentarer** som visar en begränsad, rullningsbar lista inne i formuläret. När en kommentar väljs läggs den till i kommentarsfältet och listan stängs. Ingen native select-overlay används längre för sparade kommentarer.
+- Ändrade filer: `src/ProjectDiary.jsx` och `src/style.css`. Tidsregistreringens validering, sparande, databasfält och PDF är oförändrade.
+- Commits: `952f57bb340f378f2e96f1d26b4f6a6cac4e8921` (komponent) och `11dfdd2d4ad5c0c5b8e0cd4d97f5ce8259956b36` (CSS).
+- CI och Vercel Preview för rättningen behöver verifieras. Användaren ska testa på iPhone innan buggen betraktas som löst.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge, ingen ändring i `main`, ingen Production-publicering. ByggKalk.se är orörd.
+
+---
+
 ## Dagbokens tydligare sidstruktur – 11 december 2026
 
 - Dagbokens översta del har fått en tydligare huvudhandling: rubriken **Registrera arbetstid**, följd av förklaringen ”Tryck här för att lägga in arbetstid på ett av företagets projekt.” och den röda knappen **Registrera tid** (utan extra text i knappen).
