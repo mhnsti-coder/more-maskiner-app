@@ -3855,3 +3855,17 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run **#1828**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview READY från exakt testcommit: https://more-maskiner-3i5ut3wf5-mhnsti-coder.vercel.app. HTML/JS/CSS svarar HTTP 200. Levererad JS innehåller sökfältet och arbetsmomentväljaren; den gamla sökordsrutan finns inte i bundle.
 - Ingen ändring i andra boxar, gemensamma PDF:er, main eller Production. Ingen ändring på ByggKalk.se.
+
+
+## Arbetsflöde – direkt mängdinmatning och justerbar referenstid – 11 december 2026
+- När snickaren väljer ett arbetsmoment i söklistan läggs det omedelbart till i tidsuppskattningen. Ingen separat knapp ”Lägg till arbetsmoment” behövs.
+- Det nya arbetsmomentet visas direkt i listan med mängdfält och rätt enhet enligt källan. Beräkningen uppdateras löpande när mängden ändras.
+- Referenstid per enhet är redigerbar för den aktuella raden. Källans ursprungliga värde visas separat och bevaras i katalogen; ändringen gäller bara den aktuella beräkningen.
+- Egen uppskattad tid är fortsatt separat och påverkar inte referenstiden.
+- Sökfältet är kvar så snickaren kan söka efter nästa moment. Tidigare rader och båda totalsummorna ligger kvar.
+- Specialregler och villkorsfrågor för respektive källpunkt finns kvar. Saknade referenstider skapar inte något påhittat värde.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/timeEstimateEngine.js`, `src/timeEstimateEngine.test.mjs`, `src/timeEstimateApp.test.mjs`, `src/time-estimate.css`.
+- Kodcommit: `bf06c68e55c0474c8e329269aac871702e235651`.
+- GitHub Actions run **#1832**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från kodcommit: https://more-maskiner-48fyx8zl0-mhnsti-coder.vercel.app. HTML, JS och CSS svarar HTTP 200; bundle innehåller mängdfält, redigerbar referenstid och ny styling.
+- Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
