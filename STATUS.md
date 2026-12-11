@@ -3842,3 +3842,16 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run **#1823**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview från kodcommit READY: https://more-maskiner-n4exy6af0-mhnsti-coder.vercel.app. HTML och JS svarar HTTP 200; levererad JS-bundle innehåller rättningen.
 - Ingen ändring utanför Tidsuppskattning. Ingen Production-publicering, ingen main-ändring, ingen merge.
+
+
+## Sökflöde – välj arbetsmoment efter sökning – 11 december 2026
+- Efter användarens återkoppling togs den stora visuella rutan med klickbara sökord bort helt.
+- Det finns nu endast ett sökfält med etiketten **Vad ska du bygga?**.
+- När sökfältet innehåller en sökfras visas en separat väljare **Välj arbetsmoment** under sökfältet. Väljaren innehåller endast de arbetsmoment som matchar sökningen, med källans arbetsmomentnamn, arbetsart, punkt och referenstid/enhet.
+- Snickaren söker exempelvis på **Staket**, väljer sedan ett relevant staketmoment i väljaren och trycker på **Lägg till arbetsmoment**. Sökning och val är därmed två tydliga steg; resultatlistan ersätter inte väljaren.
+- Vid noll träffar visas ett kort meddelande i anslutning till väljaren. Ingen falsk eller påhittad källrad skapas.
+- Rättningen är begränsad till `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css` och `src/timeEstimateApp.test.mjs`.
+- Implementationcommit: `7f796572c8ee570798d070367ff061d4c092b467`; uppdaterat testcommit: `088eb3dcfe94a7c47eeb29f9941521828d9f55fd`.
+- GitHub Actions run **#1828**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från exakt testcommit: https://more-maskiner-3i5ut3wf5-mhnsti-coder.vercel.app. HTML/JS/CSS svarar HTTP 200. Levererad JS innehåller sökfältet och arbetsmomentväljaren; den gamla sökordsrutan finns inte i bundle.
+- Ingen ändring i andra boxar, gemensamma PDF:er, main eller Production. Ingen ändring på ByggKalk.se.
