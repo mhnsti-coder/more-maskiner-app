@@ -297,3 +297,12 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - Efter Preview-committen ändrades endast testfilen och dokumentationsfilerna; själva appkoden i Preview motsvarar därför appkodens aktuella version.
 - Preview är för test. Ingen merge, ingen ändring i main och ingen Production-publicering.
 - Nästa steg: användaren testar sökningen med exempelvis **bjälklag**, väljer arbetstyp/delområde, provar flera filter och kontrollerar att flera arbetsmoment fortfarande kan läggas till från samma sökning.
+
+
+## Sökfilter – kompakt flerval (11 december 2026)
+- Stora synliga filterchippar ska inte användas. Använd kompakta rullgardinsmenyer med flerval.
+- Alternativen ska genereras från aktuella sökträffars källdata, inte från en hårdkodad lista. Nuvarande datakatalog ger två verifierade dimensioner: `workArtName` (Arbetstyp) och `chapterName` (Delområde).
+- Användaren kan välja flera alternativ i respektive meny. Filtreringen begränsar endast vad som visas i sökresultatet och tar aldrig bort eller ändrar källposter. Återställ alla filter ska visa samtliga sökträffar igen.
+- Menyernas kryssrutor visas först när menyn öppnas; panelen ska vara kompakt på mobil.
+- Befintlig mängdinmatning, enhet, referenstidsberäkning, individuell egen uppskattad tid och separata totalsummor ska lämnas oförändrade. Referens- och egen tid är oberoende per arbetsrad.
+- Kodcommits för första implementationen: `de2dc20eef50ed27c1cc1d24dcbc24cbfba78985`, `501aa84c14beacf4f7a942d0569fa3a3c8ebf6c0`, `5d909d3b0385c9f2db4314570641da798c8974f8`. CI/Preview-verifiering återstår.
