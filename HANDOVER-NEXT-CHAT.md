@@ -3216,3 +3216,50 @@ Detta är klartecken att gå vidare med den nya boxen, strikt enligt `TIDSUPPSKA
 - Tidsuppskattning ska vara en egen fristående box **direkt under Projektarkiv-boxen** på appens första sida.
 - Den ska inte ligga inuti Projektarkiv eller som underfunktion i annan box.
 - Ändra inte placering, ordning, utseende eller beteende för övriga boxar. Lägg endast till Tidsuppskattning på den överenskomna platsen.
+
+
+---
+
+# SENASTE ÖVERLÄMNING – Tidsuppskattning implementerad (11 december 2026)
+
+## Aktuell kod och verifiering
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Enda arbetsgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Tidsuppskattning implementation: commit `7af2d0d6bc153a2972f38c4f12fce4a7c01dbf81`.
+- GitHub Actions run **#1811**: success. npm test **233 pass / 0 fail**; Vite build success; Deno check success.
+- Vercel Preview är READY från exakt implementation-SHA: https://more-maskiner-otab991z8-mhnsti-coder.vercel.app. HTML, JS och CSS svarar HTTP 200.
+- Ingen manuell användartestning/acceptans har gjorts ännu. Be användaren prova Preview innan du säger att funktionen är slutligt godkänd.
+
+## Vad som är byggt
+- Egen box **Tidsuppskattning**, placerad direkt under Projektarkiv på startsidan.
+- 979 arbetsmoment från 17 arbetsarter, 256 verifierade punktvillkor, 25 verifierade källregler, 19 beräkningsmodellrader och 10 ej tidsatta poster importerade från v20-underlaget.
+- Två oberoende tidsfält per rad: referenstid (låst) och egen uppskattad tid (redigerbar). Egen tid kopieras aldrig automatiskt.
+- Flera arbetsmoment från flera arbetsarter i samma kalkyl.
+- Eget arbetsmoment utan referenstid.
+- Källvillkor visas vid matchande punkt/intervall.
+- Beräkningsmotor hanterar basrader, ombyggnad +9 % med undantag, arbetsart 51 punkt 101 6 %, höjdtillägg, betongmetodfaktorer, kvalificerade färdigkapade delar, arbetsart 50:s stora sammanhängande fönsterbyten, arbetsart 36 punkt 110 och arbetsart 42 punkterna 301–306 inklusive hänvisningen vid >75 % för 305/306. Särskilda mätvillkor som minsta 1 m för arbetsart 23 och minsta 5 m² för markerad takställning hanteras.
+- Sparande i nytt eller befintligt projekt via befintlig `build_saved_calculations`. Redigera i Projektarkivet öppnar Tidsuppskattning igen och sparar samma post. Ingen ny databas/migration.
+- Egen PDF-export med företagslogotyp uppe till höger i sidhuvudet och ByggKalk-logotyp nere till vänster i sidfoten, plus två separata totalsummor.
+
+## Ändrade filer
+- Befintliga filer med minsta nödvändiga kopplingar: `src/HomeScreen.jsx`, `src/main.jsx`, `src/ProjectsWorkspace.jsx`, `src/pdfExport.js`.
+- Nya filer: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateData.js`, `src/timeEstimateEngine.js`, `src/timeEstimateEngine.test.mjs`, `src/timeEstimateApp.test.mjs`.
+- Inga andra filer ändrades i implementationcommiten. Inga ändringar i befintliga beräkningsmotorer eller andra boxars PDF-funktioner.
+
+## Kvarstående källbegränsningar – avsiktligt ej gissade
+- Arbetsart 30: reduktion vid >50/>100 badrum/toaletter är inte automatiserad eftersom kumulativ/ersättande tolkning inte är fastställd.
+- Objekt-/vintertillägg automatiseras inte utan projektspecifikt avtal.
+- Ställningspassager kräver faktiska mängder och arbetsberedning; exceptionell förankring saknar referenstid.
+- Snickaren matar in uppmätt mängd enligt källans mätbestämmelser; appen visar rätt enhet men utför inte generell geometrisk mängdavläsning.
+- Excelunderlagets kvalitetsnotering gäller: alla 979 punktnummer/enheter lokaliserade, 975/979 referenstider matchade direkta tabellvärden och fyra arbetsart 42-undantag har fullpris/formelkommentar. Inte varje aktivitetstext och kommentar är manuellt korrekturläst ord för ord. PDF-originalet styr.
+
+## Nästa steg
+1. Be användaren öppna Preview och testa: startsidans placering; välj arbetsart/moment; mängd och följdfrågor; två oberoende tidsfält; flera arbetsarter; eget/ej tidsatt moment; spara nytt/befintligt projekt; redigera via Projektarkiv; skapa PDF och kontrollera logotyper/summor.
+2. Ändra endast sådant som användaren rapporterar eller som verifieras som fel inom Tidsuppskattning. Inga sidoförbättringar.
+3. Om kod ändras, kör CI och kontrollera ny Preview mot exakt ny HEAD. Uppdatera STATUS och HANDOVER efter ändringen.
+4. Ingen Production-publicering utan uttryckligt godkännande.
+
+## Skyddsregler gäller oförändrat
+- Rör inte `main`, gör ingen merge och publicera inte Production.
+- Rör inte ByggKalk.se.
+- Ändra inte andra boxar eller deras PDF:er.
