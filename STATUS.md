@@ -1,3 +1,15 @@
+## Senaste överlämning – Dagbok PDF per projekt (11 december 2026)
+
+- Ny kravpunkt och implementation på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`: Dagbokens PDF grupperar nu tidsregistreringarna i tydligt avgränsade projektblock.
+- Varje projektblock visar projektnamn och projekttid tydligt. Under projektet listas varje registrerings datum, arbetstid, eventuell start-/sluttid och rast samt kommentaren som arbetsmoment/kommentar.
+- Projekten sorteras alfabetiskt; registreringarna visas datumordnat. Total arbetstid visas i en separat avslutande summering.
+- Befintliga datafält och sparflöden är oförändrade. Inga nya databaskolumner eller migrations behövs; befintlig kommentar visas som arbetsmoment/kommentar.
+- Ändrade filer: `src/ProjectDiary.jsx`, `src/pdfExport.js`.
+- Verifiering via CI och manuell PDF-export återstår. Vercels API-deployment-kvot var tidigare nådd; skapa inte Production-deployment. Nästa Preview ska vara från aktuell utvecklingsgren-HEAD.
+- Produktion och `main` är orörda.
+
+---
+
 ## Senaste överlämning – Dagboken (11 december 2026)
 
 - Aktuell branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.

@@ -87,28 +87,38 @@ export default function ProjectDiary({company,session,onBack}) {
     const {data:pdfEntries,error:pdfError}=await supabase.from('project_diary_entries').select('id,project_id,project_name,work_date,hours,comment,start_time,end_time,break_minutes').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',exportRange[0]).lte('work_date',exportRange[1]).order('work_date').order('created_at');
     if(pdfError){setError('Kunde inte hämta underlaget till PDF.');return;}
     const selectedEntries=projectFilter==='all'?pdfEntries||[]:(pdfEntries||[]).filter(item=>item.project_id===projectFilter);
-    const projectMap=new Map();selectedEntries.forEach(item=>projectMap.set(item.project_id,{name:item.project_name,hours:(projectMap.get(item.project_id)?.hours||0)+Number(item.hours||0)}));
-    const projectRows=[...projectMap.values()].sort((x,y)=>x.name.localeCompare(y.name,'sv')).map(item=>[item.name,fmtHours(item.hours)+' tim']);
-    const dayMap=new Map();selectedEntries.forEach(item=>{if(!dayMap.has(item.work_date))dayMap.set(item.work_date,[]);dayMap.get(item.work_date).push(item);});
-    const weekMap=new Map();[...dayMap.entries()].forEach(([date,items])=>{const monday=isoDate(mondayOf(parseDate(date)));if(!weekMap.has(monday))weekMap.set(monday,[]);weekMap.get(monday).push({date,items});});
-    const sections=[...weekMap.entries()].map(([monday,days])=>{
-      const rows=[];
-      days.forEach(({date,items})=>{
-        items.forEach(item=>{
-          rows.push([dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim']);
-          if(item.start_time&&item.end_time)rows.push(['Tid',String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min']);
-          if(item.comment)rows.push(['Kommentar',item.comment]);
-        });
-        const dayHours=items.reduce((sum,item)=>sum+Number(item.hours||0),0);
-        rows.push(['Dagens summa',fmtHours(dayHours)+' tim']);
+    const groupedProjects=new Map();
+    selectedEntries.forEach(item=>{
+      const key=item.project_id||item.project_name||'';
+      if(!groupedProjects.has(key))groupedProjects.set(key,{name:item.project_name||'Projekt utan namn',hours:0,entries:[]});
+      const group=groupedProjects.get(key);
+      group.hours+=Number(item.hours||0);
+      group.entries.push({
+        date:dateLabel(item.work_date),
+        hours:fmtHours(item.hours)+' tim',
+        time:item.start_time&&item.end_time
+          ? String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min'
+          : '',
+        workMoment:item.comment||''
       });
-      const weekHours=days.reduce((sum,day)=>sum+day.items.reduce((daySum,item)=>daySum+Number(item.hours||0),0),0);
-      rows.push(['Veckosumma',fmtHours(weekHours)+' tim']);
-      return {title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows};
     });
+    const projectGroups=[...groupedProjects.values()]
+      .map(group=>({...group,entries:group.entries.sort((a,b)=>a.date.localeCompare(b.date,'sv'))}))
+      .sort((a,b)=>a.name.localeCompare(b.name,'sv'));
     const pdfTotal=selectedEntries.reduce((sum,item)=>sum+Number(item.hours||0),0);
     const subtitle=`Period: ${exportRange[0]} – ${exportRange[1]} · ${projectFilter==='all'?'Samtliga projekt':projects.find(item=>item.id===projectFilter)?.name||''}`;
-    await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:'Dagbok',subtitle,sections:[{title:'Summering per projekt',rows:projectRows},...sections,{title:'Total arbetstid',rows:[['Totalt',fmtHours(pdfTotal)+' tim']]}],filename:'byggkalk-dagbok'});
+    await downloadReportPdf({
+      companyId:company.id,
+      companyName:company.name,
+      companyLogoPath:company.logo_path||'',
+      title:'Dagbok',
+      subtitle,
+      sections:[
+        {title:'Arbetstid per projekt',projectGroups},
+        {title:'Total arbetstid',rows:[['Totalt',fmtHours(pdfTotal)+' tim']]}
+      ],
+      filename:'byggkalk-dagbok'
+    });
   };
   const weekDate=parseDate(range[0]);const isoThursday=new Date(weekDate);isoThursday.setDate(weekDate.getDate()+3);const weekNumber=Math.ceil((((isoThursday-new Date(isoThursday.getFullYear(),0,1))/86400000)+1)/7);
   const periodTitle=view==='day'?dateLabel(selectedDate):view==='week'?`Vecka ${weekNumber} · ${range[0]} – ${range[1]}`:parseDate(selectedDate).toLocaleDateString('sv-SE',{month:'long',year:'numeric'});

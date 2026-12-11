@@ -137,6 +137,8 @@ const pdfValue = (key,value) => {
   return translatedValues[raw] || translatedValues[raw.toLowerCase()] || raw;
 };
 
+const fmtProjectHours = value => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value)||0)+' tim';
+
 const fmt = value => {
   if (value === null || value === undefined || value === '') return '–';
   if (typeof value === 'boolean') return value ? 'Ja' : 'Nej';
@@ -246,6 +248,64 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
     y+=7;
   }
   for(const section of sections){
+    if(Array.isArray(section.projectGroups)){
+      if(y>bottom-14){pdf.addPage();pageHeader();y=20;}
+      pdf.setFillColor(145,35,42);pdf.rect(left,y-5,3,8,'F');
+      pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(35,35,35);
+      pdf.text(String(section.title||'Arbetstid per projekt'),left+6,y);y+=10;
+      for(const group of section.projectGroups){
+        const projectName=String(group.name||'Projekt');
+        const entries=Array.isArray(group.entries)?group.entries:[];
+        const prepared=entries.map(entry=>{
+          const dateLines=pdf.splitTextToSize(String(entry.date||''),right-left-35);
+          const timeLines=entry.time?pdf.splitTextToSize(String(entry.time),right-left-35):[];
+          const momentLines=entry.workMoment?pdf.splitTextToSize('Arbetsmoment / kommentar: '+String(entry.workMoment),right-left-12):[];
+          const contentHeight=Math.max(5,dateLines.length*4.2)+timeLines.length*3.8+momentLines.length*3.8+5;
+          return {entry,dateLines,timeLines,momentLines,height:contentHeight};
+        });
+        const headerHeight=11;
+        const minimumBlock=headerHeight+prepared.reduce((sum,row)=>sum+row.height,0)+5;
+        if(y+Math.min(minimumBlock,headerHeight+12)>bottom){pdf.addPage();pageHeader();y=20;}
+        pdf.setFillColor(247,244,237);pdf.roundedRect(left,y-4,right-left,headerHeight,1.5,1.5,'F');
+        pdf.setFillColor(145,35,42);pdf.rect(left,y-4,2.5,headerHeight,'F');
+        pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(35,35,35);
+        const titleLines=pdf.splitTextToSize(projectName,right-left-48);
+        pdf.text(titleLines,left+6,y+2);
+        pdf.setFontSize(10);pdf.setTextColor(145,35,42);
+        pdf.text(fmtProjectHours(group.hours),right-4,y+2,{align:'right'});
+        y+=headerHeight+2;
+        for(const row of prepared){
+          const needed=row.height+1;
+          if(y+needed>bottom){pdf.addPage();pageHeader();y=20;
+            pdf.setFillColor(247,244,237);pdf.roundedRect(left,y-4,right-left,headerHeight,1.5,1.5,'F');
+            pdf.setFillColor(145,35,42);pdf.rect(left,y-4,2.5,headerHeight,'F');
+            pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(35,35,35);
+            pdf.text(pdf.splitTextToSize(projectName,right-left-48),left+6,y+2);
+            pdf.setTextColor(145,35,42);pdf.text(fmtProjectHours(group.hours),right-4,y+2,{align:'right'});
+            y+=headerHeight+2;
+          }
+          pdf.setFont('helvetica','bold');pdf.setFontSize(8.5);pdf.setTextColor(45,45,45);
+          pdf.text(row.dateLines,left+5,y+3);
+          pdf.setFont('helvetica','bold');pdf.setTextColor(145,35,42);
+          pdf.text(String(row.entry.hours||''),right-4,y+3,{align:'right'});
+          let lineY=y+3+row.dateLines.length*4.2;
+          if(row.timeLines.length){
+            pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(85,85,85);
+            pdf.text(row.timeLines,left+5,lineY);lineY+=row.timeLines.length*3.8;
+          }
+          if(row.momentLines.length){
+            pdf.setFont('helvetica','normal');pdf.setFontSize(7.5);pdf.setTextColor(65,65,65);
+            pdf.text(row.momentLines,left+5,lineY+1);
+          }
+          y+=row.height;
+          pdf.setDrawColor(225,225,225);pdf.line(left+4,y,right-4,y);
+          y+=2;
+        }
+        y+=5;
+      }
+      y+=2;
+      continue;
+    }
     if(y>bottom-16){pdf.addPage();pageHeader();y=20;}
     pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(35,35,35);
     pdf.text(String(section.title||'Uppgifter'),left,y);y+=7;
