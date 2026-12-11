@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, Download, Plus, Save, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Plus, Save, Trash2, X } from 'lucide-react';
 import { supabase } from './supabase.js';
 import { downloadReportPdf } from './pdfExport.js';
 
