@@ -1,0 +1,275 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowLeft, Plus, Trash2, Save, Printer, Info, Clock3 } from 'lucide-react';
+import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
+import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
+import { downloadTimeEstimatePdf } from './pdfExport.js';
+import './time-estimate.css';
+
+const decimal = value => String(value ?? '').replace('.', ',');
+const formatHours = value => Number.isFinite(value)
+  ? new Intl.NumberFormat('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + ' h'
+  : '–';
+const normalizePoint = value => String(value || '').padStart(3, '0');
+const hasPoint = (item, art, points) => item?.workArt === art && points.includes(normalizePoint(item.point));
+const conditionsFor = item => TIME_ESTIMATE_DATA.conditions.filter(condition => {
+  const parts = String(condition.key || '').split('/');
+  if (parts.length !== 2 || parts[0].trim() !== item?.chapterCode) return false;
+  const pointText = parts[1].trim();
+  const current = normalizePoint(item?.point);
+  if (pointText === current) return true;
+  const range = pointText.match(/^(\\d+)\\s*[–-]\\s*(\\d+)$/);
+  if (!range) return false;
+  const value = Number(current), start = Number(range[1]), end = Number(range[2]);
+  return Number.isFinite(value) && value >= start && value <= end;
+});
+const unitOptions = ['m²','m','st','kg','m³','ton'];
+
+function newLine(item) {
+  return {
+    id: crypto.randomUUID(),
+    itemId: item.id,
+    quantity: '',
+    ownTime: '',
+    isRenovation: false,
+    preCut: false,
+    treatedPercent: '',
+    workHeight: '',
+    heightFromLift: false,
+    concreteMethod: '',
+    passages: '',
+    wallType: '101',
+    liftEligible: true,
+    roofScaffold: false,
+    isMainWindowReplacement: false,
+    windowContractCount: '',
+  };
+}
+
+export default function TimeEstimateCalculator({
+  company, session, projects = [], initialValue = null, editingId = '',
+  selectedProjectId = '', onSave, onBack,
+}) {
+  const [lines, setLines] = useState(() => initialValue?.lines || []);
+  const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
+  const [workArt, setWorkArt] = useState(String(TIME_ESTIMATE_DATA.workTypes[0]?.id || 10));
+  const [selectedItemId, setSelectedItemId] = useState('');
+  const [itemSearch, setItemSearch] = useState('');
+  const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
+  const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
+  const [recordId, setRecordId] = useState(editingId || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [status, setStatus] = useState('');
+  const [customDraft, setCustomDraft] = useState({ description: '', quantity: '', unit: 'm²', ownTime: '' });
+  const [showCustom, setShowCustom] = useState(false);
+
+  const allItems = useMemo(() => [...TIME_ESTIMATE_DATA.items, ...TIME_ESTIMATE_DATA.unscheduled], []);
+  const categoryItems = useMemo(() => allItems.filter(item => item.workArt === Number(workArt)), [allItems, workArt]);
+  const filteredItems = useMemo(() => categoryItems.filter(item => {
+    const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
+    if (!query) return true;
+    return [item.point, item.activity, item.chapterName, item.comment].join(' ').toLocaleLowerCase('sv-SE').includes(query);
+  }), [categoryItems, itemSearch]);
+  const selectedItem = findTimeEstimateItem(selectedItemId);
+  const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
+  const selectedProject = projects.find(project => project.id === projectChoice);
+  const projectName = selectedProject?.name || (projectChoice === '__new__' ? newProject.name : '');
+
+  const updateLine = (id, key, value) => {
+    setLines(current => current.map(line => line.id === id ? { ...line, [key]: value } : line));
+    setStatus('');
+  };
+  const addSelectedItem = () => {
+    if (!selectedItem) return;
+    if (selectedItem.workArt === 51 && selectedItem.point === '101' && lines.some(line => {
+      const existing = findTimeEstimateItem(line.itemId);
+      return existing?.workArt === 51 && existing?.point === '101';
+    })) {
+      setError('Punkt 101 för gemensamma arbeten kan bara läggas till en gång.');
+      return;
+    }
+    setLines(current => [...current, newLine(selectedItem)]);
+    setSelectedItemId('');
+    setItemSearch('');
+    setError('');
+    setStatus('');
+  };
+  const addCustomLine = () => {
+    if (!customDraft.description.trim()) { setError('Skriv en beskrivning av det egna arbetsmomentet.'); return; }
+    setLines(current => [...current, {
+      id: crypto.randomUUID(), custom: true, description: customDraft.description.trim(),
+      quantity: customDraft.quantity, unit: customDraft.unit, ownTime: customDraft.ownTime,
+    }]);
+    setCustomDraft({ description: '', quantity: '', unit: 'm²', ownTime: '' });
+    setShowCustom(false);
+    setError('');
+  };
+  const removeLine = id => setLines(current => current.filter(line => line.id !== id));
+
+  const save = async () => {
+    if (!lines.length) { setError('Lägg till minst ett arbetsmoment innan du sparar.'); return; }
+    if (!projectChoice) { setError('Välj ett befintligt projekt eller skapa ett nytt.'); return; }
+    if (projectChoice === '__new__' && !newProject.name.trim()) { setError('Ange ett namn på det nya projektet.'); return; }
+    setBusy(true); setError(''); setStatus('');
+    try {
+      const input = { title: estimateTitle.trim() || 'Tidsuppskattning', lines, projectId: projectChoice === '__new__' ? '' : projectChoice };
+      const saved = await onSave({
+        title: input.title, input, result: calculation,
+        projectId: projectChoice === '__new__' ? '' : projectChoice,
+        newProject: projectChoice === '__new__' ? newProject : null,
+        editingId: recordId,
+      });
+      if (saved?.recordId) setRecordId(saved.recordId);
+      if (saved?.projectId) setProjectChoice(saved.projectId);
+      setStatus('Tidsuppskattningen har sparats i projektet.');
+    } catch (saveError) {
+      setError(saveError?.message || 'Tidsuppskattningen kunde inte sparas.');
+    } finally { setBusy(false); }
+  };
+
+  const exportPdf = async () => {
+    try {
+      await downloadTimeEstimatePdf({
+        companyId: company.id, companyName: company.name, companyLogoPath: company.logo_path || '',
+        title: estimateTitle, project: selectedProject || (projectChoice === '__new__' ? newProject : null),
+        lines: calculation.lines, totalReferenceHours: calculation.totalReferenceHours,
+        totalOwnHours: calculation.totalOwnHours, notices: calculation.notices,
+      });
+    } catch (pdfError) { setError(pdfError?.message || 'PDF kunde inte skapas.'); }
+  };
+
+  return <div className="time-estimate-page">
+    <div className="te-topbar">
+      <button type="button" className="te-back" onClick={onBack}><ArrowLeft size={17}/> Till startsidan</button>
+      <span className="te-eyebrow">BYGGKALK / TIDSUPPSKATTNING</span>
+    </div>
+    <header className="te-heading">
+      <div><h1>Tidsuppskattning</h1><p>Samla arbetsmoment från hela projektet och se båda tidsbedömningarna.</p><small className="te-heading-note">Ange uppmätt mängd enligt arbetsmomentets mätbestämmelser. Rätt enhet visas automatiskt.</small></div>
+    </header>
+
+    <section className="te-panel">
+      <h2>1. Lägg till arbetsmoment</h2>
+      <div className="te-picker-grid">
+        <label className="te-field"><span>Arbetskategori</span>
+          <select value={workArt} onChange={event => { setWorkArt(event.target.value); setSelectedItemId(''); setItemSearch(''); }}>
+            {TIME_ESTIMATE_DATA.workTypes.map(type => <option key={type.id} value={String(type.id)}>{type.id} – {type.name}</option>)}
+          </select>
+        </label>
+        <label className="te-field"><span>Sök arbetsmoment</span>
+          <input value={itemSearch} onChange={event => setItemSearch(event.target.value)} placeholder="Sök på moment eller punkt…" />
+        </label>
+      </div>
+      <label className="te-field"><span>Välj arbetsmoment</span>
+        <select value={selectedItemId} onChange={event => setSelectedItemId(event.target.value)}>
+          <option value="">Välj ett arbetsmoment</option>
+          {filteredItems.map(item => <option key={item.id} value={item.id}>
+            {item.unscheduled ? 'Saknar referenstid · ' : ''}{item.point} – {item.activity}{item.unit ? ` (${item.unit})` : ''}
+          </option>)}
+        </select>
+      </label>
+      {selectedItem && <div className="te-source-preview">
+        <b>{selectedItem.chapterCode} {selectedItem.chapterName} · Punkt {selectedItem.point}</b>
+        <span>{selectedItem.unscheduled ? 'Referenstid saknas i underlaget.' : `Referenstid: ${decimal(selectedItem.referenceRate)} tim/${selectedItem.unit}`}</span>
+        {selectedItem.comment && <p>{selectedItem.comment}</p>}
+        {conditionsFor(selectedItem).map((condition, index) => <p key={index}>{condition.meaning || condition.text} <small>(PDF s. {condition.pdfPage})</small></p>)}
+        <small>Källa: Ny- och Ombyggnadslistan 2023, Version 2, s. {selectedItem.pdfPage || '–'}.</small>
+      </div>}
+      <button type="button" className="te-primary" disabled={!selectedItem} onClick={addSelectedItem}><Plus size={17}/> Lägg till arbetsmoment</button>
+      <div className="te-custom-toggle">
+        <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
+      </div>
+      {showCustom && <div className="te-custom-form">
+        <label className="te-field"><span>Beskrivning</span><input value={customDraft.description} onChange={event => setCustomDraft(value => ({ ...value, description: event.target.value }))} placeholder="Beskriv arbetet"/></label>
+        <div className="te-picker-grid">
+          <label className="te-field"><span>Mängd (valfritt)</span><input value={customDraft.quantity} onChange={event => setCustomDraft(value => ({ ...value, quantity: event.target.value }))} inputMode="decimal" placeholder="Ange mängd"/></label>
+          <label className="te-field"><span>Enhet</span><select value={customDraft.unit} onChange={event => setCustomDraft(value => ({ ...value, unit: event.target.value }))}>{unitOptions.map(unit => <option key={unit}>{unit}</option>)}</select></label>
+        </div>
+        <label className="te-field"><span>Egen uppskattad tid (timmar)</span><input value={customDraft.ownTime} onChange={event => setCustomDraft(value => ({ ...value, ownTime: event.target.value }))} inputMode="decimal" placeholder="Ange egen tid"/></label>
+        <button type="button" className="te-primary" onClick={addCustomLine}><Plus size={16}/> Lägg till egen rad</button>
+      </div>}
+    </section>
+
+    <section className="te-panel">
+      <h2>2. Dina arbetsmoment</h2>
+      {!calculation.lines.length ? <p className="te-empty">Du har inte lagt till några arbetsmoment ännu.</p> : <div className="te-line-list">
+        {calculation.lines.map((line, index) => {
+          const item = line.item;
+          const special = getTimeEstimateSpecialType(item);
+          const isUnscheduled = item?.unscheduled;
+          const renovationEligible = item && !isUnscheduled && ![10,42,50].includes(item.workArt) && !(item.workArt === 51 && item.point === '101');
+          const showQuantity = !(item?.workArt === 51 && item.point === '101');
+          return <article className="te-line" key={line.id}>
+            <div className="te-line-head">
+              <div><span className="te-line-index">ARBETSMOMENT {index + 1}</span><h3>{line.custom ? 'Eget arbetsmoment' : `${item?.workArtName || ''} · ${item?.point || ''}`}</h3><p>{line.custom ? line.description : item?.activity}</p></div>
+              <button type="button" className="te-remove" aria-label="Ta bort arbetsmoment" onClick={() => removeLine(line.id)}><Trash2 size={17}/></button>
+            </div>
+            {line.custom && <label className="te-field"><span>Beskrivning</span><input value={line.description || ''} onChange={event => updateLine(line.id, 'description', event.target.value)}/></label>}
+            <div className="te-line-inputs">
+              {showQuantity && <label className="te-field"><span>{item?.workArt === 42 && ['301','302','303','304','305','306'].includes(item.point) ? 'Hela ytans mängd' : 'Mängd'}{line.unit || item?.unit ? ` (${line.unit || item.unit})` : ''}</span>
+                <input value={line.quantity || ''} onChange={event => updateLine(line.id, 'quantity', event.target.value)} inputMode="decimal" placeholder="Ange mängd"/>
+              </label>}
+              <label className="te-field te-own-time"><span>Egen uppskattad tid (timmar)</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="decimal" placeholder="Ange egen tid"/></label>
+            </div>
+            {isUnscheduled && <div className="te-warning"><Info size={16}/> Referenstid saknas i underlaget. Ange snickarens egen uppskattade tid.</div>}
+            {special === 'common-work-percent' && <div className="te-hint">Punkt 101 beräknas som 6 % av övriga kvalificerade referenstimmar i uppskattningen.</div>}
+            {special === 'repair-area-share' && <label className="te-field"><span>Andel av hela ytan som behandlas (%)</span><input value={line.treatedPercent || ''} onChange={event => updateLine(line.id, 'treatedPercent', event.target.value)} inputMode="decimal" placeholder="Exempelvis 20"/></label>}
+            {special === 'height-addition' && <div className="te-special-fields">
+              <label className="te-field"><span>Höjd från arbetsplan till ovankant material (m)</span><input value={line.workHeight || ''} onChange={event => updateLine(line.id, 'workHeight', event.target.value)} inputMode="decimal" placeholder="Ange höjd"/></label>
+              <label className="te-check"><input type="checkbox" checked={Boolean(line.heightFromLift)} onChange={event => updateLine(line.id, 'heightFromLift', event.target.checked)}/> Saxlift eller bomlift används (höjdtillägg startar vid 5 m)</label>
+            </div>}
+            {special === 'concrete-method' && <label className="te-field"><span>Gjutmetod</span><select value={line.concreteMethod || ''} onChange={event => updateLine(line.id, 'concreteMethod', event.target.value)}>
+              <option value="">Välj gjutmetod</option><option value="crane">Kran</option><option value="pumpVertical">Vertikal pump</option><option value="pumpHorizontal">Horisontell pump</option><option value="vibCrane">Vibrationsfri betong – kran</option><option value="vibPumpVertical">Vibrationsfri betong – vertikal pump</option><option value="vibPumpHorizontal">Vibrationsfri betong – horisontell pump</option>
+            </select></label>}
+            {special === 'lift-passages' && <div className="te-special-fields">
+              <label className="te-field"><span>Arbetshöjd (m)</span><input value={line.workHeight || ''} onChange={event => updateLine(line.id, 'workHeight', event.target.value)} inputMode="decimal" placeholder="Ange höjd"/></label>
+              <label className="te-field"><span>Antal faktiska passager</span><input value={line.passages || ''} onChange={event => updateLine(line.id, 'passages', event.target.value)} inputMode="numeric" placeholder="Antal passager"/></label>
+              <label className="te-field"><span>Väggtyp</span><select value={line.wallType || '101'} onChange={event => updateLine(line.id, 'wallType', event.target.value)}><option value="101">Innervägg 101</option><option value="202">Innervägg 202</option><option value="303">Innervägg 303</option></select></label>
+              <label className="te-check"><input type="checkbox" checked={line.liftEligible !== false} onChange={event => updateLine(line.id, 'liftEligible', event.target.checked)}/> Liften saknar matarband och särskild arbetsplattform</label>
+              <small>Normal maxnivå är 3 passager för väggtyp 101/202 och 5 för 303. Faktiskt antal ska följa arbetsberedningen.</small>
+            </div>}
+            {special === 'scaffold-area' && <label className="te-check"><input type="checkbox" checked={Boolean(line.roofScaffold)} onChange={event => updateLine(line.id, 'roofScaffold', event.target.checked)}/> Ställning för arbete på tak (minst 5 m²)</label>}
+            {special === 'pre-cut' && <label className="te-check"><input type="checkbox" checked={Boolean(line.preCut)} onChange={event => updateLine(line.id, 'preCut', event.target.checked)}/> Materialet levereras färdigkapat och kan monteras direkt utan höjdanpassning (5 % reduktion)</label>}
+            {special === 'window-replacement' && <div className="te-special-fields">
+              <label className="te-check"><input type="checkbox" checked={Boolean(line.isMainWindowReplacement)} onChange={event => updateLine(line.id, 'isMainWindowReplacement', event.target.checked)}/> Entreprenaden avser huvudsakligen ett större sammanhängande fönsterbyte</label>
+              {line.isMainWindowReplacement && <label className="te-field"><span>Totalt antal sammanhängande fönster/fönsterdörrar</span><input value={line.windowContractCount || ''} onChange={event => updateLine(line.id, 'windowContractCount', event.target.value)} inputMode="numeric" placeholder="Antal enheter"/></label>}
+            </div>}
+            {renovationEligible && <label className="te-check"><input type="checkbox" checked={Boolean(line.isRenovation)} onChange={event => updateLine(line.id, 'isRenovation', event.target.checked)}/> Detta arbetsmoment berörs av ombyggnad (+9 %)</label>}
+            {item?.workArt === 30 && <div className="te-warning"><Info size={16}/> Källan anger reduktion vid fler än 50 respektive 100 badrum/toaletter. Denna reduktion är inte automatiserad eftersom tolkningen av nivåerna behöver verifieras.</div>}
+            <div className="te-time-pair">
+              <div className="te-time-box"><span>Referenstid</span><strong>{line.referenceHours === null ? (isUnscheduled || line.custom ? 'Saknas' : '–') : formatHours(line.referenceHours)}</strong><small>{line.referenceStatus || (line.sourcePage ? `Källa: PDF s. ${line.sourcePage}` : 'Enligt underlaget')}</small></div>
+              <div className="te-time-box te-own-box"><span>Egen uppskattad tid</span><strong>{line.ownHours === null ? 'Ej angiven' : formatHours(line.ownHours)}</strong><small>Din egen bedömning · separat från referenstiden</small></div>
+            </div>
+          </article>;
+        })}
+      </div>}
+      {calculation.notices.map((notice, index) => <div className="te-warning" key={index}><Info size={16}/>{notice}</div>)}
+      <div className="te-totals">
+        <div><span>Total referenstid</span><strong>{formatHours(calculation.totalReferenceHours)}</strong></div>
+        <div><span>Total egen uppskattad tid</span><strong>{formatHours(calculation.totalOwnHours)}</strong></div>
+      </div>
+    </section>
+
+    <section className="te-panel">
+      <h2>3. Spara i projekt</h2>
+      <label className="te-field"><span>Namn på tidsuppskattningen</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} /></label>
+      <label className="te-field"><span>Välj befintligt projekt eller skapa nytt</span>
+        <select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}>
+          <option value="">Välj projekt</option>
+          {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+          <option value="__new__">+ Skapa nytt projekt</option>
+        </select>
+      </label>
+      {projectChoice === '__new__' && <div className="te-new-project">
+        <label className="te-field"><span>Projektnamn</span><input value={newProject.name} onChange={event => setNewProject(value => ({ ...value, name: event.target.value }))} /></label>
+        <label className="te-field"><span>Kund (valfritt)</span><input value={newProject.customer} onChange={event => setNewProject(value => ({ ...value, customer: event.target.value }))} /></label>
+        <label className="te-field"><span>Adress (valfritt)</span><input value={newProject.address} onChange={event => setNewProject(value => ({ ...value, address: event.target.value }))} /></label>
+      </div>}
+      <div className="te-actions">
+        <button type="button" className="te-primary" onClick={save} disabled={busy || !lines.length}><Save size={17}/>{busy ? 'Sparar…' : recordId ? 'Spara ändringar' : 'Spara i projekt'}</button>
+        <button type="button" className="te-secondary" onClick={exportPdf} disabled={!lines.length}><Printer size={17}/> Skapa PDF</button>
+      </div>
+      {status && <p className="te-success">{status}</p>}
+      {error && <p className="te-error">{error}</p>}
+    </section>
+  </div>;
+}

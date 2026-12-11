@@ -14,6 +14,7 @@ import { listProjects, saveProject } from './projectStore.js';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
+import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
@@ -59,7 +60,8 @@ const tools = [
   ['trall','Trall','Trallbrädor, bjälkar och skruv','hammer'],
   ['trim','Smyg & foder','Beräkna smyg och foder','clipboard'],
   ['openings','Fönster & dörrar','Fotografera fasader och markera öppningar','ruler'],
-  ['fence','Staket & panel','Staket och panel med lockläkt','ruler']
+  ['fence','Staket & panel','Staket och panel med lockläkt','ruler'],
+  ['time-estimate','Tidsuppskattning','Beräkna arbetstid för projekt','calculator']
 ];
 const tableGroups = [
   ['ohyvlat','Ohyvlat virke'],['hyvlat','Hyvlat virke'],['spontat','Spontat virke'],['panel','Panel'],
@@ -139,6 +141,8 @@ function App({company,session,onSignOut,onChangePassword}){
   const [fenceMode,setFenceMode]=useState('fence');
   const [projectView,setProjectView]=useState(false);
   const [openingProjectId,setOpeningProjectId]=useState('');
+  const [timeEstimateDraft,setTimeEstimateDraft]=useState(null);
+  const [timeEstimateRecordId,setTimeEstimateRecordId]=useState('');
   const [showAdmin,setShowAdmin]=useState(false);
   const [members,setMembers]=useState(false);
   const [showSuperuser,setShowSuperuser]=useState(false);
@@ -387,6 +391,25 @@ function App({company,session,onSignOut,onChangePassword}){
     if(targetProjectId)setSavedProjects(await listProjects(company.id));
     return targetProjectId;
   };
+  const saveTimeEstimateCalculation=async({title,input,result,projectId,newProject,editingId})=>{
+    let targetProjectId=projectId||'';
+    if(!targetProjectId&&newProject?.name?.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
+    if(!targetProjectId)throw new Error('Välj ett projekt eller skapa ett nytt projekt.');
+    const savedInput={...input,projectId:targetProjectId};
+    const payload={title:title||'Tidsuppskattning',calculation_type:'time_estimate',input_values:savedInput,result_values:result,project_id:targetProjectId};
+    const response=editingId
+      ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingId).eq('company_id',company.id).select('*').single()
+      : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
+    const {data:row,error}=response;
+    if(error)throw error;
+    const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||targetProjectId};
+    setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    setSavedProjects(await listProjects(company.id));
+    setSelectedProjectId(targetProjectId);
+    setTimeEstimateDraft(savedInput);
+    setTimeEstimateRecordId(row.id);
+    return {projectId:targetProjectId,recordId:row.id};
+  };
   const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
   const exportCurrentPdf=async()=>{
@@ -424,7 +447,7 @@ function App({company,session,onSignOut,onChangePassword}){
         {isSuperuser&&!memberPreview ? <div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showSuperuserMenu} onClick={()=>setShowSuperuserMenu(v=>!v)}><Shield size={15}/>Superuser<ChevronDown size={14}/></button>{showSuperuserMenu&&<div className="superuser-menu superuser-menu-organized" role="menu"><div className="superuser-menu-label">SYSTEMADMINISTRATION</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowSuperuser(true)}}><Shield size={15}/>Superuserpanel</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Adminverktyg</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setMemberPreview(true)}}><Menu size={15}/>Testa medarbetarläge</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setActive('superuser-interninfo')}}><Bell size={15}/>Interninfo{globalUnreadInterninfoCount>0&&<span className="account-menu-count">{globalUnreadInterninfoCount}</span>}</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">HJÄLP</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowHelp(true)}}><BookOpen size={15}/>Manual</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">MITT KONTO</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onChangePassword()}}><KeyRound size={15}/>Byt lösenord</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onSignOut()}}><LogOut size={15}/>Logga ut</button></div>}</div> : <div className="superuser-account-actions">{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&memberPreview&&<button className="outline-btn" onClick={()=>setMemberPreview(false)}>Tillbaka till admin</button>}<button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button></div>}
         
       </div></header>
-      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session} onEditOpenings={projectId=>{setOpeningProjectId(projectId);setProjectView(false);setActive('openings');}} onProjectsChanged={async()=>{const rows=await listProjects(company.id);setSavedProjects(rows||[]);}} onEditCalculation={item=>{setActive(item.calculation_type);setData(current=>({...current,[item.calculation_type]:item.input_values||{}}));setTitle(item.title||"");setEditingCalculationId(item.id);setSelectedProjectId(item.project_id||"");setProjectSaveStatus("");setProjectView(false);setError("");}}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.filter(item=>!item.projectId).length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);changeActiveTool(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} companyName={company.name} companyId={company.id} companyLogoPath={company.logo_path||''} projects={savedProjects} onSaveCalculation={saveFenceCalculation}/>:active==='superuser-interninfo'?<GlobalInterninfo session={session} onBack={()=>{setActive('home');}}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session} initialProjectId={openingProjectId||undefined} onBack={()=>{setOpeningProjectId('');setActive('home');setProjectView(true);}}/>:<div className="tool-content">
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session} onEditOpenings={projectId=>{setOpeningProjectId(projectId);setProjectView(false);setActive('openings');}} onProjectsChanged={async()=>{const rows=await listProjects(company.id);setSavedProjects(rows||[]);}} onEditCalculation={item=>{if(item.calculation_type==='time_estimate'){setTimeEstimateDraft(item.input_values||null);setTimeEstimateRecordId(item.id);setSelectedProjectId(item.project_id||'');setActive('time-estimate');setProjectView(false);setError('');return;}setActive(item.calculation_type);setData(current=>({...current,[item.calculation_type]:item.input_values||{}}));setTitle(item.title||"");setEditingCalculationId(item.id);setSelectedProjectId(item.project_id||"");setProjectSaveStatus("");setProjectView(false);setError("");}}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.filter(item=>!item.projectId).length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);if(id==='time-estimate'){setTimeEstimateDraft(null);setTimeEstimateRecordId('');}changeActiveTool(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} companyName={company.name} companyId={company.id} companyLogoPath={company.logo_path||''} projects={savedProjects} onSaveCalculation={saveFenceCalculation}/>:active==='time-estimate'?<TimeEstimateCalculator company={company} session={session} projects={savedProjects} initialValue={timeEstimateDraft} editingId={timeEstimateRecordId} selectedProjectId={selectedProjectId} onSave={saveTimeEstimateCalculation} onBack={()=>{setActive('home');setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');}}/>:active==='superuser-interninfo'?<GlobalInterninfo session={session} onBack={()=>{setActive('home');}}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session} initialProjectId={openingProjectId||undefined} onBack={()=>{setOpeningProjectId('');setActive('home');setProjectView(true);}}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>

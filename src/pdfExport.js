@@ -281,3 +281,124 @@ export async function downloadSavedCalculationsPdf({companyId,companyName,compan
   }));
   return downloadReportPdf({companyId,companyName,companyLogoPath,title:'Sparade beräkningar',subtitle:'Företagets gemensamma beräkningsarkiv',sections,filename:'byggkalk-sparade-berakningar'});
 }
+
+export async function downloadTimeEstimatePdf({
+  companyId, companyName, companyLogoPath = '', title = 'Tidsuppskattning',
+  project = null, lines = [], totalReferenceHours = 0, totalOwnHours = 0, notices = [],
+}) {
+  const logoDataUrl = await getCompanyLogoDataUrl(companyId, companyLogoPath);
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const left = 16, right = 194, bottom = 273;
+  let y = 22;
+  const pageHeader = () => {
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(145, 35, 42);
+    pdf.text('BYGGKALK', left, 10);
+    pdf.setFont('helvetica', 'normal'); pdf.setTextColor(80, 80, 80);
+    if (logoDataUrl) {
+      pdf.text(String(companyName || 'Företag'), right - 29, 10, { align: 'right' });
+      try { pdf.addImage(logoDataUrl, undefined, right - 25, 2, 25, 11, undefined, 'FAST'); } catch {}
+    } else {
+      pdf.text(String(companyName || 'Företag'), right, 10, { align: 'right' });
+    }
+    pdf.setDrawColor(210, 210, 210); pdf.line(left, 14, right, 14);
+  };
+  const pageFooter = () => {
+    const pages = pdf.getNumberOfPages();
+    for (let page = 1; page <= pages; page += 1) {
+      pdf.setPage(page);
+      try { pdf.addImage(BYGGKALK_PDF_MARK, 'JPEG', left, 279, 12, 12, undefined, 'FAST'); } catch {}
+      pdf.setFont('helvetica', 'normal'); pdf.setFontSize(8); pdf.setTextColor(120, 120, 120);
+      pdf.text('Skapat ' + new Date().toLocaleDateString('sv-SE') + ' · ' + String(companyName || ''), left + 17, 288);
+      pdf.text(page + ' / ' + pages, right, 288, { align: 'right' });
+    }
+  };
+  const ensureSpace = height => {
+    if (y + height > bottom) { pdf.addPage(); pageHeader(); y = 22; return true; }
+    return false;
+  };
+  const textLines = (value, width, size = 8) => {
+    pdf.setFontSize(size);
+    return pdf.splitTextToSize(String(value ?? ''), width);
+  };
+  pageHeader();
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(19); pdf.setTextColor(25, 25, 25);
+  const titleLines = textLines(title, right - left, 19);
+  pdf.text(titleLines, left, y); y += titleLines.length * 8 + 3;
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(65, 65, 65);
+  if (project?.name) { pdf.text('Projekt: ' + String(project.name), left, y); y += 5; }
+  if (project?.customer) { pdf.text('Kund: ' + String(project.customer), left, y); y += 5; }
+  if (project?.address) { pdf.text('Adress: ' + String(project.address), left, y); y += 5; }
+  y += 4;
+
+  const col = { activity: left, quantity: 106, reference: 130, own: 156, source: 182 };
+  const header = () => {
+    pdf.setFillColor(145, 35, 42); pdf.rect(left, y - 5, 3, 8, 'F');
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(12); pdf.setTextColor(35, 35, 35);
+    pdf.text('ARBETSMOMENT OCH MÄNGDER', left + 6, y); y += 7;
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7); pdf.setTextColor(85, 85, 85);
+    pdf.text('ARBETSMOMENT', col.activity, y);
+    pdf.text('MÄNGD', col.quantity, y);
+    pdf.text('REFERENSTID', col.reference, y);
+    pdf.text('EGEN TID', col.own, y);
+    pdf.text('KÄLLA', col.source, y);
+    y += 4; pdf.setDrawColor(185, 185, 185); pdf.line(left, y, right, y); y += 2;
+  };
+  header();
+  lines.forEach((line, index) => {
+    const name = String(line.activity || line.description || 'Arbetsmoment');
+    const category = line.custom ? 'Eget arbetsmoment' : [line.workArtName, line.item?.chapterCode, line.item?.point ? 'punkt ' + line.item.point : ''].filter(Boolean).join(' · ');
+    const activityLines = textLines(name, 90, 8);
+    const categoryLines = textLines(category, 90, 7);
+    let quantity = line.quantity !== '' && line.quantity !== null && line.quantity !== undefined ? String(line.quantity).replace('.', ',') + (line.unit || '') : '–';
+    if (line.item?.workArt === 42 && ['301','302','303','304','305','306'].includes(line.item.point) && line.treatedPercent) quantity += ' (' + String(line.treatedPercent).replace('.', ',') + '%)';
+    if (line.item?.workArt === 51 && line.item.point === '101') quantity = '6 % av bas';
+    const reference = Number.isFinite(line.referenceHours) ? new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(line.referenceHours) + ' h' : (line.custom || line.item?.unscheduled ? 'Saknas' : '–');
+    const own = Number.isFinite(line.ownHours) ? new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(line.ownHours) + ' h' : '–';
+    const source = line.sourcePage ? 's. ' + line.sourcePage : '–';
+    const statusLines = line.referenceStatus ? textLines(line.referenceStatus, 90, 6.5) : [];
+    const height = Math.max(activityLines.length * 4 + categoryLines.length * 3.5 + statusLines.length * 3.2 + 5, 10);
+    if (ensureSpace(height)) header();
+    if (index % 2 === 1) { pdf.setFillColor(248, 248, 248); pdf.rect(left, y - 1, right - left, height, 'F'); }
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8); pdf.setTextColor(35, 35, 35);
+    pdf.text(activityLines, col.activity, y + 3);
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7); pdf.setTextColor(90, 90, 90);
+    pdf.text(categoryLines, col.activity, y + 3 + activityLines.length * 4);
+    if (statusLines.length) { pdf.setFontSize(6.5); pdf.setTextColor(115, 90, 55); pdf.text(statusLines, col.activity, y + 3 + activityLines.length * 4 + categoryLines.length * 3.5); }
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(35, 35, 35);
+    pdf.text(textLines(quantity, 22, 7.5), col.quantity, y + 3);
+    pdf.text(textLines(reference, 24, 7.5), col.reference, y + 3);
+    pdf.text(textLines(own, 24, 7.5), col.own, y + 3);
+    pdf.text(textLines(source, 12, 7.5), col.source, y + 3);
+    pdf.setDrawColor(232, 232, 232); pdf.line(left, y + height - 1, right, y + height - 1);
+    y += height;
+  });
+  y += 7;
+  ensureSpace(32);
+  pdf.setFillColor(247, 244, 237); pdf.roundedRect(left, y - 3, right - left, 25, 2, 2, 'F');
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(55, 55, 55);
+  pdf.text('TOTAL REFERENSTID', left + 5, y + 5);
+  pdf.text('TOTAL EGEN UPPSKATTAD TID', left + 92, y + 5);
+  pdf.setFontSize(15); pdf.setTextColor(145, 35, 42);
+  pdf.text(new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(totalReferenceHours) + ' h', left + 5, y + 16);
+  pdf.setTextColor(150, 112, 45);
+  pdf.text(new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(totalOwnHours) + ' h', left + 92, y + 16);
+  y += 32;
+  if (notices.length) {
+    ensureSpace(8 + notices.length * 9);
+    pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(80, 65, 35);
+    pdf.text('Viktiga beräkningsnoteringar', left, y); y += 5;
+    pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5);
+    for (const notice of notices) {
+      const wrapped = textLines('• ' + notice, right - left, 7.5);
+      ensureSpace(wrapped.length * 4 + 2);
+      pdf.text(wrapped, left, y); y += wrapped.length * 4 + 2;
+    }
+  }
+  ensureSpace(12);
+  pdf.setFont('helvetica', 'italic'); pdf.setFontSize(7); pdf.setTextColor(105, 105, 105);
+  pdf.text('Referenskälla: Ny- och Ombyggnadslistan 2023, Version 2. Referenstid och egen uppskattad tid redovisas separat.', left, y);
+  pageFooter();
+  const safe = String(title || 'tidsuppskattning').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'tidsuppskattning';
+  pdf.save('byggkalk-' + safe + '.pdf');
+  return true;
+}
