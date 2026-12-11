@@ -289,3 +289,11 @@ Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om kä
 - Lägg till-knapparna och möjligheten att lägga till flera arbetsmoment från samma sökning är oförändrade. Referenstider, mängder, beräkningsregler och övriga boxar påverkas inte.
 - Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
 - Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i main och ingen Production-publicering.
+
+
+## Verifiering av sökfilter – 11 december 2026
+- GitHub Actions run **#1869** godkänd på commit `9f6ccd0a7d23e8c6f02c436a27c02ffa0de8d315`: **242/242 tester passerade**, Vite-build passerade och Deno-kontrollen passerade.
+- Vercel Preview är **READY** för appkodens commit `6746b7e3dcdd5e3e2693c2a743096e0909c4abf5`: https://more-maskiner-nza7s9k5a-mhnsti-coder.vercel.app
+- Efter Preview-committen ändrades endast testfilen och dokumentationsfilerna; själva appkoden i Preview motsvarar därför appkodens aktuella version.
+- Preview är för test. Ingen merge, ingen ändring i main och ingen Production-publicering.
+- Nästa steg: användaren testar sökningen med exempelvis **bjälklag**, väljer arbetstyp/delområde, provar flera filter och kontrollerar att flera arbetsmoment fortfarande kan läggas till från samma sökning.
