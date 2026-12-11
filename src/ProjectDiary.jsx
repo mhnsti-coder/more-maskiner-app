@@ -77,7 +77,12 @@ export default function ProjectDiary({company,session,onBack}) {
   const exportPdf=async()=>{
     const projectRows=byProject.map(item=>[item.name,fmtHours(item.hours)+' tim']);
     const weekMap=new Map();dailyGroups.forEach(([date,items])=>{const monday=isoDate(mondayOf(parseDate(date)));if(!weekMap.has(monday))weekMap.set(monday,[]);weekMap.get(monday).push({date,items});});
-    const sections=[...weekMap.entries()].map(([monday,days])=>({title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows:days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']])))}));
+    const sections=[...weekMap.entries()].map(([monday,days])=>{
+      const rows=days.flatMap(({date,items})=>items.flatMap(item=>[[dateLabel(date)+' · '+item.project_name,fmtHours(item.hours)+' tim'],...(item.comment?[[ 'Kommentar',item.comment ]]:[])]).concat([['Dagens summa',fmtHours(items.reduce((sum,item)=>sum+Number(item.hours||0),0))+' tim']]));
+      const weekHours=days.reduce((sum,day)=>sum+day.items.reduce((daySum,item)=>daySum+Number(item.hours||0),0),0);
+      rows.push(['Veckosumma',fmtHours(weekHours)+' tim']);
+      return {title:'Vecka · '+monday+' – '+isoDate(addDays(parseDate(monday),6)),rows};
+    });
     const subtitle=`Period: ${range[0]} – ${range[1]} · ${projectFilter==='all'?'Samtliga projekt':projects.find(item=>item.id===projectFilter)?.name||''}`;
     await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:'Projektdagbok',subtitle,sections:[{title:'Summering per projekt',rows:projectRows},...sections,{title:'Total arbetstid',rows:[['Totalt',fmtHours(total)+' tim']]}],filename:'byggkalk-projektdagbok'});
   };
