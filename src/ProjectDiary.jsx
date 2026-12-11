@@ -62,7 +62,8 @@ export default function ProjectDiary({company,session,onBack}) {
   const save=async event=>{
     event.preventDefault();setSaving(true);setError('');setNotice('');
     if(!form.project_id){setError('Välj ett projekt.');setSaving(false);return;}
-    if(form.entry_type==='time_range'&&(!form.start_time||!form.end_time||form.end_time<=form.start_time)){setError('Sluttiden måste vara senare än starttiden.');setSaving(false);return;}\n    if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
+    if(form.entry_type==='time_range'&&(!form.start_time||!form.end_time||form.end_time<=form.start_time)){setError('Sluttiden måste vara senare än starttiden.');setSaving(false);return;}
+    if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
     const project=projects.find(item=>item.id===form.project_id);
     if(!project){setError('Projektet kunde inte hittas.');setSaving(false);return;}
     const payload={company_id:company.id,user_id:session.user.id,project_id:project.id,project_name:project.name,work_date:form.work_date,entry_type:form.entry_type,hours:Number(computedHours.toFixed(2)),start_time:form.entry_type==='time_range'?form.start_time:null,end_time:form.entry_type==='time_range'?form.end_time:null,break_minutes:form.entry_type==='time_range'?Number(form.break_minutes):0,comment:form.comment.trim()};
