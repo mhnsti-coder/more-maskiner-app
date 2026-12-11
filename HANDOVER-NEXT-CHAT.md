@@ -1,3 +1,16 @@
+## Pågående ändring – kompakta dynamiska filter i Tidsuppskattning (11 december 2026)
+
+- Användarens krav: ersätta de stora synliga filterchippen med kompakta rullgardinsmenyer där flera alternativ kan väljas samtidigt. Menyerna ska bara visa alternativ som faktiskt finns bland sökträffarna.
+- Implementerat i `src/TimeEstimateCalculator.jsx`: två kompakta flervalsmenyer, **Arbetstyp** och **Delområde**, byggda dynamiskt från `workArtName` respektive `chapterName` i aktuella sökträffar. Kryssrutorna visas först när respektive meny öppnas. Flera val inom en meny tillåts; urvalen kombineras för att begränsa resultatet. **Återställ alla** tar bort samtliga filter.
+- `src/time-estimate.css`: filterpanelen är kompakt; menyerna visas i två kolumner på större skärm och staplas på smal mobil. Inga permanenta chip-rader.
+- `src/timeEstimateApp.test.mjs`: ersatt testet för chipfilter med test för källbaserade dropdowns och flerval.
+- Befintligt arbetsflöde för att lägga till flera arbetsmoment, mängd/enhet, referenstid och egen uppskattad tid har lämnats oförändrat. Referenstid och egen tid förblir separata per arbetsrad; exempelvis kan Isolering ha 12 h referenstid och 14 h egen tid samtidigt som Rivning har 6 h referenstid och 5 h egen tid. Beräkningsmotorn är inte ändrad.
+- Ändrade filer hittills: `src/TimeEstimateCalculator.jsx`, `src/time-estimate.css`, `src/timeEstimateApp.test.mjs`.
+- Kodcommits: `de2dc20eef50ed27c1cc1d24dcbc24cbfba78985`, `501aa84c14beacf4f7a942d0569fa3a3c8ebf6c0`, `5d909d3b0385c9f2db4314570641da798c8974f8`.
+- Verifiering, CI och Vercel Preview återstår. Ändringarna är endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main` och ingen Production-publicering.
+
+---
+
 ## Uppdaterad verifieringsstatus – 10 december 2026
 - Senaste kod-HEAD: 91cdb18591fe179ed6c712f99e57907f136b2339.
 - GitHub Actions run #1751: 214/215 tester passerade. Det enda felet är det sedan tidigare kända, orelaterade tralltestet (Trallens bästa brädlängd utgår från långsidan mellan kortsidorna). De nya testerna för sparflöde, projektöversikt och arkivfiltrering passerade.
