@@ -629,3 +629,23 @@
 .diary-comment-option span{overflow-wrap:anywhere}
 
 .diary-comment-backdrop{z-index:22}
+
+/* Project diary: direct comments and clearly labeled editing */
+.diary-form-modal .diary-comments-field textarea{
+  width:100%;
+  min-height:96px;
+  resize:vertical;
+  padding:11px 12px;
+  background:#101112;
+  border:1px solid #3a3b3e;
+  border-radius:8px;
+  color:#f4f4f5;
+  font:inherit;
+  line-height:1.45;
+  color-scheme:dark;
+}
+.diary-saved-comments{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.diary-saved-comments small{color:#aaa;font-size:12px}
+.diary-saved-comments>div{display:flex;flex-wrap:wrap;gap:7px}
+.diary-saved-comment{padding:7px 10px;border:1px solid #414348;border-radius:8px;background:#292b2e;color:#eee;text-align:left;font:inherit;font-size:12px}
+.diary-entry-actions .diary-edit-button{min-height:34px;padding:6px 11px;font-size:12px}
