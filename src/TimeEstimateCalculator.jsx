@@ -51,7 +51,6 @@ export default function TimeEstimateCalculator({
 }) {
   const [lines, setLines] = useState(() => initialValue?.lines || []);
   const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
-  const [workArt, setWorkArt] = useState(String(TIME_ESTIMATE_DATA.workTypes[0]?.id || 10));
   const [selectedItemId, setSelectedItemId] = useState('');
   const [itemSearch, setItemSearch] = useState('');
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
@@ -64,8 +63,7 @@ export default function TimeEstimateCalculator({
   const [showCustom, setShowCustom] = useState(false);
 
   const allItems = useMemo(() => [...TIME_ESTIMATE_DATA.items, ...TIME_ESTIMATE_DATA.unscheduled], []);
-  const categoryItems = useMemo(() => allItems.filter(item => item.workArt === Number(workArt)), [allItems, workArt]);
-  const searchAliases = useMemo(() => {
+    const searchAliases = useMemo(() => {
     const query = itemSearch.trim().toLocaleLowerCase('sv-SE');
     if (!query) return [];
     if (query.includes('trall')) {
@@ -86,7 +84,7 @@ export default function TimeEstimateCalculator({
     );
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
-  }, [allItems, categoryItems, itemSearch, searchAliases]);
+  }, [allItems, itemSearch, searchAliases]);
   const searchSuggestions = ['Staket','Trall','Altan','Räcke','Panel','Golv','Fönster','Dörr'];
   const selectedItem = findTimeEstimateItem(selectedItemId);
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
@@ -167,38 +165,23 @@ export default function TimeEstimateCalculator({
 
     <section className="te-panel">
       <h2>1. Lägg till arbetsmoment</h2>
-      <div className="te-picker-grid">
-        <label className="te-field"><span>Arbetskategori</span>
-          <select value={workArt} onChange={event => { setWorkArt(event.target.value); setSelectedItemId(''); setItemSearch(''); }}>
-            {TIME_ESTIMATE_DATA.workTypes.map(type => <option key={type.id} value={String(type.id)}>{type.id} – {type.name}</option>)}
-          </select>
-        </label>
-        <label className="te-field"><span>Sök arbetsmoment</span>
-          <input value={itemSearch} onChange={event => setItemSearch(event.target.value)} placeholder="Sök på moment eller punkt…" />
-        </label>
-      </div>
+      <label className="te-field"><span>Vad ska du bygga?</span>
+        <input value={itemSearch} onChange={event => { setItemSearch(event.target.value); setSelectedItemId(''); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" />
+      </label>
       {itemSearch.trim() ? <div className="te-search-results">
         <div className="te-search-results-head"><b>Sökresultat från alla arbetskategorier</b><span>{filteredItems.length} träffar</span></div>
-        {filteredItems.length ? filteredItems.slice(0,30).map(item => <button type="button" key={item.id} className={selectedItemId===item.id?'te-search-result is-selected':'te-search-result'} onClick={() => {setSelectedItemId(item.id);setWorkArt(String(item.workArt));}}>
+        {filteredItems.length ? filteredItems.slice(0,30).map(item => <button type="button" key={item.id} className={selectedItemId===item.id?'te-search-result is-selected':'te-search-result'} onClick={() => setSelectedItemId(item.id)}>
           <span className="te-search-result-main"><b>{item.activity}</b><small>{item.workArt} – {item.workArtName} · Punkt {item.point}</small></span>
           <span className="te-search-result-meta"><b>{item.referenceRate===null || item.unscheduled ? 'Saknar tid' : decimal(item.referenceRate)+' tim/'+item.unit}</b><small>PDF s. {item.pdfPage || '–'}</small></span>
         </button>) : <div className="te-search-empty">
           Inget direkt arbetsmoment hittades för ”{itemSearch}”.
-          {/(altan|terrass)/i.test(itemSearch) ? ' Underlaget har inget separat moment med namnet altan eller terrass. Sök på trall för källans hänvisade trallmoment, eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller välj arbetskategori.'}
+          {/(altan|terrass)/i.test(itemSearch) ? ' Underlaget har inget separat moment med namnet altan eller terrass. Sök på trall för källans hänvisade trallmoment, eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </div>}
         {filteredItems.length>30 && <small className="te-search-more">Visar de 30 första träffarna. Förfina sökningen för att se färre resultat.</small>}
       </div> : <div className="te-search-shortcuts">
         <span>Exempel på vad du kan söka efter</span>
         <div>{searchSuggestions.map(term => <button type="button" key={term} onClick={() => setItemSearch(term)}>{term}</button>)}</div>
       </div>}
-      {!itemSearch.trim() && <label className="te-field"><span>Välj arbetsmoment i {TIME_ESTIMATE_DATA.workTypes.find(type=>String(type.id)===workArt)?.name || 'vald arbetskategori'}</span>
-        <select value={selectedItemId} onChange={event => setSelectedItemId(event.target.value)}>
-          <option value="">Välj ett arbetsmoment</option>
-          {filteredItems.map(item => <option key={item.id} value={item.id}>
-            {item.unscheduled ? 'Saknar referenstid · ' : ''}{item.point} – {item.activity}{item.unit ? ` (${item.unit})` : ''}
-          </option>)}
-        </select>
-      </label>}
       {selectedItem && <div className="te-source-preview">
         <b>{selectedItem.chapterCode} {selectedItem.chapterName} · Punkt {selectedItem.point}</b>
         <span>{selectedItem.unscheduled ? 'Referenstid saknas i underlaget.' : `Referenstid: ${decimal(selectedItem.referenceRate)} tim/${selectedItem.unit}`}</span>
