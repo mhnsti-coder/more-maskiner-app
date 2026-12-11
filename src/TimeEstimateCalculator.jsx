@@ -55,6 +55,8 @@ export default function TimeEstimateCalculator({
   const [itemSearch, setItemSearch] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
   const [showSearchResults, setShowSearchResults] = useState(true);
+  const [selectedWorkArts, setSelectedWorkArts] = useState([]);
+  const [selectedChapters, setSelectedChapters] = useState([]);
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
   const [recordId, setRecordId] = useState(editingId || '');
@@ -93,6 +95,16 @@ export default function TimeEstimateCalculator({
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
   }, [allItems, searchedQuery, searchAliases]);
+  const workArtOptions = useMemo(() => [...new Set(filteredItems.map(item => item.workArtName).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv-SE')), [filteredItems]);
+  const chapterOptions = useMemo(() => [...new Set(filteredItems.map(item => item.chapterName).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'sv-SE')), [filteredItems]);
+  const visibleItems = useMemo(() => filteredItems.filter(item =>
+    (!selectedWorkArts.length || selectedWorkArts.includes(item.workArtName)) &&
+    (!selectedChapters.length || selectedChapters.includes(item.chapterName))
+  ), [filteredItems, selectedWorkArts, selectedChapters]);
+  const toggleFilter = (setter, value) => setter(current =>
+    current.includes(value) ? current.filter(item => item !== value) : [...current, value]
+  );
+  const clearSearchFilters = () => { setSelectedWorkArts([]); setSelectedChapters([]); };
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
   const projectName = selectedProject?.name || (projectChoice === '__new__' ? newProject.name : '');
@@ -175,13 +187,32 @@ export default function TimeEstimateCalculator({
     <section className="te-panel">
       <h2>Arbetsmoment i tidsuppskattningen</h2>
       <label className="te-field"><span>Vad ska du bygga?</span>
-        <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') setSearchedQuery(itemSearch.trim()); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => { setSearchedQuery(itemSearch.trim()); setShowSearchResults(true); }} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
+        <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') { clearSearchFilters(); setSearchedQuery(itemSearch.trim()); setShowSearchResults(true); } }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => { clearSearchFilters(); setSearchedQuery(itemSearch.trim()); setShowSearchResults(true); }} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
       </label>
       {searchedQuery && !showSearchResults && <button type="button" className="te-secondary te-show-results" onClick={() => setShowSearchResults(true)}>Visa sökresultat för ”{searchedQuery}”</button>}
       {searchedQuery && showSearchResults && <div className="te-field te-work-item-select">
         <div className="te-results-heading"><span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span><button type="button" className="te-hide-results" onClick={() => setShowSearchResults(false)}>Dölj sökresultat</button></div>
+        {filteredItems.length > 0 && <div className="te-search-filters">
+          <div className="te-filter-heading">
+            <strong>Förfina sökningen</strong>
+            {(selectedWorkArts.length > 0 || selectedChapters.length > 0) && <button type="button" className="te-clear-filters" onClick={clearSearchFilters}>Rensa filter</button>}
+          </div>
+          <div className="te-filter-group">
+            <span>Arbetstyp</span>
+            <div className="te-filter-options">
+              {workArtOptions.map(option => <button type="button" key={option} className={selectedWorkArts.includes(option) ? 'te-filter-chip is-active' : 'te-filter-chip'} aria-pressed={selectedWorkArts.includes(option)} onClick={() => toggleFilter(setSelectedWorkArts, option)}>{option}</button>)}
+            </div>
+          </div>
+          <div className="te-filter-group">
+            <span>Delområde</span>
+            <div className="te-filter-options">
+              {chapterOptions.map(option => <button type="button" key={option} className={selectedChapters.includes(option) ? 'te-filter-chip is-active' : 'te-filter-chip'} aria-pressed={selectedChapters.includes(option)} onClick={() => toggleFilter(setSelectedChapters, option)}>{option}</button>)}
+            </div>
+          </div>
+          <small>Visar {visibleItems.length} av {filteredItems.length} träffar. Välj ett eller flera filter.</small>
+        </div>}
         <div className="te-search-results" role="list">
-          {filteredItems.slice(0,100).map(item => {
+          {visibleItems.slice(0,100).map(item => {
             const alreadyAdded = lines.some(line => line.itemId === item.id);
             return <div className="te-search-result" role="listitem" key={item.id}>
               <div className="te-search-result-copy">
@@ -195,11 +226,12 @@ export default function TimeEstimateCalculator({
             </div>;
           })}
         </div>
+        {filteredItems.length > 0 && visibleItems.length === 0 && <small className="te-search-empty">Inga arbetsmoment matchar de valda filtren. Rensa filtren för att visa alla träffar.</small>}
         {filteredItems.length === 0 && <small className="te-search-empty">
           Inga arbetsmoment hittades för ”{searchedQuery}”.
           {/(altan|terrass)/i.test(searchedQuery) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </small>}
-        {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
+        {visibleItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
       </div>}
       {searchedQuery && showSearchResults && <div className="te-search-hint">Tryck på Lägg till vid varje moment du vill ha med. Sökningen ligger kvar medan du väljer fler.</div>}
       <div className="te-custom-toggle">
