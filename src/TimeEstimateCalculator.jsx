@@ -100,7 +100,7 @@ export default function TimeEstimateCalculator({
     setLines(current => current.map(line => line.id === id ? { ...line, [key]: value } : line));
     setStatus('');
   };
-  const addSelectedItem = itemId => {
+  const addSelectedItem = (itemId, keepSearch = false) => {
     const selectedItem = findTimeEstimateItem(itemId);
     if (!selectedItem) return;
     if (selectedItem.workArt === 51 && selectedItem.point === '101' && lines.some(line => {
@@ -111,8 +111,10 @@ export default function TimeEstimateCalculator({
       return;
     }
     setLines(current => [...current, newLine(selectedItem)]);
-    setItemSearch('');
-    setSearchedQuery('');
+    if (!keepSearch) {
+      setItemSearch('');
+      setSearchedQuery('');
+    }
     setError('');
     setStatus('');
   };
@@ -174,20 +176,30 @@ export default function TimeEstimateCalculator({
       <label className="te-field"><span>Vad ska du bygga?</span>
         <div className="te-search-row"><input value={itemSearch} onChange={event => setItemSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') setSearchedQuery(itemSearch.trim()); }} placeholder="Sök t.ex. staket, altan, trall, innervägg…" /><button type="button" className="te-primary te-search-button" onClick={() => setSearchedQuery(itemSearch.trim())} disabled={!itemSearch.trim()}><Search size={17}/> Sök</button></div>
       </label>
-      {searchedQuery && <label className="te-field te-work-item-select"><span>Välj arbetsmoment</span>
-        <select value="" onChange={event => addSelectedItem(event.target.value)}>
-          <option value="">Välj arbetsmoment för ”{searchedQuery}”</option>
-          {filteredItems.slice(0,100).map(item => <option key={item.id} value={item.id}>
-            {item.activity} · {item.workArtName} · Punkt {item.point} · {item.referenceRate===null || item.unscheduled ? 'Referenstid saknas' : decimal(item.referenceRate)+' tim/'+item.unit}
-          </option>)}
-        </select>
+      {searchedQuery && <div className="te-field te-work-item-select">
+        <span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span>
+        <div className="te-search-results" role="list">
+          {filteredItems.slice(0,100).map(item => {
+            const alreadyAdded = lines.some(line => line.itemId === item.id);
+            return <div className="te-search-result" role="listitem" key={item.id}>
+              <div className="te-search-result-copy">
+                <strong>{item.activity}</strong>
+                <span>{item.workArtName} · Punkt {item.point}</span>
+                <small>{item.referenceRate===null || item.unscheduled ? 'Referenstid saknas i underlaget' : decimal(item.referenceRate)+' tim/'+item.unit}</small>
+              </div>
+              <button type="button" className="te-result-add" disabled={alreadyAdded} onClick={() => addSelectedItem(item.id, true)}>
+                {alreadyAdded ? 'Tillagd' : <><Plus size={16}/> Lägg till</>}
+              </button>
+            </div>;
+          })}
+        </div>
         {filteredItems.length === 0 && <small className="te-search-empty">
           Inga arbetsmoment hittades för ”{searchedQuery}”.
           {/(altan|terrass)/i.test(searchedQuery) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </small>}
         {filteredItems.length>100 && <small className="te-search-empty">Visar de 100 första träffarna. Förfina sökningen.</small>}
-      </label>}
-      {searchedQuery && <div className="te-search-hint">Välj ett arbetsmoment så läggs det direkt till i listan nedan.</div>}
+      </div>}
+      {searchedQuery && <div className="te-search-hint">Tryck på Lägg till vid varje moment du vill ha med. Sökningen ligger kvar medan du väljer fler.</div>}
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>

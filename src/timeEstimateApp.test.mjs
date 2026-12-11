@@ -92,3 +92,14 @@ test('searching for altan finds the source-referenced trall construction items',
   assert.equal(items.length, 3);
   assert.deepEqual(items.map(item => item.unit), ['m','m','m']);
 });
+
+
+test('one search result list allows adding several matching work items without closing or clearing the search', () => {
+  const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
+  assert.match(component, /Välj arbetsmoment – du kan lägga till flera/);
+  assert.match(component, /filteredItems\.slice\(0,100\)\.map/);
+  assert.match(component, /addSelectedItem\(item\.id, true\)/);
+  assert.match(component, /setSearchedQuery\(''\)/);
+  assert.match(component, /alreadyAdded \? 'Tillagd'/);
+  assert.doesNotMatch(component, /<select value="" onChange=\{event => addSelectedItem/);
+});
