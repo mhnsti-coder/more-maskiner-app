@@ -3073,3 +3073,16 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Inga ändringar i beräkningsmotorn, appens gränssnitt, inköpslistan eller andra PDF-typer.
 - Kodcommit: `266c846e51f8df7357d34979e887efede9887c60`. Regressionstest: `d72f95744ce91a73139b9ba6f15addef9f1ed1db`.
 - CI och Vercel Preview ska verifieras mot aktuell branch-HEAD innan användaren ombeds testa. Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+## 11 december 2026 – CI: korrigering av flyttalsjämförelse i TRALL-test
+- GitHub Actions run #1796 för testcommitten `d72f95744ce91a73139b9ba6f15addef9f1ed1db` föll på ett befintligt TRALL-regressionstest: JavaScript gav `43.199999999999996` där testet jämförde exakt mot `43.2`.
+- Rättat endast testets jämförelse i `src/calculationEngine.test.mjs`: använder nu toleransen `Math.abs(actual - expected) < 1e-10` för det beräknade inköpta löpmåttet. Själva beräkningsmotorn och appfunktionaliteten är orörda.
+- Teständringens commit: `86cbf65fb8945a848db2bed3c547b690d8a546fe`.
+- CI för denna nya commit ska kontrolleras innan arbetet betraktas som grönt. Vercel Preview behövs inte för enbart denna teständring; ingen ny användartestning begärs på grund av den.
+- Endast arbetsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+## Nästa steg för nästa arbetspass
+- Kontrollera GitHub Actions för testcommit `86cbf65fb8945a848db2bed3c547b690d8a546fe`. Kontrollera att npm test, Vite build och Deno check slutförts; rapportera exakt status.
+- Om CI fortfarande fallerar: läs det faktiska felet innan ändring. Ändra inte beräkningsmotorn för att kompensera för flyttalsavrundning i testet.
+- TRALL-PDF-förändringen är redan gjord; PDF visar endast vald standardlängd. Ingen ytterligare UI-/PDF-ändring ingår i denna rättning.
