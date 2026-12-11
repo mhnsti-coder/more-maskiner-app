@@ -3086,3 +3086,75 @@ Den nya samlade förbättringsomgången har startats efter uttryckligt godkänna
 - Kontrollera GitHub Actions för testcommit `86cbf65fb8945a848db2bed3c547b690d8a546fe`. Kontrollera att npm test, Vite build och Deno check slutförts; rapportera exakt status.
 - Om CI fortfarande fallerar: läs det faktiska felet innan ändring. Ändra inte beräkningsmotorn för att kompensera för flyttalsavrundning i testet.
 - TRALL-PDF-förändringen är redan gjord; PDF visar endast vald standardlängd. Ingen ytterligare UI-/PDF-ändring ingår i denna rättning.
+
+
+---
+
+# NY ÖVERLÄMNING – fortsättning i ny chatt (11 december 2026)
+
+## Läsordning
+Läs dessa tre filer i appens utvecklingsgren innan du gör något:
+1. `STATUS.md`
+2. `HANDOVER-NEXT-CHAT.md` (denna fil)
+3. `TIDSUPPSKATTNING-SPEC.md`
+
+Äldre historiska anteckningar finns kvar i filerna. När äldre anteckningar säger något annat om aktuell status ska de senast daterade status-/överlämningsavsnitten gälla.
+
+## 1. Appens läge
+- Repo: `mhnsti-coder/more-maskiner-app`.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste appkodcommit i denna sekvens: `86cbf65fb8945a848db2bed3c547b690d8a546fe`. Två efterföljande commits före denna överlämning avser endast dokumentation.
+- GitHub Actions run **#1799** för `86cbf65fb8945a848db2bed3c547b690d8a546fe` är **success**. Run #1796 hade fallerat på att ett TRALL-test jämförde flyttal exakt; testet använder nu tolerans `Math.abs(actual - expected) < 1e-10`. Beräkningsmotorn ändrades inte i denna testfix.
+- Fast Preview-adress: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app. Innan användartest: kontrollera att deployment är READY och att dess commit-SHA motsvarar aktuell kod. Be aldrig användaren testa en äldre Preview.
+- Senaste manuellt godkända funktioner omfattar TRALL-valet av standardlängd och projektarkivets redigering av Fönster & dörrar via den vanliga huvudboxen. TRALL ska betraktas som avslutad och får inte ändras utan ny beställning/felrapport.
+- Inget arbete med Tidsuppskattning finns ännu i appkoden.
+
+## 2. Ny beställning – Tidsuppskattning
+Vi har tagit fram ett separat underlag för en ny ByggKalk-box som ska heta **Tidsuppskattning**. Den ska inte blandas ihop med eller byggas in i befintliga beräkningsboxar.
+
+### Källmaterial och färdigt arbetsunderlag
+- Primärkälla: Ny- och Ombyggnadslistan 2023, Version 2, PDF, 224 sidor. PDF:en styr vid avvikelse från Excel-mallen.
+- Excel-arbetsbok: `ByggKalk_Tidsuppskattning_Fardigt_underlag_v20.xlsx`, levererad till användaren i föregående chatt 11 december 2026.
+- Om Excel-filen inte är bifogad/tillgänglig i den nya chatten: be användaren ladda upp v20-filen igen innan detaljgranskning. Försök inte återskapa den från sammanfattningen.
+- Arbetsboken innehåller 979 arbetsmoment från 17 arbetsarter, 256 dokumenterade punktvillkor, 237 bestämmelse-/kommentarrader och 10 fall utan publicerad referenstid. Se `TIDSUPPSKATTNING-SPEC.md` för kontrollnivåer, begränsningar och detaljer.
+
+### Överenskommen produktidé
+- Egen box i ByggKalk: **Tidsuppskattning**.
+- Snickaren väljer arbetsart/kategori, därefter relevant kapitel och arbetsmoment.
+- Snickaren anger mängd; appen ska själv hantera enhet och källans beräkningsvillkor i bakgrunden.
+- Flera arbetsmoment från olika kapitel/arbetsarter ska kunna läggas till i samma uppskattning.
+- Visa tid för varje rad och en tydlig total.
+- Spara till nytt eller befintligt projekt; kunna öppna, redigera och räkna om.
+- PDF ska visa projektuppgifter, arbetsmoment, mängder, tidsberäkning, total och källreferenser i befintlig ByggKalk-PDF-stil.
+- Viktigaste UX-kravet: **busenkelt för snickaren**. Snickaren ska inte behöva förstå listans regler, räkna om enheter eller själv lägga på tillägg. Appen sköter det i bakgrunden och frågar bara efter nödvändiga uppgifter.
+- Det här är en produktidé/överenskommen riktning, inte färdiggodkänd skärm eller fullständigt beslutad beräkningsspecifikation.
+
+### Källtrohet – absolut krav
+- Hitta aldrig på en referenstid eller ett villkor.
+- Följ källans enheter, mätregler, mängdtrösklar, tillägg, avdrag, procentsatser, undantag och kombinationsregler.
+- En del poster saknar referenstid; de ska markeras som sådana och inte räknas automatiskt med ett påhittat värde.
+- Arbetsart 42 punkterna 301–306 är formel-/andelstidsberäkningar utifrån fullpris och behandlas inte som helt otidsatta.
+- Källunderlaget är sammanställt och avstämt på dokumenterade kontrollnivåer, men inte varje aktivitetstext och kommentar är manuellt korrekturläst ord för ord. Påstå inte att det är en fullständig juridisk/avtalsmässig tolkning.
+- Öppna tolkningsfrågor måste redovisas och beslutas, inte tyst lösas av utvecklaren. Bland annat: hur reduktionerna för antal badrum/toaletter i arbetsart 30 ska tillämpas, projektspecifika objekt-/vintertillägg och faktiska ställningspassager.
+
+### Stoppregel – ingen kodning ännu
+**Användaren har sagt att underlaget ser bra ut och vill byta till en helt ny chatt innan arbetet fortsätter. Detta är inte ett godkännande att börja utveckla funktionen.**
+- Nästa steg är att användaren får granska arbetsboken och tillsammans med assistenten besluta om produkt- och beräkningslogik.
+- Börja inte skriva appkod, skapa Supabase-tabeller/migreringar, lägga till navigation/box eller ändra befintliga beräkningsboxar förrän användaren uttryckligen godkänt detta.
+- Skilj alltid på källregel, produktrekommendation och öppen tolkningsfråga.
+
+## 3. Instruktion till assistenten i nästa chatt
+Börja med att bekräfta att du har läst de tre överlämningsfilerna. Beskriv kort:
+1. var appen står,
+2. vad Tidsuppskattning ska bli,
+3. att v20-arbetsboken är färdigställd som granskningsunderlag men kan behöva bifogas igen,
+4. att ingen kodning börjar före uttryckligt godkännande.
+
+Gå därefter vidare med användarens granskning och beslut. Be inte användaren upprepa sådant som redan står här. Ställ bara en fråga åt gången om något faktiskt behöver beslutas.
+
+## 4. Arbetssätt och produktionsskydd
+- Endast repo `mhnsti-coder/more-maskiner-app`, gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ändra inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
+- ByggKalk.se är ett separat webbprojekt. Rör inte webbplatsen.
+- Gör endast det användaren uttryckligen beställt. Inga spontana förbättringar, redesign eller ändringar i andra boxar.
+- Uppdatera alltid `STATUS.md` och `HANDOVER-NEXT-CHAT.md` efter faktiskt utvecklingsarbete.
