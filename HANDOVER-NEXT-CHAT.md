@@ -3210,3 +3210,9 @@ Detta är klartecken att gå vidare med den nya boxen, strikt enligt `TIDSUPPSKA
 5. Uppdatera STATUS.md och HANDOVER-NEXT-CHAT.md efter faktiskt utvecklingsarbete med exakta filer, commits, CI och Preview-status.
 6. Be inte användaren testa förrän Vercel Preview är READY från exakt aktuell branch-HEAD. Ingen Production-publicering.
 
+
+
+## Tillägg till beslutad omfattning – placering på startsidan
+- Tidsuppskattning ska vara en egen fristående box **direkt under Projektarkiv-boxen** på appens första sida.
+- Den ska inte ligga inuti Projektarkiv eller som underfunktion i annan box.
+- Ändra inte placering, ordning, utseende eller beteende för övriga boxar. Lägg endast till Tidsuppskattning på den överenskomna platsen.
