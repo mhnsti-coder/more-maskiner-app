@@ -3881,3 +3881,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run **#1838**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview READY från senaste commit: https://more-maskiner-68osze5eg-mhnsti-coder.vercel.app. HTML/JS/CSS verifierade med HTTP 200; bundle innehåller sökknapp och samlad arbetsyta.
 - Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
+
+
+## Sökordet Altan i Tidsuppskattning – 11 december 2026
+- Sökning på **Altan** ger nu även relevanta källposter för trallgolv: arbetsart 23, punkterna 401–403.
+- Detta följer källans kommentar till arbetsart 24 punkt 104, som anger att trallgolv mäts i arbetsart 23 punkterna 401–403.
+- Källposterna 401–403 har enheten **m (löpmeter)** och avser övrigt konstruktionsvirke i olika tvärsnittsintervall. Ingen separat altan-/tralltid eller m²-enhet har skapats.
+- Den befintliga sökningen **Trall** är oförändrad. Endast sökaliaset **Altan** har lagts till.
+- Ändrade kodfiler: `src/TimeEstimateCalculator.jsx`, `src/timeEstimateApp.test.mjs`.
+- Kodcommit: `dbfe91789fdfaeea15e5ac70a966e34fe6d59647`.
+- GitHub Actions run **#1842** körs; Vercel Preview är READY: https://more-maskiner-m688m6y9w-mhnsti-coder.vercel.app.
+- Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
