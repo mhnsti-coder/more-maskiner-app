@@ -3869,3 +3869,15 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - GitHub Actions run **#1832**: success; npm test, Vite build och Deno check godkända.
 - Vercel Preview READY från kodcommit: https://more-maskiner-48fyx8zl0-mhnsti-coder.vercel.app. HTML, JS och CSS svarar HTTP 200; bundle innehåller mängdfält, redigerbar referenstid och ny styling.
 - Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
+
+
+## Samlad arbetsyta och sökknapp – 11 december 2026
+- De tidigare separata panelerna för att lägga till arbetsmoment och visa ”Dina arbetsmoment” är nu en enda sammanhängande panel: **Arbetsmoment i tidsuppskattningen**.
+- Sökfältet har en tydlig **Sök**-knapp. Enter i sökfältet utför samma sökning. Resultatlistan visas på samma plats ovanför arbetsraderna.
+- Val av arbetsmoment lägger till det i arbetslistan i samma panel. Sökfältet och knappen ligger kvar på samma plats; sökfältet töms efter valet så nästa sökning kan göras direkt.
+- Arbetsrader, mängdinmatning, justerbar referenstid, egen tid och båda totalsummorna ligger kvar i samma arbetsyta. Sparande i projekt är fortsatt en separat panel under.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/timeEstimateApp.test.mjs`, `src/time-estimate.css`.
+- Kodcommit: `6fa47ba64fa8dc1de5ce7a8959b7e107a5118e8c`; testjustering: `da6c7c88aab2a5609c9fe36ae7cde66945a56f9f`.
+- GitHub Actions run **#1838**: success; npm test, Vite build och Deno check godkända.
+- Vercel Preview READY från senaste commit: https://more-maskiner-68osze5eg-mhnsti-coder.vercel.app. HTML/JS/CSS verifierade med HTTP 200; bundle innehåller sökknapp och samlad arbetsyta.
+- Ingen ändring i andra boxar, gemensamma PDF-funktioner, main eller Production. Ingen ändring på ByggKalk.se.
