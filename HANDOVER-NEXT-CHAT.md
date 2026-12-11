@@ -3451,3 +3451,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - `ANVANDARMANUAL.md` är uppdaterad med ett nytt avsnitt om Tidsuppskattning: sökning, materialurval, flerval av arbetsmoment, mängder/enheter, referenstid, egen tid, totalsummor, spara i projekt och PDF.
 - Nästa arbete ska utgå från denna godkända funktion. Ändra inte det testade sparflödet utan ny beställning eller felrapport.
 - Fortsätt endast på utvecklingsgrenen. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+
+
+## Korrigering – Tidsuppskattning tillagd i appens hjälpmodal (11 december 2026)
+- Förra uppdateringen ändrade `ANVANDARMANUAL.md`, men den filen används inte automatiskt av appens hjälpmodal. Därför syntes inte avsnittet i appen.
+- Den faktiska hjälpen ligger i `src/HelpPanel.jsx`. Ett nytt avsnitt **Tidsuppskattning** är nu tillagt där med instruktioner för sökning, materialval, flerval, Klar/Lägg till valda, mängd/enhet, referenstid, egen tid, totalsummor, spara i projekt och PDF.
+- `ANVANDARMANUAL.md`, `STATUS.md` och denna överlämningsfil innehåller också dokumentationen.
+- Denna kodändring behöver CI/Preview-verifieras. Be inte användaren leta efter den i appen förrän en Preview från aktuell kod är READY. Ingen Production-publicering, ingen ändring i main.
