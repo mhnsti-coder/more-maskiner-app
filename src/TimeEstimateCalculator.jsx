@@ -242,7 +242,7 @@ export default function TimeEstimateCalculator({
           {/(altan|terrass)/i.test(searchedQuery) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </small>}
       </div>}
-      {searchedQuery && showSearchResults && <div className="te-search-hint">Tryck på Lägg till vid varje moment du vill ha med. Sökningen ligger kvar medan du väljer fler.</div>}
+      {searchedQuery && showSearchResults && <div className="te-search-hint">Markera flera arbetsmoment i menyn och tryck på Lägg till valda. Sökningen ligger kvar medan du väljer fler.</div>}
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>
