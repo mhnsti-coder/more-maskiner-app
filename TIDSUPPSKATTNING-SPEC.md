@@ -1,83 +1,140 @@
-# Tidsuppskattning – produktunderlag och beslutsläge
+# Tidsuppskattning – beslutad omfattning och beräkningsram
+
 Uppdaterad: 11 december 2026
 
-## Syfte och status
-Tidsuppskattning är en ny, fristående funktion/box i ByggKalk. Den ska ge snickaren en enkel uppskattning av arbetstid utifrån Ny- och Ombyggnadslistan 2023, Version 2.
+## Status
+Användaren har godkänt att arbetet med den nya boxen Tidsuppskattning går vidare enligt denna avgränsning. Detta dokument beskriver vad som får byggas. Ingen funktionell appkod, databasstruktur eller Supabase-migration för Tidsuppskattning har ännu skapats.
 
-**Status: underlaget är sammanställt, men funktionen är inte utvecklad.** Ingen appkod, databasstruktur, Supabase-migration eller UI för Tidsuppskattning har skapats. Nästa steg är användarens granskning och beslut om beräkningslogik. Börja inte koda innan uttryckligt godkännande.
+## Absolut omfattning
+- Skapa endast en ny, fristående ByggKalk-box med namnet **Tidsuppskattning**.
+- Ändra inte befintliga beräkningsboxars funktion, utseende eller arbetsflöden.
+- Gör inga sidoförbättringar, ingen generell redesign och inga ändringar i andra funktioner.
+- Återanvänd befintliga gemensamma projekt- och PDF-funktioner där det behövs, men ändra inte deras befintliga beteende för andra boxar.
+- Endast repo `mhnsti-coder/more-maskiner-app`, branch `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ingen ändring i `main`, ingen merge, ingen Production-publicering och inget arbete på ByggKalk.se.
 
-## Överenskommen användarupplevelse
-- En egen box med namnet **Tidsuppskattning**, fristående från befintliga beräkningsboxar.
-- Snickaren väljer först arbetskategori/arbetsart och därefter relevant kapitel/arbetsmoment.
-- Snickaren anger mängd. ByggKalk ska i bakgrunden hantera rätt enhet, referenstid, mängdberäkning, tillägg, avdrag, procentsatser, villkor och beroenden enligt källan.
-- Snickaren ska inte behöva tolka listans tekniska regler eller själv räkna ut komplicerade tillägg.
-- Lägg till flera arbetsmoment, även från olika kapitel/arbetsarter, i samma tidsuppskattning.
-- Visa tid per rad och summerad total.
-- Kunna spara till befintligt eller nytt projekt, öppna igen, redigera och räkna om.
-- PDF-underlag ska visa projektuppgifter, beräkningsrader, total och tydliga källhänvisningar i ByggKalks befintliga PDF-stil och logotyp.
-- Ställ bara de följdfrågor som behövs för det valda arbetsmomentet. Håll flödet busenkelt för snickaren.
+## Överenskommet snickarflöde
+1. Snickaren öppnar den nya boxen **Tidsuppskattning**.
+2. Väljer arbetskategori/arbetsart från menyn.
+3. Väljer ett relevant arbetsmoment.
+4. Appen visar momentets korrekta mängdenhet och snickaren anger mängden, exempelvis m², löpmeter, styck eller kg enligt källan.
+5. Appen räknar referenstiden enligt rätt mätregel och källvillkor.
+6. Appen ställer bara de korta följdfrågor som behövs för det valda momentet, exempelvis ombyggnad, höjd, metod eller annan uttrycklig förutsättning.
+7. Snickaren kan lägga till fler arbetsmoment från samma eller andra arbetskategorier i samma tidsuppskattning.
+8. Tidsuppskattningen kan sparas i ett befintligt projekt eller i ett nytt projekt, med samma grundläggande projektflöde som övriga boxar.
+9. Sparad tidsuppskattning kan öppnas och redigeras. Redigera ska öppna den nya Tidsuppskattning-boxen med alla tidigare rader, mängder och tider ifyllda. Spara igen ska uppdatera samma sparade beräkning, inte skapa en oavsiktlig kopia.
+10. Flera arbetsmoment och arbetskategorier ska kunna ingå i samma tidsuppskattning.
 
-## Källmaterial och arbetsbok
-Primär källa: **Ny- och Ombyggnadslistan 2023, Version 2**, PDF, 224 sidor. Den är styrande källa. En medföljande Excel-mall har använts som stöd, men PDF:en styr vid avvikelse.
+## Två separata tidsfält – fast beslut
+Varje arbetsrad ska visa två separata rutor:
 
-Sammanställt arbetsunderlag: **ByggKalk_Tidsuppskattning_Fardigt_underlag_v20.xlsx**. Arbetsboken levererades till användaren i chatten den 11 december 2026. Om den inte finns tillgänglig i nästa chatt ska användaren bifoga/ladda upp den igen; anta inte att en lokal sandbox-länk följer med mellan chattar.
+- **Referenstid**: räknas fram från källans referenstid, mängd och tillämpliga regler. Fältet är låst och får inte redigeras av snickaren.
+- **Egen uppskattad tid**: ett separat, redigerbart fält där snickaren själv skriver sin bedömning.
 
-Arbetsboken innehåller bland annat:
-- Läs mig
-- Snickarflöde
-- Verifierade källregler
-- Beräkningsmodell
-- Verifierade punktvillkor
-- Radavstämning
-- Bestämmelsekontroll
-- Arbetsmoment
-- Bestämmelser_kommentarer
-- Kontroll
-- Regler för beräkning
-- Ej tidsatta
-- Källkontroll
+Viktiga krav:
+- Fälten är oberoende av varandra.
+- Egen uppskattad tid ska inte automatiskt fyllas med eller kopieras från referenstiden.
+- Ändring av egen tid påverkar inte referenstiden.
+- Båda värdena ska sparas och återställas när projektet öppnas för redigering.
+- Visa separat total referenstid och total egen uppskattad tid.
+- Saknas referenstid ska referensfältet tydligt visa detta; egen tid kan fortfarande anges.
 
-## Omfattning i arbetsboken
+## Eget arbetsmoment
+Snickaren ska kunna lägga till en egen arbetsrad när ett arbete saknas i listan:
+- Egen beskrivning av arbetet.
+- Egen uppskattad tid.
+- Mängd och enhet kan anges när det är relevant.
+- Ingen referenstid får hittas på eller beräknas för en egen rad.
+- Raden räknas endast in i total egen uppskattad tid.
+
+## De tio identifierade ej tidsatta fallen
+När källan uttryckligen saknar referenstid ska appen visa **"Referenstid saknas i underlaget"**. Snickaren anger sin egen tid. Ingen automatisk referenstid eller schablon får skapas. Dessa tio poster finns i arbetsbokens blad `Ej tidsatta`:
+- Arbetsart 10: rivning av betongkonstruktioner.
+- Arbetsart 15: mönsterformsättning.
+- Arbetsart 17: uppställning av armeringsstation.
+- Arbetsart 18: gjutning som kräver åtgärd på grund av stighöjd.
+- Arbetsart 20: tillverkning av betong.
+- Arbetsart 21: tegel vars hårdhet begränsar antalet möjliga skift.
+- Arbetsart 24: panel av cederträ.
+- Arbetsart 24: håltagning utanför angivna mått.
+- Arbetsart 42: bilning.
+- Arbetsart 36: exceptionell ställningsförankring.
+
+Arbetsart 42 punkterna 303–306 är inte ej tidsatta. De är särskilda formel-/andelstidsberäkningar där fullpris/tid anges i kommentar. De får inte felklassas som saknade tider.
+
+## PDF – fast layoutkrav
+PDF:en ska vara tydlig, snygg och följa ByggKalks befintliga PDF-formspråk:
+- Företagets logotyp uppe till höger i sidhuvudet.
+- ByggKalks logotyp nere till vänster i sidfoten.
+- Projektnamn och relevanta projektuppgifter.
+- Samtliga arbetsmoment, kategori, mängd och enhet.
+- Två separata tidskolumner: referenstid och egen uppskattad tid.
+- Tillägg och relevanta förutsättningar ska redovisas tydligt.
+- Separat total referenstid och total egen uppskattad tid.
+- Källhänvisningar till Ny- och Ombyggnadslistan 2023, Version 2.
+- Eget arbetsmoment och ej tidsatta moment ska tydligt markeras som utan publicerad referenstid.
+- Återanvänd befintligt PDF-utseende och logotypplacering. Ändra inte befintliga PDF:er eller gemensam PDF-layout för andra boxar.
+
+## Källmaterial och omfattning
+Primär källa: **Ny- och Ombyggnadslistan 2023, Version 2**, PDF, 224 sidor. PDF-originalet styr vid avvikelse från Excelmallen.
+
+Arbetsbok: **ByggKalk_Tidsuppskattning_Fardigt_underlag_v20.xlsx**.
+
+Arbetsboken innehåller:
 - 979 arbetsmomentsposter från 17 arbetsarter.
 - 256 dokumenterade punktvillkor.
 - 237 bestämmelse-/kommentarrader.
 - 10 identifierade fall utan publicerad referenstid.
-- Kontroll av punktnummer, källsidor, enheter och referenstider dokumenterad i arbetsboken.
-- 975 av 979 referenstider matchade direkta tabellvärden. Fyra undantag gäller arbetsart 42, punkterna 303–306, där tabellen visar * och fullpris/tid för formelberäkning framgår av kommentaren.
-- Alla 979 punktnummer och enheter hittades på angivna PDF-sidor. Åtta aktivitetstexter med låg automatisk matchning kontrollerades manuellt.
-- Viktig begränsning: detta innebär inte att varje enskild aktivitetstext, kommentar och bestämmelse har korrekturlästs manuellt ord för ord. Underlaget är sammanställt och avstämt på angivna kontrollnivåer, men ska inte beskrivas som en fullständig juridisk/avtalsmässig tolkning.
+- Samtliga 979 punktnummer och enheter lokaliserade på angivna PDF-sidor.
+- 975 av 979 referenstider matchade direkta tabellvärden. Fyra undantag är arbetsart 42 punkterna 303–306, där PDF-tabellen markerar * och fullpris/tid finns i kommentar.
+- Åtta aktivitetstexter med låg automatisk matchning har kontrollerats manuellt. Detta betyder inte att varje aktivitetstext, kommentar och bestämmelse har korrekturlästs manuellt ord för ord.
 
-## De 17 arbetsarterna
-10 Rivning; 15 Formsättning; 17 Armering; 18 Betonggjutning; 20 Montering av element; 21 Murning; 22 Putsning; 23 Stolpverk; 24 Beklädnader; 25 Snickerier; 27 Fuktisolering, vind och diffusionstätning; 28 Värme- och ljudisolering; 30 Plattsättning; 36 Ställningar; 42 Håltagning och efterlagning; 50 Fönsterbyten; 51 Gemensamma arbeten.
+De 17 arbetsarterna är: 10 Rivning; 15 Formsättning; 17 Armering; 18 Betonggjutning; 20 Montering av element; 21 Murning; 22 Putsning; 23 Stolpverk; 24 Beklädnader; 25 Snickerier; 27 Fuktisolering, vind och diffusionstätning; 28 Värme- och ljudisolering; 30 Plattsättning; 36 Ställningar; 42 Håltagning och efterlagning; 50 Fönsterbyten; 51 Gemensamma arbeten.
 
-## Viktiga beräkningsprinciper
-- Grundtid = källans referenstid multiplicerad med korrekt beräknad mängd.
-- Mätregler och enheter måste följas; all mätning är inte vanlig nettoarea.
-- Renovering har enligt allmän bestämmelse 9 % tillägg, med uttryckliga undantag: arbetsart 10, 42, 50 samt arbetsart 51 punkt 101.
-- Tillägg, avdrag och procentsatser får bara användas när källans villkor är uppfyllda. Vissa tillägg får inte kombineras.
-- Höjdtillägg har särskilda mätregler och gränser; får inte läggas på automatiskt utan rätt underlag.
-- Betonggjutning har metodberoende faktorer.
-- Arbetsart 30 har mängdberoende reduktioner för badrum/toaletter; källan avgör inte tydligt om nivåerna ska vara kumulativa eller ersättande. Detta är en öppen tolkningsfråga.
-- Arbetsart 36:s passage-/ställningsvillkor behöver verkligt arbetsberedningsunderlag.
-- Arbetsart 42 punkterna 301–306 är formel-/andelstidsberäkningar utifrån fullpris, inte poster utan tid.
-- Arbetsart 51 punkt 101 är 6 % med en särskild beräkningsbas och ska inte behandlas som en vanlig rad med egen mängd.
-- Objektstillägg och vintertillägg kräver projektspecifika uppgifter/överenskommelse; lägg inte in schablonvärden automatiskt.
-- En post som saknar referenstid ska visas som saknar referenstid och inte få ett påhittat standardvärde. Den ska hållas utanför automatisk summering om inte användaren har en separat överenskommen manuell tid.
+## Beräkningsprinciper som måste följas
+- Grundtid = källans referenstid multiplicerad med korrekt beräknad mängd enligt arbetsmomentets mätregel.
+- Enheter, netto-/bruttomått, öppningsregler, minimimått och särskilda mätregler är arbetsartsspecifika. Anta inte en generell mätregel för alla rader.
+- Ombyggnadstillägg 9 % gäller endast berörda timmar och har uttryckliga undantag: arbetsart 10, 42, 50 samt arbetsart 51 punkt 101.
+- Arbetsart 51 punkt 101 är ett särskilt 6 %-påslag på en definierad beräkningsbas. Det är inte en vanlig fristående arbetsrad och får inte skapa cirkulär beräkning.
+- Höjdtillägg har särskilda gränser, startnivåer, mätregler och arbetsartsspecifika undantag. Det kräver korrekta indata.
+- Arbetsart 18 betonggjutning har metodberoende faktorer. Faktorn ska endast appliceras på de moment och mängder som källan anger.
+- Reduktioner för färdigkapade delar gäller endast uttryckligen angivna arbetsarter/punkter och när samtliga källvillkor är uppfyllda.
+- Kombinationsförbud och moment som redan ingår i andra tider måste följas så att arbete inte dubbelräknas.
+- Arbetsart 42 punkterna 301–306 ska följa sina särskilda fullpris-/andelstidsformler och undantag.
+- Arbetsart 36:s lift-/ställningspassager kräver faktiska förutsättningar, antal och maxgränser. Inga schablonpassager.
+- Objektstillägg och vintertillägg kräver relevanta projektspecifika uppgifter och överenskommelse. Lägg inte på schablonvärden automatiskt.
 
-## Öppna beslut före utveckling
-1. Bekräfta hur användaren vill att Tidsuppskattning ska presentera val av arbetsart, kapitel och arbetsmoment.
-2. Besluta hur de markerade tolkningsfrågorna ska hanteras i appen, utan att förvanska källan.
-3. Bestäm vilka projektspecifika uppgifter som ska efterfrågas för tillägg, höjd, metod och mängdberoenden.
-4. Bestäm hur poster utan referenstid ska visas och hanteras.
-5. Godkänn beräkningslogiken och PDF-innehållet innan implementation.
+## Tolkningsfrågor som inte får gissas
+- Arbetsart 30: källan anger 2,5 % reduktion vid fler än 50 badrum/toaletter och 5 % vid fler än 100. Om nivåerna är kumulativa eller om 5 % ersätter 2,5 % är inte fastställt i arbetsboken. Automatisera inte denna reduktion förrän tolkningen är verifierad. Om den inte kan verifieras ska appen tydligt avstå från automatisk reduktion och inte hitta på en tolkning.
+- Objekt-/vintertillägg: använd endast när tillämpliga förutsättningar och överenskommelse är kända. Inga automatiska standardvärden.
+- Ställningspassager: fråga efter de faktiska förhållandena; lägg inte in standardantal.
+- Om en bestämmelse eller kommentar inte är tillräckligt verifierad mot PDF-originalet ska den inte implementeras som automatisk regel förrän den kontrollerats.
 
-## Absoluta arbetsregler
-- Ingen kodning förrän användaren uttryckligen godkänt underlaget och beräkningsupplägget.
-- Hitta aldrig på referenstider, tillägg, avdrag eller källvillkor.
-- Skilj alltid på vad som uttryckligen står i PDF-källan, vad som är en produktrekommendation och vad som ännu är en öppen tolkning.
-- Gör inte en generell eller förenklad multiplikation om källan kräver särskilda villkor.
-- När utveckling väl godkänts: arbeta endast i appens repo `mhnsti-coder/more-maskiner-app`, gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main`, gör ingen merge och publicera inte Production utan uttryckligt godkännande.
-- Uppdatera alltid `STATUS.md` och `HANDOVER-NEXT-CHAT.md` efter faktiskt utvecklingsarbete.
+## Krav på enkelhet
+- Visa bara de indata och följdfrågor som behövs för det valda arbetsmomentet.
+- Följdfrågor ska vara korta och begripliga.
+- Appen ska hantera källans mätregler, procentsatser, tillägg, avdrag, metodfaktorer och kombinationsregler i bakgrunden.
+- Snickaren ska inte behöva läsa eller tolka den tekniska källan.
+- Om källan inte ger stöd för en automatisk beräkning ska appen vara tydlig och låta snickaren ange egen uppskattad tid i stället för att gissa.
 
-## Nästa konkreta steg
-I nästa chatt: läs `STATUS.md`, `HANDOVER-NEXT-CHAT.md` och denna fil. Be vid behov användaren bifoga Excel-underlaget v20. Gå igenom öppna beslut med användaren och invänta godkännande. Börja inte implementation.
+## Avgränsning för implementation
+- Ny box och dess isolerade komponenter/data/tester.
+- Endast de minsta nödvändiga anslutningarna till startsidans boxmeny, appens box-routing, befintligt projektsparande/redigering och PDF-export.
+- Gemensamma delar får återanvändas men får inte ändra beteende för andra boxar.
+- Ingen ny Supabase-tabell/migration om befintlig sparstruktur räcker. Undersök först och välj minsta lösning.
+- Lägg till riktade regressionstester för den nya boxen och dess anslutningar. Ändra inte befintliga beräkningsregler eller tester i andra boxar.
+
+## Godkännandekrav före leverans
+- All ny funktion finns endast i den avgränsade boxen.
+- Alla 979 poster och deras enheter/referenstider är importerade med källreferenser och rätt hantering av formelundantagen.
+- Varje automatisk regel är spårbar till PDF-sida och tillämpliga villkor.
+- Oklara regler är avstängda/markerade, inte gissade.
+- Två separata tidsrutor fungerar oberoende av varandra.
+- Egna arbetsmoment och de tio ej tidsatta fallen fungerar utan påhittad referenstid.
+- Spara, öppna, redigera och spara igen fungerar utan dubbletter.
+- PDF visar båda logotyperna på exakt angivna platser och separata tidskolumner/summor.
+- CI och Preview ska verifieras mot aktuell branch-HEAD. Användaren ska få testa först när Preview är READY från rätt commit.
+- Ingen ändring i main, ingen merge och ingen Production-publicering.
+
+## Nästa steg
+Implementera endast den nya Tidsuppskattning-boxen enligt detta dokument. Om källmaterialet inte styrker en regel tillräckligt ska den inte automatiseras. Efter faktisk utveckling uppdateras STATUS.md och HANDOVER-NEXT-CHAT.md med exakta ändrade filer, commit, testresultat och kvarstående verifiering.
