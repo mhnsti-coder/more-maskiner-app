@@ -41,7 +41,6 @@ export default function ProjectDiary({company,session,onBack}) {
   const [customPdfPeriod,setCustomPdfPeriod]=useState(false);
   const [pdfFrom,setPdfFrom]=useState(today);
   const [pdfTo,setPdfTo]=useState(today);
-  const [selectedComments,setSelectedComments]=useState([]);
   const [newComment,setNewComment]=useState('');
 
   const range=useMemo(()=>periodFor(parseDate(selectedDate),view),[selectedDate,view]);
@@ -62,8 +61,8 @@ export default function ProjectDiary({company,session,onBack}) {
   const byProject=useMemo(()=>{const map=new Map();visibleEntries.forEach(item=>map.set(item.project_id,{name:item.project_name,hours:(map.get(item.project_id)?.hours||0)+Number(item.hours||0)}));return [...map.entries()].map(([id,value])=>({id,...value})).sort((a,b)=>a.name.localeCompare(b.name,'sv'));},[visibleEntries]);
   const dailyGroups=useMemo(()=>{const map=new Map();visibleEntries.forEach(item=>{if(!map.has(item.work_date))map.set(item.work_date,[]);map.get(item.work_date).push(item);});return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0]));},[visibleEntries]);
   const computedHours=form.entry_type==='time_range'?durationHours(form.start_time,form.end_time,form.break_minutes):Number(String(form.hours).replace(',','.'))||0;
-  const openNew=()=>{setForm(blankForm(selectedDate));setSelectedComments([]);setNewComment('');setEditing(false);setShowForm(true);setError('');setNotice('');};
-  const openEdit=item=>{setForm({id:item.id,project_id:item.project_id,work_date:item.work_date,entry_type:item.entry_type,hours:String(item.hours),start_time:item.start_time||'',end_time:item.end_time||'',break_minutes:String(item.break_minutes||0),comment:item.comment||''});setSelectedComments([]);setNewComment(item.comment||'');setEditing(true);setShowForm(true);setError('');setNotice('');};
+  const openNew=()=>{setForm(blankForm(selectedDate));setNewComment('');setEditing(false);setShowForm(true);setError('');setNotice('');};
+  const openEdit=item=>{setForm({id:item.id,project_id:item.project_id,work_date:item.work_date,entry_type:item.entry_type,hours:String(item.hours),start_time:item.start_time||'',end_time:item.end_time||'',break_minutes:String(item.break_minutes||0),comment:item.comment||''});setNewComment(item.comment||'');setEditing(true);setShowForm(true);setError('');setNotice('');};
   const save=async event=>{
     event.preventDefault();setSaving(true);setError('');setNotice('');
     if(!form.project_id){setError('Välj ett projekt.');setSaving(false);return;}
@@ -71,10 +70,10 @@ export default function ProjectDiary({company,session,onBack}) {
     if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
     const project=projects.find(item=>item.id===form.project_id);
     if(!project){setError('Projektet kunde inte hittas.');setSaving(false);return;}
-    const payload={company_id:company.id,user_id:session.user.id,project_id:project.id,project_name:project.name,work_date:form.work_date,entry_type:form.entry_type,hours:Number(computedHours.toFixed(2)),start_time:form.entry_type==='time_range'?form.start_time:null,end_time:form.entry_type==='time_range'?form.end_time:null,break_minutes:form.entry_type==='time_range'?Number(form.break_minutes):0,comment:[...selectedComments,newComment.trim()].filter(Boolean).join('\n')};
+    const payload={company_id:company.id,user_id:session.user.id,project_id:project.id,project_name:project.name,work_date:form.work_date,entry_type:form.entry_type,hours:Number(computedHours.toFixed(2)),start_time:form.entry_type==='time_range'?form.start_time:null,end_time:form.entry_type==='time_range'?form.end_time:null,break_minutes:form.entry_type==='time_range'?Number(form.break_minutes):0,comment:newComment.trim()};
     const result=form.id?await supabase.from('project_diary_entries').update(payload).eq('id',form.id).eq('user_id',session.user.id):await supabase.from('project_diary_entries').insert(payload);
     if(result.error){setError('Kunde inte spara tidsregistreringen: '+result.error.message);setSaving(false);return;}
-    const commentsToRemember=[...new Set([...selectedComments,...newComment.split('\n').map(value=>value.trim()).filter(Boolean)])].filter(comment=>comment.length>0&&comment.length<=500);
+    const commentsToRemember=[...new Set(newComment.split('\n').map(value=>value.trim()).filter(Boolean))].filter(comment=>comment.length>0&&comment.length<=500);
     let saveNotice='Tidsregistreringen är sparad.';
     if(commentsToRemember.length){const {error:commentSaveError}=await supabase.from('project_diary_comments').upsert(commentsToRemember.map(comment=>({company_id:company.id,user_id:session.user.id,comment})),{onConflict:'company_id,user_id,comment',ignoreDuplicates:true});if(commentSaveError){saveNotice='Tidsregistreringen sparades, men kommentarerna kunde inte sparas som snabbval.';}}
     setShowForm(false);setSelectedDate(payload.work_date);setNotice(saveNotice);setSaving(false);await load();
