@@ -65,7 +65,7 @@ test('global search renders with an empty query without a removed category state
 
 test('adding a work item from the results list adds it directly and shows quantity and editable reference rate', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /onChange=\{event => addSelectedItem\(event\.target\.value\)\}/);
+  assert.match(component, /addSelectedItem\(item\.id, true\)/);
   assert.doesNotMatch(component, /Lägg till arbetsmoment<\/button>/);
   assert.match(component, /Ange mängd/);
   assert.match(component, /Referenstid per/);
