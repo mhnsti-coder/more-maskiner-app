@@ -4163,3 +4163,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - **Status: KLART och användarbekräftat. Inga utestående åtgärder för denna leverans.**
 - Senaste dokumentations-/branchcommit som användes för publiceringsförsöket: `4d170f774dc611ce5e2122ac95e0c39ddff16c89`. Användaren har därefter bekräftat att manualen nu visas i appen.
 - Fortsättningsregler gäller: arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, ingen merge och ingen Production-publicering utan uttryckligt godkännande.
+
+
+## Avgränsad ändring – Kollegor och telefonlänkens färg (12 december 2026)
+- Användaren godkände endast två ändringar: (1) telefonlänken i Superuser-panelen ska inte visas blå, utan följa ByggKalks röda profilfärg och fortsatt vara klickbar; (2) lägga till **Kollegor** i den vanliga toppmenyn.
+- Ny komponent `src/CompanyColleaguesPanel.jsx` visar namn, företagsroll och telefonnummer för medlemmar i det aktuella företaget. Hämtningen använder `company-list-members` med valt `company.id`; inga andra företags medlemmar hämtas.
+- `src/main.jsx`: menyalternativet Kollegor öppnar kontaktlistan. `src/style.css`: telefonlänkar får ByggKalk-röd färg och ingen blå standardunderstrykning.
+- För att även vanliga medarbetare ska kunna se kontaktlistan har `supabase/functions/company-list-members/index.ts` justerats: alla medlemmar i företaget får läsa listan; endast ägare/administratör får använda `update_phone`. Ingen annan Edge Function eller databas ändrad.
+- Test tillagt i `src/companyMembersDirectory.test.mjs`.
+- Ändrade filer: `src/main.jsx`, `src/CompanyColleaguesPanel.jsx`, `src/style.css`, `supabase/functions/company-list-members/index.ts`, `src/companyMembersDirectory.test.mjs`, samt dessa två överlämningsfiler.
+- Allt arbete ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen main, merge, Production eller ByggKalk.se.
+- Återstår: köra CI/build och skapa Preview. Edge Function-ändringen behöver deployas till Supabase innan Kollegor kan användas av vanliga medarbetare; deployera inte utan att detta är godkänt. Användaren ska testa först när aktuell Preview är READY och funktionen är deployad.
