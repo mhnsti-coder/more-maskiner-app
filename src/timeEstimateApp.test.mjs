@@ -80,7 +80,7 @@ test('search is submitted in place and the work rows and totals share one panel'
   assert.match(component, /te-search-button/);
   assert.match(component, /te-work-list-title/);
   assert.doesNotMatch(component, /<h2>2\. Dina arbetsmoment<\/h2>/);
-  assert.match(component, /<h2>2\. Spara i projekt<\/h2>/);
+  assert.match(component, /<h2>2\. Spara tidsuppskattningen<\/h2>/);\n  assert.match(component, /Spara beräkning/);\n  assert.match(component, /Spara till projekt/);\n  assert.match(component, /Skapa projekt och spara/);\n  assert.match(component, /Visa PDF/);
 });
 
 
