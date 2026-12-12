@@ -336,7 +336,7 @@ function App({company,session,onSignOut,onChangePassword}){
         : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
       const {data:row,error}=response;if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''};
-      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+      setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
       setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setSavedProjectSaveKey('');setError('');
       setProjectSaveStatus('Beräkningen är sparad i Sparade beräkningar.');
     }catch(error){setError('Beräkningen kunde inte sparas: '+(error.message||'Okänt fel'));}
