@@ -3656,3 +3656,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Villkoret är nu ändrat till enbart `showColleagues`, så Kollegor-panelen kan visas även i medarbetarläget. Detta stämmer med att vanliga företagsmedlemmar ska kunna läsa kollegorlistan.
 - Kodcommit: `3cb605a55832880895c6d7b7e5c9dfb3e5c6ac1e`.
 - CI/Preview och nytt manuellt test återstår. Ingen ändring i main, ingen merge eller Production-publicering.
+
+
+## Regressionstest för mobilmeny uppdaterat (12 december 2026)
+- CI visade att det befintliga testet `src/superuserMenu.test.mjs` fortfarande förväntade sig `pointerdown` efter att utanförstängningen ändrats till `click`. Därför stoppades bygget innan build-steget.
+- Testet är uppdaterat för den avsedda `click`-lyssnaren och kontrollerar även att Kollegor-panelens renderingsvillkor inte blockerar medarbetarläget.
+- Teständringscommit: `b8828d6ed50f9a50c792be9692688641fd795ac2`.
+- Ny CI och Preview måste bli godkända/READY innan användaren testar igen. Tidigare testlänk innehöll inte denna ändring.
