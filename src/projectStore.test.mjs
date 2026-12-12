@@ -69,7 +69,7 @@ test('project workspace displays missing facade placeholders and preserves PDF o
 
 
 test('deleting a project preserves its diary entries as historical records', async () => {
-  const migration = await readFile(new URL('../supabase/migrations/20261212160000_preserve_project_diary_after_project_deletion.sql', import.meta.url), 'utf8');
+  const migration = await readFile(new URL('../supabase/migrations/20261212141714_preserve_project_diary_after_project_deletion.sql', import.meta.url), 'utf8');
   const diarySchema = await readFile(new URL('../supabase/migrations/202612110001_project_diary.sql', import.meta.url), 'utf8');
   assert.match(migration, /drop constraint if exists project_diary_project_company_fk/i);
   assert.doesNotMatch(migration, /delete\s+from\s+public\.project_diary_entries/i);
