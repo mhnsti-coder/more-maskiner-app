@@ -595,7 +595,7 @@ function App({company,session,onSignOut,onChangePassword}){
   {showHelp&&<HelpPanel isAdmin={['owner','admin'].includes(company.role)} onClose={()=>setShowHelp(false)}/>}
   {showFeedback&&<FeedbackPanel company={company} session={session} onClose={()=>setShowFeedback(false)}/>}
   {members&&!memberPreview&&<CompanyMembersPanel company={company} onClose={()=>setMembers(false)}/>}
-  {showColleagues&&!memberPreview&&<CompanyColleaguesPanel company={company} onClose={()=>setShowColleagues(false)}/>}
+  {showColleagues&&<CompanyColleaguesPanel company={company} onClose={()=>setShowColleagues(false)}/>}
   {showSuperuser&&isSuperuser&&!memberPreview&&<SuperuserPanel onClose={()=>setShowSuperuser(false)} onEnterCompany={selectedCompany=>{setActiveCompanyInsight(selectedCompany);setShowSuperuser(false);}}/>}
   {showAdmin&&!memberPreview&&<AdminMenu userId={session.user.id} company={company} onClose={()=>setShowAdmin(false)} onOpenMembers={()=>{setShowAdmin(false);setMembers(true)}}/>}
   </div>
