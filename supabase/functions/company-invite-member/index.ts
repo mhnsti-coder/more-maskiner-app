@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
   const caller = userData?.user;
   if (userError || !caller) return reply({ error: "Du måste vara inloggad." }, 401, origin);
 
-  let body: { companyId?: string; email?: string; fullName?: string; role?: string };
+  let body: { companyId?: string; email?: string; fullName?: string; phone?: string; role?: string };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
@@ -65,10 +65,11 @@ Deno.serve(async (req) => {
   const companyId = body.companyId;
   const email = String(body.email || "").trim().toLowerCase();
   const fullName = String(body.fullName || "").trim();
+  const phone = String(body.phone || "").trim();
   const role = body.role === "admin" ? "admin" : body.role === "member" || !body.role ? "member" : null;
   if (!validUuid(companyId) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !role)
     return reply({ error: "Ange ett giltigt företag, en giltig e-postadress och behörighet." }, 400, origin);
-  if (email.length > 254 || fullName.length > 120)
+  if (email.length > 254 || fullName.length > 120 || phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)))
     return reply({ error: "E-postadressen eller namnet är för långt." }, 400, origin);
 
   const { data: membership, error: membershipError } = await userClient.from("company_members")
@@ -102,11 +103,17 @@ Deno.serve(async (req) => {
       .select("user_id").eq("company_id", companyId).eq("user_id", target.id).maybeSingle();
     if (existingError) return reply({ error: "Kunde inte kontrollera befintligt medlemskap." }, 500, origin);
     if (existing) return reply({ success: true, invited: false, alreadyMember: true, email, role }, 200, origin);
+    if (phone) {
+      const { error: phoneError } = await admin.auth.admin.updateUserById(target.id, {
+        user_metadata: { ...(target.user_metadata || {}), ...(fullName ? { full_name: fullName } : {}), phone },
+      });
+      if (phoneError) return reply({ error: "Telefonnumret kunde inte sparas på användarprofilen." }, 400, origin);
+    }
   } else {
     const appUrl = Deno.env.get("APP_URL");
     const redirectTo = appUrl && /^https:\/\//.test(appUrl) ? appUrl : (isAllowedOrigin(origin) ? origin! : "https://byggkalk-test.vercel.app");
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: fullName ? { full_name: fullName } : {},
+      data: { ...(fullName ? { full_name: fullName } : {}), ...(phone ? { phone } : {}) },
       redirectTo,
     });
     if (error || !data?.user) {
