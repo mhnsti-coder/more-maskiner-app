@@ -1,3 +1,17 @@
+## SENASTE STATUS – saknad fasadbild, CI grönt / Vercel-kvot (12 december 2026)
+
+- Felet i projektöppningen är åtgärdat i koden: `getProjectBundle()` låter inte längre ett fel vid `createSignedUrl()` för en saknad fasadbild avbryta hela projektöppningen. Bildposten får `imageUrl: null` och `imageError`.
+- Projektvyn visar platshållare och varning när fasadbild saknas. PDF-exporten hoppar över den saknade bilden men behåller öppningsmått/markeringar i sammanställningen.
+- Regressionstestet kontrollerar att saknad bild inte blockerar projektöppning och att UI/PDF har reservhantering.
+- Senaste kod-/stilcommit: `a7aecee69814ec5b9e51cc1df95d8b8ad3ad70f3` (föregående funktionella ändring `9606c890b352291d03e7a3d16a28dd0c713a5190`).
+- GitHub Actions **Byggkalk CI #2119: SUCCESS** för `a7aecee...`; npm test, build och Deno-kontroll passerade.
+- Vercel Preview för exakt senaste commit saknas. Försök att skapa deployment via Vercel gav **HTTP 402 / api-deployments-free-per-day**, `retryAfter: 86400` (24 timmar), eftersom kontot passerat 100 deployments per dygn. Det är alltså kvotgränsen som nu stoppar Preview, inte CI.
+- Äldre Preview `6e0aeca` är **inte** senaste koden och ska inte användas för test av denna fix.
+- Nästa steg: vänta tills Vercels dygnskvot återställts och skapa Preview för `a7aecee...`. Testa sedan att projektet med saknad fasadbild kan öppnas och raderas via ordinarie UI, att mått/markeringar finns kvar och att övriga projekt/bilder fungerar.
+- Ingen produktionspublicering, ingen merge till `main`, inga ändringar i Supabase-data och inga ändringar på ByggKalk.se.
+
+---
+
 ## SENASTE ÄNDRING – saknad fasadbild blockerar inte projekt längre (12 december 2026)
 
 - Användaren försökte öppna/radera projektet **Pelle**. Undersökning i Supabase visade att projektet och dess rad i `project_photos` finns kvar, men motsvarande objekt saknas i Storage-bucket `project-photos`.
