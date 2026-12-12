@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const panel = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.url), 'utf8');
+const profile = readFileSync(new URL('./ProfilePanel.jsx', import.meta.url), 'utf8');
 const listFunction = readFileSync(new URL('../supabase/functions/company-list-members/index.ts', import.meta.url), 'utf8');
 
 test('Member list uses a protected server lookup for profile names and email fallback', () => {
@@ -50,4 +51,18 @@ test('Company colleagues directory is available to company members and stays com
   assert.match(colleagues, /href=\{'tel:'\+member\.phone\}/);
   assert.match(listFunction, /if \(!callerMembership\)/);
   assert.match(listFunction, /body\.action === "update_phone" && !\["owner", "admin"\]\.includes\(callerMembership\.role\)/);
+});
+
+test('Members can update only their own phone number from Min profil', () => {
+  const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+  assert.match(main, /<ProfilePanel company=\{company\}/);
+  assert.match(main, /Min profil/);
+  assert.match(profile, /action: 'update_my_phone'/);
+  assert.match(profile, /Namn/);
+  assert.match(profile, /E-postadress/);
+  assert.match(profile, /Telefonnummer/);
+  assert.match(listFunction, /body\.action === "update_my_phone"/);
+  assert.match(listFunction, /updateUserById\(caller\.id/);
+  assert.match(listFunction, /user_metadata: \{ \.+\(ownUser\.user\.user_metadata/);
+  assert.doesNotMatch(listFunction.slice(listFunction.indexOf('if (body.action === "update_my_phone")'), listFunction.indexOf('if (body.action === "update_phone")')), /body\.userId/);
 });
