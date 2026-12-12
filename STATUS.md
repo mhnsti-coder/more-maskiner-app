@@ -1,3 +1,15 @@
+## SENASTE STATUS – saknad fasadbild verifierad i Vercel Preview (12 december 2026)
+
+- Vercel Preview har nu skapats och blivit **READY** från aktuell branch och commit `666524f74f43f4a125752bdd2d0974f816a82b4a`.
+- Preview: https://more-maskiner-rm93o38fo-mhnsti-coder.vercel.app
+- Användaren har testat och bekräftat: **”Det funkar.”** Därmed är hanteringen av saknad fasadbild manuellt verifierad och godkänd i Preview.
+- Bekräftad omfattning: projektvyn kan öppnas trots saknad fasadbild och PDF-exporten hanterar saknad bild utan att krascha. Användaren bekräftade även att det aktuella flödet fungerar.
+- Projektradering och kvarvarande bilder/dokument ska fortsatt hållas isär från fixen för saknad fasadbild. Om separat städning av Storage-objekt vid projektradering inte uttryckligen testats ska den inte beskrivas som verifierad.
+- Dagbokshistorik vid projektradering är också separat verifierad: användaren har bekräftat att projektet försvinner från projektlistan medan posterna ligger kvar i Dagboken.
+- Endast Preview har använts. **Ingen merge till `main`, ingen Production-publicering och inga ändringar på ByggKalk.se.**
+
+---
+
 ## GENOMFÖRT – Dagbokshistorik bevaras vid projektradering (12 december 2026)
 
 - Användarens uttryckliga önskemål: när ett projekt raderas ska samtliga dagboksregistreringar ligga kvar i Dagboken, eftersom arbetet är avslutat och historiken måste bevaras.
