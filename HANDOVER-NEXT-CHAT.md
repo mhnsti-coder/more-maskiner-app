@@ -3678,3 +3678,13 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Uppföljning 12 dec: GitHub Actions run #48943978701 (`test-and-build`) är **SUCCESS**. Stegen `npm test`, `npm run build` och `deno check` för samtliga Edge Functions passerade.
 - Supabase Edge Function `company-list-members` är nu deployad till projektet `gjjtavsxpznxcuzfoqfq` som **ACTIVE version 6**, `verify_jwt=true`. Den innehåller `update_my_phone`.
 - Kvar: Vercel Preview är fortfarande inte skapad/verifierad p.g.a. tidigare deployment-kvot. Vänta tills kvoten släpper och skapa Preview på aktuell branch. Testa därefter Min profil och kontrollera att telefonnumret syns i Kollegor.
+
+
+## Företagsinsyn – isolera läsfel mellan sektioner (12 december 2026)
+- Användaren rapporterade att AFAB i superuserns Företagsinsyn visar 0 projekt trots att företaget har sparade projekt. Användaren vill endast ge global superuser läsrättighet; inga projekt-, dagboks- eller företagsdata ska ändras och inga skrivfunktioner ska läggas till.
+- Direkt kontroll i Supabase visar att AFAB (`67b3f686-e7a6-428c-bc65-4f1f93d48d1c`) har 4 rader i `projects` och 1 sparad tidsuppskattning i `build_saved_calculations`. Projekt: Antons altan, Sommarstuga Maria o niklas, Hugo de bryin, Hugo.
+- `superuser-company-insight` version 4 loggar visar att `list_company_data` svarar HTTP 200 och `list_time_estimates` svarar HTTP 200, men `list_diary_entries` svarar HTTP 500. Frontendens tidigare `Promise.all` gjorde att ett fel i dagboken stoppade hela laddningen och lämnade även projektlistan tom trots lyckat projektsvar.
+- `src/CompanyInsightWorkspace.jsx` har ändrats så att projektdel, tidsuppskattningar och dagbok laddas oberoende med `Promise.allSettled`. Ett dagboksfel ska inte längre dölja fungerande projekt/beräkningar. Dagboksfelet visas separat i dagbokssektionen.
+- Databaskontroll visar för närvarande 0 dagboksrader för AFAB. Tabellens kolumner finns. Orsaken till Edge Functionens HTTP 500 för dagboksfrågan behöver fortsatt felsökas.
+- Kodcommit för frontendändringen: `1aa288e954d3b602f868c37e9c2b595c745fa3a0`.
+- Kvar: kontrollera CI, felsök `list_diary_entries`-felet och bekräfta att företagsinsynen fortsatt är helt skrivskyddad. Endast superuser får läsa företagsdata; inga INSERT/UPDATE/DELETE-åtgärder ska läggas till. Vercel Preview skapas först när kvoten tillåter. Ingen main/merge/Production och ingen ändring av ByggKalk.se.
