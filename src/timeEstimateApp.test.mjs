@@ -80,7 +80,10 @@ test('search is submitted in place and the work rows and totals share one panel'
   assert.match(component, /te-search-button/);
   assert.match(component, /te-work-list-title/);
   assert.doesNotMatch(component, /<h2>2\. Dina arbetsmoment<\/h2>/);
-  assert.match(component, /<h2>2\. Spara tidsuppskattningen<\/h2>/);\n  assert.match(component, /SaveDestinationPanel/);\n  assert.match(component, /onSaveCalculation=\{\(\)=>save\('saved'\)\}/);\n  assert.match(component, /onSaveToProject=\{\(\)=>save\('project'\)\}/);
+  assert.match(component, /<h2>2\. Spara tidsuppskattningen<\/h2>/);
+  assert.match(component, /SaveDestinationPanel/);
+  assert.match(component, /onSaveCalculation=\{\(\)=>save\('saved'\)\}/);
+  assert.match(component, /onSaveToProject=\{\(\)=>save\('project'\)\}/);
 });
 
 
