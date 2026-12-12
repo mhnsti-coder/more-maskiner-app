@@ -1,3 +1,40 @@
+## GENOMFÖRANDE – gemensam sparpanel och fristående/projektkoppling (12 december 2026)
+
+### Gemensam sparpanel
+- Ny delad komponent: `src/SaveDestinationPanel.jsx`.
+- Samma panel används nu i standardboxarna i `src/main.jsx`, `FenceCladdingCalculator.jsx`, `TimeEstimateCalculator.jsx` och `OpeningsSurvey.jsx`. Dagbok är fortsatt undantagen.
+- Panelen har separata och fasta funktioner:
+  1. **Spara beräkning** – sparar fristående (`project_id = null`) i Sparade beräkningar.
+  2. **Spara till projekt** – kräver valt befintligt projekt och sparar posten där.
+  3. **Skapa projekt och spara** – skapar ett nytt projekt direkt från boxen och sparar beräkningen dit.
+  4. **Visa PDF** – separat PDF-visning, ingen sparning eller projektkoppling.
+- Knappens betydelse byter inte längre beroende på projektval. Bekräftelsetexter visas efter lyckad sparning.
+- Standardboxarnas befintliga sparpost uppdateras vid byte mellan fristående/projekt i stället för att skapa en extra kopia. Redigerings-ID behålls efter sparning.
+- Sparade beräkningar har inte längre en direkt projekt-dropdown i listan; användaren öppnar beräkningen och använder de separata sparfunktionerna.
+- Staket och Fasad & panel använder samma panel och kan återöppna/redigera en sparad post.
+- Tidsuppskattning stöder nu fristående sparning, befintligt projekt och skapa nytt projekt med samma uppdaterings-/flyttlogik.
+- Fönster & dörrar öppnas direkt i dokumentationsverktyget, inte i en separat projektväljare. Där finns samma sparpanel. Befintliga projekt kan väljas där, nytt projekt kan skapas och dokumentationens bilder/markeringar/mått synkas till projektet. Äldre lokala utkast finns kvar i en separat återställningssektion. PDF-knappen heter Visa PDF.
+- Nytt regressionstest: `src/saveDestinationPanel.test.mjs`, som kontrollerar att alla fyra boxtyper använder den gemensamma panelen.
+
+### Fel i Superuser → Företagsinsyn → Sparade beräkningar
+- Rättningen för projektkopplade tidsuppskattningar finns i `src/CompanyInsightWorkspace.jsx`: vald `time_estimate` visas med `TimeEstimateReadonlyDetails`, inte rå JSON/UUID-fält.
+- Rättningscommit: `a34cc0b9a48613535c3dd5035b1b70523349f5b5`. Den finns kvar i aktuell branch och ingår i koden som CI byggt.
+
+### Verifiering och Preview
+- Aktuell branch HEAD: `7f4326ecf09fc7d60953735bc24438b5028ad5e5`.
+- GitHub Actions **Byggkalk CI #2083: SUCCESS** (tester och build godkända).
+- Senaste READY Preview som Vercel visar är fortfarande äldre commit `f1d5bbf2a935f17fae65a75c14925b53d0d7a472`, URL: https://more-maskiner-2iptivpgn-mhnsti-coder.vercel.app . Den innehåller inte hela den nya gemensamma panelen och är inte rätt Preview för användartest.
+- Försök att skapa Preview från aktuell HEAD `7f4326e` returnerade Vercel **HTTP 402 / api-deployments-free-per-day**, retryAfter 86400. Ingen ny deployment skapades. Ingen lokal CLI-källa finns tillgänglig för CLI-fallback.
+- Användaren ska inte testa den äldre Preview som om den innehöll hela ändringen. Nästa steg är att skapa en ny Preview från aktuell HEAD när Vercels kvot har återställts och kontrollera att den blir READY.
+
+### Testchecklista när rätt Preview finns
+- I en vanlig beräkningsbox: spara fristående, kontrollera Sparade beräkningar; välj befintligt projekt och spara; öppna Sparade beräkningar och flytta samma post till projekt utan dubblett; skapa nytt projekt och spara; Visa PDF ska inte ändra sparstatus.
+- Upprepa för material, vägg, tak, trall, smyg/foder, staket/panel, tidsuppskattning och Fönster & dörrar.
+- Fönster & dörrar: kontrollera att dokumentationen öppnas direkt, foton/markeringar/mått finns kvar efter projektsparning och att fristående sparad dokumentation kan öppnas igen.
+- Superuser → Företagsinsyn → Sparade beräkningar: öppna projektkopplad tidsuppskattning och verifiera läsbar visning utan UUID-/JSON-strängar.
+- Dagbok ska inte ändras. Ingen merge till main, ingen Production-publicering och ingen ändring på ByggKalk.se utan uttryckligt godkännande.
+---
+
 ## GEMENSAM SPARLOGIK – krav för alla beräkningsboxar (12 december 2026)
 
 Gäller samtliga beräkningsboxar, inklusive Fönster & dörrar. Dagbok är undantagen.
