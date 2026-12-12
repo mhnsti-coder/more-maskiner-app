@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
   const caller = userData?.user;
   if (userError || !caller) return reply({ error: "Du måste vara inloggad." }, 401, origin);
 
-  let body: { companyId?: string };
+  let body: { companyId?: string; action?: string; userId?: string; phone?: string };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
@@ -72,6 +72,24 @@ Deno.serve(async (req) => {
     return reply({ error: "Du saknar behörighet att visa företagets användare." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (body.action === "update_phone") {
+    const targetId = body.userId;
+    const phone = String(body.phone || "").trim();
+    if (!validUuid(targetId)) return reply({ error: "Ogiltigt användar-ID." }, 400, origin);
+    if (phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)))
+      return reply({ error: "Ange ett giltigt telefonnummer på högst 40 tecken." }, 400, origin);
+    const { data: targetMembership, error: targetMembershipError } = await admin.from("company_members")
+      .select("user_id").eq("company_id", companyId).eq("user_id", targetId).maybeSingle();
+    if (targetMembershipError) return reply({ error: "Kunde inte kontrollera användarens företagskoppling." }, 500, origin);
+    if (!targetMembership) return reply({ error: "Användaren tillhör inte det valda företaget." }, 404, origin);
+    const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
+    if (targetError || !target?.user) return reply({ error: "Användarkontot kunde inte hittas." }, 404, origin);
+    const { data, error } = await admin.auth.admin.updateUserById(targetId, {
+      user_metadata: { ...(target.user.user_metadata || {}), phone: phone || null },
+    });
+    if (error) return reply({ error: "Telefonnumret kunde inte uppdateras." }, 400, origin);
+    return reply({ success: true, user_id: targetId, phone: data.user.user_metadata?.phone || "" }, 200, origin);
+  }
   const { data: company, error: companyError } = await admin.from("companies")
     .select("is_blocked").eq("id", companyId).maybeSingle();
   if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
@@ -112,6 +130,7 @@ Deno.serve(async (req) => {
       created_at: membership.created_at,
       full_name: fullName || metadataName || null,
       email: email || null,
+      phone: typeof metadata.phone === "string" ? metadata.phone.trim() : "",
       display_name: displayName,
     };
   }));
