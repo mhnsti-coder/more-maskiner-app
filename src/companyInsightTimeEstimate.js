@@ -22,7 +22,7 @@ export function buildCompanyInsightTimeEstimate(inputValues = {}, resultValues =
       activity: line.activity || source.description || 'Arbetsmoment',
       category: line.workArtName || (source.custom ? 'Eget arbetsmoment' : 'Arbetsmoment'),
       point: line.item?.point || '',
-      quantity: quantity(source.quantity ?? line.quantity, line.unit || source.unit || ''),
+      quantity: quantity(source.quantity ?? line.quantity, source.unit || line.unit || ''),
       referenceHours: Number.isFinite(line.referenceHours) ? line.referenceHours : null,
       ownHours: ownHours !== null && ownHours >= 0 ? ownHours : null,
       referenceStatus: line.referenceStatus || '',
