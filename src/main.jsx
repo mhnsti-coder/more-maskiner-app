@@ -400,7 +400,7 @@ function App({company,session,onSignOut,onChangePassword}){
     const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:input.mode==='cladding'?'Fasad & panel':'Staket',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     if(targetProjectId){setSaved(items=>items.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
-    else setSaved(items=>editingId?items.map(item=>item.id===row.id?entry:item):[entry,...items]);
+    else setSaved(items=>[entry,...items.filter(item=>item.id!==row.id)]);
     setFenceRecordId('');
     return {projectId:targetProjectId,projectName:targetProjectId?(newProjectName||savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
   };
@@ -416,7 +416,7 @@ function App({company,session,onSignOut,onChangePassword}){
     if(error)throw error;
     const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     if(targetProjectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
-    else setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    else setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
     setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');
     return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||newProject?.name||''): '',recordId:row.id};
   };
@@ -429,7 +429,7 @@ function App({company,session,onSignOut,onChangePassword}){
     const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:'openings',toolName:'Fönster & dörrar',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     if(projectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));}
-    else setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    else setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
     setOpeningDraft(null);setOpeningRecordId('');setOpeningProjectId('');
     return {recordId:row.id};
   };
