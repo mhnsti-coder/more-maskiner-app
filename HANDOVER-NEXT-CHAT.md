@@ -3674,3 +3674,7 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Kodcommits: `be010f4` (profilpanel), `c8248b4` (meny), `3cb1a1a` (säker serveråtgärd), `4962bfb` (ikon), `27eb9f1` (styling), `b302d52` (regressionstest).
 - Återstår: köra CI/test/build och granska resultatet. Edge Function-ändringen behöver deployas till Supabase innan telefonnumret kan sparas från Preview. Vercels tidigare API-deploykvot blockerade Preview; skapa inte en deployment förrän kvoten är tillgänglig.
 - Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+- Uppföljning 12 dec: GitHub Actions run #48943978701 (`test-and-build`) är **SUCCESS**. Stegen `npm test`, `npm run build` och `deno check` för samtliga Edge Functions passerade.
+- Supabase Edge Function `company-list-members` är nu deployad till projektet `gjjtavsxpznxcuzfoqfq` som **ACTIVE version 6**, `verify_jwt=true`. Den innehåller `update_my_phone`.
+- Kvar: Vercel Preview är fortfarande inte skapad/verifierad p.g.a. tidigare deployment-kvot. Vänta tills kvoten släpper och skapa Preview på aktuell branch. Testa därefter Min profil och kontrollera att telefonnumret syns i Kollegor.
