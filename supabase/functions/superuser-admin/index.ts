@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
   if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
 
-  let body: { action?: string; email?: string; fullName?: string; phone?: string; userId?: string; companyId?: string; companyName?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; logo_path?: string; role?: string; ban?: boolean; blocked?: boolean; reason?: string; page?: number; perPage?: number; query?: string; filter?: string };
+  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; logo_path?: string; role?: string; ban?: boolean; blocked?: boolean; reason?: string; page?: number; perPage?: number; query?: string; filter?: string };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Ogiltig begäran." }, 400, origin);
@@ -314,7 +314,7 @@ Deno.serve(async (req) => {
       user_id: targetUser.id, company_id: companyId, role: String(role),
       full_name: fullName || null, invited_by: caller.id,
     }, { onConflict: "company_id,user_id" });
-    if (phone && !targetUser.user_metadata?.phone) {
+    if (phone) {
       const { error: phoneError } = await admin.auth.admin.updateUserById(targetUser.id, {
         user_metadata: { ...(targetUser.user_metadata || {}), ...(fullName ? { full_name: fullName } : {}), phone },
       });
