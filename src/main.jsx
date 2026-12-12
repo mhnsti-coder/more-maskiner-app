@@ -398,21 +398,20 @@ function App({company,session,onSignOut,onChangePassword}){
   const saveTimeEstimateCalculation=async({title,input,result,projectId,newProject,editingId})=>{
     let targetProjectId=projectId||'';
     if(!targetProjectId&&newProject?.name?.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
-    if(!targetProjectId)throw new Error('Välj ett projekt eller skapa ett nytt projekt.');
     const savedInput={...input,projectId:targetProjectId};
-    const payload={title:title||'Tidsuppskattning',calculation_type:'time_estimate',input_values:savedInput,result_values:result,project_id:targetProjectId};
+    const payload={title:title||'Tidsuppskattning',calculation_type:'time_estimate',input_values:savedInput,result_values:result,project_id:targetProjectId||null};
     const response=editingId
       ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingId).eq('company_id',company.id).select('*').single()
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
     const {data:row,error}=response;
     if(error)throw error;
-    const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||targetProjectId};
+    const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
     setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
-    setSavedProjects(await listProjects(company.id));
+    if(targetProjectId)setSavedProjects(await listProjects(company.id));
     setSelectedProjectId(targetProjectId);
     setTimeEstimateDraft(savedInput);
     setTimeEstimateRecordId(row.id);
-    return {projectId:targetProjectId,recordId:row.id};
+    return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||newProject?.name||''): '',recordId:row.id};
   };
   const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
   const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
