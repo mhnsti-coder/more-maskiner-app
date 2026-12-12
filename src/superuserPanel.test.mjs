@@ -40,3 +40,17 @@ test('Superuser can add, view and edit optional user phone numbers', () => {
   assert.match(edge, /phone_changed: phone !== undefined/);
   assert.match(edge, /user_metadata: \{/);
 });
+
+const insight = readFileSync(new URL('./CompanyInsightWorkspace.jsx', import.meta.url), 'utf8');
+const insightEdge = readFileSync(new URL('../supabase/functions/superuser-company-insight/index.ts', import.meta.url), 'utf8');
+test('Company insight exposes time estimates and diary as read-only sections', () => {
+  assert.match(insight, /nav\('time-estimates'\)/);
+  assert.match(insight, /nav\('diary'\)/);
+  assert.match(insight, /Tidsuppskattningar/);
+  assert.match(insight, /Alla företagets tidsregistreringar/);
+  assert.match(insightEdge, /list_time_estimates/);
+  assert.match(insightEdge, /list_diary_entries/);
+  assert.match(insightEdge, /view_company_time_estimates/);
+  assert.match(insightEdge, /view_company_diary/);
+  assert.match(insightEdge, /eq\("company_id",body\.companyId\)/);
+});
