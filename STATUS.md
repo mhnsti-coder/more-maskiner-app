@@ -4197,3 +4197,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Testet är uppdaterat för den avsedda `click`-lyssnaren och kontrollerar även att Kollegor-panelens renderingsvillkor inte blockerar medarbetarläget.
 - Teständringscommit: `b8828d6ed50f9a50c792be9692688641fd795ac2`.
 - Ny CI och Preview måste bli godkända/READY innan användaren testar igen. Tidigare testlänk innehöll inte denna ändring.
+
+
+## Min profil – egen telefonuppgift (12 december 2026)
+- **Kod implementerad på utvecklingsgrenen** `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Menyn har nu **Min profil**. Panelen visar registrerat namn och e-postadress samt låter användaren ändra sitt eget telefonnummer.
+- Telefonnummer sparas i Auth-metadata. Den nya Edge Function-åtgärden `update_my_phone` är begränsad till den verifierade inloggade användarens eget konto (`caller.id`); befintlig adminhantering av andra medlemmars telefonnummer är kvar.
+- Regressionstest tillagt i `src/companyMembersDirectory.test.mjs`.
+- Commits: `be010f4`, `c8248b4`, `3cb1a1a`, `4962bfb`, `27eb9f1`, `b302d52`.
+- **Ej ännu verifierat:** CI/test/build, Supabase Edge Function-deploy och Vercel Preview. Användaren ska inte testa förrän aktuell Preview är READY och Edge Function-ändringen är deployad.
+- Ingen main/merge/Production och ingen ändring på ByggKalk.se.
