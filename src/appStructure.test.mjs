@@ -281,7 +281,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
   assert.match(fenceCalculator, /calculateFence\(fence\)/);
   assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
   assert.match(fenceCalculator, /pdf-action-row/);
-  assert.match(fenceCalculator, /Visa PDF/);
+  assert.match(fenceCalculator, /SaveDestinationPanel/);
 });
 
 
@@ -300,7 +300,7 @@ test('Projects created in the project archive refresh calculator project choices
 test('Staket and Fasad & panel use the shared save flow with or without a project', () => {
   assert.match(fenceCalculator, /projects=\[\],onSaveCalculation/);
   assert.match(fenceCalculator, /Skapa nytt projekt/);
-  assert.match(fenceCalculator, /Spara beräkning/);
+  assert.match(fenceCalculator, /SaveDestinationPanel/);
   assert.match(fenceCalculator, /Spara till projekt/);
   assert.match(fenceCalculator, /Skapa projekt och spara/);
   assert.match(main, /const saveFenceCalculation=async/);
