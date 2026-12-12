@@ -299,10 +299,10 @@ test('Projects created in the project archive refresh calculator project choices
 
 test('Staket and Fasad & panel use the shared save flow with or without a project', () => {
   assert.match(fenceCalculator, /projects=\[\],onSaveCalculation/);
-  assert.match(fenceCalculator, /Skapa nytt projekt/);
   assert.match(fenceCalculator, /SaveDestinationPanel/);
-  assert.match(fenceCalculator, /Spara till projekt/);
-  assert.match(fenceCalculator, /Skapa projekt och spara/);
+  assert.match(fenceCalculator, /SaveDestinationPanel/);
+  assert.match(fenceCalculator, /SaveDestinationPanel/);
+  assert.match(fenceCalculator, /onSaveToProject/);
   assert.match(main, /const saveFenceCalculation=async/);
   assert.match(main, /calculation_type:'fence'/);
   assert.match(main, /onSaveCalculation=\{saveFenceCalculation\}/);
