@@ -3663,3 +3663,14 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Testet är uppdaterat för den avsedda `click`-lyssnaren och kontrollerar även att Kollegor-panelens renderingsvillkor inte blockerar medarbetarläget.
 - Teständringscommit: `b8828d6ed50f9a50c792be9692688641fd795ac2`.
 - Ny CI och Preview måste bli godkända/READY innan användaren testar igen. Tidigare testlänk innehöll inte denna ändring.
+
+
+## Min profil – egen telefonuppgift (12 december 2026)
+- Ny menyfunktion **Min profil** har lagts till i den vanliga kontomenyn.
+- Profilpanelen visar användarens registrerade namn och inloggningens e-postadress samt låter användaren lägga in eller ändra sitt eget telefonnummer.
+- Telefonnumret sparas i den inloggade användarens Supabase Auth `user_metadata.phone`, vilket är samma källa som Kollegor-panelen använder för att visa telefonnummer.
+- Säker serveråtgärd i `supabase/functions/company-list-members/index.ts`: `update_my_phone` ignorerar klientens eventuella mål-ID och uppdaterar endast `caller.id` efter verifierad session och företagsmedlemskap. Befintlig adminåtgärd `update_phone` är oförändrad.
+- Nya/ändrade filer: `src/ProfilePanel.jsx`, `src/main.jsx`, `src/style.css`, `supabase/functions/company-list-members/index.ts`, `src/companyMembersDirectory.test.mjs`.
+- Kodcommits: `be010f4` (profilpanel), `c8248b4` (meny), `3cb1a1a` (säker serveråtgärd), `4962bfb` (ikon), `27eb9f1` (styling), `b302d52` (regressionstest).
+- Återstår: köra CI/test/build och granska resultatet. Edge Function-ändringen behöver deployas till Supabase innan telefonnumret kan sparas från Preview. Vercels tidigare API-deploykvot blockerade Preview; skapa inte en deployment förrän kvoten är tillgänglig.
+- Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
