@@ -21,7 +21,7 @@
 - Rättningscommit: `a34cc0b9a48613535c3dd5035b1b70523349f5b5`. Den finns kvar i aktuell branch och ingår i koden som CI byggt.
 
 ### Verifiering och Preview
-- Senaste kodcommit: `7f4326ecf09fc7d60953735bc24438b5028ad5e5`. Aktuell branch HEAD är docs-uppdateringen `360d510f87b346bd966f18978697ca9e3c145940`; den ändrar inte källkod.
+- Senaste kodcommit: `7f4326ecf09fc7d60953735bc24438b5028ad5e5`. Efter kodcommitten har endast docs-uppdateringar gjorts på branchen; källkoden är oförändrad.
 - GitHub Actions **Byggkalk CI #2083: SUCCESS** (tester och build godkända).
 - Senaste READY Preview som Vercel visar är fortfarande äldre commit `f1d5bbf2a935f17fae65a75c14925b53d0d7a472`, URL: https://more-maskiner-2iptivpgn-mhnsti-coder.vercel.app . Den innehåller inte hela den nya gemensamma panelen och är inte rätt Preview för användartest.
 - Försök att skapa Preview från aktuell HEAD `7f4326e` returnerade Vercel **HTTP 402 / api-deployments-free-per-day**, retryAfter 86400. Ingen ny deployment skapades. Ingen lokal CLI-källa finns tillgänglig för CLI-fallback.
