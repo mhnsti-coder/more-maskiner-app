@@ -8,10 +8,9 @@ const store = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8'
 test('new documentation opens directly and offers the common save destinations', () => {
   assert.match(component, /initialProjectId\?null:blank\(\)/);
   assert.doesNotMatch(component, /<h2>Välj projekt<\/h2>/);
-  assert.match(component, /Spara beräkning/);
-  assert.match(component, /Spara till projekt/);
-  assert.match(component, /Skapa projekt och spara/);
-  assert.match(component, /Visa PDF/);
+  assert.match(component, /SaveDestinationPanel/);
+  assert.match(component, /onSaveCalculation=\{saveStandalone\}/);
+  assert.match(component, /onSaveToProject=\{\(\)=>saveToProject\(\)\}/);
 });
 
 test('documentation automatically syncs to its selected project and keeps a local recovery copy', () => {
