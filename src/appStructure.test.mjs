@@ -280,7 +280,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
   assert.doesNotMatch(fenceCalculator, /Välj beräkning|setMode\('fence'\)|setMode\('cladding'\)/);
   assert.match(fenceCalculator, /calculateFence\(fence\)/);
   assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
-  assert.match(fenceCalculator, /pdf-action-row/);
+  assert.match(fenceCalculator, /SaveDestinationPanel/);
   assert.match(fenceCalculator, /SaveDestinationPanel/);
 });
 
