@@ -66,3 +66,14 @@ test('project workspace displays missing facade placeholders and preserves PDF o
   assert.match(source, /Projektet och sparade mått är kvar/);
   assert.match(source, /Fasadbild saknas – markeringar och mått visas i sammanställningen/);
 });
+
+
+test('deleting a project preserves its diary entries as historical records', async () => {
+  const migration = await readFile(new URL('../supabase/migrations/20261212160000_preserve_project_diary_after_project_deletion.sql', import.meta.url), 'utf8');
+  const diarySchema = await readFile(new URL('../supabase/migrations/202612110001_project_diary.sql', import.meta.url), 'utf8');
+  assert.match(migration, /drop constraint if exists project_diary_project_company_fk/i);
+  assert.doesNotMatch(migration, /delete\s+from\s+public\.project_diary_entries/i);
+  assert.match(migration, /project_id remains as a historical identifier/i);
+  assert.match(diarySchema, /project_name text not null/);
+  assert.match(diarySchema, /with check[\s\S]*exists \(select 1 from public\.projects p where p\.id = project_diary_entries\.project_id/i);
+});
