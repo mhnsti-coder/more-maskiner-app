@@ -129,14 +129,16 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    y+=3;
    for(const facade of bundle.facades){
     ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(30,30,30);pdf.text(facadeLabel(facade.name),left,y);y+=5;
-    const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
-    const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
-    pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
-    bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
-    y=top+h+9;
-     }else{
-      ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
-     }
+    if(facade.imageUrl){
+     const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
+     const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
+     pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
+     bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
+     y=top+h+9;
+
+    }else{
+     ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
+    }
     const items=bundle.openings.filter(o=>o.facadeId===facade.id);
     for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text('#'+o.number+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
     y+=4;
@@ -163,16 +165,17 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <details className="project-calculation-item project-facade-item">
  <summary>
   <span className="project-facade-preview">
-   {bundle.facades[0]?<img src={bundle.facades[0].imageUrl} alt="Förhandsvisning av fasad"/>:<span className="project-facade-empty">Ingen fasadbild</span>}
+   {bundle.facades[0]?.imageUrl?<img src={bundle.facades[0].imageUrl} alt="Förhandsvisning av fasad"/>:<span className="project-facade-empty">{bundle.facades[0]?'Bild saknas':'Ingen fasadbild'}</span>}
    <span><b>Fönster & dörrar</b><small>{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</small></span>
   </span>
   <span>Visa resultat</span>
  </summary>
  <div className="project-facade-content">
+ {bundle.facades.some(f=>!f.imageUrl)&&<p className="project-missing-image-warning">En eller flera fasadbilder saknas eller kan inte hämtas. Projektet och sparade mått är kvar; du kan fortfarande öppna och radera projektet.</p>}
  <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
  <div className="facade-grid">{bundle.facades.map(f=><section className="facade-card" key={f.id}>
  <div className="section-title"><h3>{facadeLabel(f.name)}</h3>{canManage&&<button className="icon-button" disabled={busy} onClick={async()=>{if(!window.confirm('Ta bort fasadbilden och dess markeringar?'))return;setBusy(true);try{await deleteFacade(f.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={16}/></button>}</div>
- <div className="facade-photo-wrap" onClick={e=>place(e,f)}><img src={f.imageUrl} alt={f.name}/>{bundle.openings.filter(o=>o.facadeId===f.id).map(o=><span className="opening-pin" key={o.id} onClick={e=>e.stopPropagation()} style={{left:o.x+'%',top:o.y+'%'}}>{o.number}</span>)}</div>
+ {f.imageUrl?<div className="facade-photo-wrap" onClick={e=>place(e,f)}><img src={f.imageUrl} alt={f.name}/>{bundle.openings.filter(o=>o.facadeId===f.id).map(o=><span className="opening-pin" key={o.id} onClick={e=>e.stopPropagation()} style={{left:o.x+'%',top:o.y+'%'}}>{o.number}</span>)}</div>:<div className="facade-photo-missing"><b>Fasadbilden saknas</b><span>Projektets markeringar och mått är bevarade nedan.</span></div>}
  {bundle.openings.filter(o=>o.facadeId===f.id).map(o=><div className="opening-row" key={o.id}><span>#{o.number} · {o.type==='door'?'Dörr':'Fönster'} · {o.widthMm} × {o.heightMm} mm{o.notes?' · '+o.notes:''}</span>{canEditOpening(o)&&<><button className="icon-button" disabled={busy} aria-label="Redigera markering" onClick={()=>editOpening(o)}><Edit2 size={14}/></button><button className="icon-button" disabled={busy} aria-label="Ta bort markering" onClick={async()=>{if(!window.confirm('Ta bort markeringen?'))return;setBusy(true);try{await deleteOpening(o.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={14}/></button></>}</div>)}
  </section>)}</div>
  {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
