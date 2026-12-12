@@ -177,13 +177,22 @@ export default function TimeEstimateCalculator({
         newProject: destination === 'new' ? newProject : null,
         editingId: recordId,
       });
-      if (saved?.recordId) setRecordId(saved.recordId);
-      setProjectChoice(saved?.projectId || targetProjectId || '');
+      const projectName = saved?.projectName || projects.find(project => project.id === targetProjectId)?.name || newProject.name.trim();
+      setLines([]);
+      setEstimateTitle('Tidsuppskattning');
+      setItemSearch('');
+      setSearchedQuery('');
+      setShowSearchResults(true);
+      setSelectedMaterials([]);
+      setSelectedWorkItemIds([]);
+      setProjectChoice('');
+      setNewProject({ name: '', customer: '', address: '' });
+      setRecordId('');
+      setCustomDraft({ description: '', quantity: '', unit: 'm²', ownTime: '' });
+      setShowCustom(false);
       setStatus(destination === 'saved'
-        ? 'Sparat under Sparade beräkningar.'
-        : destination === 'new'
-          ? 'Projektet skapades och tidsuppskattningen sparades där.'
-          : 'Sparat till projektet ' + (saved?.projectName || projects.find(project => project.id === targetProjectId)?.name || '') + '.');
+        ? 'Beräkningen är sparad i Sparade beräkningar.'
+        : 'Beräkningen är sparad till projektet ' + projectName + '.');
     } catch (saveError) {
       setError(saveError?.message || 'Tidsuppskattningen kunde inte sparas.');
     } finally { setBusy(false); }
