@@ -46,10 +46,15 @@ export async function getProjectBundle(projectId, companyId) {
   ]);
   fail(photosError, 'Kunde inte hämta fasadbilder');
   fail(openingsError, 'Kunde inte hämta öppningar');
+  // A missing/unavailable object must not prevent the project itself from opening.
   const facades = await Promise.all((photos || []).map(async photo => {
     const { data, error } = await client.storage.from('project-photos').createSignedUrl(photo.storage_path, 3600);
-    fail(error, 'Kunde inte öppna fasadbilden');
-    return { ...photo, projectId: photo.project_id, imageUrl: data.signedUrl };
+    return {
+      ...photo,
+      projectId: photo.project_id,
+      imageUrl: error ? null : data?.signedUrl || null,
+      imageError: error?.message || null,
+    };
   }));
   return { project: mapProject(project), facades, openings: (openings || []).map(mapOpening) };
 }
