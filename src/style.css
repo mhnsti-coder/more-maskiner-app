@@ -684,3 +684,10 @@
 .diary-saved-comment-options button{width:100%;padding:11px 12px;border:0;border-bottom:1px solid #303236;background:transparent;color:#eee;text-align:left;font:inherit;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .diary-saved-comment-options button:last-child{border-bottom:0}
 .diary-saved-comment-options button:active{background:#302326}
+
+/* ByggKalk contact links and company colleagues list. */
+.superuser-account-details .superuser-account-email a{color:#ef777b;text-decoration:none;}
+.superuser-account-details .superuser-account-email a:hover,.superuser-account-details .superuser-account-email a:focus-visible{text-decoration:underline;text-underline-offset:3px;}
+.colleague-row{align-items:flex-start;}
+.colleague-phone{display:inline-flex;align-items:center;gap:6px;margin-top:7px;color:#ef777b;text-decoration:none;font-size:13px;font-weight:650;}
+.colleague-phone:hover,.colleague-phone:focus-visible{text-decoration:underline;text-underline-offset:3px;}
