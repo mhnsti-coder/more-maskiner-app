@@ -163,8 +163,8 @@ function App({company,session,onSignOut,onChangePassword}){
         setShowSuperuserMenu(false);
       }
     };
-    document.addEventListener('pointerdown',closeMenusOnOutsideClick);
-    return()=>document.removeEventListener('pointerdown',closeMenusOnOutsideClick);
+    document.addEventListener('click',closeMenusOnOutsideClick);
+    return()=>document.removeEventListener('click',closeMenusOnOutsideClick);
   },[showAccountMenu,showSuperuserMenu]);
   const [data,setData]=useState(initial);
   const [saved,setSaved]=useState([]);
