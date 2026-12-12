@@ -3640,3 +3640,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ändrade filer: `src/main.jsx`, `src/CompanyColleaguesPanel.jsx`, `src/style.css`, `supabase/functions/company-list-members/index.ts`, `src/companyMembersDirectory.test.mjs`, samt dessa två överlämningsfiler.
 - Allt arbete ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen main, merge, Production eller ByggKalk.se.
 - Återstår: köra CI/build och skapa Preview. Edge Function-ändringen behöver deployas till Supabase innan Kollegor kan användas av vanliga medarbetare; deployera inte utan att detta är godkänt. Användaren ska testa först när aktuell Preview är READY och funktionen är deployad.
+
+
+## Mobilmeny – korrigerad stängning vid tryck utanför (12 december 2026)
+- Användaren rapporterade att första trycket på menyn kunde aktivera Staketboxen, att menyn därefter öppnades först vid nästa tryck och att valet **Kollegor** inte verkade öppna panelen förrän ett efterföljande tryck på sidan.
+- I `src/main.jsx` har dokumentlyssnaren som stänger konto-/superuser-menyer ändrats från `pointerdown` till `click`. Avsikten är att låta mobilens trycksekvens och menyvalets eget klick hanteras färdigt innan utanförklick stänger menyn, i stället för att stänga den redan vid pointerdown.
+- Ändringen är avgränsad till menyhanteringen. Inga boxar, kollegor-panelen, databasfunktioner eller andra delar har ändrats.
+- Kodcommit: `7d4e4292069cd5a1506576374bb526673d45510e`.
+- CI och Vercel Preview är ännu inte verifierade för denna commit. Manuell mobiltestning återstår. Ingen ändring i main, ingen merge och ingen Production-publicering.
