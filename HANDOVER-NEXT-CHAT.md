@@ -3707,3 +3707,7 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 
 - Uppföljning: Första regressionstestet upptäckte att sparad enhet måste prioriteras framför katalogens standardenhet i presentationen. Hjälparen har justerats att bevara enheten från sparad indata och att inte ens exponera interna rad-ID:n i presentationsmodellen. Två första CI-körningar fångade dessa testproblem; de är korrigerade.
 - Slutlig kodcommit för dessa korrigeringar: `c1b80fee5071f6f51907a7107f85fadc24ccf935`. CI run #2023 (ID `48960434152`): npm test, npm run build och Deno-kontroll har passerat; körningen håller på att avslutas/rapporteras.
+
+- Slutkontroll 12 december: CI run #2023 (ID `48960434152`) är **SUCCESS**. Alla 249 tester passerar, `npm run build` passerar och Deno-kontrollen av Edge Functions passerar.
+- Vercel Preview kunde inte skapas för den färdiga ändringen. Vercel svarade HTTP 402 `payment_required`: gränsen `api-deployments-free-per-day` (över 100 API deployments per dygn), `retryAfter=86400`. Tidigare READY Preview på SHA `ff8fe1b` är från innan de sista testkorrigeringarna och får inte användas som testlänk. Senaste ändrade kod finns på HEAD `c1b80fe`; dokumentationsuppdateringarna efter den ligger på aktuell branch HEAD.
+- Nästa steg: när Vercels kvot tillåter, skapa Preview för aktuell branch HEAD och testa AFAB → Företagsinsyn → Tidsuppskattning på mobil. Användaren ska inte testa en äldre Preview.
