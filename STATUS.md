@@ -1,3 +1,49 @@
+## NYTT ARBETE – Telefonnummer på användare och utökad Företagsinsyn (12 december 2026)
+
+**Användarens uttryckliga omfattning: endast två ändringar. Inga andra funktioner eller filer ska ändras.**
+
+### 1. Telefonnummer på användarprofiler
+- Frivilligt telefonnummer kan anges vid inbjudan från både Superuser-panelen och företagets medlemsvy.
+- Telefonnummer visas i användarens profil/medlemsrad och är klickbart via `tel:` på mobil.
+- Befintliga nummer kan läggas till, ändras eller rensas i efterhand av behörig administratör.
+- Numret lagras centralt i Supabase Auth `user_metadata.phone`, så samma användarprofil kan visa samma nummer i olika företag. Ingen databasmigration behövs.
+- Superuser kan se och ändra telefonnumret i Användarkonton. Företagsägare kan ändra medlemmars nummer; företagsadmin kan endast ändra medarbetares nummer. Ägare och administratörer skyddas av serverkontrollen.
+
+### 2. Företagsinsyn – tidsuppskattning och dagbok
+- Den befintliga Företagsinsynen har kompletterats med två läsvyer: **Tidsuppskattning** och **Dagbok**.
+- Tidsuppskattning hämtas från `build_saved_calculations` med `calculation_type = 'time_estimate'`, inklusive projektkoppling, indata och resultat.
+- Dagbok visar samtliga företagets `project_diary_entries`, oavsett vilken medarbetare som registrerat tiden, med datum, projekt, användare, arbetstid, rast och kommentar.
+- Hämtningen filtreras alltid på valt `company_id`. Läsningarna loggas med superuser-audit.
+- Företagsinsynen har inga skapa-, redigera- eller raderaåtgärder. Befintliga projekt- och beräkningsvyer är lämnade som de var.
+
+### Kodfiler ändrade
+- `src/CompanyMembersPanel.jsx`
+- `src/SuperuserPanel.jsx`
+- `src/CompanyInsightWorkspace.jsx`
+- `supabase/functions/company-invite-member/index.ts`
+- `supabase/functions/company-list-members/index.ts`
+- `supabase/functions/superuser-admin/index.ts`
+- `supabase/functions/superuser-company-insight/index.ts`
+- `src/companyMembersDirectory.test.mjs`
+- `src/superuserPanel.test.mjs`
+
+### Verifiering
+- Aktiv branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Aktuell HEAD: `83e8732f759e6e609ec646b7fd7ce2eeec7b263c`.
+- GitHub Actions run **#1977**: success. `npm test`, `npm run build` och `deno check` för samtliga Supabase Edge Functions passerade.
+- Vercel Preview: **READY**, deployment `dpl_ATFvKko7a3zR8ypos1bopQ4KyFLP`, byggd från exakt HEAD ovan.
+- Preview-URL: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- **Viktigt – Supabase Edge Functions är ännu inte deployade.** Frontend-preview är byggd, men de nya serveråtgärderna kräver uppdaterad deploy av exakt dessa fyra funktioner: `company-invite-member`, `company-list-members`, `superuser-admin` och `superuser-company-insight`. Detta har inte gjorts ännu. Ingen databasmigration behövs. Be om uttryckligt klartecken innan de fyra befintliga Edge Functions ersätts i Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Fram till dess ska de nya telefon- och insynsflödena inte betraktas som funktionellt verifierade i Preview.
+
+### Säkerhets-/scopegränser
+- Endast de två ovanstående ändringarna.
+- Endast utvecklingsgrenen. Ingen ändring i `main`, ingen merge och ingen Production-publicering.
+- Ingen Supabase-migration eller Edge Function-deploy har gjorts.
+- ByggKalk.se/Cloudflare-produktion är orörd.
+
+---
+
 ## Dagbok – rättning av svart skärm vid ny tidsregistrering – 12 december 2026
 - Användaren rapporterade att appen blev svart när **Registrera tid** trycktes på iPhone, så formuläret och efterföljande tester inte gick att öppna.
 - Kodgranskning hittade att `ChevronDown` användes i knappen för sparade kommentarer i `src/ProjectDiary.jsx`, men inte importerades från `lucide-react`. När formuläret renderades och sparade kommentarer fanns kunde detta ge ett JavaScript-fel (`ChevronDown is not defined`) och krascha vyn.
