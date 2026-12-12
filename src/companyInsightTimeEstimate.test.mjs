@@ -9,6 +9,7 @@ test('company insight presents saved time estimate lines without exposing techni
       id: '67601942-3fb5-4b36-a227-58d77b4a0888',
       itemId: '23-23:4-402',
       quantity: '25',
+      unit: 'm²',
       referenceRateOverride: '0.06',
       ownTime: '40',
       custom: false,
