@@ -1,3 +1,15 @@
+## Rättning – Tidsuppskattning i Företagsinsyn → Sparade beräkningar (12 december 2026)
+
+- Användarens test i ny Preview visade att en projektkopplad tidsuppskattning öppnad via **Superuser → Företagsinsyn → Sparade beräkningar** fortfarande visades som råa databasfält/UUID:n. Exempel: projektet Antons altan.
+- Orsak: den separata detaljvyn för en vald sparad beräkning i `src/CompanyInsightWorkspace.jsx` använde fortfarande den generella JSON-visningen, även när `calculation_type === 'time_estimate'`. Den delade läsbara komponenten användes i tidsuppskattningsfliken och i vanliga projektvyn, men inte i just denna arkivväg.
+- Rättning: samma `TimeEstimateReadonlyDetails` används nu även när en tidsuppskattning öppnas från **Sparade beräkningar**. Övriga beräkningstyper behåller sin befintliga generella detaljvisning. Projekt, sparade värden, beräkningsmotor och skrivskydd påverkas inte.
+- Kodcommit: `a34cc0b9a48613535c3dd5035b1b70523349f5b5`; endast `src/CompanyInsightWorkspace.jsx` ändrad.
+- GitHub Actions-run har ännu inte synts vid första kontrollen. Combined status visar Vercel build-rate-limit; ingen ny Preview är verifierad. Användaren ska inte testa denna kod förrän CI är kontrollerad och Vercel Preview är READY från denna commit eller senare.
+- Nästa test: Företagsinsyn → Sparade beräkningar → välj en tidsuppskattning kopplad till ett projekt. Kontrollera att arbetsmoment, mängd/enhet, referenstid, egen tid och totaler visas läsbart. Kontrollera även att vanliga beräkningstyper fortfarande visas som tidigare.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge, ingen `main`, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+---
+
 ## MANUELLT TESTRESULTAT – tidsuppskattning delvis rättad (12 december 2026)
 
 - Användarens senaste kontroll visar att **tidsuppskattning utan projekt i Superuser → Företagsinsyn nu visas korrekt och är läsbar**.
