@@ -1,3 +1,18 @@
+## GENOMFÖRT – Dagbokshistorik bevaras vid projektradering (12 december 2026)
+
+- Användarens uttryckliga önskemål: när ett projekt raderas ska samtliga dagboksregistreringar ligga kvar i Dagboken, eftersom arbetet är avslutat och historiken måste bevaras.
+- Identifierat blockerande FK: `project_diary_project_company_fk` på `project_diary_entries`, tidigare `ON DELETE RESTRICT`.
+- Supabase-projekt **More-maskiner** (`gjjtavsxpznxcuzfoqfq`) har fått migrationen `20261212141714_preserve_project_diary_after_project_deletion` applicerad. Den tar bort endast den blockerande FK-begränsningen. Dagboksrader raderas inte och `project_name` behålls som historisk visningstext.
+- Verifikation direkt efter migreringen: `project_diary_entries` innehåller fortfarande **7 poster**, 0 saknar projektnamn och den blockerande FK:n finns inte längre.
+- Den befintliga RLS `WITH CHECK`-regeln som kräver ett existerande projekt vid nya/uppdaterade dagboksregistreringar är orörd. Endast kopplingen som hindrade projektradering togs bort.
+- Migreringsfilen i GitHub är nu namngiven med samma version: `supabase/migrations/20261212141714_preserve_project_diary_after_project_deletion.sql`. Regressionstestet pekar på den filen.
+- GitHub CI behöver passera för senaste commit efter filnamnsjustering/testuppdatering.
+- Nästa Preview-test: radera ett testprojekt med dagboksposter, verifiera att projektet tas bort men att posterna fortfarande visas med ursprungligt projektnamn och timmar. Kontrollera även att ny tidrapportering endast kan göras på befintligt projekt.
+- Separat kvarstår att verifiera bild-/dokumentstädning vid projektradering. Rör inte Dagboksinnehåll eller annan projektdata.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen merge till `main` och ingen produktionspublicering utan uttryckligt godkännande.
+
+---
+
 ## TILLÄGG – Dagboksposter ska bevaras när projekt raderas (12 december 2026)
 
 - Användaren har uttryckligen bekräftat att tidsregistreringar i Dagboken måste ligga kvar även när projektet tas bort, eftersom arbetet är avslutat och historiken ska bevaras.
