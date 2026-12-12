@@ -28,3 +28,14 @@ test('Admin controls remain visible but disabled when only non-manageable accoun
   assert.match(panel, /Ta bort medarbetare/);
   assert.match(panel, /Bjud in medarbetare/);
 });
+
+test('Company admins can add, view, call and update optional member phone numbers', () => {
+  assert.match(panel, /Telefonnummer \(frivilligt\)/);
+  assert.match(panel, /type="tel"/);
+  assert.match(panel, /href=\{'tel:' \+ member\.phone\}/);
+  assert.match(panel, /action: 'update_phone'/);
+  assert.match(panel, /Ändra telefon/);
+  assert.match(listFunction, /body\.action === "update_phone"/);
+  assert.match(listFunction, /user_metadata: \{ \.+\(target\.user\.user_metadata/);
+  assert.match(listFunction, /phone: typeof metadata\.phone/);
+});
