@@ -16,6 +16,7 @@ import { listProjects, saveProject } from './projectStore.js';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
+import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import ProjectDiary from './ProjectDiary.jsx';
 import { supabase } from './supabase.js';
@@ -603,15 +604,15 @@ function App({company,session,onSignOut,onChangePassword}){
               {active==='percent'&&<ResultPanel title="Pris / belopp"><div className="metric-grid"><Metric label="Ursprungligt" value={money(result.amount)}/><Metric label="Skillnad" value={money(result.difference)}/><Metric label="Slutresultat" value={money(result.finalAmount)}/></div></ResultPanel>}
               {active==='project'&&<ResultPanel title="Leverantörsjämförelse"><div className="supplier-results">{[...result].sort((a,b)=>a.total-b.total).map((s,i)=><div className={`supplier-result ${s.isLowest?'best':''}`} key={s.name+i}><div><b>{s.name}</b>{s.isLowest&&<span className="best-pill">Lägst totalpris</span>}</div><div className="supplier-total">{money(s.total)}</div><small>Material {money(s.materialTotal)} · Frakt {money(s.freight)}</small>{s.differenceFromLowest>0&&<small>{money(s.differenceFromLowest)} över billigaste</small>}</div>)}</div></ResultPanel>}
               {editingCalculationId&&<div className="editing-calculation-banner"><span>Du redigerar en sparad beräkning. Ändra måtten och spara för att uppdatera projektet.</span><button type="button" onClick={()=>{setEditingCalculationId("");setTitle("");}}>Avbryt redigering</button></div>}
-              <div className="save-destination-panel">
-                <div className="save-destination-row"><label><span>Namn på beräkningen (valfritt)</span><input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Exempel: Fönster fasad öst"/></label><button className="primary-btn" onClick={saveCurrent} disabled={!result||savingToProject}><Save size={16}/> {savingToProject?"Sparar…":"Spara beräkning"}</button></div>
-                <div className="save-destination-row"><label><span>Spara till projekt</span><select value={selectedProjectId} onChange={e=>{setSelectedProjectId(e.target.value);setProjectSaveStatus("");}}><option value="">Välj projekt</option>{savedProjects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="primary-btn" onClick={saveCurrentToProject} disabled={!result||!selectedProjectId||savingToProject}><FolderOpen size={16}/> {savingToProject?"Sparar…":"Spara till projekt"}</button></div>
-                <div className="save-destination-row"><label><span>Skapa nytt projekt</span><input value={newProject.name} onChange={e=>setNewProject(value=>({...value,name:e.target.value}))} placeholder="Projektnamn"/></label><button className="primary-btn" onClick={()=>createProjectAndSaveCalculation()} disabled={!result||!newProject.name.trim()||creatingProject}><Plus size={16}/> {creatingProject?"Skapar…":"Skapa projekt och spara"}</button></div>
-                {projectSaveStatus&&<p className="project-save-status" role="status">{projectSaveStatus}</p>}
-                {error&&<p className="status-message" role="status">{error}</p>}
-              </div>
-              <div className="pdf-action-row"><button className="primary-btn" onClick={exportCurrentPdf} title="Visa PDF"><Download size={17}/> Visa PDF</button></div>
-              <div className="print-only print-meta"><b>Byggkalkyl</b><span>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</span></div>
+              <SaveDestinationPanel
+                name={title} onNameChange={setTitle} projects={savedProjects}
+                projectId={selectedProjectId} onProjectChange={value=>{setSelectedProjectId(value);setProjectSaveStatus('');}}
+                newProjectName={newProject.name} onNewProjectNameChange={value=>setNewProject(current=>({...current,name:value}))}
+                onSaveCalculation={saveCurrent} onSaveToProject={saveCurrentToProject}
+                onCreateProject={createProjectAndSaveCalculation} onShowPdf={exportCurrentPdf}
+                busy={savingToProject||creatingProject} canSave={Boolean(result)}
+                status={projectSaveStatus} error={error}
+              /><div className="print-only print-meta"><b>Byggkalkyl</b><span>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</span></div>
             </>}
           </section>
         </div>
