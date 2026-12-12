@@ -133,7 +133,9 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
     pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
     bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
-    y=top+h+9;
+    y=top+h+9;else{
+      ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
+     }
     const items=bundle.openings.filter(o=>o.facadeId===facade.id);
     for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text('#'+o.number+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
     y+=4;
