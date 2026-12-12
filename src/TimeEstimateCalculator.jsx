@@ -3,6 +3,7 @@ import { ArrowLeft, Plus, Trash2, Save, Printer, Info, Clock3, Search } from 'lu
 import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
 import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
+import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 import './time-estimate.css';
 
 const decimal = value => String(value ?? '').replace('.', ',');
@@ -334,14 +335,14 @@ export default function TimeEstimateCalculator({
 
     <section className="te-panel">
       <h2>2. Spara tidsuppskattningen</h2>
-      <div className="save-destination-panel">
-        <div className="save-destination-row"><label><span>Spara beräkning</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} aria-label="Namn på tidsuppskattningen"/></label><button type="button" className="te-primary" onClick={() => save('saved')} disabled={busy || !lines.length}><Save size={17}/>Spara beräkning</button></div>
-        <div className="save-destination-row"><label><span>Spara till projekt</span><select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}><option value="">Välj projekt</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button type="button" className="te-primary" onClick={() => save('project')} disabled={busy || !lines.length || !projectChoice}><Save size={17}/>Spara till projekt</button></div>
-        <div className="save-destination-row"><label><span>Skapa nytt projekt</span><input value={newProject.name} onChange={event => setNewProject(value => ({ ...value, name: event.target.value }))} placeholder="Projektnamn"/></label><button type="button" className="te-primary" onClick={() => save('new')} disabled={busy || !lines.length || !newProject.name.trim()}><Plus size={17}/>Skapa projekt och spara</button></div>
-      </div>
-      <div className="te-actions"><button type="button" className="te-secondary" onClick={exportPdf} disabled={!lines.length}><Printer size={17}/> Visa PDF</button></div>
-      {status && <p className="te-success">{status}</p>}
-      {error && <p className="te-error">{error}</p>}
+      <SaveDestinationPanel
+        name={estimateTitle} onNameChange={setEstimateTitle} projects={projects}
+        projectId={projectChoice} onProjectChange={setProjectChoice}
+        newProjectName={newProject.name} onNewProjectNameChange={value=>setNewProject(current=>({...current,name:value}))}
+        onSaveCalculation={()=>save('saved')} onSaveToProject={()=>save('project')}
+        onCreateProject={()=>save('new')} onShowPdf={exportPdf}
+        busy={busy} canSave={Boolean(lines.length)} status={status} error={error}
+      />
     </section>
   </div>;
 }
