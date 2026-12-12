@@ -68,8 +68,10 @@ Deno.serve(async (req) => {
   const { data: callerMembership, error: callerMembershipError } = await userClient.from("company_members")
     .select("role").eq("company_id", companyId).eq("user_id", caller.id).maybeSingle();
   if (callerMembershipError) return reply({ error: "Kunde inte kontrollera din företagsbehörighet." }, 500, origin);
-  if (!callerMembership || !["owner", "admin"].includes(callerMembership.role))
-    return reply({ error: "Du saknar behörighet att visa företagets användare." }, 403, origin);
+  if (!callerMembership)
+    return reply({ error: "Du saknar företagskoppling till det valda företaget." }, 403, origin);
+  if (body.action === "update_phone" && !["owner", "admin"].includes(callerMembership.role))
+    return reply({ error: "Du saknar behörighet att ändra telefonnummer." }, 403, origin);
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   if (body.action === "update_phone") {
