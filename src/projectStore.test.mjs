@@ -50,3 +50,19 @@ test('photo replacement policies restrict updates to active project-authorized m
   assert.match(sql, /for update[\s\S]*with check/i);
   assert.match(sql, /storage\.objects[\s\S]*for update/i);
 });
+
+
+test('missing facade storage objects do not block opening a project', async () => {
+  const source = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
+  const bundleSource = source.split('export async function getProjectBundle')[1]?.split('export async function replaceFacadeImage')[0] || '';
+  assert.match(bundleSource, /imageUrl:\s*error\s*\?\s*null\s*:/);
+  assert.match(bundleSource, /imageError:\s*error\?\.message/);
+  assert.doesNotMatch(bundleSource, /fail\(error, 'Kunde inte öppna fasadbilden'\)/);
+});
+
+test('project workspace displays missing facade placeholders and preserves PDF output', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /Fasadbilden saknas/);
+  assert.match(source, /Projektet och sparade mått är kvar/);
+  assert.match(source, /Fasadbild saknas – markeringar och mått visas i sammanställningen/);
+});
