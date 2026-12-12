@@ -33,8 +33,10 @@
 - GitHub Actions run **#1977**: success. `npm test`, `npm run build` och `deno check` för samtliga Supabase Edge Functions passerade.
 - Vercel Preview: **READY**, deployment `dpl_ATFvKko7a3zR8ypos1bopQ4KyFLP`, byggd från exakt HEAD ovan.
 - Preview-URL: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
-- **Viktigt – Supabase Edge Functions är ännu inte deployade.** Frontend-preview är byggd, men de nya serveråtgärderna kräver uppdaterad deploy av exakt dessa fyra funktioner: `company-invite-member`, `company-list-members`, `superuser-admin` och `superuser-company-insight`. Detta har inte gjorts ännu. Ingen databasmigration behövs. Be om uttryckligt klartecken innan de fyra befintliga Edge Functions ersätts i Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
-- Fram till dess ska de nya telefon- och insynsflödena inte betraktas som funktionellt verifierade i Preview.
+- **Supabase Edge Functions är nu deployade och verifierade som ACTIVE** i projektet `gjjtavsxpznxcuzfoqfq`, med `verify_jwt=true`: `company-invite-member` v10, `company-list-members` v4, `superuser-admin` v24 och `superuser-company-insight` v4. De fyra funktionsversionerna kontrollerades efter deployment via Supabase-listningen. Ingen databasmigration behövdes.
+- Funktionerna är driftsatta, men de två nya användarflödena är ännu inte manuellt testade i appen. Be användaren testa telefonnummer i medlems-/superuserhantering samt Företagsinsyn → Tidsuppskattning och Dagbok i Preview.
+- Ingen annan Edge Function har ändrats.
+- Frontend- och Edge Function-koden är driftsatt i Preview-miljön. Funktionerna behöver fortfarande testas manuellt i appen.
 
 ### Säkerhets-/scopegränser
 - Endast de två ovanstående ändringarna.
