@@ -74,6 +74,39 @@ Deno.serve(async(req)=>{
    }
    return reply({calculation:{...calculation,project_name:projectName}},200,origin);
   }
+  if(body.action==="list_time_estimates"){
+   if(!UUID.test(body.companyId||""))return reply({error:"Ogiltigt företags-ID."},400,origin);
+   await audit(body.companyId!,null,"view_company_time_estimates");
+   const {data:rows,error}=await admin.from("build_saved_calculations")
+    .select("id,company_id,project_id,title,input_values,result_values,created_at,updated_at")
+    .eq("company_id",body.companyId).eq("calculation_type","time_estimate").order("updated_at",{ascending:false});
+   if(error)throw new Error("Kunde inte läsa företagets tidsuppskattningar.");
+   const projectIds=[...new Set((rows||[]).map(row=>row.project_id).filter(Boolean))];
+   const {data:projects,error:projectsError}=projectIds.length
+    ?await admin.from("projects").select("id,name").eq("company_id",body.companyId).in("id",projectIds)
+    :{data:[],error:null};
+   if(projectsError)throw new Error("Kunde inte läsa projektnamnen för tidsuppskattningarna.");
+   const names=new Map((projects||[]).map(project=>[project.id,project.name]));
+   return reply({timeEstimates:(rows||[]).map(row=>({...row,project_name:names.get(row.project_id)||null}))},200,origin);
+  }
+  if(body.action==="list_diary_entries"){
+   if(!UUID.test(body.companyId||""))return reply({error:"Ogiltigt företags-ID."},400,origin);
+   await audit(body.companyId!,null,"view_company_diary");
+   const {data:entries,error}=await admin.from("project_diary_entries")
+    .select("id,company_id,user_id,project_id,project_name,work_date,entry_type,hours,start_time,end_time,break_minutes,comment,created_at,updated_at")
+    .eq("company_id",body.companyId).order("work_date",{ascending:false}).order("start_time",{ascending:true}).order("created_at",{ascending:true});
+   if(error)throw new Error("Kunde inte läsa företagets dagbok.");
+   const userIds=[...new Set((entries||[]).map(entry=>entry.user_id))];
+   const authors=await Promise.all(userIds.map(async userId=>{
+    const {data,error}=await admin.auth.admin.getUserById(userId);
+    if(error||!data?.user)return [userId,"Användare"] as const;
+    const metadata=data.user.user_metadata||{};
+    const name=typeof metadata.full_name==="string"&&metadata.full_name.trim()?metadata.full_name.trim():data.user.email||"Användare";
+    return [userId,name] as const;
+   }));
+   const authorNames=new Map(authors);
+   return reply({entries:(entries||[]).map(entry=>({...entry,author_name:authorNames.get(entry.user_id)||"Användare"}))},200,origin);
+  }
   return reply({error:"Okänd åtgärd."},400,origin);
  }catch(error){return reply({error:error instanceof Error?error.message:"Ett oväntat fel uppstod."},500,origin);}
 });
