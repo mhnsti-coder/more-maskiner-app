@@ -4182,3 +4182,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändringen är avgränsad till menyhanteringen. Inga boxar, kollegor-panelen, databasfunktioner eller andra delar har ändrats.
 - Kodcommit: `7d4e4292069cd5a1506576374bb526673d45510e`.
 - CI och Vercel Preview är ännu inte verifierade för denna commit. Manuell mobiltestning återstår. Ingen ändring i main, ingen merge och ingen Production-publicering.
+
+
+## Kollegor-panelen i medarbetarläge – visningsvillkor rättat (12 december 2026)
+- Användarens iPhone-test visade att valet **Kollegor** i medarbetarläget satte panelens state, men panelen visades inte förrän användaren tryckte **Tillbaka till admin**.
+- Orsaken hittades i `src/main.jsx`: renderingen krävde både `showColleagues` och `!memberPreview`. Därför blockerades panelen medan medarbetarläget var aktivt.
+- Villkoret är nu ändrat till enbart `showColleagues`, så Kollegor-panelen kan visas även i medarbetarläget. Detta stämmer med att vanliga företagsmedlemmar ska kunna läsa kollegorlistan.
+- Kodcommit: `3cb605a55832880895c6d7b7e5c9dfb3e5c6ac1e`.
+- CI/Preview och nytt manuellt test återstår. Ingen ändring i main, ingen merge eller Production-publicering.
