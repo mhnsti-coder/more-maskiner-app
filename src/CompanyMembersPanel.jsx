@@ -17,6 +17,9 @@ export default function CompanyMembersPanel({ company, onClose }) {
   const [members, setMembers] = useState([]);
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [editingPhoneMemberId, setEditingPhoneMemberId] = useState('');
+  const [phoneDraft, setPhoneDraft] = useState('');
   const [role, setRole] = useState('member');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -69,6 +72,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
     setMembers((data?.members || []).map(row => ({
       ...row,
       fullName: row.display_name?.trim() || row.full_name?.trim() || row.email?.trim() || 'Användare',
+      phone: typeof row.phone === 'string' ? row.phone : '',
     })));
     setLoading(false);
   };
@@ -87,6 +91,25 @@ export default function CompanyMembersPanel({ company, onClose }) {
       .update({ full_name: nextName }).eq('company_id', company.id).eq('user_id', member.user_id);
     if (updateError) setError('Namnet kunde inte uppdateras: ' + updateError.message);
     else { setMessage('Namnet har uppdaterats.'); setEditingMemberId(''); await loadMembers(); }
+    setActionBusy('');
+  };
+
+  const startPhoneEdit = member => {
+    if (!canManageTarget(member)) return;
+    setEditingPhoneMemberId(member.user_id);
+    setPhoneDraft(member.phone || '');
+    setError(''); setMessage('');
+  };
+
+  const saveMemberPhone = async member => {
+    const nextPhone = phoneDraft.trim();
+    if (!canManageTarget(member) || nextPhone.length > 40 || (nextPhone && !/^[+0-9() .-]+$/.test(nextPhone))) return;
+    setActionBusy(member.user_id); setError(''); setMessage('');
+    const { data, error: updateError } = await supabase.functions.invoke('company-list-members', {
+      body: { action: 'update_phone', companyId: company.id, userId: member.user_id, phone: nextPhone },
+    });
+    if (updateError || data?.error) setError(data?.error || await functionErrorMessage(updateError, 'Telefonnumret kunde inte uppdateras.'));
+    else { setMessage('Telefonnumret har uppdaterats.'); setEditingPhoneMemberId(''); await loadMembers(); }
     setActionBusy('');
   };
 
@@ -129,7 +152,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
   const invite = async event => {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     const { data, error: inviteError } = await supabase.functions.invoke('company-invite-member', {
-      body: { companyId: company.id, email: email.trim(), fullName: fullName.trim(), role },
+      body: { companyId: company.id, email: email.trim(), fullName: fullName.trim(), phone: phone.trim(), role },
     });
     if (inviteError || data?.error) setError(data?.error || await functionErrorMessage(inviteError, 'Inbjudan kunde inte skickas.'));
     else {
@@ -138,7 +161,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
         : data.invited
           ? `Inbjudan har skickats till ${data.email}. Personen behöver öppna mejlet för att ansluta.`
           : `${data.email} har redan ett ByggKalk-konto och har lagts till direkt i företaget. Inget inbjudningsmejl behövdes.`);
-      setEmail(''); setFullName(''); setRole('member'); await loadMembers();
+      setEmail(''); setFullName(''); setPhone(''); setRole('member'); await loadMembers();
     }
     setBusy(false);
   };
@@ -158,10 +181,14 @@ export default function CompanyMembersPanel({ company, onClose }) {
                 ? <div className="member-name-edit"><input aria-label={'Namn för ' + member.fullName} value={nameDraft} maxLength="120" onChange={event => setNameDraft(event.target.value)} /><button type="button" className="secondary-btn" disabled={!!actionBusy || !nameDraft.trim()} onClick={() => saveMemberName(member)}>Spara</button><button type="button" className="icon-button" disabled={!!actionBusy} onClick={() => setEditingMemberId('')} aria-label="Avbryt namnändring"><X size={15}/></button></div>
                 : <b>{member.fullName}</b>}
               <small>{roleLabel(member.role)}</small>
+              {editingPhoneMemberId === member.user_id
+                ? <div className="member-name-edit"><input type="tel" aria-label={'Telefonnummer för ' + member.fullName} value={phoneDraft} maxLength="40" onChange={event => setPhoneDraft(event.target.value)} placeholder="Telefonnummer"/><button type="button" className="secondary-btn" disabled={!!actionBusy} onClick={() => saveMemberPhone(member)}>Spara</button><button type="button" className="icon-button" disabled={!!actionBusy} onClick={() => setEditingPhoneMemberId('')} aria-label="Avbryt telefonändring"><X size={15}/></button></div>
+                : <small>{member.phone ? <a href={'tel:' + member.phone}>{member.phone}</a> : 'Inget telefonnummer'}</small>}
             </div>
             <div className="member-row-actions">
               {canManage && <button type="button" className="member-reset-button" title={'Skicka lösenordsåterställning till ' + member.fullName} aria-label={'Skicka lösenordsåterställning till ' + member.fullName} disabled={!!actionBusy} onClick={() => sendPasswordReset(member)}><KeyRound size={15}/><span>{actionBusy === member.user_id ? 'Skickar…' : 'Återställ lösenord'}</span></button>}
               {canManage && editingMemberId !== member.user_id && <button type="button" className="member-reset-button" disabled={!!actionBusy} onClick={() => startNameEdit(member)}>Ändra namn</button>}
+              {canManage && editingPhoneMemberId !== member.user_id && <button type="button" className="member-reset-button" disabled={!!actionBusy} onClick={() => startPhoneEdit(member)}>Ändra telefon</button>}
               {canManage && (company.role === 'owner' || member.role === 'member') && <select aria-label={'Behörighet för ' + member.fullName} value={member.role} disabled={!!actionBusy} onChange={event => updateRole(member,event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select>}
               {canManage && <button type="button" className="icon-button danger" title={'Ta bort ' + member.fullName} aria-label={'Ta bort ' + member.fullName} disabled={!!actionBusy} onClick={() => removeMember(member)}><Trash2 size={16}/></button>}
             </div>
@@ -171,6 +198,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       {['owner','admin'].includes(company.role)&&<><form className="member-invite-form" onSubmit={invite}>
         <h3><UserPlus size={18}/> Bjud in medarbetare</h3>
         <label>Namn<input value={fullName} onChange={event => setFullName(event.target.value)} maxLength="120" placeholder="För- och efternamn" /></label>
+        <label>Telefonnummer (frivilligt)<input type="tel" value={phone} onChange={event => setPhone(event.target.value)} maxLength="40" placeholder="+46 …" /></label>
         <label>E-post<input type="email" value={email} onChange={event => setEmail(event.target.value)} required placeholder="namn@foretag.se" /></label>
         {company.role === 'owner' && <label>Behörighet<select value={role} onChange={event => setRole(event.target.value)}><option value="member">Medarbetare</option><option value="admin">Administratör</option></select></label>}
         <button className="auth-primary" disabled={busy}><Mail size={16}/> {busy ? 'Skickar…' : 'Bjud in'}</button>
