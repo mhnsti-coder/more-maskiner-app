@@ -17,9 +17,10 @@ test('global Superuser and company accounts use role-specific dropdown menus', (
   assert.match(main, /KeyRound size=\{15\}\/>Byt lösenord/);
   assert.match(main, /LogOut size=\{15\}\/>Logga ut/);
   assert.match(main, /showAccountMenu&&<div className="superuser-menu account-menu"/, 'members and admins get the shared account dropdown');
-  assert.match(main, /addEventListener\('pointerdown',closeMenusOnOutsideClick\)/, 'clicking outside closes an open account menu');
-  assert.match(main, /removeEventListener\('pointerdown',closeMenusOnOutsideClick\)/, 'outside-click listener is cleaned up');
+  assert.match(main, /addEventListener\('click',closeMenusOnOutsideClick\)/, 'clicking outside closes an open account menu');
+  assert.match(main, /removeEventListener\('click',closeMenusOnOutsideClick\)/, 'outside-click listener is cleaned up');
   assert.match(main, /Administrera företaget/);
+  assert.match(main, /showColleagues&&<CompanyColleaguesPanel/, 'colleagues panel is available in member preview mode');
   assert.match(main, /<BookOpen size=\{15\}\/>Manual/, 'manual is available from the account and Superuser menus');
   assert.doesNotMatch(main, /CircleHelp|title="Hjälp"|aria-label="Öppna hjälp"/, 'the separate question-mark help button is removed');
   assert.match(main, /setActive\('interninfo'\)/, 'Interninfo opens from the dropdown');
