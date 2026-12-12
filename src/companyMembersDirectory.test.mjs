@@ -39,3 +39,15 @@ test('Company admins can add, view, call and update optional member phone number
   assert.match(listFunction, /user_metadata: \{ \.+\(target\.user\.user_metadata/);
   assert.match(listFunction, /phone: typeof metadata\.phone/);
 });
+
+test('Company colleagues directory is available to company members and stays company-scoped', () => {
+  const colleagues = readFileSync(new URL('./CompanyColleaguesPanel.jsx', import.meta.url), 'utf8');
+  const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
+  assert.match(main, /<CompanyColleaguesPanel company=\{company\}/);
+  assert.match(main, /Kollegor/);
+  assert.match(colleagues, /functions\.invoke\('company-list-members'/);
+  assert.match(colleagues, /body:\s*\{companyId:company\.id\}/);
+  assert.match(colleagues, /href=\{'tel:'\+member\.phone\}/);
+  assert.match(listFunction, /if \(!callerMembership\)/);
+  assert.match(listFunction, /body\.action === "update_phone" && !\["owner", "admin"\]\.includes\(callerMembership\.role\)/);
+});
