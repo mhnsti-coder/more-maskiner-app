@@ -265,7 +265,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [showHelp,setShowHelp]=useState(false);
   const [showFeedback,setShowFeedback]=useState(false);
   const update=(section,key,value)=>{setError('');setData(d=>({...d,[section]:{...d[section],[key]:value}}));};
-  const changeActiveTool=id=>{setSelectedProjectId('');setProjectSaveStatus('');setSavedProjectSaveKey('');setActive(id);};
+  const changeActiveTool=id=>{setSelectedProjectId('');setProjectSaveStatus('');setSavedProjectSaveKey('');setEditingCalculationId('');setTitle('');setActive(id);};
   const updateWallSurface=(id,key,value)=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.map(row=>row.id===id?{...row,[key]:value}:row)}}));};
   const addWallSurface=()=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:[...x.wall.surfaces,{id:`surface-${Date.now()}`,label:`Vägg ${x.wall.surfaces.length+1}`,selection:String(x.wall.surfaces.at(-1)?.selection??x.wall.surfaces[0]?.selection??tableFor(x.wall.group,materialRules.materialTables)[0]?.[0]??''),length:'',height:'',gable:false,hasSyll:true,hasHammarband:false,hasBarlina:false}]}}));};
   const removeWallSurface=id=>{setError('');setData(x=>({...x,wall:{...x.wall,surfaces:x.wall.surfaces.filter(row=>row.id!==id)}}));};
