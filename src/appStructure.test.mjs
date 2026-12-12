@@ -24,11 +24,11 @@ const publicIcon = readFileSync(new URL('../public/icon.svg', import.meta.url), 
 const publicManifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'));
 const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.meta.url));
 
-test('editing window and door documentation from the project archive opens the main box with the selected project', () => {
+test('project archive opens window and door documentation for the selected project', () => {
   assert.match(main, /const \[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
-  assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setProjectView\(false\);setActive\('openings'\);\}\}/);
+  assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setOpeningDraft\(null\);setOpeningRecordId\(''\);setProjectView\(false\);setActive\('openings'\);\}\}/);
   assert.match(main, /<OpeningsSurvey company=\{company\} session=\{session\} initialProjectId=\{openingProjectId\|\|undefined\}/);
-  assert.match(main, /setOpeningProjectId\(''\);setActive\('home'\);setProjectView\(true\)/);
+  assert.match(main, /setProjectView\(Boolean\(openingProjectId\)\)/);
 });
 
 test('Home screen keeps member management and sign-out out of the quick cards', () => {
@@ -281,7 +281,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
   assert.match(fenceCalculator, /calculateFence\(fence\)/);
   assert.match(fenceCalculator, /calculateBoardAndBatten\(wall\)/);
   assert.match(fenceCalculator, /pdf-action-row/);
-  assert.match(fenceCalculator, /Skapa PDF/);
+  assert.match(fenceCalculator, /Visa PDF/);
 });
 
 
@@ -299,9 +299,9 @@ test('Projects created in the project archive refresh calculator project choices
 
 test('Staket and Fasad & panel use the shared save flow with or without a project', () => {
   assert.match(fenceCalculator, /projects=\[\],onSaveCalculation/);
-  assert.match(fenceCalculator, /Spara utan projekt/);
+  assert.match(fenceCalculator, /Skapa nytt projekt/);
   assert.match(fenceCalculator, /Spara beräkning/);
-  assert.match(fenceCalculator, /Spara till projekt/);
+  assert.match(fenceCalculator, /Spara till projekt/);\n  assert.match(fenceCalculator, /Skapa projekt och spara/);
   assert.match(main, /const saveFenceCalculation=async/);
   assert.match(main, /calculation_type:'fence'/);
   assert.match(main, /onSaveCalculation=\{saveFenceCalculation\}/);
