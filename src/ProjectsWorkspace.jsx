@@ -4,6 +4,7 @@ import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteP
 import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl} from './pdfExport.js';
 import { supabase } from './supabase.js';
 import './projects.css';
+import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
@@ -179,7 +180,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  </section>
 
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary><div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div><button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
  </section>
 
  <section className="project-documents">
