@@ -70,10 +70,26 @@ Deno.serve(async (req) => {
   if (callerMembershipError) return reply({ error: "Kunde inte kontrollera din företagsbehörighet." }, 500, origin);
   if (!callerMembership)
     return reply({ error: "Du saknar företagskoppling till det valda företaget." }, 403, origin);
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (body.action === "update_my_phone") {
+    const phone = String(body.phone || "").trim();
+    if (phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)))
+      return reply({ error: "Ange ett giltigt telefonnummer på högst 40 tecken." }, 400, origin);
+    const { data: company, error: companyError } = await admin.from("companies").select("is_blocked").eq("id", companyId).maybeSingle();
+    if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat." }, 403, origin);
+    const { data: ownUser, error: ownUserError } = await admin.auth.admin.getUserById(caller.id);
+    if (ownUserError || !ownUser?.user) return reply({ error: "Ditt användarkonto kunde inte hämtas." }, 404, origin);
+    const { data, error } = await admin.auth.admin.updateUserById(caller.id, {
+      user_metadata: { ...(ownUser.user.user_metadata || {}), phone: phone || null },
+    });
+    if (error) return reply({ error: "Telefonnumret kunde inte uppdateras." }, 400, origin);
+    return reply({ success: true, user_id: caller.id, phone: data.user.user_metadata?.phone || "" }, 200, origin);
+  }
+
   if (body.action === "update_phone" && !["owner", "admin"].includes(callerMembership.role))
     return reply({ error: "Du saknar behörighet att ändra telefonnummer." }, 403, origin);
 
-  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   if (body.action === "update_phone") {
     const targetId = body.userId;
     const phone = String(body.phone || "").trim();
