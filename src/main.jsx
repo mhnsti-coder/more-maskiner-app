@@ -362,9 +362,9 @@ function App({company,session,onSignOut,onChangePassword}){
       const {data:row,error}=response;
       if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:selectedProjectId};
-      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setTitle('');setEditingCalculationId('');
+      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setTitle(row.title);setEditingCalculationId(row.id);
       setSavedProjectSaveKey(currentProjectSaveKey);
-      setProjectSaveStatus('Beräkningen är sparad i projektet. Du behöver inte spara igen.');
+      setProjectSaveStatus('Sparat till projektet '+(savedProjects.find(project=>project.id===selectedProjectId)?.name||'')+'.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
@@ -385,7 +385,7 @@ function App({company,session,onSignOut,onChangePassword}){
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
       setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setEditingCalculationId('');
       setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
-      setSelectedProjectId(projectId);setTitle('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result]));setProjectSaveStatus('Projektet skapades och beräkningen sparades.');
+      setSelectedProjectId(projectId);setTitle(row.title);setEditingCalculationId(row.id);setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result]));setProjectSaveStatus('Sparat till projektet '+newProject.name.trim()+'.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
   };
