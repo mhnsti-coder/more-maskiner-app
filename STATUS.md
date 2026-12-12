@@ -1,3 +1,16 @@
+## TILLÄGG – Dagboksposter ska bevaras när projekt raderas (12 december 2026)
+
+- Användaren har uttryckligen bekräftat att tidsregistreringar i Dagboken måste ligga kvar även när projektet tas bort, eftersom arbetet är avslutat och historiken ska bevaras.
+- Felmeddelandet visade FK `project_diary_project_company_fk` på `project_diary_entries` som blockerade borttagning av projekt.
+- Lösning incheckad på branch: migration `supabase/migrations/20261212160000_preserve_project_diary_after_project_deletion.sql` tar bort endast den blockerande FK-begränsningen. Dagboksraderna raderas inte; `project_id` behålls som historisk identifierare och `project_name` finns kvar som visningsnamn. RLS-policy som kräver ett existerande projekt vid nya/uppdaterade registreringar lämnas orörd.
+- Regressionstest tillagt i `src/projectStore.test.mjs`.
+- Migrationen är endast incheckad i app-repot; den har **inte** körts direkt mot Supabase-produktion. Den följer med vanlig migreringsprocess och måste finnas i databasen innan projekt kan raderas utan FK-felet.
+- Nästa Preview-test ska kontrollera: radera projekt med dagboksposter, verifiera att posterna fortfarande visas i Dagboken under ursprungligt projektnamn och att vanliga dagboksfunktioner fungerar.
+- Bild-/dokumentstädning vid projektradering behöver också verifieras separat i Preview. Rör inte Dagboksinnehåll eller andra projekt.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen merge till `main` eller produktionspublicering utan uttryckligt godkännande.
+
+---
+
 ## SENASTE STATUS – saknad fasadbild, CI grönt / Vercel-kvot (12 december 2026)
 
 - Felet i projektöppningen är åtgärdat i koden: `getProjectBundle()` låter inte längre ett fel vid `createSignedUrl()` för en saknad fasadbild avbryta hela projektöppningen. Bildposten får `imageUrl: null` och `imageError`.
