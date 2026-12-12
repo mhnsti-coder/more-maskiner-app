@@ -82,6 +82,9 @@ Deno.serve(async (req) => {
       .select("user_id").eq("company_id", companyId).eq("user_id", targetId).maybeSingle();
     if (targetMembershipError) return reply({ error: "Kunde inte kontrollera användarens företagskoppling." }, 500, origin);
     if (!targetMembership) return reply({ error: "Användaren tillhör inte det valda företaget." }, 404, origin);
+    const { data: company, error: companyError } = await admin.from("companies").select("is_blocked").eq("id", companyId).maybeSingle();
+    if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
+    if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat." }, 403, origin);
     const { data: target, error: targetError } = await admin.auth.admin.getUserById(targetId);
     if (targetError || !target?.user) return reply({ error: "Användarkontot kunde inte hittas." }, 404, origin);
     const { data, error } = await admin.auth.admin.updateUserById(targetId, {
