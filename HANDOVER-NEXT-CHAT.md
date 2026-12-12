@@ -1,3 +1,13 @@
+## MANUELLT TESTRESULTAT – tidsuppskattning delvis rättad (12 december 2026)
+
+- Användarens senaste kontroll visar att **tidsuppskattning utan projekt i Superuser → Företagsinsyn nu visas korrekt och är läsbar**.
+- **Tidsuppskattning som är kopplad till ett projekt visar fortfarande en lång kodsträng/rådata** i projektvyn. Den delen är alltså inte löst i användartestet.
+- Status ska beskrivas som delvis fungerande: företagsvyn utan projekt godkänd i användartest, projektkopplad visning kvarstår som fel.
+- Nästa steg är att invänta Vercels kvotåterställning och testa en ny Preview byggd från rätt aktuell branch HEAD. Kontrollera särskilt att projektvyn använder den gemensamma komponenten `TimeEstimateReadonlyDetails` och att rätt deployment visas.
+- Ändra inte andra funktioner eller sparade data. Ingen merge, ingen `main`, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+---
+
 ## NYTT ARBETE – Telefonnummer på användare och utökad Företagsinsyn (12 december 2026)
 
 **Användarens uttryckliga omfattning: endast två ändringar. Inga andra funktioner eller filer ska ändras.**
