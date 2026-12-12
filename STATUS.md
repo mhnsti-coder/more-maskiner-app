@@ -4222,3 +4222,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Nästa: CI-resultat, felsök Edge Functionens dagboksfråga, verifiera skrivskyddad åtkomst och skapa Preview när Vercel-kvoten tillåter. Ingen main/merge/Production och ingen ändring på ByggKalk.se.
 
 - Uppföljning: Orsaken till dagboksfelet hittad i tabellbehörigheter. `service_role` saknade `SELECT` på `public.project_diary_entries`, medan projekttabell och beräkningstabell redan hade SELECT. Supabase har nu fått `GRANT SELECT ON TABLE public.project_diary_entries TO service_role;`. Verifierad behörighetslista visar SELECT men ingen INSERT/UPDATE/DELETE för service_role. Edge Functionen fortsätter kräva verifierad inloggning och `is_superuser()=true`, och varje läsning loggas via audit. AFAB har just nu 0 dagboksrader, så tom dagbok där är korrekt efter att åtkomsten fungerar.
+
+- Behörigheten har därefter stramats åt med `REVOKE ALL PRIVILEGES` följt av `GRANT SELECT` för `service_role` på `project_diary_entries`. Slutkontroll i `information_schema.role_table_grants` visar att service_role nu har exakt en tabellbehörighet där: `SELECT`.
