@@ -18,7 +18,7 @@ export function buildCompanyInsightTimeEstimate(inputValues = {}, resultValues =
     const source = inputLines[index] || {};
     const ownHours = numeric(line.ownHours ?? source.ownTime);
     return {
-      id: source.id || line.id || String(index),
+      id: String(index),
       activity: line.activity || source.description || 'Arbetsmoment',
       category: line.workArtName || (source.custom ? 'Eget arbetsmoment' : 'Arbetsmoment'),
       point: line.item?.point || '',
