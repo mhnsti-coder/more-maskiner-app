@@ -3,7 +3,7 @@ import {ArrowLeft,Building2,FolderOpen,FileText,Image as ImageIcon,Lock,ChevronR
 import {supabase} from './supabase.js';
 import './projects.css';
 import './companyInsight.css';
-import { buildCompanyInsightTimeEstimate, formatCompanyInsightHours } from './companyInsightTimeEstimate.js';
+import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 
 const fmt=value=>value?new Date(value).toLocaleString('sv-SE'):'—';
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
@@ -28,21 +28,6 @@ const displayValue=(key,value)=>{
  return String(value);
 };
 const rowsFor=value=>value&&typeof value==='object'&&!Array.isArray(value)?Object.entries(value):[['value',value]];
-function CompanyInsightTimeEstimateDetails({estimate}){
- const summary=buildCompanyInsightTimeEstimate(estimate.input_values,estimate.result_values);
- return <div className="company-insight-time-estimate">
-  <section className="company-insight-time-lines"><div className="panel-heading"><h3>Arbetsmoment</h3></div>
-   {!summary.lines.length?<p>Inga arbetsmoment finns sparade i tidsuppskattningen.</p>:summary.lines.map((line,index)=><article className="company-insight-time-line" key={line.id}>
-    <div className="company-insight-time-line-heading"><span className="company-insight-time-index">{index+1}</span><div><h4>{line.activity}</h4><small>{line.category}{line.point?' · Punkt '+line.point:''}</small></div></div>
-    <div className="company-insight-time-values"><div><span>Mängd</span><b>{line.quantity}</b></div><div><span>Referenstid</span><b>{formatCompanyInsightHours(line.referenceHours)}</b></div><div><span>Egen uppskattad tid</span><b>{formatCompanyInsightHours(line.ownHours)}</b></div></div>
-    {line.referenceStatus&&<p className="company-insight-time-note">{line.referenceStatus}</p>}
-   </article>)}
-  </section>
-  <section className="company-insight-time-totals"><h3>Sammanställning</h3><div><span>Total referenstid</span><b>{formatCompanyInsightHours(summary.referenceTotal)}</b></div><div><span>Total egen uppskattad tid</span><b>{formatCompanyInsightHours(summary.ownTotal)}</b></div>{summary.missingReferenceCount>0&&<small>{summary.missingReferenceCount} arbetsmoment saknar beräkningsbar referenstid.</small>}</section>
- </div>;
-}
-
-
 export default function CompanyInsightWorkspace({company,onExit}){
  const [projects,setProjects]=useState([]),[calculations,setCalculations]=useState([]),[timeEstimates,setTimeEstimates]=useState([]),[diaryEntries,setDiaryEntries]=useState([]);
  const [section,setSection]=useState('home'),[selectedProject,setSelectedProject]=useState(null),[bundle,setBundle]=useState(null),[selectedCalculation,setSelectedCalculation]=useState(null),[selectedTimeEstimate,setSelectedTimeEstimate]=useState(null);
@@ -73,7 +58,7 @@ export default function CompanyInsightWorkspace({company,onExit}){
    {!loading&&!selectedProject&&!selectedCalculation&&!selectedTimeEstimate&&section==='projects'&&<section className="projects-workspace"><button className="home-back" onClick={goHome}>← Till företagets startsida</button><h2>Projektarkiv</h2><p>Företagets sparade projekt.</p>{!projects.length?<p>Inga sparade projekt.</p>:projects.map(project=><button type="button" className="project-list-row" key={project.id} onClick={()=>openProject(project)}><span><b>{project.name||'Namnlöst projekt'}</b><small>{project.customer||'Ingen kund'} · {project.address||'Ingen adress'} · Uppdaterat {fmt(project.updated_at)}</small></span><ChevronRight size={17}/></button>)}</section>}
    {!loading&&!selectedProject&&!selectedCalculation&&!selectedTimeEstimate&&section==='time-estimates'&&<section className="projects-workspace"><button className="home-back" onClick={goHome}>← Till företagets startsida</button><h2>Tidsuppskattningar</h2><p>Företagets sparade tidsuppskattningar. Endast läsning.</p>{!timeEstimates.length?<p>Inga sparade tidsuppskattningar.</p>:timeEstimates.map(item=><button type="button" className="project-list-row" key={item.id} onClick={()=>setSelectedTimeEstimate(item)}><span><b>{item.title||'Tidsuppskattning'}</b><small>{item.project_name||'Inget projektnamn'} · {fmt(item.updated_at||item.created_at)}</small></span><ChevronRight size={17}/></button>)}</section>}
    {!loading&&!selectedProject&&!selectedCalculation&&!selectedTimeEstimate&&section==='diary'&&<section className="projects-workspace"><button className="home-back" onClick={goHome}>← Till företagets startsida</button><h2>Dagbok</h2><p>Alla företagets tidsregistreringar. Endast läsning.</p>{diaryError?<p className="auth-error">{diaryError}</p>:!diaryEntries.length?<p>Inga tidsregistreringar finns.</p>:diaryEntries.map(entry=><article className="project-summary" key={entry.id}><b>{entry.project_name||'Projekt saknas'} · {entry.work_date}</b><p>{entry.author_name} · {entry.hours} timmar{entry.entry_type==='time_range'&&entry.start_time&&entry.end_time?' · '+String(entry.start_time).slice(0,5)+'–'+String(entry.end_time).slice(0,5):''}{entry.break_minutes?' · Rast '+entry.break_minutes+' min':''}</p>{entry.comment&&<p>{entry.comment}</p>}</article>)}</section>}
-   {selectedTimeEstimate&&<section className="projects-workspace"><button className="secondary-btn" onClick={back}><ArrowLeft size={16}/> Till tidsuppskattningar</button><div className="page-heading"><div><div className="eyebrow">TIDSUPPSKATTNING · {company.name.toUpperCase()}</div><h1>{selectedTimeEstimate.title||'Tidsuppskattning'}</h1><p>{selectedTimeEstimate.project_name||'Inget projekt'} · Sparad {fmt(selectedTimeEstimate.created_at)}</p></div></div><CompanyInsightTimeEstimateDetails estimate={selectedTimeEstimate}/><p className="company-insight-readonly"><Lock size={14}/> Tidsuppskattningen visas i skrivskyddat läge.</p></section>}
+   {selectedTimeEstimate&&<section className="projects-workspace"><button className="secondary-btn" onClick={back}><ArrowLeft size={16}/> Till tidsuppskattningar</button><div className="page-heading"><div><div className="eyebrow">TIDSUPPSKATTNING · {company.name.toUpperCase()}</div><h1>{selectedTimeEstimate.title||'Tidsuppskattning'}</h1><p>{selectedTimeEstimate.project_name||'Inget projekt'} · Sparad {fmt(selectedTimeEstimate.created_at)}</p></div></div><TimeEstimateReadonlyDetails estimate={selectedTimeEstimate}/><p className="company-insight-readonly"><Lock size={14}/> Tidsuppskattningen visas i skrivskyddat läge.</p></section>}
    {!loading&&!selectedProject&&!selectedCalculation&&!selectedTimeEstimate&&section==='calculations'&&<section className="projects-workspace"><button className="home-back" onClick={goHome}>← Till företagets startsida</button><h2>Sparade beräkningar</h2><p>Företagets gemensamma beräkningsarkiv.</p>{!calculations.length?<p>Inga sparade beräkningar.</p>:calculations.map(calc=><button type="button" className="project-list-row" key={calc.id} onClick={()=>openCalculation(calc)}><span><b>{calc.title||'Namnlös beräkning'}</b><small>{({material:'Materialåtgång',wall:'Reglar, stomme & panel',roof:'Takberäkning',trall:'Trall',trim:'Smyg & foder',openings:'Fönster & dörrar'}[calc.calculation_type]||calc.calculation_type||'Beräkning')} · {fmt(calc.updated_at||calc.created_at)}{calc.project_name?' · '+calc.project_name:''}</small></span><ChevronRight size={17}/></button>)}</section>}
    {selectedProject&&bundle&&<section className="projects-workspace">
     <button className="secondary-btn" onClick={back}><ArrowLeft size={16}/> Till projektarkivet</button>
