@@ -79,9 +79,11 @@ Deno.serve(async (req) => {
     if (phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)))
       return reply({ error: "Ange ett giltigt telefonnummer på högst 40 tecken." }, 400, origin);
     const { data: targetMembership, error: targetMembershipError } = await admin.from("company_members")
-      .select("user_id").eq("company_id", companyId).eq("user_id", targetId).maybeSingle();
+      .select("user_id,role").eq("company_id", companyId).eq("user_id", targetId).maybeSingle();
     if (targetMembershipError) return reply({ error: "Kunde inte kontrollera användarens företagskoppling." }, 500, origin);
     if (!targetMembership) return reply({ error: "Användaren tillhör inte det valda företaget." }, 404, origin);
+    if (targetMembership.role === "owner" || (callerMembership.role === "admin" && targetMembership.role !== "member"))
+      return reply({ error: "Du saknar behörighet att ändra telefonnumret för den här användaren." }, 403, origin);
     const { data: company, error: companyError } = await admin.from("companies").select("is_blocked").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Företaget kunde inte hittas." }, 404, origin);
     if (company.is_blocked) return reply({ error: "Företaget är tillfälligt spärrat." }, 403, origin);
