@@ -20,3 +20,21 @@ test('shared save panel exposes the same separate destinations and PDF action', 
 test('every calculation box uses the shared save panel; diary remains separate', () => {
   for (const source of sources) assert.match(source, /SaveDestinationPanel/);
 });
+
+test('successful saves reset forms and project-bound records stay out of the standalone archive', () => {
+  const main = sources[0];
+  const fence = sources[1];
+  const timeEstimate = sources[2];
+  const openings = sources[3];
+
+  assert.match(main, /Beräkningen är sparad i Sparade beräkningar/);
+  assert.match(main, /Beräkningen är sparad till projektet/);
+  assert.match(main, /setSaved\(rows=>rows\.filter\(item=>item\.id!==row\.id\)\)/);
+  assert.match(main, /setData\(current=>\(\{\.\.\.current,\[active\]:initial\[active\]\}\)\)/);
+  assert.match(fence, /setRecordId\(''\)/);
+  assert.match(fence, /setFence\(\{lengthM:'10'/);
+  assert.match(timeEstimate, /setLines\(\[\]\)/);
+  assert.match(timeEstimate, /setRecordId\(''\)/);
+  assert.match(openings, /const resetAfterSave=/);
+  assert.match(openings, /setSurvey\(blank\(\)\)/);
+});
