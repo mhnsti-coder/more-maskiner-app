@@ -3719,3 +3719,15 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Skapat gemensam komponent `src/TimeEstimateReadonlyDetails.jsx` och stilfil `src/time-estimate-readonly.css`. Komponenten visar arbetsmoment, kategori, mängd/enhet, referenstid, egen uppskattad tid, status/notering och totaler på svenska; inga UUID-/råfält exponeras.
 - `src/CompanyInsightWorkspace.jsx` använder nu den gemensamma komponenten i Företagsinsyn. `src/ProjectsWorkspace.jsx` använder samma komponent när en tidsuppskattning expanderas under projektets Beräkningar. Övriga beräkningstyper påverkas inte. Inga sparade värden eller beräkningsregler ändras; endast läsvisning.
 - Senaste commit efter dessa ändringar: `2257221a45784ce38bed1f8bbfdf5c34a9dcc4b1`. Behöver verifiera CI och skapa/testa ny Vercel Preview innan ärendet kan betraktas som klart. Preview-länken som tidigare testades visade fortfarande den gamla rådata-layouten; kontrollera att rätt nya deployment används.
+
+
+## AKTUELL ÖVERLÄMNING – läsbar tidsuppskattning i båda vyerna (12 december 2026)
+
+- Aktiv branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`; aktuell HEAD vid kontroll: `c95e81129e03e0cbf2f6d2acc910819a7b92b17d`.
+- Gemensam visningskomponent: `src/TimeEstimateReadonlyDetails.jsx`. Den används i både `src/CompanyInsightWorkspace.jsx` (Superuser → Företagsinsyn) och `src/ProjectsWorkspace.jsx` (vanliga projektvyn). Stilfil: `src/time-estimate-readonly.css`.
+- Avgränsningen är endast presentation av sparade tidsuppskattningar. Beräkningsmotor, sparade uppgifter och andra beräkningstyper är orörda. Företagsinsynen är fortsatt endast läsbar.
+- Jämförelse mellan Vercels READY-commit `f4e235bcbd7b622309686201aae53d1d3f84c9a1` och den fullständiga kodversionen `2257221a45784ce38bed1f8bbfdf5c34a9dcc4b1` visar tre commits efter Vercel-versionen. De omfattar kopplingen i `CompanyInsightWorkspace.jsx`, kopplingen i `ProjectsWorkspace.jsx` och CSS-filen. Därför innehåller READY-deploymenten `https://more-maskiner-axrl8py17-mhnsti-coder.vercel.app` inte hela lösningen och ska inte användas för sluttest.
+- GitHub Actions: run #2031 för kodcommit `2257221` är SUCCESS. Run #2033 för aktuell dokumentations-HEAD `c95e811` är också SUCCESS.
+- Vercel-checken rapporterar fortfarande build-rate-limit (HTTP 402 / `api-deployments-free-per-day`). Ingen Preview för aktuell HEAD är verifierad ännu.
+- Nästa steg: invänta att Vercel-kvoten tillåter ny Preview. Kontrollera att deploymenten byggts från aktuell branch HEAD `c95e811` eller senare innan användaren testar båda visningsplatserna. Ändra inget annat.
+- Ingen merge, ingen ändring i `main`, ingen Production-publicering och ingen ändring på ByggKalk.se.
