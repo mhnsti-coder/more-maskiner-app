@@ -1,4 +1,18 @@
-## PREVIEW-BLOCKERING – sparflöde efter sparning (12 december 2026)
+## SENASTE STATUS – sparflödet verifierat i Vercel Preview (12 december 2026)
+
+- Vercel-kvotblockeringen är hävd. Den översta deploymenten i Vercel-listan blev **READY** och visade commit **`4870906`** (full branch-commit: `4870906420f7002b2ca88e939f891d1bf4e3b24c`).
+- Användaren öppnade den översta Preview-deploymenten och bekräftade: **”Ser snyggt och rätt ut.”** Ingen avvikelse rapporterades.
+- Det nya sparflödet är därmed manuellt granskat och godkänt i Preview på övergripande nivå. Separata delmoment i den detaljerade checklistan nedan har inte var för sig rapporterats, så de ska inte beskrivas som individuellt verifierade.
+- CI för kodändringen: Byggkalk CI **#2101: SUCCESS** för kodcommit `2c393f271c4550831f754cbbafeef410da9bf1e7`.
+- Ändringarna omfattar grön bekräftelse och återställning efter sparning, fristående sparning kontra projektsparning, samt att samma post flyttas mellan sparplatser utan avsedd dubblett.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till `main`, ingen Production-publicering och inga ändringar på ByggKalk.se utan uttryckligt godkännande.
+- Nästa steg: fortsätt med nästa prioriterade ByggKalk-uppgift. Återöppna sparflödet om användaren rapporterar ett konkret fel.
+
+---
+
+## HISTORIK – tidigare Preview-blockering för sparflödet (12 december 2026)
+
+*Denna blockering är löst. Senaste status och användarens Preview-bekräftelse finns överst i dokumentet.*
 
 - Byggkalk CI **#2101: SUCCESS** för kodcommit `2c393f271c4550831f754cbbafeef410da9bf1e7`.
 - Försök att skapa ny Preview från senaste branch HEAD `fd460cbc79b7f36df890f3507ff43770cf983ef0` stoppades av Vercel **HTTP 402 / api-deployments-free-per-day**, `retryAfter: 86400`.
