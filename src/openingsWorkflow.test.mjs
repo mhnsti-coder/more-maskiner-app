@@ -5,11 +5,13 @@ import { readFileSync } from 'node:fs';
 const component = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
 const store = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
 
-test('new documentation starts with project choice and can create a project in the same step', () => {
-  assert.match(component, /<h2>Välj projekt<\/h2>/);
-  assert.match(component, /Börja dokumentera/);
-  assert.match(component, /Skapa projekt och börja/);
-  assert.doesNotMatch(component, /Ny dokumentation/);
+test('new documentation opens directly and offers the common save destinations', () => {
+  assert.match(component, /initialProjectId\?null:blank\(\)/);
+  assert.doesNotMatch(component, /<h2>Välj projekt<\/h2>/);
+  assert.match(component, /Spara beräkning/);
+  assert.match(component, /Spara till projekt/);
+  assert.match(component, /Skapa projekt och spara/);
+  assert.match(component, /Visa PDF/);
 });
 
 test('documentation automatically syncs to its selected project and keeps a local recovery copy', () => {
@@ -20,8 +22,8 @@ test('documentation automatically syncs to its selected project and keeps a loca
   assert.doesNotMatch(component, /onClick=\{save\}/);
 });
 
-test('legacy local drafts are separated from the normal project-first workflow', () => {
-  assert.match(component, /<details className="opening-archive">/);
+test('legacy local drafts remain accessible from the documentation workspace', () => {
+  assert.match(component, /<details className="opening-archive no-print">/);
   assert.match(component, /surveys\.filter\(item=>!item\.cloudSynced\)/);
   assert.match(component, /Äldre dokumentation på den här enheten/);
 });
@@ -39,7 +41,7 @@ test('project editing loads saved facade markers and persists edits directly to 
   assert.match(component, /saveOpening\(/);
   assert.match(component, /deleteOpening\(/);
   assert.match(component, /replaceFacadeImage\(/);
-  assert.match(component, /Ändringar sparas direkt i projektarkivet/);
+  assert.match(component, /Ändringar sparas automatiskt i projektet/);
 });
 
 
