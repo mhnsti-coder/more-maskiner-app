@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
   const { data: allowed, error: roleError } = await callerClient.rpc("is_superuser");
   if (roleError || allowed !== true) return reply({ error: "Endast global superuser har åtkomst." }, 403, origin);
 
-  let body: { action?: string; email?: string; fullName?: string; userId?: string; companyId?: string; companyName?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; logo_path?: string; role?: string; ban?: boolean; blocked?: boolean; reason?: string; page?: number; perPage?: number; query?: string; filter?: string };
+  let body: { action?: string; email?: string; fullName?: string; phone?: string; userId?: string; companyId?: string; companyName?: string; name?: string; organization_number?: string; street_address?: string; postal_code?: string; city?: string; phone?: string; logo_path?: string; role?: string; ban?: boolean; blocked?: boolean; reason?: string; page?: number; perPage?: number; query?: string; filter?: string };
   try {
     const parsed = await req.json();
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return reply({ error: "Ogiltig begäran." }, 400, origin);
@@ -260,6 +260,7 @@ Deno.serve(async (req) => {
       const banned = Boolean(user.banned_until && new Date(user.banned_until) > new Date());
       return {
         id: user.id, email: user.email, full_name: user.user_metadata?.full_name || "",
+        phone: typeof user.user_metadata?.phone === "string" ? user.user_metadata.phone : "",
         created_at: user.created_at, last_sign_in_at: user.last_sign_in_at,
         last_activity_at: activityByUser.get(user.id) || null,
         banned_until: user.banned_until, is_superuser: superuserIds.has(user.id),
@@ -289,16 +290,17 @@ Deno.serve(async (req) => {
   if (body.action === "invite_user") {
     const email = String(body.email || "").trim().toLowerCase();
     const fullName = String(body.fullName || "").trim();
+    const phone = String(body.phone || "").trim();
     const companyId = body.companyId;
     const role = body.role;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !email || fullName.length > 120 || phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)) || !validUuid(companyId) || !["admin", "member"].includes(String(role)))
       return reply({ error: "Ange en giltig e-postadress, välj ett företag och en giltig företagsroll." }, 400, origin);
     const { data: company, error: companyError } = await admin.from("companies").select("id").eq("id", companyId).maybeSingle();
     if (companyError || !company) return reply({ error: "Det valda företaget kunde inte hittas." }, 404, origin);
     const auditError = await audit("invite_user_requested", null, { email, company_id: companyId, role });
     if (auditError) return reply({ error: "Inbjudan stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: fullName ? { full_name: fullName } : {}, redirectTo: Deno.env.get("APP_URL") || undefined,
+      data: { ...(fullName ? { full_name: fullName } : {}), ...(phone ? { phone } : {}) }, redirectTo: Deno.env.get("APP_URL") || undefined,
     });
     let targetUser = inviteData?.user || null;
     let invited = Boolean(targetUser && !inviteError);
@@ -312,6 +314,12 @@ Deno.serve(async (req) => {
       user_id: targetUser.id, company_id: companyId, role: String(role),
       full_name: fullName || null, invited_by: caller.id,
     }, { onConflict: "company_id,user_id" });
+    if (phone && !targetUser.user_metadata?.phone) {
+      const { error: phoneError } = await admin.auth.admin.updateUserById(targetUser.id, {
+        user_metadata: { ...(targetUser.user_metadata || {}), ...(fullName ? { full_name: fullName } : {}), phone },
+      });
+      if (phoneError) return reply({ error: "Användaren lades till, men telefonnumret kunde inte sparas." }, 500, origin);
+    }
     if (memberError) return reply({ error: "Kontot finns, men företagskopplingen kunde inte sparas. Kontrollera användaren i Superuser." }, 500, origin);
     return reply({ success: true, invited, companyId, role, user: { id: targetUser.id, email: targetUser.email } }, 200, origin);
   }
@@ -322,14 +330,20 @@ Deno.serve(async (req) => {
     if (response) return response;
     const email = body.email === undefined ? undefined : String(body.email).trim().toLowerCase();
     const fullName = body.fullName === undefined ? undefined : String(body.fullName).trim();
+    const phone = body.phone === undefined ? undefined : String(body.phone).trim();
     if ((email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
-        (fullName !== undefined && fullName.length > 120))
+        (fullName !== undefined && fullName.length > 120) ||
+        (phone !== undefined && (phone.length > 40 || (phone && !/^[+0-9() .-]+$/.test(phone)))))
       return reply({ error: "Ogiltiga kontouppgifter." }, 400, origin);
     const attributes: Record<string, unknown> = {};
     if (email !== undefined) attributes.email = email;
-    if (fullName !== undefined) attributes.user_metadata = { ...(user!.user_metadata || {}), full_name: fullName };
+    if (fullName !== undefined || phone !== undefined) attributes.user_metadata = {
+      ...(user!.user_metadata || {}),
+      ...(fullName !== undefined ? { full_name: fullName } : {}),
+      ...(phone !== undefined ? { phone: phone || null } : {}),
+    };
     if (!Object.keys(attributes).length) return reply({ error: "Inga kontouppgifter att ändra." }, 400, origin);
-    const auditError = await audit("update_user_requested", userId as string, { email_changed: email !== undefined, name_changed: fullName !== undefined });
+    const auditError = await audit("update_user_requested", userId as string, { email_changed: email !== undefined, name_changed: fullName !== undefined, phone_changed: phone !== undefined });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
     const { data, error } = await admin.auth.admin.updateUserById(userId as string, attributes);
     if (error) return reply({ error: error.message }, 400, origin);
