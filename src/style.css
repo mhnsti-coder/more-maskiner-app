@@ -704,4 +704,12 @@
 .save-destination-row input:focus,.save-destination-row select:focus{border-color:#d94a4a;box-shadow:0 0 0 2px #d9343428}
 .save-destination-row>.primary-btn{min-height:48px;white-space:nowrap}
 .save-destination-panel .project-save-status{margin:0;padding:10px 12px;border:1px solid #34513c;border-radius:8px;background:#1c2921;color:#b9d8c0}
-@media(max-width:620px){.save-destination-row{grid-template-columns:1fr}.save-destination-row>.primary-btn{width:100%}}
+@media(max-width:900px){
+  .save-destination-panel{gap:16px;margin-top:18px;padding:14px}
+  .save-destination-row{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:8px}
+  .save-destination-row label{width:100%;font-size:14px}
+  .save-destination-row input,.save-destination-row select{box-sizing:border-box;width:100%;min-height:48px;font-size:16px}
+  .save-destination-row>.primary-btn{box-sizing:border-box;width:100%;min-height:50px;justify-content:center;white-space:normal}
+  .save-destination-panel .pdf-action-row{margin-top:4px}
+  .save-destination-panel .pdf-action-row>.primary-btn{box-sizing:border-box;width:100%;min-height:54px;justify-content:center}
+}
