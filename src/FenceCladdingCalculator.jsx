@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
 import { downloadReportPdf } from './pdfExport.js';
+import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 
 const fmt = n => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(n)||0);
 function NumberField({label,unit,value,onChange,step='0.01'}) {
@@ -54,13 +55,14 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
           <p className="formula-note">{result.formula}</p>
         </>}
-        <div className="save-destination-panel">
-          <div className="save-destination-row"><label><span>Namn på beräkningen (valfritt)</span><input value={calculationTitle} onChange={e=>setCalculationTitle(e.target.value)} placeholder="Namn på beräkningen"/></label><button className="primary-btn" onClick={()=>saveCalculation('saved')} disabled={!!result.error||saving}>Spara beräkning</button></div>
-          <div className="save-destination-row"><label><span>Spara till projekt</span><select value={projectId} onChange={e=>setProjectId(e.target.value)}><option value="">Välj projekt</option>{projects.map(project=><option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button className="primary-btn" onClick={()=>saveCalculation('project')} disabled={!!result.error||saving||!projectId}>Spara till projekt</button></div>
-          <div className="save-destination-row"><label><span>Skapa nytt projekt</span><input value={newProjectName} onChange={e=>setNewProjectName(e.target.value)} placeholder="Projektnamn"/></label><button className="primary-btn" onClick={()=>saveCalculation('new')} disabled={!!result.error||saving||!newProjectName.trim()}>Skapa projekt och spara</button></div>
-          {saveMessage&&<p className="project-save-status" role="status">{saveMessage}</p>}
-        </div>
-        <div className="pdf-action-row"><button className="primary-btn" onClick={exportPdf} disabled={!!result.error}>Visa PDF</button></div>
+        <SaveDestinationPanel
+          name={calculationTitle} onNameChange={setCalculationTitle} projects={projects}
+          projectId={projectId} onProjectChange={setProjectId}
+          newProjectName={newProjectName} onNewProjectNameChange={setNewProjectName}
+          onSaveCalculation={()=>saveCalculation('saved')} onSaveToProject={()=>saveCalculation('project')}
+          onCreateProject={()=>saveCalculation('new')} onShowPdf={exportPdf}
+          busy={saving} canSave={!result.error} status={saveMessage}
+        />
       </section>
     </div>
   </div>;
