@@ -1,3 +1,15 @@
+## MOBILJUSTERING – gemensam sparpanel (12 december 2026)
+
+- Användarens iPhone-skärmbild visade att fälten och knapparna i sparpanelen låg trångt och delvis på samma rad; helheten var inte acceptabel.
+- Orsak som identifierats i CSS: mobilens enkolumnslayout aktiverades först vid max 620 px. På användarens visade vy slog den inte till.
+- Ändring i `src/style.css`: responsiv enkolumnslayout gäller nu upp till 900 px. Namnfält, projektväljare och projektnamn får varsin rad; knapparna blir fullbredd och PDF-knappen får samma tydliga bredd. Formkontroller har 16 px textstorlek för iOS.
+- Kodcommit: `d51a9362c7a21af351ef01b5eb9f825c27780b99`.
+- GitHub Actions Byggkalk CI #2090 startade för committen och var `in_progress` vid senaste kontroll. Resultatet måste kontrolleras innan Preview.
+- Ingen ny Vercel Preview är ännu verifierad. Testa inte förrän en READY Preview från denna commit eller senare finns.
+- Efter deployment: kontrollera sparpanelen på iPhone i Materialåtgång och minst en annan box. Bekräfta att varje fält och knapp ligger på egen rad, att inga kontroller överlappar och att PDF-knappen är tydligt separerad.
+- Endast CSS-layouten är ändrad. Ingen ändring av sparlogik, beräkningsresultat, Dagbok, main, Production eller ByggKalk.se.
+
+---
 ## GENOMFÖRANDE – gemensam sparpanel och fristående/projektkoppling (12 december 2026)
 
 ### Gemensam sparpanel
