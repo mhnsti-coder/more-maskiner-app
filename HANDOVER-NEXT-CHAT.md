@@ -1,3 +1,12 @@
+## STATUSUPPDATERING – mobil sparpanel (12 december 2026)
+
+- Byggkalk CI **#2090: SUCCESS** för kodcommit `d51a9362c7a21af351ef01b5eb9f825c27780b99`.
+- Vercel Preview är nu **READY** från exakt samma kodcommit.
+- Preview: https://more-maskiner-mumaqsx37-mhnsti-coder.vercel.app
+- Det är denna Preview som ska användas för kontroll av mobilens sparpanel. Testa Materialåtgång på iPhone först; fälten och knapparna ska nu ligga vertikalt, en per rad.
+- Ingen Production-publicering har gjorts. Endast arbetsgrenen är ändrad.
+
+---
 ## MOBILJUSTERING – gemensam sparpanel (12 december 2026)
 
 - Användarens iPhone-skärmbild visade att fälten och knapparna i sparpanelen låg trångt och delvis på samma rad; helheten var inte acceptabel.
