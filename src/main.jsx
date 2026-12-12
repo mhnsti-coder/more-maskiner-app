@@ -337,8 +337,8 @@ function App({company,session,onSignOut,onChangePassword}){
       const {data:row,error}=response;if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''};
       setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
-      setSelectedProjectId('');setTitle(row.title);setEditingCalculationId(row.id);setError('');
-      setProjectSaveStatus('Sparat under Sparade beräkningar.');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setSavedProjectSaveKey('');setError('');
+      setProjectSaveStatus('Beräkningen är sparad i Sparade beräkningar.');
     }catch(error){setError('Beräkningen kunde inte sparas: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
@@ -362,10 +362,10 @@ function App({company,session,onSignOut,onChangePassword}){
         : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
       const {data:row,error}=response;
       if(error)throw error;
-      const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:selectedProjectId};
-      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setTitle(row.title);setEditingCalculationId(row.id);
-      setSavedProjectSaveKey(currentProjectSaveKey);
-      setProjectSaveStatus('Sparat till projektet '+(savedProjects.find(project=>project.id===selectedProjectId)?.name||'')+'.');
+      setSaved(rows=>rows.filter(item=>item.id!==row.id));
+      const savedProjectName=savedProjects.find(project=>project.id===selectedProjectId)?.name||'';
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setSavedProjectSaveKey('');
+      setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
@@ -383,10 +383,10 @@ function App({company,session,onSignOut,onChangePassword}){
         : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
       const {data:row,error}=response;
       if(error)throw new Error('Projektet skapades, men beräkningen kunde inte sparas: '+error.message);
-      const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId};
-      setSaved(rows=>editingCalculationId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);setEditingCalculationId('');
-      setSavedProjects(rows=>[{id:projectId,name:newProject.name.trim()},...rows]);
-      setSelectedProjectId(projectId);setTitle(row.title);setEditingCalculationId(row.id);setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey(JSON.stringify([company.id,projectId,active,d,result]));setProjectSaveStatus('Sparat till projektet '+newProject.name.trim()+'.');
+      setSaved(rows=>rows.filter(item=>item.id!==row.id));
+      const savedProjectName=newProject.name.trim();
+      setSavedProjects(rows=>[{id:projectId,name:savedProjectName},...rows]);
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey('');setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
   };
@@ -399,9 +399,10 @@ function App({company,session,onSignOut,onChangePassword}){
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
     const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:input.mode==='cladding'?'Fasad & panel':'Staket',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    setSaved(items=>editingId?items.map(item=>item.id===row.id?entry:item):[entry,...items]);
-    if(targetProjectId)setSavedProjects(await listProjects(company.id));
-    return {projectId:targetProjectId,recordId:row.id};
+    if(targetProjectId){setSaved(items=>items.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
+    else setSaved(items=>editingId?items.map(item=>item.id===row.id?entry:item):[entry,...items]);
+    setFenceRecordId('');
+    return {projectId:targetProjectId,projectName:targetProjectId?(newProjectName||savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
   };
   const saveTimeEstimateCalculation=async({title,input,result,projectId,newProject,editingId})=>{
     let targetProjectId=projectId||'';
@@ -414,11 +415,9 @@ function App({company,session,onSignOut,onChangePassword}){
     const {data:row,error}=response;
     if(error)throw error;
     const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
-    if(targetProjectId)setSavedProjects(await listProjects(company.id));
-    setSelectedProjectId(targetProjectId);
-    setTimeEstimateDraft(savedInput);
-    setTimeEstimateRecordId(row.id);
+    if(targetProjectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
+    else setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');
     return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||newProject?.name||''): '',recordId:row.id};
   };
   const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
@@ -429,7 +428,9 @@ function App({company,session,onSignOut,onChangePassword}){
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
     const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:'openings',toolName:'Fönster & dörrar',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    if(projectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));}
+    else setSaved(rows=>editingId?rows.map(item=>item.id===row.id?entry:item):[entry,...rows]);
+    setOpeningDraft(null);setOpeningRecordId('');setOpeningProjectId('');
     return {recordId:row.id};
   };
   const openSavedCalculation=s=>{
@@ -449,7 +450,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const savedVisible=saved.filter(item=>!item.projectId&&(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));
   const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
   const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',saved:saved.filter(item=>!item.projectId).map(item=>({...item,projectName:savedProjects.find(project=>project.id===item.projectId)?.name||''}))});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
-  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setError('')};
+  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setTitle('');setEditingCalculationId('');setSelectedProjectId('');setNewProject({name:'',customer:'',address:''});setProjectSaveStatus('');setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
   if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>{setActiveCompanyInsight(null);setShowSuperuser(true);}}/>;
