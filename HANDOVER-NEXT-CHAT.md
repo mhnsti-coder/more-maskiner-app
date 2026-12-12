@@ -1,3 +1,17 @@
+## SENASTE ÄNDRING – saknad fasadbild blockerar inte projekt längre (12 december 2026)
+
+- Användaren försökte öppna/radera projektet **Pelle**. Undersökning i Supabase visade att projektet och dess rad i `project_photos` finns kvar, men motsvarande objekt saknas i Storage-bucket `project-photos`.
+- Felet kom från `getProjectBundle()`: ett fel från `createSignedUrl()` kastades och avbröt hela projektöppningen.
+- Åtgärdat på branch `byggkalk-boxar-och-fristaende-fonster-dorrar`: en bild som inte kan hämtas får nu `imageUrl: null` och en felmarkering i datamodellen i stället för att avbryta öppningen. Projektet, beräkningarna och mått/markeringar ska därmed kunna visas.
+- UI visar tydlig platshållare/varning för saknad fasadbild. PDF-underlag hoppar över den saknade bilden men behåller mått och sammanställning.
+- Tillagt regressionstester i `src/projectStore.test.mjs`.
+- Kodcommit: `8368de711faca16edae2de5830249e97be2db178`. GitHub Actions Byggkalk CI #2111 var **in progress** vid dokumentationstillfället; invänta grönt resultat.
+- **Inte ännu Vercel-testat.** När CI är grönt: skapa/avvakta Preview och verifiera att projektet Pelle kan öppnas trots saknad bild, att övriga projektbilder fungerar och att projektet kan raderas via ordinarie knapp. Radera inte projektet via SQL eller direkt databasingrepp.
+- Projektets saknade originalbild är inte återställd. Ingen data har raderats eller ändrats i Supabase under felsökningen.
+- Fortsätt endast på denna branch. Ingen merge till `main`, ingen Production-publicering och inga ändringar på ByggKalk.se utan uttryckligt godkännande.
+
+---
+
 ## SENASTE STATUS – sparflödet verifierat i Vercel Preview (12 december 2026)
 
 - Vercel-kvotblockeringen är hävd. Den översta deploymenten i Vercel-listan blev **READY** och visade commit **`4870906`** (full branch-commit: `4870906420f7002b2ca88e939f891d1bf4e3b24c`).
