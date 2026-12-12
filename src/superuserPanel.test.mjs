@@ -29,3 +29,14 @@ test('Admin menu uses dark readable form fields and a bounded mobile scroll cont
   assert.match(css, /\.modal-backdrop:has\(\.admin-modal\)/);
   assert.match(css, /max-height:calc\(100dvh/);
 });
+
+test('Superuser can add, view and edit optional user phone numbers', () => {
+  assert.match(panel, /Telefonnummer \(frivilligt\)/);
+  assert.match(panel, /type="tel"/);
+  assert.match(panel, /user\.phone/);
+  assert.match(panel, /href=\{"tel:"\+user\.phone\}/);
+  assert.match(panel, /update_user/);
+  assert.match(edge, /phone: typeof user\.user_metadata\?\.phone/);
+  assert.match(edge, /phone_changed: phone !== undefined/);
+  assert.match(edge, /user_metadata: \{/);
+});
