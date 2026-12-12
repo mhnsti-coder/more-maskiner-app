@@ -3692,3 +3692,15 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Uppföljning: Orsaken till dagboksfelet hittad i tabellbehörigheter. `service_role` saknade `SELECT` på `public.project_diary_entries`, medan projekttabell och beräkningstabell redan hade SELECT. Supabase har nu fått `GRANT SELECT ON TABLE public.project_diary_entries TO service_role;`. Verifierad behörighetslista visar SELECT men ingen INSERT/UPDATE/DELETE för service_role. Edge Functionen fortsätter kräva verifierad inloggning och `is_superuser()=true`, och varje läsning loggas via audit. AFAB har just nu 0 dagboksrader, så tom dagbok där är korrekt efter att åtkomsten fungerar.
 
 - Behörigheten har därefter stramats åt med `REVOKE ALL PRIVILEGES` följt av `GRANT SELECT` för `service_role` på `project_diary_entries`. Slutkontroll i `information_schema.role_table_grants` visar att service_role nu har exakt en tabellbehörighet där: `SELECT`.
+
+
+## Företagsinsyn – läsbar visning av sparad tidsuppskattning (12 december 2026)
+- Användaren visade att sparad tidsuppskattning i superuserns Företagsinsyn visades som en rå dump av `input_values`/`result_values`, inklusive tekniska fältnamn och UUID:n. Detta var ett presentationsfel, inte ett fel i sparad data.
+- Ändringen görs endast på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av sparade företagsuppgifter, beräkningsmotor eller behörigheter.
+- Ny hjälpare `src/companyInsightTimeEstimate.js` bygger en läsbar sammanställning från sparade rader och ByggKalks tidsberäkningsmotor. Arbetsmoment, kategori, punkt, mängd/enhet, referenstid och egen uppskattad tid visas per rad. Summering visar total referenstid och total egen uppskattad tid. Interna rad-ID:n och råa databasfält visas inte.
+- `src/CompanyInsightWorkspace.jsx` använder nu en särskild komponent för tidsuppskattning i företagsinsynen i stället för generell JSON-utskrift. `src/companyInsight.css` har responsiv mobilanpassad styling.
+- Regressionstest tillagt i `src/companyInsightTimeEstimate.test.mjs`, inklusive exempel med 25 m², referens 0,06 tim/m² och egen tid 40 timmar, samt eget arbetsmoment utan referenstid.
+- Kodcommits: hjälpare `ce2657c`, visning `750eeb3`, styling `e487b28`, test `ff8fe1b`.
+- CI push-run #2018 (ID `48960303988`) är startad/queued för HEAD `ff8fe1b866a44c36ce8b1e54a45b2c6da3f9c7d6`. Vänta på SUCCESS innan Preview-test.
+- Återstår: kontrollera CI, skapa/verifiera aktuell Vercel Preview på exakt HEAD, och be användaren testa AFAB → Företagsinsyn → Tidsuppskattning. Kontrollera särskilt att arbetsmoment och totaler visas korrekt på iPhone.
+- Fortsatt endast läsning. Ingen INSERT/UPDATE/DELETE-funktion har lagts till. Ingen ändring i main, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
