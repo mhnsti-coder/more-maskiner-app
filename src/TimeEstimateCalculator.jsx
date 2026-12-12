@@ -334,7 +334,6 @@ export default function TimeEstimateCalculator({
 
     <section className="te-panel">
       <h2>2. Spara tidsuppskattningen</h2>
-      <label className="te-field"><span>Namn på beräkningen (valfritt)</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} /></label>
       <div className="save-destination-panel">
         <div className="save-destination-row"><label><span>Spara beräkning</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} aria-label="Namn på tidsuppskattningen"/></label><button type="button" className="te-primary" onClick={() => save('saved')} disabled={busy || !lines.length}><Save size={17}/>Spara beräkning</button></div>
         <div className="save-destination-row"><label><span>Spara till projekt</span><select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}><option value="">Välj projekt</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button type="button" className="te-primary" onClick={() => save('project')} disabled={busy || !lines.length || !projectChoice}><Save size={17}/>Spara till projekt</button></div>
