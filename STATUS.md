@@ -4236,3 +4236,6 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - CI push-run #2018 (ID `48960303988`) är startad/queued för HEAD `ff8fe1b866a44c36ce8b1e54a45b2c6da3f9c7d6`. Vänta på SUCCESS innan Preview-test.
 - Återstår: kontrollera CI, skapa/verifiera aktuell Vercel Preview på exakt HEAD, och be användaren testa AFAB → Företagsinsyn → Tidsuppskattning. Kontrollera särskilt att arbetsmoment och totaler visas korrekt på iPhone.
 - Fortsatt endast läsning. Ingen INSERT/UPDATE/DELETE-funktion har lagts till. Ingen ändring i main, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+- Uppföljning: Första regressionstestet upptäckte att sparad enhet måste prioriteras framför katalogens standardenhet i presentationen. Hjälparen har justerats att bevara enheten från sparad indata och att inte ens exponera interna rad-ID:n i presentationsmodellen. Två första CI-körningar fångade dessa testproblem; de är korrigerade.
+- Slutlig kodcommit för dessa korrigeringar: `c1b80fee5071f6f51907a7107f85fadc24ccf935`. CI run #2023 (ID `48960434152`): npm test, npm run build och Deno-kontroll har passerat; körningen håller på att avslutas/rapporteras.
