@@ -1,3 +1,34 @@
+## SPARFLÖDE – återställning efter sparning och en enda sparplats (12 december 2026)
+
+### Överenskommet beteende
+- **Spara beräkning**: posten sparas fristående och visas i Sparade beräkningar. Efter lyckad sparning återställs inmatningen, namn, projektval och redigeringsläge. Grön bekräftelse visas: `Beräkningen är sparad i Sparade beräkningar.`
+- **Spara till projekt**: posten kopplas till valt projekt och ska inte visas i fristående Sparade beräkningar. Efter lyckad sparning återställs inmatningen och redigeringsläget. Grön bekräftelse visar projektnamnet.
+- **Skapa projekt och spara**: posten sparas endast med det nya projektet och visas inte i fristående Sparade beräkningar. Formuläret återställs efter lyckad sparning.
+- En post som flyttas från fristående till projekt tas bort ur den fristående arkivlistan. En projektpost som sparas fristående läggs till i arkivlistan. Samma post-ID återanvänds vid flytt så att dubbletter inte skapas.
+- Samma beteende gäller standardboxarna, Staket/Fasad & panel, Tidsuppskattning och Fönster & dörrar. Dagbok är orörd.
+
+### Kodändringar
+- `src/main.jsx`: standardboxarnas tre sparvägar återställer indatastate, titel, projektval och redigerings-ID. Projektposter tas bort från den fristående arkiv-state; fristående poster upsertas i arkivet. Samma hantering i callbacks för staket/panel, tidsuppskattning och Fönster & dörrar.
+- `src/FenceCladdingCalculator.jsx`: återställer staket-/panelindata, namn, projektval och redigerings-ID efter lyckad sparning.
+- `src/TimeEstimateCalculator.jsx`: rensar arbetsmoment, sökfilter, egna moment, projektval, namn och redigerings-ID efter lyckad sparning.
+- `src/OpeningsSurvey.jsx`: sparar först dokumentationen och återställer därefter verktyget till en ny tom dokumentation. Projektets autosynk-baslinje nollställs för att inte skriva över projektet med den nya tomma dokumentationen.
+- `src/saveDestinationPanel.test.mjs`: regressionstest för bekräftelser, återställning och att projektposter inte ligger kvar i fristående arkiv.
+
+### Verifiering
+- Kodändringarna är incheckade på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- GitHub Actions Byggkalk CI **#2101** körde vid dokumentationstillfället; resultat ska kontrolleras innan Preview.
+- Ingen ny Vercel Preview är ännu verifierad för dessa ändringar. Användaren ska inte testa förrän en READY Preview från senaste källkod finns.
+- Ingen merge till main, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+### Testchecklista i Preview
+1. Spara fristående i varje box: grön bekräftelse, tomma/default-indata, redigeringsläge avslutat och posten finns i Sparade beräkningar.
+2. Spara till befintligt projekt: grön bekräftelse med projektnamn, tomma/default-indata och posten finns i projektet men inte i fristående Sparade beräkningar.
+3. Skapa projekt och spara: projekt skapas, bekräftelse visas, formuläret återställs och posten finns endast i projektet.
+4. Öppna en fristående sparad post och flytta den till projekt: den ska försvinna ur fristående arkiv utan att en andra post skapas.
+5. Öppna en projektpost och spara den fristående: den ska dyka upp i Sparade beräkningar.
+6. Fönster & dörrar: kontrollera att ny tom dokumentation inte autosynkas över eller raderar den dokumentation som nyss sparades i projektet.
+
+---
 ## STATUSUPPDATERING – mobil sparpanel (12 december 2026)
 
 - Byggkalk CI **#2090: SUCCESS** för kodcommit `d51a9362c7a21af351ef01b5eb9f825c27780b99`.
