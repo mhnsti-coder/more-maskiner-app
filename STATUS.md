@@ -4207,3 +4207,7 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Commits: `be010f4`, `c8248b4`, `3cb1a1a`, `4962bfb`, `27eb9f1`, `b302d52`.
 - **Ej ännu verifierat:** CI/test/build, Supabase Edge Function-deploy och Vercel Preview. Användaren ska inte testa förrän aktuell Preview är READY och Edge Function-ändringen är deployad.
 - Ingen main/merge/Production och ingen ändring på ByggKalk.se.
+
+- Uppföljning 12 dec: CI run #48943978701 **SUCCESS** – npm test, build och Deno-kontroll av Edge Functions godkända.
+- Supabase `company-list-members` deployad ACTIVE version 6 med självserviceåtgärden `update_my_phone`, JWT-verifiering fortsatt aktiverad.
+- Vercel Preview återstår p.g.a. deployment-kvot; ingen Preview eller Production får påstås verifierad ännu.
