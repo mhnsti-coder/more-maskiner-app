@@ -1,0 +1,36 @@
+import { calculateTimeEstimate } from './timeEstimateEngine.js';
+
+const numeric = value => value === '' || value === null || value === undefined ? null : Number(String(value).replace(',', '.'));
+const hours = value => Number.isFinite(value)
+  ? new Intl.NumberFormat('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + ' timmar'
+  : 'Ej beräknad';
+const quantity = (value, unit) => {
+  const parsed = numeric(value);
+  if (parsed === null || !Number.isFinite(parsed)) return 'Mängd saknas';
+  return new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 3 }).format(parsed) + (unit ? ' ' + unit : '');
+};
+
+export function buildCompanyInsightTimeEstimate(inputValues = {}, resultValues = {}) {
+  const inputLines = Array.isArray(inputValues?.lines) ? inputValues.lines : [];
+  const calculated = calculateTimeEstimate(inputLines);
+  const savedLines = Array.isArray(resultValues?.lines) ? resultValues.lines : calculated.lines;
+  const lines = savedLines.map((line, index) => {
+    const source = inputLines[index] || {};
+    const ownHours = numeric(line.ownHours ?? source.ownTime);
+    return {
+      id: source.id || line.id || String(index),
+      activity: line.activity || source.description || 'Arbetsmoment',
+      category: line.workArtName || (source.custom ? 'Eget arbetsmoment' : 'Arbetsmoment'),
+      point: line.item?.point || '',
+      quantity: quantity(source.quantity ?? line.quantity, line.unit || source.unit || ''),
+      referenceHours: Number.isFinite(line.referenceHours) ? line.referenceHours : null,
+      ownHours: ownHours !== null && ownHours >= 0 ? ownHours : null,
+      referenceStatus: line.referenceStatus || '',
+    };
+  });
+  const referenceTotal = numeric(resultValues?.totalReferenceHours) ?? calculated.totalReferenceHours;
+  const ownTotal = numeric(resultValues?.totalOwnHours) ?? calculated.totalOwnHours;
+  return { lines, referenceTotal, ownTotal, missingReferenceCount: calculated.missingReferenceCount };
+}
+
+export { hours as formatCompanyInsightHours };
