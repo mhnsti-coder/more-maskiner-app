@@ -286,7 +286,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
 
 
 test('Calculator changes clear the previous project selection', () => {
-  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setActive\(id\);\}/);
+  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setEditingCalculationId\(''\);setTitle\(''\);setActive\(id\);\}/);
   assert.match(main, /changeActiveTool\(t\[0\]\)/);
   assert.ok(main.includes('changeActiveTool(id)'));
 });
@@ -301,7 +301,8 @@ test('Staket and Fasad & panel use the shared save flow with or without a projec
   assert.match(fenceCalculator, /projects=\[\],onSaveCalculation/);
   assert.match(fenceCalculator, /Skapa nytt projekt/);
   assert.match(fenceCalculator, /Spara beräkning/);
-  assert.match(fenceCalculator, /Spara till projekt/);\n  assert.match(fenceCalculator, /Skapa projekt och spara/);
+  assert.match(fenceCalculator, /Spara till projekt/);
+  assert.match(fenceCalculator, /Skapa projekt och spara/);
   assert.match(main, /const saveFenceCalculation=async/);
   assert.match(main, /calculation_type:'fence'/);
   assert.match(main, /onSaveCalculation=\{saveFenceCalculation\}/);
