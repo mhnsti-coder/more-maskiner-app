@@ -67,7 +67,7 @@ export default function TimeEstimateCalculator({
   const [showSearchResults, setShowSearchResults] = useState(true);
   const [selectedMaterials, setSelectedMaterials] = useState([]);
   const [selectedWorkItemIds, setSelectedWorkItemIds] = useState([]);
-  const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || (projects.length ? '' : '__new__'));
+  const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || '');
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
   const [recordId, setRecordId] = useState(editingId || '');
   const [busy, setBusy] = useState(false);
@@ -162,22 +162,27 @@ export default function TimeEstimateCalculator({
   };
   const removeLine = id => setLines(current => current.filter(line => line.id !== id));
 
-  const save = async () => {
+  const save = async destination => {
     if (!lines.length) { setError('Lägg till minst ett arbetsmoment innan du sparar.'); return; }
-    if (!projectChoice) { setError('Välj ett befintligt projekt eller skapa ett nytt.'); return; }
-    if (projectChoice === '__new__' && !newProject.name.trim()) { setError('Ange ett namn på det nya projektet.'); return; }
+    if (destination === 'project' && !projectChoice) { setError('Välj ett befintligt projekt.'); return; }
+    if (destination === 'new' && !newProject.name.trim()) { setError('Ange ett namn på det nya projektet.'); return; }
     setBusy(true); setError(''); setStatus('');
     try {
-      const input = { title: estimateTitle.trim() || 'Tidsuppskattning', lines, projectId: projectChoice === '__new__' ? '' : projectChoice };
+      const targetProjectId = destination === 'project' ? projectChoice : '';
+      const input = { title: estimateTitle.trim() || 'Tidsuppskattning', lines, projectId: targetProjectId };
       const saved = await onSave({
         title: input.title, input, result: calculation,
-        projectId: projectChoice === '__new__' ? '' : projectChoice,
-        newProject: projectChoice === '__new__' ? newProject : null,
+        projectId: targetProjectId,
+        newProject: destination === 'new' ? newProject : null,
         editingId: recordId,
       });
       if (saved?.recordId) setRecordId(saved.recordId);
-      if (saved?.projectId) setProjectChoice(saved.projectId);
-      setStatus('Tidsuppskattningen har sparats i projektet.');
+      setProjectChoice(saved?.projectId || targetProjectId || '');
+      setStatus(destination === 'saved'
+        ? 'Sparat under Sparade beräkningar.'
+        : destination === 'new'
+          ? 'Projektet skapades och tidsuppskattningen sparades där.'
+          : 'Sparat till projektet ' + (saved?.projectName || projects.find(project => project.id === targetProjectId)?.name || '') + '.');
     } catch (saveError) {
       setError(saveError?.message || 'Tidsuppskattningen kunde inte sparas.');
     } finally { setBusy(false); }
@@ -328,24 +333,14 @@ export default function TimeEstimateCalculator({
     </section>
 
     <section className="te-panel">
-      <h2>2. Spara i projekt</h2>
-      <label className="te-field"><span>Namn på tidsuppskattningen</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} /></label>
-      <label className="te-field"><span>Välj befintligt projekt eller skapa nytt</span>
-        <select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}>
-          <option value="">Välj projekt</option>
-          {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-          <option value="__new__">+ Skapa nytt projekt</option>
-        </select>
-      </label>
-      {projectChoice === '__new__' && <div className="te-new-project">
-        <label className="te-field"><span>Projektnamn</span><input value={newProject.name} onChange={event => setNewProject(value => ({ ...value, name: event.target.value }))} /></label>
-        <label className="te-field"><span>Kund (valfritt)</span><input value={newProject.customer} onChange={event => setNewProject(value => ({ ...value, customer: event.target.value }))} /></label>
-        <label className="te-field"><span>Adress (valfritt)</span><input value={newProject.address} onChange={event => setNewProject(value => ({ ...value, address: event.target.value }))} /></label>
-      </div>}
-      <div className="te-actions">
-        <button type="button" className="te-primary" onClick={save} disabled={busy || !lines.length}><Save size={17}/>{busy ? 'Sparar…' : recordId ? 'Spara ändringar' : 'Spara i projekt'}</button>
-        <button type="button" className="te-secondary" onClick={exportPdf} disabled={!lines.length}><Printer size={17}/> Skapa PDF</button>
+      <h2>2. Spara tidsuppskattningen</h2>
+      <label className="te-field"><span>Namn på beräkningen (valfritt)</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} /></label>
+      <div className="save-destination-panel">
+        <div className="save-destination-row"><label><span>Spara beräkning</span><input value={estimateTitle} onChange={event => setEstimateTitle(event.target.value)} aria-label="Namn på tidsuppskattningen"/></label><button type="button" className="te-primary" onClick={() => save('saved')} disabled={busy || !lines.length}><Save size={17}/>Spara beräkning</button></div>
+        <div className="save-destination-row"><label><span>Spara till projekt</span><select value={projectChoice} onChange={event => setProjectChoice(event.target.value)}><option value="">Välj projekt</option>{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label><button type="button" className="te-primary" onClick={() => save('project')} disabled={busy || !lines.length || !projectChoice}><Save size={17}/>Spara till projekt</button></div>
+        <div className="save-destination-row"><label><span>Skapa nytt projekt</span><input value={newProject.name} onChange={event => setNewProject(value => ({ ...value, name: event.target.value }))} placeholder="Projektnamn"/></label><button type="button" className="te-primary" onClick={() => save('new')} disabled={busy || !lines.length || !newProject.name.trim()}><Plus size={17}/>Skapa projekt och spara</button></div>
       </div>
+      <div className="te-actions"><button type="button" className="te-secondary" onClick={exportPdf} disabled={!lines.length}><Printer size={17}/> Visa PDF</button></div>
       {status && <p className="te-success">{status}</p>}
       {error && <p className="te-error">{error}</p>}
     </section>
