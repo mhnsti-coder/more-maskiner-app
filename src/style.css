@@ -691,3 +691,7 @@
 .colleague-row{align-items:flex-start;}
 .colleague-phone{display:inline-flex;align-items:center;gap:6px;margin-top:7px;color:#ef777b;text-decoration:none;font-size:13px;font-weight:650;}
 .colleague-phone:hover,.colleague-phone:focus-visible{text-decoration:underline;text-underline-offset:3px;}
+
+
+/* Min profil */
+.profile-form{display:grid;gap:16px;margin-top:18px}.profile-form>label{display:grid;gap:7px;font-weight:600}.profile-readonly,.profile-phone-field{display:flex;align-items:center;gap:10px;min-height:44px;padding:10px 12px;border:1px solid var(--border,#343434);border-radius:10px;background:var(--panel,#171717);font-weight:400}.profile-readonly svg,.profile-phone-field svg{flex:0 0 auto;color:var(--muted,#aaa)}.profile-phone-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit}.profile-note{margin:0;color:var(--muted,#aaa);font-size:.88rem;line-height:1.45}
