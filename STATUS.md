@@ -1,3 +1,33 @@
+## GEMENSAM SPARLOGIK – krav för alla beräkningsboxar (12 december 2026)
+
+Gäller samtliga beräkningsboxar, inklusive Fönster & dörrar. Dagbok är undantagen.
+
+### Samma upplägg i varje box
+- **Spara beräkning**: sparar fristående under Sparade beräkningar. Den befintliga knappen ska endast ha denna funktion.
+- **Spara till projekt**: användaren väljer ett befintligt projekt direkt i boxen och sparar den aktuella beräkningen/dokumentationen dit.
+- **Skapa projekt och spara**: användaren kan skapa ett nytt projekt direkt i boxen; den aktuella beräkningen/dokumentationen ska sparas i det nya projektet.
+- **Visa PDF**: visar/skapar PDF för visning men sparar, flyttar eller kopplar inte beräkningen.
+- Efter lyckad sparning visas en tydlig bekräftelse, t.ex. "Sparat till projektet [projektnamn]".
+- Knapparnas funktion ska vara konsekvent och får inte byta betydelse beroende på projektval.
+- En befintlig fristående beräkning som sparas till projekt ska flyttas/kopplas korrekt, inte skapa en oavsiktlig dubblett. Behåll befintlig beräkningsdata.
+- Projekt väljs centralt i Projektarkiv för överblick och hantering, men användaren ska också kunna välja befintligt projekt eller skapa nytt direkt från varje beräkningsbox vid sparandet.
+- Fönster & dörrar ska öppnas direkt i dokumentationsverktyget (inte en separat projektväljarsida). Därifrån ska användaren kunna spara fristående, till befintligt projekt eller skapa projekt och spara. Behåll dokumentationsvyn och dess bild-/måttfunktioner.
+- Dagbok behåller sitt eget arbetsflöde.
+
+### Fel i Sparade beräkningar – måste verifieras och lösas
+- I Superuser → Företagsinsyn → Sparade beräkningar visar en projektkopplad tidsuppskattning (exempelvis "Antons altan") råa databasfält/UUID-strängar i stället för en läsbar tidsuppskattning.
+- En kodrättning är incheckad i `src/CompanyInsightWorkspace.jsx` i commit `a34cc0b9a48613535c3dd5035b1b70523349f5b5`: när `calculation_type === 'time_estimate'` ska den gemensamma komponenten `TimeEstimateReadonlyDetails` visas även i detaljvyn från Sparade beräkningar. Övriga beräkningstyper behåller sin befintliga visning.
+- Denna rättning är ännu inte verifierad i en Vercel Preview. Testa först när en Preview från denna commit eller senare är READY. Kontrollera projektkopplad tidsuppskattning i Företagsinsyn → Sparade beräkningar och bekräfta att arbetsmoment, mängd/enhet och tider visas begripligt, utan råa UUID-/JSON-strängar.
+- Om felet kvarstår i Preview ska det felsökas och rättas innan området betraktas som klart.
+
+### Arbetsordning och avgränsning
+1. Säkerställ först att rättning av visningen i Sparade beräkningar fungerar i Preview.
+2. Inventera samtliga beräkningsboxars nuvarande sparflöden, inklusive Fönster & dörrar, innan gemensam ändring.
+3. Implementera gemensam och konsekvent sparlogik utan att ändra beräkningsmotorer, resultat, dokumentationsfunktioner eller sparade historiska data i onödan.
+4. Testa fristående sparning, sparning till befintligt projekt, skapande av nytt projekt med sparning, bekräftelsemeddelande och Visa PDF för varje box.
+5. Ingen ändring av Dagbok. Ingen merge till main, ingen Production-publicering och ingen ändring på ByggKalk.se utan uttryckligt godkännande.
+---
+
 ## Rättning – Tidsuppskattning i Företagsinsyn → Sparade beräkningar (12 december 2026)
 
 - Användarens test i ny Preview visade att en projektkopplad tidsuppskattning öppnad via **Superuser → Företagsinsyn → Sparade beräkningar** fortfarande visades som råa databasfält/UUID:n. Exempel: projektet Antons altan.
