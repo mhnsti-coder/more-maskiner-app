@@ -4211,3 +4211,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Uppföljning 12 dec: CI run #48943978701 **SUCCESS** – npm test, build och Deno-kontroll av Edge Functions godkända.
 - Supabase `company-list-members` deployad ACTIVE version 6 med självserviceåtgärden `update_my_phone`, JWT-verifiering fortsatt aktiverad.
 - Vercel Preview återstår p.g.a. deployment-kvot; ingen Preview eller Production får påstås verifierad ännu.
+
+
+## Företagsinsyn – projekt ska inte döljas av dagboksfel (12 december 2026)
+- Användarens krav: global superuser ska tillfälligt kunna läsa befintliga företagsprojekt och dagboksuppgifter. Inga data ska ändras och inga skrivbehörigheter ska ges.
+- Supabase-kontroll av AFAB visar 4 sparade projekt och 1 tidsuppskattning. Projektens namn: Antons altan, Sommarstuga Maria o niklas, Hugo de bryin, Hugo.
+- Loggar från `superuser-company-insight` v4 visar `list_company_data` HTTP 200, `list_time_estimates` HTTP 200 och `list_diary_entries` HTTP 500. Tidigare frontend använde `Promise.all`, vilket gjorde att dagboksfelet slog ut hela initialladdningen och projektarkivet såg tomt ut.
+- `src/CompanyInsightWorkspace.jsx` ändrad till oberoende laddning med `Promise.allSettled`; projekt/beräkningar visas även om dagboksanropet misslyckas. Dagboksfel visas separat. Commit `1aa288e954d3b602f868c37e9c2b595c745fa3a0`.
+- AFAB har just nu 0 rader i `project_diary_entries`. Kolumnerna i tabellen finns. Dagboks-HTTP-500 behöver fortsatt felsökas. Ingen data ändrad.
+- Nästa: CI-resultat, felsök Edge Functionens dagboksfråga, verifiera skrivskyddad åtkomst och skapa Preview när Vercel-kvoten tillåter. Ingen main/merge/Production och ingen ändring på ByggKalk.se.
