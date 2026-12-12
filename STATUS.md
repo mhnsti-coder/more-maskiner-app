@@ -1,3 +1,12 @@
+## PREVIEW-BLOCKERING – sparflöde efter sparning (12 december 2026)
+
+- Byggkalk CI **#2101: SUCCESS** för kodcommit `2c393f271c4550831f754cbbafeef410da9bf1e7`.
+- Försök att skapa ny Preview från senaste branch HEAD `fd460cbc79b7f36df890f3507ff43770cf983ef0` stoppades av Vercel **HTTP 402 / api-deployments-free-per-day**, `retryAfter: 86400`.
+- Ingen ny deployment skapades. Senast READY Preview (`more-maskiner-mumaqsx37-mhnsti-coder.vercel.app`) är från äldre kodcommit `d51a9362c7a21af351ef01b5eb9f825c27780b99` och innehåller inte det nya sparflödet. Den får inte användas för att verifiera denna ändring.
+- Ingen CLI-fallback kan köras eftersom ingen lokal checkout/källkod finns i arbetscontainern. Ingen ytterligare deployment ska försökas innan Vercels kvot har återställts.
+- Nästa steg: när kvoten återställts, skapa Preview från branch `byggkalk-boxar-och-fristaende-fonster-dorrar`, kontrollera att den byggts från commit `fd460cbc...` eller senare, och först därefter be användaren testa hela checklistan ovan.
+
+---
 ## SPARFLÖDE – återställning efter sparning och en enda sparplats (12 december 2026)
 
 ### Överenskommet beteende
