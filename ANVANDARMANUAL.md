@@ -39,13 +39,13 @@ Den här manualen är till för dig som redan är inne i ByggKalk. Välj avsnitt
 3. Lägg till fler rader vid behov.
 
 ## Fönster och dörrar – dokumentation
-1. Starta en ny dokumentation.
-2. Lägg till fasadbilder.
-3. Tryck på bilden där ett fönster eller en dörr sitter.
-4. Välj typ, ange modulmått och spara markeringen.
-5. Spara dokumentationen eller skapa PDF.
+1. Starta en ny dokumentation och lägg till bilder för de fasader du vill dokumentera.
+2. Tryck på en fasadbild där ett fönster eller en dörr sitter för att lägga till en numrerad markering.
+3. Välj **Fönster** eller **Dörr**, ange modulbredd och modulhöjd i mm och lägg vid behov till en anteckning.
+4. Spara markeringen. Du kan skapa PDF direkt.
+5. När dokumentationen sparas kan du välja mellan att spara den fristående under **Sparade beräkningar**, koppla den till ett befintligt projekt eller skapa ett nytt projekt.
 
-Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatiskt till företagets arkiv.
+Dokumentation som sparas till ett projekt synkas till projektarkivet och kan öppnas där. Fristående dokumentation sparas i Sparade beräkningar. Äldre lokala dokumentationer kan finnas kvar på den enhet där de skapades.
 
 ## Staket och panel
 1. Öppna Staket & panel och välj Staket eller Panel med lockläkt.
@@ -53,10 +53,10 @@ Den visuella dokumentationen sparas lokalt på enheten och synkas inte automatis
 3. Resultatet visar mängder och ett separat inköpsförslag.
 
 ## Spara beräkningar och skapa PDF
-- Välj Spara när ett resultat visas. Du kan ange ett eget namn.
-- Öppna Sparade beräkningar för att hitta företagets sparade kalkyler.
-- Välj Skapa PDF för att spara eller skriva ut ett beräkningsunderlag.
-- PDF-filerna visar företagets egen logotyp i sidhuvudet och ByggKalks logotyp i sidfoten. Samma ByggKalk-logotyp används i PDF från vanliga beräkningar, Sparade beräkningar och Projektarkivet. När företagets logotyp byts används den aktuella logotypen i PDF-exporten.
+- När du sparar ett resultat kan du ange ett eget namn (valfritt) och välja **Spara beräkning** för att spara det fristående under **Sparade beräkningar**.
+- Du kan i stället välja ett befintligt projekt och trycka på **Spara till projekt**, eller skapa ett nytt projekt och spara beräkningen dit.
+- Öppna **Sparade beräkningar** för att hitta fristående kalkyler. Projektkopplade beräkningar finns i respektive projekt i **Projektarkiv**.
+- Välj **Skapa PDF** när funktionen erbjuder det för att skapa ett underlag att spara eller skriva ut. PDF-filerna använder företagets logotyp i sidhuvudet och ByggKalks logotyp i sidfoten.
 
 ## Dagbok – registrera och följ upp arbetstid
 
@@ -99,7 +99,13 @@ Alla medarbetare och administratörer kan skicka interninfo.
 Administratörer kan dessutom följa läskvitton och hantera företagets inlägg. En medarbetare kan inte ändra eller ta bort andra personers inlägg. Meddelanden som skickas till utvalda personer är privata; Global Superuser får inte automatiskt läsa dem.
 
 ## Projektarkiv
-Öppna Projektarkiv från startsidan eller menyn för att samla projektinformation och tillhörande underlag. Öppna ett projekt och välj Lägg till bilder för att välja en eller flera bilder från mobilens bildbibliotek eller datorns filväljare. Bilderna sparas i det aktuella projektet.
+
+1. Öppna **Projektarkiv** från startsidan eller menyn.
+2. När du skapar ett projekt anger du projektnamn och kan även fylla i kund, adress och anteckningar.
+3. Använd filtret **Visa projekt** för att välja **Mina projekt**, **Hela företaget** eller ett visst företagsmedlems projekt.
+4. Öppna ett projekt för att se projektuppgifter, beräkningar och Fönster & dörrar. Här kan du lägga till fasadbilder, markera fönster och dörrar, redigera mått och anteckningar samt skapa PDF-underlag.
+5. Under **Beräkningar** hittar du kalkyler som sparats till projektet. Du kan öppna resultatet och redigera beräkningen eller tidsuppskattningen.
+6. Under **Ritningar och dokument** kan du lägga till projektfiler, bland annat PDF, Word, Excel, PowerPoint, text, CSV, bilder samt DWG/DXF. Du kan öppna eller ladda ned och ta bort uppladdade filer.
 
 ## Installera ByggKalk på hemskärmen
 
@@ -127,13 +133,34 @@ Om installationsvalet inte visas, kontrollera att du använder Safari på iPhone
 
 Om aktiveringen inte fungerar: kontrollera att notiser är tillåtna för ByggKalk i mobilens inställningar. På iPhone finns appens notisinställningar under **Inställningar > Notiser**. Öppna därefter ByggKalk igen och försök aktivera på nytt.
 
-## För administratörer – lägg till användare
-1. Öppna Admin och välj Hantera medlemmar.
-2. Fyll i medarbetarens namn och e-postadress.
-3. Välj Bjud in. En ny användare får ett mejl med en inbjudan. En person som redan har ett ByggKalk-konto läggs till direkt.
-4. Företagsägaren kan välja om personen ska vara medarbetare eller administratör. En administratör kan bjuda in medarbetare.
+## För administratörer – hantera medlemmar
+1. Öppna **Admin** och välj **Hantera medlemmar**.
+2. Fyll i medarbetarens namn, e-postadress och vid behov telefonnummer.
+3. Välj önskad behörighet om du har rätt att göra det och tryck på **Bjud in**. En ny användare får ett mejl och behöver öppna inbjudan för att ansluta. En person som redan har ett ByggKalk-konto kan läggas till direkt.
+4. I medlemslistan kan behöriga användare hantera medlemmar utifrån sin roll. Tillgängliga åtgärder kan omfatta ändring av namn och telefonnummer, behörighet, lösenordsåterställning och borttagning från företaget.
 
-Under Hantera medlemmar kan behöriga administratörer se företagets användare och skicka lösenordsåterställning. Företagsägaren kan ändra roller. Möjligheten att ta bort en användare beror på behörighet.
+## Tidsuppskattning – arbetsmoment, referenstid och egen tid
+
+Tidsuppskattning samlar arbetsmoment från sökunderlaget och låter dig även lägga till egna arbetsmoment.
+
+1. Öppna **Tidsuppskattning** och skriv vad du ska bygga eller vilket arbete du vill hitta i sökfältet **Vad ska du bygga?** Tryck på **Sök**.
+2. Sökresultaten visar matchande arbetsmoment. Markera ett eller flera moment i listan **Arbetsmoment** och välj **Lägg till valda**. Du kan söka igen och lägga till fler moment.
+3. Du kan dölja sökresultaten medan du arbetar och visa dem igen när du vill fortsätta välja arbetsmoment.
+4. Om ett arbete saknas i sökunderlaget väljer du **Eget arbetsmoment**. Ange beskrivning, eventuell mängd och enhet samt din egen uppskattade tid.
+5. Ange mängden för varje källbaserat arbetsmoment och använd enheten som visas på raden.
+6. För arbetsmoment som kräver ett särskilt val visas tilläggsfält. Vid **Gjutning grundplatta** väljer du **Gjutmetod** direkt under mängdfältet:
+   - **Kran**
+   - **Vertikal pump**
+   - **Horisontell pump**
+   - **Vibrationsfri betong – kran**
+   - **Vibrationsfri betong – vertikal pump**
+   - **Vibrationsfri betong – horisontell pump**
+
+   Gjutmetoden används för att beräkna metodfaktorn och referenstiden för momentet.
+7. Referenstiden räknas fram från mängden, referenstiden per enhet och eventuella metodval. Du kan justera referenstiden för den aktuella raden utan att ändra källans ursprungliga referensvärde.
+8. Fyll vid behov i **Egen uppskattad tid**. Den redovisas separat och ändrar inte referenstiden.
+9. Kontrollera arbetsraderna och totalsummorna **Total referenstid** och **Total egen uppskattad tid**.
+10. Spara tidsuppskattningen i ett befintligt projekt eller skapa ett nytt projekt. Du kan även skapa PDF för att spara eller dela underlaget.
 
 ## Att tänka på
 - Kontrollera att mått anges i rätt enhet enligt fältets märkning.
