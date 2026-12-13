@@ -45,7 +45,7 @@ Den här manualen är till för dig som redan är inne i ByggKalk. Välj avsnitt
 4. Spara markeringen. Du kan skapa PDF direkt.
 5. När dokumentationen sparas kan du välja mellan att spara den fristående under **Sparade beräkningar**, koppla den till ett befintligt projekt eller skapa ett nytt projekt.
 
-Dokumentation som sparas till ett projekt synkas till projektarkivet och kan öppnas där. Fristående dokumentation sparas i Sparade beräkningar. Äldre lokala dokumentationer kan finnas kvar på den enhet där de skapades.
+Fristående dokumentation som sparas i **Sparade beräkningar** lagras tillsammans med beräkningen i företagets molnlagring. Bilder, markeringar och mått följer med när du öppnar beräkningen på en annan enhet med samma företagskonto. Du behöver alltså inte skapa ett projekt för att komma åt dokumentationen från flera enheter. Om du i stället kopplar dokumentationen till ett projekt synkas den till projektarkivet och öppnas där.
 
 ## Staket och panel
 1. Öppna Staket & panel och välj Staket eller Panel med lockläkt.
