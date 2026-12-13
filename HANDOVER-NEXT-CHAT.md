@@ -1,3 +1,11 @@
+## ÖVERLÄMNING – Fönster & dörrar, molnsparning och användarmanual (13 december 2026)
+
+- Användaren verifierade manuellt på en separat dator att en fristående Fönster & dörrar-dokumentation som sparats i **Sparade beräkningar** öppnas med fasadbilden kvar. Flödet fungerar mellan mobil och dator med samma företagskonto. Ingen ny bildlagringsfunktion ska byggas för detta; den tidigare misstanken om att bilderna endast sparades lokalt var felaktig.
+- `ANVANDARMANUAL.md` har korrigerats för att uttryckligen beskriva molnsparning och att bilder, markeringar och mått följer med mellan enheter. Commit: `4f12164364799460899be3344f5449987b98ce2e`.
+- En komplett PDF-version av användarmanualen har skapats i arbetsmiljön: `/mnt/data/ByggKalk_Anvandarmanual.pdf`. Den är baserad på aktuell `ANVANDARMANUAL.md` och har delats med användaren. PDF-filen är ännu inte incheckad i GitHub-repot.
+- Nästa steg om arbetet fortsätter: bestäm om PDF-manualen ska läggas i repot (exempelvis `public/` eller en dokumentationsmapp) så att den kan distribueras tillsammans med appen. Gör detta först efter att användaren godkänt platsen/hanteringen.
+- Ingen kodändring av Fönster & dörrar eller bildlagringen gjordes i detta ärende. Ingen ändring i `main`, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
 ## SENASTE ÖVERLÄMNING – gjutmetodens placering och manualuppdatering (13 december 2026)
 
 - Användaren testade Tidsuppskattning och bekräftade att den senaste förbättringen fungerar helt perfekt.
