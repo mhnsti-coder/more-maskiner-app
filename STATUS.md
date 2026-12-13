@@ -6,7 +6,7 @@
 - Kodcommit: `bf314cd9ced1343b3bcd65c3c560fa86eb7b3531`.
 - `ANVANDARMANUAL.md` har uppdaterats för det nuvarande sökflödet och beskriver gjutmetodens nya placering, samtliga sex val och att valet behövs för metodfaktorn.
 - Manualcommit: `37a079066afc61d60ca6d9460db844d85384dcda`.
-- Senaste Vercel Preview byggs från manualcommitten `37a0790`: https://more-maskiner-btgcqo3wf-mhnsti-coder.vercel.app, deployment `dpl_A7cWFu1AFJDJTpem9rXZMriPHHn2`. Status var **BUILDING** vid senaste kontroll; READY är ännu inte bekräftad.
+- Efter uppdateringen av överlämningsfilerna startade Vercel en ny Preview från aktuell branch HEAD `11a0190b4572fb287fbef7f150ac345215dbf6a5` (dokumentationscommit ovanpå kod- och manualändringarna). Senaste deployment vid kontroll var **QUEUED**: https://more-maskiner-fd4dgnv24-mhnsti-coder.vercel.app, deployment `dpl_A1gPHNX4aiafuus1TXs2ejfsqeT3`. READY är ännu inte bekräftad.
 - CI för de två senaste committerna är ännu inte verifierad i denna uppdatering.
 - Manuell kontroll av den nya placeringen återstår. Användaren ska testa först när senaste Preview är READY och verifierad mot commit `37a0790`.
 - Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
