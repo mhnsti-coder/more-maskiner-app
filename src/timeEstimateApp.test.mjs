@@ -118,27 +118,24 @@ test('search results can be hidden and reopened without clearing the search', ()
 });
 
 
-test('Bjälklag search offers only source-backed material choices and a multi-select work-step menu', () => {
+test('search presents all matching work items without a limiting material filter', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /const MATERIAL_TERMS/);
-  assert.match(component, /const materialOptions = useMemo/);
-  assert.match(component, /materialsForItem/);
-  assert.match(component, /<summary>Material/);
+  assert.doesNotMatch(component, /MATERIAL_TERMS|materialsForItem|materialOptions|selectedMaterials|<summary>Material/);
   assert.match(component, /<summary>Arbetsmoment/);
+  assert.match(component, /visibleItems\\.map/);
+  assert.doesNotMatch(component, /visibleItems\\.slice\\(0,100\\)/);
   assert.match(component, /selectedWorkItemIds/);
   assert.match(component, /Lägg till valda/);
-  assert.match(component, /Klar/);
-  assert.match(component, /Markera flera arbetsmoment i menyn och tryck på Lägg till valda/);
-  assert.doesNotMatch(component, /Tryck på Lägg till vid varje moment/);
-  assert.match(component, /event\.currentTarget\.closest\('details'\)\.open = false/);
+  assert.match(component, /Markera ett eller flera arbetsmoment i listan/);
   assert.match(component, /Återställ val/);
   assert.doesNotMatch(component, /selectedWorkArts|selectedChapters|Arbetstyp|Delområde/);
   const bjalklag = TIME_ESTIMATE_DATA.items.filter(item => [item.point, item.activity, item.chapterName, item.comment, item.workArtName].join(' ').toLocaleLowerCase('sv-SE').includes('bjälklag'));
   assert.equal(bjalklag.length, 60);
-  const sourceText = bjalklag.map(item => [item.activity, item.comment, item.chapterName].join(' ')).join(' ').toLocaleLowerCase('sv-SE');
-  assert.match(sourceText, /trä/);
-  assert.match(sourceText, /betong/);
-  assert.match(sourceText, /stål/);
   assert.match(component, /Ange mängd/);
-  assert.match(component, /item\.unit/);
+  assert.match(component, /item\\.unit/);
+  for (const term of ['takpapp', 'råspont', 'bärläkt', 'ströläkt', 'hängränna', 'stuprör']) assert.ok(component.includes(term));
+  assert.equal(TIME_ESTIMATE_DATA.items.length, 979);
+  assert.equal(TIME_ESTIMATE_DATA.items.find(item => item.workArt === 24 && item.point === '409').activity, 'Underlagspapp på yttertak');
+  assert.equal(TIME_ESTIMATE_DATA.items.find(item => item.workArt === 24 && item.point === '403').activity, 'Spontade bräder på yttertak');
+  assert.equal(TIME_ESTIMATE_DATA.items.find(item => item.workArt === 24 && item.point === '408').activity, 'Hängrännor eller stuprör av plast eller plåt');
 });
