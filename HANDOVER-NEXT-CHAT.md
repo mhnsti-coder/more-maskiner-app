@@ -1,3 +1,12 @@
+## AKTUELL ÖVERLÄMNING – samlad testning klar, pilottest pågår (13 december 2026)
+
+- Användaren har nu bekräftat att allt som hen kan testa i den aktuella appversionen är testat och fungerar perfekt.
+- Den samlade manuella testningen omfattar de aktuella funktionerna och ändringarna, inklusive Tidsuppskattning, Fönster & dörrar, sparade beräkningar, bildåtkomst mellan mobil och dator samt manual/PDF-underlag.
+- **Pilottestningen pågår fortfarande.** Appen ska därför betraktas som funktionellt testad i den nuvarande testomgången, men pilottestet är inte avslutat.
+- Alla aktuella Vercel Preview-deployments för de senaste dokumentationsändringarna rapporteras READY av användaren. READY bekräftar byggstatus, medan funktionstestningen är separat och nu bekräftad av användaren.
+- Nästa steg: fortsätt följa upp återkoppling och eventuella fel från pilottestarna. Gör inga ytterligare ändringar utan konkret återkoppling eller uttryckligt godkännande.
+- Aktiv branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, Production eller ByggKalk.se.
+
 ## ÖVERLÄMNING – Fönster & dörrar, molnsparning och användarmanual (13 december 2026)
 
 - Användaren verifierade manuellt på en separat dator att en fristående Fönster & dörrar-dokumentation som sparats i **Sparade beräkningar** öppnas med fasadbilden kvar. Flödet fungerar mellan mobil och dator med samma företagskonto. Ingen ny bildlagringsfunktion ska byggas för detta; den tidigare misstanken om att bilderna endast sparades lokalt var felaktig.
