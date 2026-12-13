@@ -1,3 +1,18 @@
+## SENASTE STATUS – Tidsuppskattning: gjutmetod direkt efter mängd + manual uppdaterad (13 december 2026)
+
+- Användaren har bekräftat att den föregående förbättringen av Tidsuppskattning fungerar helt perfekt.
+- På användarens begäran har valet **Gjutmetod** för arbetsmomentet **Gjutning grundplatta** flyttats från den tidigare placeringen längre ned till direkt efter mängdfältet.
+- UI-ändringen är avgränsad till `src/TimeEstimateCalculator.jsx`. Gjutmetodsfältet visas nu i anslutning till mängden och över hela radens bredd. De sex befintliga valen och beräkningslogiken är oförändrade.
+- Kodcommit: `bf314cd9ced1343b3bcd65c3c560fa86eb7b3531`.
+- `ANVANDARMANUAL.md` har uppdaterats för det nuvarande sökflödet och beskriver gjutmetodens nya placering, samtliga sex val och att valet behövs för metodfaktorn.
+- Manualcommit: `37a079066afc61d60ca6d9460db844d85384dcda`.
+- Senaste Vercel Preview byggs från manualcommitten `37a0790`: https://more-maskiner-btgcqo3wf-mhnsti-coder.vercel.app, deployment `dpl_A7cWFu1AFJDJTpem9rXZMriPHHn2`. Status var **BUILDING** vid senaste kontroll; READY är ännu inte bekräftad.
+- CI för de två senaste committerna är ännu inte verifierad i denna uppdatering.
+- Manuell kontroll av den nya placeringen återstår. Användaren ska testa först när senaste Preview är READY och verifierad mot commit `37a0790`.
+- Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+---
+
 ## Tidsuppskattning – komplett arbetsmomentsökning (13 december 2026)
 
 - Användaren har godkänt att ändringen avgränsas **endast till Tidsuppskattning-boxen**. Övriga boxar, Dagbok, projektflöde, beräkningsmotor och spar-/PDF-flöden ska lämnas orörda.
