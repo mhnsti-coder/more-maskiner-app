@@ -42,7 +42,7 @@ test('work-item search is global and filters a dedicated work-item selector', ()
   assert.match(component, /const direct = allItems\.filter/);
   assert.match(component, /Vad ska du bygga\?/);
   assert.match(component, /Välj arbetsmoment/);
-  assert.match(component, /visibleItems\\.map/);
+  assert.match(component, /visibleItems\.map/);
   assert.doesNotMatch(component, /searchSuggestions/);
   assert.doesNotMatch(component, /te-search-shortcuts/);
   assert.doesNotMatch(component, /te-search-result-main/);
@@ -100,7 +100,7 @@ test('searching for altan finds the source-referenced trall construction items',
 test('one search result list allows adding several matching work items without closing or clearing the search', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
   assert.match(component, /Välj arbetsmoment – du kan lägga till flera/);
-  assert.match(component, /visibleItems\.slice\(0,100\)\.map/);
+  assert.match(component, /visibleItems\.map/);
   assert.match(component, /addSelectedItem\(item\.id, true\)/);
   assert.match(component, /setSearchedQuery\(''\)/);
   assert.match(component, /alreadyAdded \? 'Tillagd'/);
@@ -132,7 +132,7 @@ test('search presents all matching work items without a limiting material filter
   const bjalklag = TIME_ESTIMATE_DATA.items.filter(item => [item.point, item.activity, item.chapterName, item.comment, item.workArtName].join(' ').toLocaleLowerCase('sv-SE').includes('bjälklag'));
   assert.equal(bjalklag.length, 60);
   assert.match(component, /Ange mängd/);
-  assert.match(component, /item\\.unit/);
+  assert.match(component, /item\.unit/);
   for (const term of ['takpapp', 'råspont', 'bärläkt', 'ströläkt', 'hängränna', 'stuprör']) assert.ok(component.includes(term));
   assert.equal(TIME_ESTIMATE_DATA.items.length, 979);
   assert.equal(TIME_ESTIMATE_DATA.items.find(item => item.workArt === 24 && item.point === '409').activity, 'Underlagspapp på yttertak');
