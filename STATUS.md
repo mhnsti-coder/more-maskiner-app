@@ -1,3 +1,19 @@
+## Tidsuppskattning – komplett arbetsmomentsökning (13 december 2026)
+
+- Användaren har godkänt att ändringen avgränsas **endast till Tidsuppskattning-boxen**. Övriga boxar, Dagbok, projektflöde, beräkningsmotor och spar-/PDF-flöden ska lämnas orörda.
+- Nuvarande sökfält och flervalsflöde behålls. Materialfiltret (som endast exponerade Trä, Betong och Stål) är borttaget som urvalssteg. Arbetsmoment väljs direkt från sökresultatet.
+- Den tidigare visningsgränsen `slice(0,100)` är borttagen. Alla träffar i sökningen kan nu visas och väljas, även när sökningen ger fler än 100 resultat.
+- Sökningen behåller källposternas aktivitet, enhet, punkt och referenstid. Inga nya referenstider eller källposter har lagts till.
+- Tillagda sökordssynonymer för vanliga taktermer: takpapp/papp på tak → underlagspapp, råspont → spontade bräder på yttertak, bärläkt/ströläkt → relevanta katalogposter, hängränna/stuprör → hängrännor/stuprör, takplåt/plåttak och vindskiva/vindskivor. Synonymerna leder till befintliga källposter; de ändrar inte källtext eller beräkningsvärden.
+- Ändrade filer hittills: `src/TimeEstimateCalculator.jsx` och `src/timeEstimateApp.test.mjs`.
+- Kodcommits: komponent `f27555ad8d34ebc501234218ab1f1fc200c43300`; tester `a064256503309a0606d8fd2dbfe1daeed3a3fb03`.
+- Aktuell branch HEAD vid dokumentation: `a064256503309a0606d8fd2dbfe1daeed3a3fb03`.
+- **CI/test/build är ännu inte verifierat. Vercel Preview är inte skapad/verifierad.** Användaren ska inte testa förrän Preview är READY från aktuell HEAD eller senare.
+- Nästa steg: verifiera test/build. Därefter skapa Preview och kontrollera bland annat sökning på Tak (alla träffar, även över 100), takpapp, råspont, bärläkt, ströläkt, hängränna och stuprör. Bekräfta att flera moment kan väljas och läggas till samt att mängd/enhet/referenstid är oförändrade.
+- Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+---
+
 ## SENASTE STATUS – saknad fasadbild verifierad i Vercel Preview (12 december 2026)
 
 - Vercel Preview har nu skapats och blivit **READY** från aktuell branch och commit `666524f74f43f4a125752bdd2d0974f816a82b4a`.
