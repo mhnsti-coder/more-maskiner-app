@@ -24,16 +24,6 @@ const conditionsFor = item => TIME_ESTIMATE_DATA.conditions.filter(condition => 
   return Number.isFinite(value) && value >= start && value <= end;
 });
 const unitOptions = ['m²','m','st','kg','m³','ton'];
-// Material choices are exposed only when the source activity/comment actually names them.
-const MATERIAL_TERMS = [
-  { name: 'Trä', patterns: [/trä/i, /virke/i, /golvbjälk/i, /trästomm/i] },
-  { name: 'Betong', patterns: [/betong/i, /lättbetong/i, /håldeck/i, /hdf/i] },
-  { name: 'Stål', patterns: [/stål/i] },
-];
-const materialsForItem = item => {
-  const sourceText = [item?.activity, item?.comment, item?.chapterName].filter(Boolean).join(' ');
-  return MATERIAL_TERMS.filter(material => material.patterns.some(pattern => pattern.test(sourceText))).map(material => material.name);
-};
 
 function newLine(item) {
   return {
@@ -66,7 +56,6 @@ export default function TimeEstimateCalculator({
   const [itemSearch, setItemSearch] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
   const [showSearchResults, setShowSearchResults] = useState(true);
-  const [selectedMaterials, setSelectedMaterials] = useState([]);
   const [selectedWorkItemIds, setSelectedWorkItemIds] = useState([]);
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || '');
   const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
@@ -94,7 +83,18 @@ export default function TimeEstimateCalculator({
         (item.workArt === 24 && ['104','109'].includes(item.point))
       );
     }
-    return [];
+    // Everyday construction terms are mapped to the matching source catalogue entries.
+    const roofAliases = [
+      { terms: ['takpapp', 'papp på tak', 'papp på yttertak'], points: [[24, '409']] },
+      { terms: ['råspont', 'råsponten'], points: [[24, '403']] },
+      { terms: ['bärläkt', 'bär läkt'], points: [[24, '411'], [24, '412'], [24, '426'], [24, '427']] },
+      { terms: ['ströläkt', 'strö läkt'], points: [[24, '411'], [24, '412']] },
+      { terms: ['hängränna', 'hängrännor', 'stuprör'], points: [[24, '408'], [10, '312']] },
+      { terms: ['takplåt', 'plåttak'], points: [[24, '426'], [24, '427'], [24, '428'], [24, '429'], [24, '432'], [24, '433']] },
+      { terms: ['vindskiva', 'vindskivor'], points: [[24, '415']] },
+    ];
+    const alias = roofAliases.find(entry => entry.terms.some(term => query.includes(term)));
+    return alias ? allItems.filter(item => alias.points.some(([art, point]) => item.workArt === art && item.point === point)) : [];
   }, [allItems, searchedQuery]);
   const filteredItems = useMemo(() => {
     const query = searchedQuery.trim().toLocaleLowerCase('sv-SE');
@@ -106,18 +106,11 @@ export default function TimeEstimateCalculator({
     const merged = [...direct, ...searchAliases];
     return merged.filter((item, index) => merged.findIndex(other => other.id === item.id) === index);
   }, [allItems, searchedQuery, searchAliases]);
-  const materialOptions = useMemo(() => [...new Set(filteredItems.flatMap(materialsForItem))].sort((a, b) => a.localeCompare(b, 'sv-SE')), [filteredItems]);
-  const visibleItems = useMemo(() => filteredItems.filter(item =>
-    !selectedMaterials.length || materialsForItem(item).some(material => selectedMaterials.includes(material))
-  ), [filteredItems, selectedMaterials]);
+  const visibleItems = filteredItems;
   const toggleChoice = (setter, value) => setter(current =>
     current.includes(value) ? current.filter(item => item !== value) : [...current, value]
   );
-  const toggleMaterial = value => {
-    toggleChoice(setSelectedMaterials, value);
-    setSelectedWorkItemIds([]);
-  };
-  const clearSearchFilters = () => { setSelectedMaterials([]); setSelectedWorkItemIds([]); };
+  const clearSearchFilters = () => setSelectedWorkItemIds([]);
   const addChosenItems = () => {
     const chosen = visibleItems.filter(item => selectedWorkItemIds.includes(item.id));
     chosen.forEach(item => addSelectedItem(item.id, true));
@@ -183,7 +176,6 @@ export default function TimeEstimateCalculator({
       setItemSearch('');
       setSearchedQuery('');
       setShowSearchResults(true);
-      setSelectedMaterials([]);
       setSelectedWorkItemIds([]);
       setProjectChoice('');
       setNewProject({ name: '', customer: '', address: '' });
@@ -228,21 +220,14 @@ export default function TimeEstimateCalculator({
         <div className="te-results-heading"><span className="te-field-label">Välj arbetsmoment – du kan lägga till flera</span><button type="button" className="te-hide-results" onClick={() => setShowSearchResults(false)}>Dölj sökresultat</button></div>
         {filteredItems.length > 0 && <div className="te-search-filters">
           <div className="te-filter-heading">
-            <strong>Välj material och arbetsmoment</strong>
-            {(selectedMaterials.length > 0 || selectedWorkItemIds.length > 0) && <button type="button" className="te-clear-filters" onClick={clearSearchFilters}>Återställ val</button>}
+            <strong>Välj arbetsmoment</strong>
+            {selectedWorkItemIds.length > 0 && <button type="button" className="te-clear-filters" onClick={clearSearchFilters}>Återställ val</button>}
           </div>
           <div className="te-filter-dropdowns">
-            {materialOptions.length > 0 && <details className="te-filter-dropdown">
-              <summary>Material <span>{selectedMaterials.length ? `${selectedMaterials.length} valda` : 'Alla'}</span></summary>
-              <div className="te-filter-menu">
-                {materialOptions.map(option => <label key={option}><input type="checkbox" checked={selectedMaterials.includes(option)} onChange={() => toggleMaterial(option)}/><span>{option}</span></label>)}
-                <button type="button" className="te-filter-done" onClick={event => { event.currentTarget.closest('details').open = false; }}>Klar</button>
-              </div>
-            </details>}
             <details className="te-filter-dropdown">
               <summary>Arbetsmoment <span>{selectedWorkItemIds.length ? `${selectedWorkItemIds.length} valda` : 'Välj flera'}</span></summary>
               <div className="te-filter-menu te-work-choice-menu">
-                {visibleItems.slice(0,100).map(item => {
+                {visibleItems.map(item => {
                   const alreadyAdded = lines.some(line => line.itemId === item.id);
                   return <label key={item.id} className={alreadyAdded ? 'te-choice-added' : ''}>
                     <input type="checkbox" checked={selectedWorkItemIds.includes(item.id)} disabled={alreadyAdded} onChange={() => toggleChoice(setSelectedWorkItemIds, item.id)}/>
@@ -253,7 +238,7 @@ export default function TimeEstimateCalculator({
               </div>
             </details>
           </div>
-          <small>{visibleItems.length} arbetsmoment hittades. Välj material om du vill begränsa listan och markera sedan ett eller flera arbetsmoment.</small>
+          <small>{visibleItems.length} arbetsmoment hittades. Markera ett eller flera moment och tryck på Lägg till valda.</small>
           {selectedWorkItemIds.length > 0 && <button type="button" className="te-primary te-add-chosen" onClick={addChosenItems}><Plus size={16}/> Lägg till valda ({selectedWorkItemIds.length})</button>}
         </div>}
         {filteredItems.length === 0 && <small className="te-search-empty">
@@ -261,7 +246,7 @@ export default function TimeEstimateCalculator({
           {/(altan|terrass)/i.test(searchedQuery) ? ' Källan har inget separat moment med namnet altan eller terrass. Prova att söka på trall eller lägg till arbetet som eget arbetsmoment.' : ' Prova ett annat sökord eller lägg till arbetet som eget arbetsmoment.'}
         </small>}
       </div>}
-      {searchedQuery && showSearchResults && <div className="te-search-hint">Markera flera arbetsmoment i menyn och tryck på Lägg till valda. Sökningen ligger kvar medan du väljer fler.</div>}
+      {searchedQuery && showSearchResults && <div className="te-search-hint">Markera ett eller flera arbetsmoment i listan och tryck på Lägg till valda. Sökningen ligger kvar medan du väljer fler.</div>}
       <div className="te-custom-toggle">
         <button type="button" className="te-secondary" onClick={() => setShowCustom(value => !value)}><Plus size={16}/> Eget arbetsmoment</button>
       </div>
