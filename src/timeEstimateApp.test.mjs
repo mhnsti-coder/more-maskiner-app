@@ -122,8 +122,8 @@ test('search presents all matching work items without a limiting material filter
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(component, /MATERIAL_TERMS|materialsForItem|materialOptions|selectedMaterials|<summary>Material/);
   assert.match(component, /<summary>Arbetsmoment/);
-  assert.match(component, /visibleItems\\.map/);
-  assert.doesNotMatch(component, /visibleItems\\.slice\\(0,100\\)/);
+  assert.match(component, /visibleItems\.map/);
+  assert.doesNotMatch(component, /visibleItems\.slice\(0,100\)/);
   assert.match(component, /selectedWorkItemIds/);
   assert.match(component, /Lägg till valda/);
   assert.match(component, /Markera ett eller flera arbetsmoment i listan/);
