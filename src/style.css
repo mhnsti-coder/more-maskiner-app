@@ -571,6 +571,12 @@
 .diary-entry-head>div{display:flex;gap:8px;flex-wrap:wrap}
 .diary-day{padding:0;overflow:hidden}
 .diary-day-heading{padding:13px 16px;background:#222427;border-bottom:1px solid #36383b}
+.diary-day-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;background:#222427;border:0;color:#f4f4f5;text-align:left;cursor:pointer;font:inherit}
+.diary-day-toggle>span:first-child{font-size:14px;font-weight:700;text-transform:capitalize}
+.diary-day-toggle .diary-day-total{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.diary-day-toggle>svg{flex-shrink:0;transition:transform .18s ease;color:#aaa}
+.diary-day-toggle>svg.is-expanded{transform:rotate(180deg)}
+.diary-empty-day{margin:0;padding:14px 16px;color:#999;font-size:13px;border-top:1px solid #303236}
 .diary-day-heading h3{margin:0;font-size:14px;text-transform:capitalize}
 .diary-entry{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #303236}
 .diary-entry:last-child{border-bottom:0}
