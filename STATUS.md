@@ -1,3 +1,16 @@
+## SENASTE ÄNDRING – Dagbokens veckovy godkänd av användaren (13 december 2026)
+
+- Användaren godkände en avgränsad ändring av **endast presentationen i Dagbokens översikt**. Vecka är nu förvalt läge när Dagboken öppnas.
+- I veckovyn visas måndag–fredag alltid. Lördag och söndag visas endast om det finns registreringar den dagen.
+- Varje dag visas hopfälld med veckodag/datum och dagens summerade arbetstid. Tryck på dagen för att fälla ut dess befintliga registreringar; tryck igen för att fälla ihop.
+- Vid utfällt läge är befintlig visning av projekt, arbetstid, start/sluttid, rast, kommentar samt knappar för redigering och borttagning oförändrad.
+- Ändrade filer: src/ProjectDiary.jsx och src/style.css – inga andra filer ändrades i denna leverans.
+- Kodcommits: 344de8cd38039bb0457486c81bb8ca70b618432b (veckovy och hopfällbara dagar) och 07942ca3517c28c6e1af8f136b75f5466ee45949 (styling).
+- Vercel Preview för aktuell HEAD 07942ca3517c28c6e1af8f136b75f5466ee45949 blev **READY**. Deployment: dpl_4Lms2w45iC3M66dVM4E7oz5CvHmG; URL: https://more-maskiner-jsui7rmuu-mhnsti-coder.vercel.app.
+- Användaren har testat Preview och bekräftat: **”Funkar perfekt.”** Dagboksvyn är därmed manuellt verifierad och godkänd.
+- Avsiktlig omfattning: endast vy/presentation. Databas, sparade registreringar, registrering/redigering/radering, summeringsdata och PDF-export har inte ändrats. Ingen ändring i andra boxar.
+- Aktiv branch: byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
 ## SENASTE STATUS – allt testat, pilottestning pågår (13 december 2026)
 
 - **Användaren bekräftar att allt som hen kan testa nu är testat och fungerar perfekt.**
