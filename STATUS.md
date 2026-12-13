@@ -1,3 +1,11 @@
+## SENASTE STATUS – allt testat, pilottestning pågår (13 december 2026)
+
+- **Användaren bekräftar att allt som hen kan testa nu är testat och fungerar perfekt.**
+- Aktuella funktions- och dokumentationsändringar har genomgått användartest. Bland annat är Tidsuppskattning, Fönster & dörrar, fristående sparning med bilder mellan mobil/dator samt manualunderlagen kontrollerade.
+- **Pilottestare fortsätter testa appen.** Pilottestningen är alltså fortfarande pågående och ska inte markeras som avslutad.
+- De senaste Vercel Preview-deployments för dokumentationsändringarna visas som READY enligt användarens kontroll. Detta är byggstatus; användartestet är separat bekräftat.
+- Nästa steg: invänta och hantera konkret återkoppling från pilottestarna. Undvik oombedda ändringar medan pilottestningen pågår.
+
 ## SENASTE STATUS – Fönster & dörrar verifierat mellan enheter; manual korrigerad (13 december 2026)
 
 - **Manuellt verifierat av användaren:** fristående Fönster & dörrar-dokumentation sparad i Sparade beräkningar öppnades på datorn med fasadbilden kvar efter att den skapats på mobilen. Flödet fungerar mellan enheter med samma företagskonto.
