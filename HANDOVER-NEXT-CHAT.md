@@ -12,6 +12,8 @@
 - Nästa steg: verifiera test/build. Därefter skapa Preview och kontrollera bland annat sökning på Tak (alla träffar, även över 100), takpapp, råspont, bärläkt, ströläkt, hängränna och stuprör. Bekräfta att flera moment kan väljas och läggas till samt att mängd/enhet/referenstid är oförändrade.
 - Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
 
+- Användarens återkoppling efter Preview-test 13 december: lösningen upplevs som bra och ser riktigt bra ut. Användaren har endast kontrollerat några få arbetsmoment hittills. Registrera därför visuell/övergripande acceptans, men inte som fullständig verifiering av samtliga sökord, arbetsmoment eller beräkningsresultat. Fortsatt stickprovstestning kan göras vid behov.
+
 - Uppföljning 13 december: den första CI-körningen fångade tre gamla/justerade testförväntningar. De har korrigerats. **Byggkalk CI #2140: SUCCESS** för commit `56c2fd43e048c4b0b10d594250386d66e01fcf9d`; npm test, build och Deno-kontroll passerade.
 - Vercel Preview är **READY** från exakt samma HEAD: https://more-maskiner-ahrpilyhe-mhnsti-coder.vercel.app (deployment `dpl_5DKAFQh92PGBqY2yS4cnnAPoDfdh`). Användaren kan nu testa denna Preview. Testa särskilt sökningen Tak (alla träffar, även fler än 100) och sökorden takpapp, råspont, bärläkt, ströläkt, hängränna och stuprör. Kontrollera även flerval, mängd/enhet och referenstid.
 - Ingen Production-publicering eller merge. Endast Preview.
