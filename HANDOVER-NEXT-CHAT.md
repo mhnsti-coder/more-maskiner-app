@@ -1,3 +1,20 @@
+## SENASTE ÖVERLÄMNING – gjutmetodens placering och manualuppdatering (13 december 2026)
+
+- Användaren testade Tidsuppskattning och bekräftade att den senaste förbättringen fungerar helt perfekt.
+- Ny användarsynpunkt: valet av gjutmetod för **Gjutning grundplatta** låg för långt ned och riskerade att missas. Det ska visas direkt efter mängdfältet.
+- Ändringen är genomförd endast i `src/TimeEstimateCalculator.jsx`: fältet **Gjutmetod** ligger nu direkt under mängden och använder full bredd. Samma sex alternativ och samma state-/beräkningskoppling används som tidigare. Det gamla fältet längre ned har tagits bort så att valet inte visas dubbelt.
+- Kodcommit: `bf314cd9ced1343b3bcd65c3c560fa86eb7b3531` – “Move concrete method selector below quantity field”.
+- Vercel Preview för kodcommitten startade som **BUILDING** vid senaste kontroll: https://more-maskiner-96lwvc26g-mhnsti-coder.vercel.app (deployment `dpl_3enXpzhS1CtXMAAFwHTgVe8s4bmR`). READY och manuell testning av just den nya placeringen är ännu inte bekräftade.
+- Användarmanualen `ANVANDARMANUAL.md` är uppdaterad: gammalt materialfilterflöde är borttaget ur instruktionen och gjutmetodens placering, sex val och betydelse för metodfaktorn är beskrivna.
+- Manualcommit: `37a079066afc61d60ca6d9460db844d85384dcda` – “Update in-app manual for time estimate concrete method”.
+- Vercel Preview för senaste manualcommitten startade som **BUILDING** vid senaste kontroll: https://more-maskiner-btgcqo3wf-mhnsti-coder.vercel.app (deployment `dpl_A7cWFu1AFJDJTpem9rXZMriPHHn2`). Detta är senaste kända deploymenten och ersätter den föregående byggande Previewn.
+- CI-resultat för de två senaste committerna är ännu inte bekräftade i denna överlämning. Kontrollera aktuell CI och att senaste Preview blir READY innan användaren testar.
+- Användaren har uttryckt mycket positiv återkoppling på utseende och användbarhet. Ändringen är dock inte manuellt verifierad efter omplaceringen ännu.
+- Nästa steg: invänta READY för deploymenten från `37a0790`, kontrollera att den innehåller både UI-placeringen från `bf314cd` och manualuppdateringen, och låt användaren kontrollera att gjutmetoden syns direkt efter mängden på mobil.
+- Endast grenen `byggkalk-boxar-och-fristaende-fonster-dorrar` har ändrats. Ingen ändring i `main`, ingen merge, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+---
+
 ## Tidsuppskattning – komplett arbetsmomentsökning (13 december 2026)
 
 - Användaren har godkänt att ändringen avgränsas **endast till Tidsuppskattning-boxen**. Övriga boxar, Dagbok, projektflöde, beräkningsmotor och spar-/PDF-flöden ska lämnas orörda.
