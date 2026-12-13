@@ -145,15 +145,23 @@ Under Hantera medlemmar kan behöriga administratörer se företagets användare
 Tidsuppskattning används för att sammanställa arbetsmoment och beräkna en referenstid för arbetet.
 
 1. Öppna **Tidsuppskattning**.
-2. Skriv vad du ska bygga eller vilket arbete du vill hitta i sökfältet och sök.
-3. Om materialval visas kan du välja ett eller flera material som finns representerade bland sökträffarna.
-4. Öppna listan **Arbetsmoment** och markera ett eller flera relevanta moment. Tryck på **Klar** när du är färdig med urvalet.
-5. Tryck på **Lägg till valda** för att lägga in momenten i tidsuppskattningen. Du kan söka igen och lägga till fler moment.
-6. Fyll i mängden för varje arbetsmoment. Använd den enhet som visas på raden; enheten kommer från källunderlaget.
-7. Referenstiden räknas fram från mängden och momentets referenstid per enhet. Om du vill kan du justera referenstiden för den aktuella raden. Källans ursprungliga referensvärde bevaras.
-8. Fyll vid behov i **Egen tid** för din egen uppskattning. Den redovisas separat och ändrar inte referenstiden.
+2. Skriv vad du ska bygga eller vilket arbete du vill hitta i sökfältet och tryck på **Sök**.
+3. Öppna listan **Arbetsmoment** och markera ett eller flera relevanta moment. Tryck på **Klar** när du är färdig med urvalet.
+4. Tryck på **Lägg till valda** för att lägga in momenten i tidsuppskattningen. Du kan söka igen och lägga till fler moment.
+5. Fyll i mängden för varje arbetsmoment. Använd den enhet som visas på raden; enheten kommer från källunderlaget.
+6. För arbetsmoment som kräver ett särskilt val visas tilläggsfält i anslutning till mängden. Vid **Gjutning grundplatta** väljer du **Gjutmetod** direkt under mängdfältet. Välj det alternativ som motsvarar arbetssättet:
+   - **Kran**
+   - **Vertikal pump**
+   - **Horisontell pump**
+   - **Vibrationsfri betong – kran**
+   - **Vibrationsfri betong – vertikal pump**
+   - **Vibrationsfri betong – horisontell pump**
+
+   Gjutmetoden behövs för att beräkna rätt metodfaktor och därmed referenstiden för momentet.
+7. Referenstiden räknas fram från mängden, momentets referenstid per enhet och eventuella metodval. Om du vill kan du justera referenstiden för den aktuella raden. Källans ursprungliga referensvärde bevaras.
+8. Fyll vid behov i **Egen uppskattad tid** för din egen bedömning. Den redovisas separat och ändrar inte referenstiden.
 9. Kontrollera arbetsraderna och totalsummorna för **Total referenstid** och **Total egen uppskattad tid**.
-10. Välj att spara tidsuppskattningen i ett projekt och välj det projekt den hör till. Den sparade tidsuppskattningen kopplas då till projektet.
+10. Spara tidsuppskattningen i ett befintligt projekt eller skapa ett nytt projekt att koppla den till.
 11. Skapa PDF om du vill ha ett underlag att spara eller dela.
 
-Du kan dölja sökresultaten medan du arbetar med sammanställningen och visa dem igen när du vill fortsätta välja arbetsmoment. Kontrollera alltid mängder, enheter och källhänvisningar innan du använder tidsunderlaget.
+Du kan dölja sökresultaten medan du arbetar med sammanställningen och visa dem igen när du vill fortsätta välja arbetsmoment. Kontrollera alltid mängder, enheter, metodval och källhänvisningar innan du använder tidsunderlaget.
