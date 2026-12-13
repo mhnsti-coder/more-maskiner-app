@@ -1,3 +1,34 @@
+## NY ARBETSORDNING BESLUTAD – Kalender & planering och projektstruktur (13 december 2026)
+
+Användaren har beslutat följande ordning för det kommande utvecklingsarbetet i ByggKalk-appen. Detta är den gällande arbetsordningen:
+
+1. **Kalender & planering:** bygg hela boxen färdig enligt den befintliga kravspecifikationen, inklusive kalendervy och samtliga delar som kravspecifikationen omfattar.
+2. **Projektarkivet:** bygg om projektarkivet enligt kravspecifikationen med tre funktionslådor/statusgrupper: **Planerade**, **Aktiva** och **Avslutade**.
+3. **Dagboken:** koppla in Dagboken enligt kravspecifikationen.
+4. **Resterande boxar:** koppla in appens övriga befintliga boxar enligt kravspecifikationen.
+
+### Styrande regler – gäller alla fyra steg
+
+- **Kravspecifikationen är facit.** Arbetsordningen delar upp genomförandet men ändrar inte kravspecifikationens innehåll. Inga egna tillägg, extrafunktioner eller avvikelser får införas utan användarens uttryckliga godkännande.
+- **Skydda den fungerande appen.** Bevara befintliga funktioner och data. En ny funktion får inte göras på bekostnad av en fungerande funktion.
+- Arbeta endast på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra aldrig `main`, Production eller den separata webbplatsen ByggKalk.se.
+- Kontrollera repository, branch och aktuell HEAD före varje skrivande åtgärd. Gör små, avgränsade ändringar och undvik breda ombyggnader.
+- Ta inte bort eller skriv över befintlig projektdata. Var särskilt försiktig med Supabase, RLS, Storage, historiska dagboksrader och befintliga projektkopplingar.
+- Testa varje steg separat, både den nya funktionen och de befintliga funktioner som ändringen kan påverka. Om något oväntat går sönder: stoppa, felsök och återställ vid behov innan arbetet fortsätter.
+- Gå inte vidare till nästa steg förrän föregående steg är färdigbyggt, testat och uttryckligen godkänt av användaren.
+- Ingen merge till `main`, Production-publicering, databasändring eller Edge Function-deploy utan det godkännande som krävs för den aktuella åtgärden.
+- **Överlämningsfilerna är obligatoriska.** Efter varje avslutat utvecklingsmoment ska både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` uppdateras. Överlämningen ska ange vad som ändrats, vilka filer/tabeller som berörts, branch och HEAD/commit, CI/build/Preview-status, manuella testresultat, kända fel/risker och exakt nästa steg. Skilj tydligt mellan implementerat, automatiskt testat, Preview-verifierat och manuellt godkänt.
+- Nästa chatt ska kunna fortsätta från filerna utan att användaren behöver återberätta projektbakgrund eller tidigare beslut.
+
+### Status för det nya arbetet
+
+- Arbetsordningen är beslutad, men **inget av de fyra stegen har påbörjats**.
+- Ingen kod, databas, användardata, Edge Function eller deployment har ändrats i samband med beslutet om arbetsordningen.
+- Innan steg 1 startar ska den befintliga kravspecifikationen för Kalender & planering läsas och användas som enda omfattningsunderlag, tillsammans med uttryckliga kompletteringar som användaren redan har godkänt.
+- Nuvarande fungerande app ska betraktas som skyddad utgångspunkt. Senast verifierad branch HEAD före denna dokumentationsuppdatering: `bfb5cac52e66fdee9ac173cd044699024183efda`.
+
+---
+
 ## SENASTE ÄNDRING – Dagbokens veckovy godkänd av användaren (13 december 2026)
 
 - Användaren godkände en avgränsad ändring av **endast presentationen i Dagbokens översikt**. Vecka är nu förvalt läge när Dagboken öppnas.
