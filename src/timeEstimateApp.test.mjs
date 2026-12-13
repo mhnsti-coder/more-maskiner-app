@@ -89,7 +89,7 @@ test('search is submitted in place and the work rows and totals share one panel'
 
 test('searching for altan finds the source-referenced trall construction items', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
-  assert.match(component, /query\.includes\('altan'\)/);
+  assert.match(component, /\['altan', 'terrass', 'trall', 'trädäck'\]\.some\(term => query\.includes\(term\)\)/);
   assert.match(component, /item\.workArt === 23 && \['401','402','403'\]\.includes\(item\.point\)/);
   const items = TIME_ESTIMATE_DATA.items.filter(item => item.workArt === 23 && ['401','402','403'].includes(item.point));
   assert.equal(items.length, 3);
