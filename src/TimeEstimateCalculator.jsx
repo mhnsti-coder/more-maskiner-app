@@ -285,6 +285,9 @@ export default function TimeEstimateCalculator({
               {showQuantity && <label className="te-field te-quantity-field"><span>{item?.workArt === 42 && ['301','302','303','304','305','306'].includes(item.point) ? 'Hela ytans mängd' : 'Ange mängd'}{line.unit || item?.unit ? ` (${line.unit || item.unit})` : ''}</span>
                 <input value={line.quantity || ''} onChange={event => updateLine(line.id, 'quantity', event.target.value)} inputMode="decimal" placeholder="0"/>
               </label>}
+              {special === 'concrete-method' && <label className="te-field" style={{ gridColumn: '1 / -1' }}><span>Gjutmetod</span><select value={line.concreteMethod || ''} onChange={event => updateLine(line.id, 'concreteMethod', event.target.value)}>
+                <option value="">Välj gjutmetod</option><option value="crane">Kran</option><option value="pumpVertical">Vertikal pump</option><option value="pumpHorizontal">Horisontell pump</option><option value="vibCrane">Vibrationsfri betong – kran</option><option value="vibPumpVertical">Vibrationsfri betong – vertikal pump</option><option value="vibPumpHorizontal">Vibrationsfri betong – horisontell pump</option>
+              </select></label>}
               <label className="te-field te-own-time"><span>Egen uppskattad tid (timmar)</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="decimal" placeholder="Valfritt"/></label>
             </div>
             {isUnscheduled && <div className="te-warning"><Info size={16}/> Referenstid saknas i underlaget. Ange snickarens egen uppskattade tid.</div>}
@@ -294,9 +297,6 @@ export default function TimeEstimateCalculator({
               <label className="te-field"><span>Höjd från arbetsplan till ovankant material (m)</span><input value={line.workHeight || ''} onChange={event => updateLine(line.id, 'workHeight', event.target.value)} inputMode="decimal" placeholder="Ange höjd"/></label>
               <label className="te-check"><input type="checkbox" checked={Boolean(line.heightFromLift)} onChange={event => updateLine(line.id, 'heightFromLift', event.target.checked)}/> Saxlift eller bomlift används (höjdtillägg startar vid 5 m)</label>
             </div>}
-            {special === 'concrete-method' && <label className="te-field"><span>Gjutmetod</span><select value={line.concreteMethod || ''} onChange={event => updateLine(line.id, 'concreteMethod', event.target.value)}>
-              <option value="">Välj gjutmetod</option><option value="crane">Kran</option><option value="pumpVertical">Vertikal pump</option><option value="pumpHorizontal">Horisontell pump</option><option value="vibCrane">Vibrationsfri betong – kran</option><option value="vibPumpVertical">Vibrationsfri betong – vertikal pump</option><option value="vibPumpHorizontal">Vibrationsfri betong – horisontell pump</option>
-            </select></label>}
             {special === 'lift-passages' && <div className="te-special-fields">
               <label className="te-field"><span>Arbetshöjd (m)</span><input value={line.workHeight || ''} onChange={event => updateLine(line.id, 'workHeight', event.target.value)} inputMode="decimal" placeholder="Ange höjd"/></label>
               <label className="te-field"><span>Antal faktiska passager</span><input value={line.passages || ''} onChange={event => updateLine(line.id, 'passages', event.target.value)} inputMode="numeric" placeholder="Antal passager"/></label>
