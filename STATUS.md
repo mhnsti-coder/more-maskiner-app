@@ -1,3 +1,12 @@
+## SENASTE STATUS – Fönster & dörrar verifierat mellan enheter; manual korrigerad (13 december 2026)
+
+- **Manuellt verifierat av användaren:** fristående Fönster & dörrar-dokumentation sparad i Sparade beräkningar öppnades på datorn med fasadbilden kvar efter att den skapats på mobilen. Flödet fungerar mellan enheter med samma företagskonto.
+- Ingen ny bildlagring eller projektkoppling behövs för detta arbetsflöde. Den tidigare formuleringen om att bilderna bara skulle finnas lokalt var felaktig.
+- `ANVANDARMANUAL.md` uppdaterad med korrekt beskrivning av molnsparning, bilder, markeringar och mått mellan enheter. Commit: `4f12164364799460899be3344f5449987b98ce2e`.
+- Komplett PDF-manual skapad och levererad till användaren: `/mnt/data/ByggKalk_Anvandarmanual.pdf`. PDF är ännu inte incheckad i repot.
+- Nästa steg: om PDF:en ska distribueras med appen, bestäm målplats och checka in PDF-filen i arbetsbranchen. Håll PDF-innehållet synkroniserat med `ANVANDARMANUAL.md`.
+- Inga ändringar i appkod, bildlagring, main eller Production gjorda i detta ärende.
+
 ## SENASTE STATUS – Tidsuppskattning: gjutmetod direkt efter mängd + manual uppdaterad (13 december 2026)
 
 - Användaren har bekräftat att den föregående förbättringen av Tidsuppskattning fungerar helt perfekt.
