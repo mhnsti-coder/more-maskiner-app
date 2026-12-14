@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { supabase } from './supabase.js';
+import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards } from './CalculationResultCards.jsx';
 export { jsPDF };
 export function addByggKalkPdfFooter(pdf, pageWidth = 210) {
   const pageCount = pdf.getNumberOfPages();
@@ -330,20 +331,17 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
 
 export async function downloadSavedCalculationsPdf({companyId,companyName,companyLogoPath='',saved=[]}) {
   const sections=saved.map(item=>{
-    const inputData={...(item.data||{})};
-    delete inputData.marking;
-    if(inputData.survey&&typeof inputData.survey==='object'){
-      inputData.survey={...inputData.survey};
-      delete inputData.survey.marking;
-    }
+    const calculation={calculation_type:item.tool,input_values:item.data||{},result_values:item.result||{}};
+    const resultCards=buildCalculationResultCards(calculation);
+    const dimensions=removeDuplicateDimensionCards(buildDimensionCards(calculation.input_values,calculation.result_values,item.tool),resultCards);
     return {
       title:String(item.toolName||'Beräkning'),
       rows:[
         ...(String(item.data?.marking||'').trim()?[['Märkning',String(item.data.marking).trim()]]:[]),
         ['Beräkning',String(item.title||item.toolName||'Beräkning')],
         ['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],
-        ...flatten(inputData).map(([label,value])=>['Indata / '+label,value]),
-        ...flatten(item.result||{}).map(([label,value])=>['Resultat / '+label,value])
+        ...resultCards.map(card=>[card.label,card.value]),
+        ...dimensions.map(([label,value])=>[label,value])
       ]
     };
   });
