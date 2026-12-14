@@ -4801,3 +4801,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommits i arbetsgrenen: `4653c3a` (gemensam formatterare), `50fe40a` (Projektarkiv och projekt-PDF), `b5b742e` (resultatvy och PDF), `d9a6fa8` (Staket/Fasad & panel), `cc5ed94` (CSS), `06549c7` (filtrering av bildpayloads), `57f78ab` (beräkningsnamn), `1156031` (enhetsformat), `4bad4d6` (test), `57c9b3c` (rensning av platshållarrader i projekt-PDF).
 - **Ej verifierat ännu:** GitHub CI, Vite-build och Vercel Preview för aktuell branch HEAD. Manuellt test i samtliga beräkningsboxar och PDF återstår.
 - Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen avsedd ändring av Supabase, `main`, Production eller ByggKalk.se. Kalenderboxen är inte en del av detta arbete.
+
+- Komplettering efter första implementationen: dimensioner i materialval och standardlängder visas nu med enhet (mm/m), och rekommenderade antal visas med stycken. Testet kontrollerar även den formaterade dimensionen. Commits: `72ccb50`, `087a512`.
