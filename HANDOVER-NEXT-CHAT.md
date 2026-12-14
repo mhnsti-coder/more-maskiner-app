@@ -4410,3 +4410,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - CI hittade ett befintligt test som förutsatte den gamla dubblerade projekttiteln `projectLabel(project)`. PDF-titeln är nu avsiktligt ändrad till projektnummer + projektnamn, eller enbart projektnamn, så kundnamn inte upprepas när det är identiskt med projektnamnet.
 - Testförväntningen är uppdaterad. Appändringarna i föregående korrigeringsserie är oförändrade.
 - Ny CI-körning inväntas. Vercel Preview är fortsatt blockerad av Vercels gräns för deployment-anrop. Production är orörd.
+
+
+## Dimensioner i resultat och inköpslista – 14 december 2026
+- Korrigering av tidigare för bred lösning: dimensioner hämtas nu endast från de uttryckliga valfälten i respektive beräkningsbox. Ingen rekursiv sökning bland alla inmatningsvärden eller beräkningsresultat.
+- Resultatvyn visar endast vald dimension där beräkningen har ett faktiskt dimensionsval. Boxar utan sådant val får ingen dimensionsruta.
+- Samma helper används i resultatvyn, Projektarkivet och inköpslistans resultatsektion. Staket/fasad-panel använder samma helper i sin fristående beräkningsvy.
+- Valda fält: materialdimension för relevanta materialgrupper; valda dimensioner/c/c per väggyta; tralldimension; bräd-/panel-/lockläktsdimension; foderbredd i Smyg & foder samt Fönster & dörrar.
+- Inga formler, beräkningsregler, valbara alternativ eller andra funktioner ska ändras. PDF:ens befintliga layout behålls.
+- Ändrade filer: src/CalculationResultCards.jsx, src/main.jsx, src/ProjectsWorkspace.jsx, src/FenceCladdingCalculator.jsx. Tester och CI/Preview ska verifieras innan användartest.
