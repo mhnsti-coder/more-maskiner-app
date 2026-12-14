@@ -4489,3 +4489,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Inköpsraderna behålls eftersom de är själva resultatet av inköpsberäkningen. Resultatkort/dimensioner behålls.
 - Kodcommit: `1d0dfdcfe8fe56f13283df41e137b8b82d02d92e`.
 - Ej verifierat i Preview. Ska ingå i samma nästa Preview som väggfixen och den klickbara arbetstidsraden.
+
+- Testuppdatering: `src/appStructure.test.mjs` verifierar nu den nya PDF-underrubriken och att sektionen ”Projektuppgifter” inte längre ingår. Commit `383a2a08f5cf3e69719d3f0d78aae8a0364f8682`.
