@@ -10,6 +10,7 @@ const members = readFileSync(new URL('./CompanyMembersPanel.jsx', import.meta.ur
 const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+const calculationResultCards = readFileSync(new URL('./CalculationResultCards.jsx', import.meta.url), 'utf8');
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
 const savePanel = readFileSync(new URL('./SaveDestinationPanel.jsx', import.meta.url), 'utf8');
 const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
@@ -333,13 +334,14 @@ test('Saved calculations archive exposes PDF but not technical JSON export', () 
 });
 
 
-test('Project calculation summaries use Swedish labels and hide internal or invalid values', () => {
-  assert.match(projectWorkspace, /totalExcelPieces:'Antal längder'/);
-  assert.match(projectWorkspace, /totalStandingStuds:'Antal stående reglar'/);
-  assert.match(projectWorkspace, /stockLengthM:'Längd per bräda'/);
-  assert.match(projectWorkspace, /const ignored=new Set\(\['group','sourceRule'/);
-  assert.match(projectWorkspace, /if\(!Number\.isFinite\(numeric\)\)continue/);
-  assert.match(projectWorkspace, /if\(!label\)continue/);
+test('Project calculation summaries use shared Swedish labels and hide internal or invalid values', () => {
+  assert.match(projectWorkspace, /buildCalculationResultCards\(item\)/);
+  assert.match(calculationResultCards, /totalExcelPieces:'Antal längder'/);
+  assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
+  assert.match(calculationResultCards, /stockLengthM:'Längd per bräda'/);
+  assert.match(calculationResultCards, /const ignored=new Set\(\['group','sourceRule'/);
+  assert.match(calculationResultCards, /if\(!Number\.isFinite\(numeric\)\)continue/);
+  assert.match(calculationResultCards, /if\(!label\)continue/);
 });
 
 
