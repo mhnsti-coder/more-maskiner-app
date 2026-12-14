@@ -5023,3 +5023,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Försök att skapa ny Preview från exakt HEAD `7d4f36a` nekades av Vercel med 402 `api-deployments-free-per-day`; Vercel anger att ny deployment kan försökas om 24 timmar. Den senast READY Preview är äldre commit `1d0dfdc`, så den verifierar inte hela aktuell branch.
 - Vercels aggregerade runtime error-kontroll för senaste 24 timmarna returnerade inga runtime errors; det utesluter inte ett klientfel i React i höjdfältet.
 - Nästa steg: analysera hela väggformulärets state-/renderflöde och beräkningsresultat vid tangenttryckning; lägg till ett reproducerbart test eller tydlig felgräns/loggning om det behövs. Ändra inte bara beräkningsvillkoret igen utan att identifiera renderfelet. När Vercel-kvoten återställts, skapa Preview från aktuell HEAD och testa höjdfältet innan andra moment godkänns.
+
+## 2026-12-14 – Gemensamt klientfel i kalkylboxarna identifierat och rättat
+- Användaren testade Preview från commit `7d4f36a` och rapporterade svart skärm i Reglar, stomme & panel vid höjdinmatning, Materialåtgång vid inmatning, Trall vid kortsidans mått samt att Smyg & foder inte gick att öppna.
+- Orsak identifierad i `src/main.jsx`: `buildCalculationResultCards` anropades i resultatvyerna men saknades i importen från `CalculationResultCards.jsx`. Det gav ett klientfel (`ReferenceError`) när en kalkyl skulle visa resultat. Smyg & foder hade förifyllda mått och kunde därför krascha direkt vid öppning.
+- Rättat genom att lägga till den saknade importen. Kodcommit: `24de67ee951121db6e8f8eb61b4cd13d13a9c87d`.
+- Regressionstest tillagt i `src/appStructure.test.mjs` så att huvudfilens import och komponentens export kontrolleras. Testcommit: `b89f8472e3103bb0adac4dd014b705bade47c5c4`.
+- Fixen är ännu inte verifierad i CI eller i en ny Vercel Preview. Bygg inte vidare på antagandet att felet är löst förrän CI är grön, Preview är READY från uppdaterad branch och användaren har testat alla fyra berörda boxar.
+- Nästa steg: kontrollera CI för senaste branch HEAD, skapa enbart Preview från `byggkalk-boxar-och-fristaende-fonster-dorrar`, verifiera exakt commit och testa Reglar/stomme/panel, Materialåtgång, Trall samt Smyg & foder. Ingen Production-deploy, ingen merge till `main`, inga andra kodändringar.
