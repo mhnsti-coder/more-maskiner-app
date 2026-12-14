@@ -4622,3 +4622,15 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - I boxen **Skapa Projekt** ska användaren kunna tilldela **flera anställda** till samma projekt, inte bara en enda anställd.
 - Projektets bemanning ska alltså stödja en lista/grupp av tilldelade anställda. Kalendern ska kunna visa projektets bemanning och faktisk registrerad arbetstid per arbetare från Dagboken.
 - Detta ersätter formuleringen om att tilldela ”en anställd”. Övrig målbild och prioritering är oförändrad: Kalender & planering först; projektboxen är ett senare moment.
+
+
+## NYTT BESLUT – projektgrunden byggs före Kalender & planering (14 december 2026)
+
+- Användaren har beslutat att skapa projektgrunden först, så att Kalender & planering senare kan byggas ovanpå en färdig projektstruktur och därefter främst knytas ihop med befintliga dataflöden.
+- **Ny arbetsordning:**
+  1. Bygg boxen **Skapa Projekt** med projektets grunduppgifter och möjlighet att tilldela flera anställda till samma projekt.
+  2. Koppla den till befintligt projektarkiv, som byter visningsnamn till **Våra Projekt**. Bevara befintliga projekt, projektdata, sparade beräkningar och efterhandskoppling av beräkningar.
+  3. Bygg därefter **Kalender & planering** och knyt ihop kalendern med projekt, tilldelade anställda och Dagbokens faktiska arbetstider per arbetare.
+- **Dagboken ska fortsätta fungera precis som idag** som källa för registrerad arbetstid. Kalendern ska kunna visa arbetstid per arbetare utifrån Dagbokens registreringar.
+- Beräkningar ska även fortsättningsvis kunna sparas utan projekt under **Sparade beräkningar** och senare kopplas till befintligt projekt med den redan existerande funktionen.
+- Detta beslut ersätter tidigare arbetsordning där Kalender & planering skulle byggas först. Ingen implementation är gjord genom detta beslut; det ändrar endast planeringen. Före kodändring ska aktuell kod och kravspecifikation granskas, omfattningen hållas avgränsad och befintliga funktioner/data skyddas.
