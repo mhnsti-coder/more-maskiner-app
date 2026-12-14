@@ -339,17 +339,17 @@ test('Project calculation summaries use shared Swedish labels and only explicit 
   assert.match(calculationResultCards, /totalExcelPieces:'Antal längder'/);
   assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
   assert.match(calculationResultCards, /export function buildDimensionCards/);
-  assert.match(calculationResultCards, /if\\(type==='trall'\\)return card\\('Tralldimension',\\[input\\.dimension\\]\\)/);
-  assert.match(calculationResultCards, /if\\(type==='wall'\\)/);
-  assert.match(calculationResultCards, /if\\(type==='fence'\\)/);
-  assert.match(calculationResultCards, /if\\(type==='trim'\\|\\|type==='openings'\\)/);
+  assert.ok(calculationResultCards.includes("if(type==='trall')return card('Tralldimension',[input.dimension])"));
+  assert.ok(calculationResultCards.includes("if(type==='wall')"));
+  assert.ok(calculationResultCards.includes("if(type==='fence')"));
+  assert.ok(calculationResultCards.includes("if(type==='trim'||type==='openings')"));
   assert.equal(calculationResultCards.includes('function collect('), false);
   assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
   assert.match(calculationResultCards, /Array\.isArray\(entry\)\?entry:\[entry\?\.label,entry\?\.value\]/);
-  assert.match(main, /buildDimensionCards\\(d,result,active\\)/);
-  assert.match(projectWorkspace, /buildDimensionCards\\(item\\.input_values\\|\\|\\{\\},item\\.result_values\\|\\|\\{\\},item\\.calculation_type\\)/);
-  assert.match(projectWorkspace, /removeDuplicateDimensionCards\\(/);
-  assert.match(fenceCalculator, /buildDimensionCards\\(\\{mode,\\.\\.\\.d\\},result,'fence'\\)/);
+  assert.ok(main.includes('buildDimensionCards(d,result,active)'));
+  assert.ok(projectWorkspace.includes('buildDimensionCards(item.input_values||{},item.result_values||{},item.calculation_type)'));
+  assert.ok(projectWorkspace.includes('removeDuplicateDimensionCards('));
+  assert.ok(fenceCalculator.includes("buildDimensionCards({mode,...d},result,'fence')"));
 });
 
 
