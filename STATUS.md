@@ -5030,5 +5030,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Rättat genom att lägga till den saknade importen. Kodcommit: `24de67ee951121db6e8f8eb61b4cd13d13a9c87d`.
 - Regressionstest tillagt i `src/appStructure.test.mjs` så att huvudfilens import och komponentens export kontrolleras. Testcommit: `ec880c6ee45c9efefb836bc999af892733f28b9d`.
 - Testassertionen använder explicita strängkontroller för att undvika ett felaktigt escape-mönster i testets regex.
-- Fixen är ännu inte verifierad i CI eller i en ny Vercel Preview. Bygg inte vidare på antagandet att felet är löst förrän CI är grön, Preview är READY från uppdaterad branch och användaren har testat alla fyra berörda boxar.
+- GitHub CI run 2400 för kod-/testcommit `ec880c6ee45c9efefb836bc999af892733f28b9d` är SUCCESS: `npm test`, `npm run build` och Deno-kontrollen passerade. En ny Vercel Preview med fixen är ännu inte verifierad. Felet får inte markeras som användartestat/löst förrän Preview är READY och användaren har testat alla fyra berörda boxar.
 - Nästa steg: kontrollera CI för senaste branch HEAD, skapa enbart Preview från `byggkalk-boxar-och-fristaende-fonster-dorrar`, verifiera exakt commit och testa Reglar/stomme/panel, Materialåtgång, Trall samt Smyg & foder. Ingen Production-deploy, ingen merge till `main`, inga andra kodändringar.
