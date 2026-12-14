@@ -334,19 +334,21 @@ test('Saved calculations archive exposes PDF but not technical JSON export', () 
 });
 
 
-test('Project calculation summaries use shared Swedish labels and hide internal or invalid values', () => {
-  assert.match(projectWorkspace, /buildCalculationResultCards\(item\)/);
+test('Project calculation summaries use shared Swedish labels and only explicit selected dimensions', () => {
+  assert.match(projectWorkspace, /buildCalculationResultCards\\(item\\)/);
   assert.match(calculationResultCards, /totalExcelPieces:'Antal längder'/);
   assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
-  assert.match(calculationResultCards, /stockLengthM:'Längd per bräda'/);
-  assert.match(calculationResultCards, /if\(!label\|\|!Number\.isFinite\(numeric\)\)return \[\]/);
-  assert.match(calculationResultCards, /if\(skipArrays\)return rows/);
-  assert.match(calculationResultCards, /selectedStockLengthM:'Vald standardlängd'/);
-  assert.match(calculationResultCards, /calculationType==='trall'/);
+  assert.match(calculationResultCards, /export function buildDimensionCards/);
+  assert.match(calculationResultCards, /if\\(type==='trall'\\)return card\\('Tralldimension',\\[input\\.dimension\\]\\)/);
+  assert.match(calculationResultCards, /if\\(type==='wall'\\)/);
+  assert.match(calculationResultCards, /if\\(type==='fence'\\)/);
+  assert.match(calculationResultCards, /if\\(type==='trim'\\|\\|type==='openings'\\)/);
+  assert.doesNotMatch(calculationResultCards, /function collect\\(/);
   assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
-  assert.match(main, /buildDimensionCards\(d,result,active\)/);
-  assert.match(projectWorkspace, /buildDimensionCards\(item\.input_values\|\|\{\},item\.result_values\|\|\{\},item\.calculation_type\)/);
-  assert.match(projectWorkspace, /removeDuplicateDimensionCards\(/);
+  assert.match(main, /buildDimensionCards\\(d,result,active\\)/);
+  assert.match(projectWorkspace, /buildDimensionCards\\(item\\.input_values\\|\\|\\{\\},item\\.result_values\\|\\|\\{\\},item\\.calculation_type\\)/);
+  assert.match(projectWorkspace, /removeDuplicateDimensionCards\\(/);
+  assert.match(fenceCalculator, /buildDimensionCards\\(\\{mode,\\.\\.\\.d\\},result,'fence'\\)/);
 });
 
 
