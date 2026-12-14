@@ -4393,3 +4393,14 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Befintlig Preview `https://more-maskiner-nwygouuy4-mhnsti-coder.vercel.app` är READY på commit `8cf9577`. Den innehåller appändringarna men inte den efterföljande testfilskorrigeringen.
 - Försök att skapa ny Preview för korrigerad commit stoppades av Vercel med 402 `api-deployments-free-per-day`: gränsen är nådd och Vercel anger att ny deployment kan försökas om 24 timmar. Ingen Production-deployment eller promotion har gjorts.
 - Nästa steg: när Vercel-kvoten återställts skapas en Preview från aktuell branch/HEAD och användaren testar resultatvyn, Projektarkivet och inköps-PDF:en.
+
+
+## 2026-12-14 – Korrigering efter användarens underkännande av resultatkort/PDF
+- Användaren underkände föregående leverans med tre konkreta fel: Trall visade samtliga jämförelselängder som dimensionskort trots att bara en längd är vald; Reglar, stomme & panel visade samma längd både som resultatkort och dimensionskort; Inköpslista-PDF blev lång, splittrad och svårläst.
+- Kodändringarna i denna korrigeringsserie:
+  - `CalculationResultCards.jsx`: resultat-arrayer ignoreras vid dimensionsinsamling så jämförelsealternativ inte misstas för valda mått. Trall visar i stället endast `selectedStockLengthM` när den finns. Gemensam funktion tar nu hänsyn till beräkningstyp.
+  - Resultatkort och dimensionskort dedupliceras när de visar samma sak (inköpslängd, spill eller c/c) i Projektarkivet och PDF.
+  - `main.jsx` skickar in aktiv beräkningstyp till dimensionsurvalet.
+  - `ProjectsWorkspace.jsx`: Projektarkivet använder samma deduplicerade dimensionsurval. Inköps-PDF visar nu inköpslista, projektuppgifter och kompakta resultat per beräkning i stället för att skriva ut hela den nästlade indatan. Projektnamn i PDF-titeln visas inte dubbelt när kund och projektnamn är samma.
+  - `appStructure.test.mjs`: tester uppdaterade för valda trallängder, deduplicering och kompakt PDF.
+- Ändringarna är inte godkända förrän CI passerat, ny Vercel Preview är tillgänglig och användaren har granskat Trall, Projektarkivet och PDF visuellt. Production får inte röras.
