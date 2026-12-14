@@ -5256,3 +5256,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Texten vid medarbetarlistan säger uttryckligen att användaren ska markera övriga medarbetare.
 - Endast information/presentation ändras. Befintlig medlemslogik och projektdata lämnas orörda.
 - CI och Preview återstår. Endast utvecklingsgrenen; ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-14 – Behörighetsrättning för projektens UPDATE
+- Felet `permission denied for table projects` berodde på att rollen `authenticated` saknade SQL-privilegiet UPDATE på `public.projects`, trots att RLS och en befintlig företagsmedlemsbaserad UPDATE-policy fanns.
+- Supabase-migration `20261214200000_grant_projects_update_access` har applicerats och versionshanterats i `supabase/migrations/20261214200000_grant_projects_update_access.sql`: `GRANT UPDATE ON TABLE public.projects TO authenticated;`.
+- Verifierat efteråt: authenticated har UPDATE, RLS är fortsatt aktiverat och befintlig policy `private.is_company_member(company_id)` gäller fortsatt. Behörigheten öppnas alltså inte för anonyma användare eller utanför befintlig RLS.
+- CI, Preview och användartest återstår. Endast aktuell utvecklingsgren; ingen Production-deploy eller merge till `main`.
