@@ -1,5 +1,17 @@
 
 
+# UPPFÖLJNING – Dagbok arbetsmoment / Projektarkiv arbetstid – databasmigration genomförd (14 december 2026)
+
+- Användaren godkände uttryckligen: ”Kör”.
+- Supabase-migrationen applicerades framgångsrikt på det aktiva projektet **More-maskiner** (project ref `gjjtavsxpznxcuzfoqfq`). Migrationen är registrerad i Supabase som version `20261214123808` / `project_diary_work_moments`.
+- Verifiering via SQL: båda kolumnerna `work_moment_id` och `work_moment_name` finns på `public.project_diary_entries`; RPC `public.get_project_diary_summary(uuid, uuid)` finns; `authenticated` har EXECUTE och `anon` saknar EXECUTE.
+- Befintliga dagboksrader har inte uppdaterats eller skrivits över av migrationen. Schemaändringen gäller den delade Supabase-databasen som används av Preview/Production; ingen Production-appdeployment har gjorts.
+- Supabase Issues-kontroll efter migrationen: inga kritiska fynd i det returnerade urvalet. Varning finns för att den nya SECURITY DEFINER-RPC:n kan köras av authenticated. Detta är avsiktligt för aggregering över medarbetares personliga dagboksrader; funktionen kräver auth.uid(), aktivt företagsmedlemskap via private.is_company_member och verifierar projektets company_id. EXECUTE är återkallad från PUBLIC och anon, och endast authenticated har beviljats. Övriga rapporterade varningar omfattar befintliga RLS-initplaner, lösenordsskydd och andra tidigare funktioner.
+- **Nästa steg:** användartesta aktuell Preview: (1) arbetsmomentväljaren visar bara moment i valt projekt, (2) registrera/redigera tid, (3) Dagbokens summering per moment, (4) Projektarkivets summering per person/moment/projekt, (5) knappen **Visa arbetstid PDF**. Manuellt test är ännu inte utfört.
+- Kod-HEAD för appändringen: `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e`; CI run 49287536620 SUCCESS; Vercel Preview READY: https://more-maskiner-c21jsw5l5-mhnsti-coder.vercel.app. Dokumentationsuppdateringarna är separata från kodändringen.
+- Fortsatt endast branch `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i main, ingen Production-deploy och ingen ändring av ByggKalk.se.
+
+
 # PÅGÅENDE MOMENT – Dagbok kopplas till projektets arbetsmoment och Projektarkivets arbetstid (14 december 2026)
 
 - **Kod-HEAD:** `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
