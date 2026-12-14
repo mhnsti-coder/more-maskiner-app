@@ -5139,3 +5139,17 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Dagbokens nuvarande registrering ska bevaras oförändrad och fortsätta vara källan för faktisk arbetstid.
 - Bevara befintlig efterhandskoppling av sparade beräkningar till projekt samt sparande utan projekt under **Sparade beräkningar**.
 - Denna arbetsordning ersätter tidigare anteckningar om att Kalender & planering ska implementeras först. Ingen kodändring är gjord genom detta beslut; endast planeringen ändras.
+
+
+## 2026-12-14 – Avgränsning bekräftad för nästa moment: endast ny box Skapa Projekt
+
+- Nästa utvecklingsmoment gäller **enbart den nya boxen Skapa Projekt** och den avgränsade projektkoppling som krävs för att den ska fungera med befintliga projekt.
+- **Inga ändringar får göras i beräkningsboxarna, beräkningslogiken, beräkningsresultaten eller PDF-/beräkningsfunktionerna.** Inga beräkningar ska byggas om eller påverkas.
+- **Befintliga projekt får inte påverkas eller förlora information/funktionalitet.** Alla befintliga projekt, projektuppgifter, medarbetarkopplingar, sparade beräkningar, dagboksregistreringar och projektkopplingar ska bevaras.
+- Den befintliga funktionen att i efterhand koppla en redan sparad beräkning till ett befintligt projekt ska fortsätta fungera. Beräkningar ska fortsatt kunna sparas utan projekt under **Sparade beräkningar**.
+- Skapandet av nya projekt ska ske via den nya boxen **Skapa Projekt**. Befintligt projektarkiv byter visningsnamn till **Våra Projekt**; det ska inte ersättas med en ny projektlagring eller ett nytt parallellt projektregister.
+- Boxen ska stödja tilldelning av flera anställda till samma projekt. Kalender & planering byggs senare ovanpå projektgrunden enligt den senast beslutade arbetsordningen.
+- Före kodändring ska befintlig projektmodell och berörda flöden granskas. Återanvänd befintlig struktur där det går och gör minsta möjliga ändring.
+- **Utanför omfattningen:** alla andra funktioner, särskilt beräkningar, resultat, PDF:er och Dagbokens nuvarande tidsregistrering. Ingen kodändring är gjord genom detta förtydligande.
+- Arbetet sker endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, Production eller ByggKalk.se.
+- Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` ska uppdateras efter varje utvecklingssteg.
