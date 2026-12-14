@@ -1,3 +1,37 @@
+# AKTUELL STATUS – Projektarkivets avslutsflöde godkänt (14 december 2026)
+
+## Senaste verifierade version
+- Branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`
+- HEAD vid senaste kod-/Preview-kontroll: `2801ecd561b93271e9f217895131c7f88901afde`
+- Vercel Preview: **READY** – https://more-maskiner-mcg1w1xdr-mhnsti-coder.vercel.app
+- Ingen merge till main, ingen Production-publicering och ingen ändring av ByggKalk.se.
+- CI: inga workflow runs returnerades för denna HEAD vid kontroll. CI är därför **inte bekräftat**.
+
+## Projektarkiv – genomfört och manuellt godkänt
+- Tre tydliga statusboxar bredvid varandra: Planerade (blå), Aktiva (grön), Avslutade (grå). Boxarna visar antal och öppnar vald projektlista.
+- Projektstatus kan ändras mellan Aktivt och Avslutat av projektmedlem.
+- Avslut öppnar en dialog med frivillig avslutsnotering.
+- Statushändelse och notering sparas i `project_status_history`; historiken visas på projektsidan och bevaras vid återaktivering.
+- Återöppning ändrar status tillbaka till Aktivt utan att skriva över tidigare historik.
+- Projektstatusändring görs via RPC `change_project_status`, som kontrollerar att användaren är ansluten till projektet och sparar status + historik i samma databastransaktion.
+- Användaren har testat i Preview: avslut, kommentar och återaktivering fungerade hela vägen. UI godkänt.
+- Ändrade filer i senaste avslutsmomentet: `src/ProjectsWorkspace.jsx`, `src/projectStore.js`, `src/projects.css`.
+- Migration för historik/RPC: `20261214130000_project_status_history_and_closure_notes`.
+- Tidigare tillägg i samma projektarkivarbete: tabellen `project_members` samt åtkomst-/RLS-justeringar via migrationerna `20261214120000_project_members_and_status_actions` och `20261214123000_grant_project_members_access`. Ett upptäckt tabellbehörighetsfel rättades och projektarkivet kunde därefter öppnas.
+- Administratörsavisering är implementerad via Interninfo (push om konfigurerat), men faktisk mottagning har inte uttryckligen bekräftats av användaren.
+
+## Återstår att verifiera
+- Ändra startdatum för ett planerat projekt och kontrollera att projektstatus räknas om korrekt.
+- Verifiera separat att administratörsavisering tas emot, om den delen ska testas i denna omgång.
+- CI för aktuell HEAD är inte bekräftad.
+
+## Nästa steg enligt godkänd arbetsordning
+1. Slutför riktat test av planerat projekts startdatum.
+2. Därefter påbörjas **Kalender & planering** enligt den befintliga godkända kravspecifikationen. Kravspecifikationen är enda omfattningsunderlag; inga egna tillägg.
+3. Fortsätt endast på utvecklingsgrenen. Ändra inte main, Production eller ByggKalk.se. Skydda befintliga funktioner och data.
+
+---
+
 ## NY ARBETSORDNING BESLUTAD – Kalender & planering och projektstruktur (13 december 2026)
 
 Användaren har beslutat följande ordning för det kommande utvecklingsarbetet i ByggKalk-appen. Detta är den gällande arbetsordningen:
