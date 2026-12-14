@@ -5237,3 +5237,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Uppdateringen verifierar att databasen faktiskt returnerar den uppdaterade projektraden. Om ingen rad uppdateras visas ett fel i stället för att användaren får intrycket att sparandet lyckades.
 - Ingen schemaändring eller massändring av projektdata. Övriga projektfunktioner, beräkningar, PDF och Dagboken lämnas orörda.
 - CI, Preview och användartest återstår. Endast utvecklingsgrenen; ingen Production-deploy och ingen merge till `main`.
+
+
+## 2026-12-14 – Verifiering av startdatumfix
+- Kodcommit `fdb25c5b5cf79411b531f277fef192ee636e1592` har **grön CI**, run #2459 (tester, build och Deno-kontroll godkända).
+- Vercel Preview är blockerad av HTTP 402 `api-deployments-free-per-day`, med nytt försök om cirka 24 timmar. Senaste READY Preview är äldre och verifierar inte fixen.
+- Vänta med användartest tills en Preview från aktuell branch HEAD är READY. Testa både datumändring/sparning och knappens röda, tydliga utseende. Ingen Production-deploy eller merge till `main`.
