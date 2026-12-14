@@ -451,7 +451,9 @@ test('Project purchase PDF uses concise selected results without dumping all inp
   assert.match(projectWorkspace, /subtitle:'Färdiga inköpsmängder och beräkningsresultat/);
   assert.doesNotMatch(projectWorkspace, /title:'Projektuppgifter'/);
   assert.doesNotMatch(projectWorkspace, /presentation\[0\]\.rows/);
-  assert.match(projectWorkspace, /title:'Inköpslista – '\+\(project\.project_number/);
+  assert.match(projectWorkspace, /title:''/);
+  assert.match(projectWorkspace, /marking:project\.project_number\|\|''/);
+  assert.match(projectWorkspace, /projectName:project\.name\|\|''/);
 });
 
 
