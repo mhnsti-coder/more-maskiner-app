@@ -5273,3 +5273,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - CI, ny Preview och användartest återstår. Endast aktuell utvecklingsgren; ingen Production-deploy eller merge till `main`.
 
 - Sparflödet för startdatum håller nu knappen i laddningsläge tills projektlistan har uppdaterats och uppdaterar datumet direkt från databasens svar, så användaren ser det nya datumet utan att behöva öppna om projektet.
+
+- Tillhörande test är uppdaterat för den nya medlemslayouten: verifierar att skaparen visas som redan inkluderad och inte går att lägga till en andra gång.
