@@ -4573,3 +4573,13 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Commits: 84e8cf2, bd6d9f0, 36bf41d.
 - Kvar före användartest: verifiera CI/test/build och skapa en ny READY Vercel Preview från aktuell branch HEAD. Ändringen är inte godkänd förrän användaren testat den nya Preview-versionen.
 - Endast branch byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, Production, eller ByggKalk.se.
+
+
+## 2026-12-14 – Resultatkort Reglar/stomme/panel och PDF godkända av användaren
+- Senaste verifierade Vercel Preview för resultatkortändringen är READY från kodcommit `84e8cf2457017ddad5c8a9335058defd0e74933e` (visas som `84e8cf2`): https://more-maskiner-k6zlhb4de-mhnsti-coder.vercel.app. Deployment: `dpl_8oaoPUdtnExm6t98y61qkr3jispw`. Preview är på enbart utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Användaren har bekräftat att den senaste Preview fungerar.
+- Användaren har granskat PDF:en och uttryckligen godkänt utseendet: ren och snygg. PDF-momentet markeras därmed som godkänt av användaren.
+- Reglar, stomme & panel: syll, hammarband och bärlina ska döljas när mängden är 0. När mängd finns ska resultatet visas i samma gemensamma resultatkort som övriga resultat, inte i en separat tabell/sektion. Ändringen finns i commits `84e8cf2`, `bd6d9f0` och `36bf41d`.
+- Branch HEAD vid dokumentationsuppdateringen: `53048ab92a26098ee7e9b11f18e70fda76d1ec21`. GitHub Actions `test-and-build` för exakt HEAD är SUCCESS (run `49373015653`). Vercels enda status för denna HEAD är rate-limit-fel; försök till ny deployment blockerades av `api-deployments-free-per-day` i 24 timmar. Det påverkar inte att Preview från `84e8cf2` är READY och användartestad.
+- Ingen Production-deploy, ingen merge till `main`, ingen ändring av ByggKalk.se.
+- Nästa steg: fortsätt från aktuell branch HEAD och bevara användarens godkännande av PDF:en. Skapa inte om eller ändra den godkända PDF-layouten utan nytt önskemål. Vid nästa Preview ska exakt commit verifieras innan användartest.
