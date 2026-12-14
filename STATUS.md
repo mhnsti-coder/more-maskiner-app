@@ -4991,3 +4991,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Endast presentationen ändrad. Dagbokens datakälla och registrering är oförändrade.
 - Kodcommits: `6a01daccbce4dfeb555a832c0d317f70597e6418`, `ef7f84edb6accb6d4a3bc5668bfe3c6f31c61507`.
 - Väntar på nästa Vercel Preview för verifiering. Ändringen ska testas tillsammans med höjdfältsfixen.
+
+
+## 2026-12-14 – PDF: renodlad projektresultatrapport
+- Projektets Inköpslista-PDF visar nu inköpsmängder och beräkningsresultat, utan separat block med projektuppgifter (startdatum/status/kund) och utan inmatnings-/beräkningssteg.
+- Inköpsrader och resultatkort/dimensioner behålls som färdiga beräkningsresultat.
+- Kodcommit: `1d0dfdcfe8fe56f13283df41e137b8b82d02d92e`.
+- Väntar på Preview-verifiering tillsammans med övriga ändringar.
