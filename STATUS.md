@@ -4786,3 +4786,18 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändringen är avgränsad till `src/HomeScreen.jsx` och `src/legacy.css`, samt dokumentationsuppdatering i denna fil och `HANDOVER-NEXT-CHAT.md`.
 - Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen main, merge, Production eller ByggKalk.se.
 - Vercel Preview/CI för den nya HEAD ska kontrolleras. Om Vercel stoppar Preview på grund av kvot ska det rapporteras tydligt; testa inte en äldre deployment.
+
+
+## Beräkningsresultat – komplett presentation i resultatvy, Projektarkiv och PDF (14 december 2026)
+
+- Användarens krav: resultatet av varje beräkning ska visas fullständigt direkt efter beräkningen, sparas och visas fullständigt i Projektarkivet samt återges i PDF. Dimensioner, antal, mängder, längder, spill och separata delrader ska följa med där uppgifterna finns i beräkningens sparade indata/resultat.
+- Beräkningsmotorer, formler, avrundningar, spillregler, mängdresultat och sparade värden får inte ändras. Arbetet gäller endast presentation och återanvändning av redan sparade indata/resultat.
+- Ny gemensam hjälpare `src/calculationPresentation.js` bygger läsbara svenska rader från sparad indata och resultat, inklusive nästlade rader/objekt. Tekniska ID-fält och bildpayloads filtreras bort.
+- `src/main.jsx`: den vanliga resultatvyn visar nu ett komplett beräkningsunderlag utöver boxarnas befintliga resultatpaneler. Den fristående PDF-exporten använder samma gemensamma redovisning.
+- `src/ProjectsWorkspace.jsx`: varje sparad beräkning i Projektarkivet visar nu både förutsättningar och fullständigt beräkningsresultat i stället för enbart ett begränsat urval av numeriska toppnivåfält. Projektets PDF tar med samma fullständiga uppgifter per sparad beräkning, utöver inköpslista där sådan finns. Tidsuppskattning är fortsatt separat och hanteras med befintlig särskild läsvy; den kopplas inte till dagboken eller faktiska timmar.
+- `src/FenceCladdingCalculator.jsx`: Staket och Fasad & panel visar samma fullständiga underlag i resultatvyn och använder den gemensamma redovisningen i PDF.
+- `src/projects.css`: responsiv tabellayout för detaljerna i Projektarkivet och resultatunderlaget.
+- Nytt test: `src/calculationPresentation.test.mjs`, som kontrollerar att dimensioner, antal, nästlade rader bevaras och att interna ID-/bilddata inte exponeras.
+- Kodcommits i arbetsgrenen: `4653c3a` (gemensam formatterare), `50fe40a` (Projektarkiv och projekt-PDF), `b5b742e` (resultatvy och PDF), `d9a6fa8` (Staket/Fasad & panel), `cc5ed94` (CSS), `06549c7` (filtrering av bildpayloads), `57f78ab` (beräkningsnamn), `1156031` (enhetsformat), `4bad4d6` (test), `57c9b3c` (rensning av platshållarrader i projekt-PDF).
+- **Ej verifierat ännu:** GitHub CI, Vite-build och Vercel Preview för aktuell branch HEAD. Manuellt test i samtliga beräkningsboxar och PDF återstår.
+- Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen avsedd ändring av Supabase, `main`, Production eller ByggKalk.se. Kalenderboxen är inte en del av detta arbete.
