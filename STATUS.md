@@ -5291,3 +5291,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - HANDOVER-NEXT-CHAT.md och STATUS.md är uppdaterade. Uppdatera båda efter varje ändring.
 - Nästa steg: vänta in Vercel-kvot, skapa en enda Preview från aktuell HEAD och verifiera SHA. Testa medlemslayouten och startdatumskvittensen.
 - Endast aktuell utvecklingsgren. Ingen Production, ingen main-merge. Beräkningar, PDF och Dagboken lämnas orörda. Kalendern kommer senare ovanpå projektgrunden.
+
+
+## 2026-12-15 – Rubrik och namnvisning i Skapa Projekt
+- Efter användartest i senaste Preview noterades två rena presentationsfel: rubriken i medlemsdelen var **Medarbetare** i stället för **Projektmedlemmar**, och den inloggade skaparen visades med e-postadress trots att personnamn finns registrerat.
+- Rättat i `src/CreateProjectWorkspace.jsx`: rubriken är nu **Projektmedlemmar**.
+- Namnuppslagningen prioriterar nu företagets sparade `company_members.full_name` / medlemsfunktionens `full_name` framför e-postadress. Profilens namnmetadata används som reserv, och e-post visas endast om inget namn finns. Samma princip används även i reservvägen om medlemsfunktionen inte kan hämtas.
+- Ingen ändring av medlemskap, projektkopplingar, behörigheter, databas eller befintliga projekt. Endast rubrik och visat namn.
+- Commit: `832977c`. CI och ny Preview från aktuell branch krävs innan användartest. Ingen merge till `main` och ingen Production-deploy.
