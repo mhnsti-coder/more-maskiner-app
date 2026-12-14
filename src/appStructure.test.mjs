@@ -335,17 +335,17 @@ test('Saved calculations archive exposes PDF but not technical JSON export', () 
 
 
 test('Project calculation summaries use shared Swedish labels and only explicit selected dimensions', () => {
-  assert.match(projectWorkspace, /buildCalculationResultCards\\(item\\)/);
-  assert.match(calculationResultCards, /totalExcelPieces:'Antal längder'/);
-  assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
-  assert.match(calculationResultCards, /export function buildDimensionCards/);
+  assert.ok(projectWorkspace.includes('buildCalculationResultCards(item)'));
+  assert.ok(calculationResultCards.includes("totalExcelPieces:'Antal längder'"));
+  assert.ok(calculationResultCards.includes("totalStandingStuds:'Antal stående reglar'"));
+  assert.ok(calculationResultCards.includes('export function buildDimensionCards'));
   assert.ok(calculationResultCards.includes("if(type==='trall')return card('Tralldimension',[input.dimension])"));
   assert.ok(calculationResultCards.includes("if(type==='wall')"));
   assert.ok(calculationResultCards.includes("if(type==='fence')"));
   assert.ok(calculationResultCards.includes("if(type==='trim'||type==='openings')"));
   assert.equal(calculationResultCards.includes('function collect('), false);
-  assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
-  assert.match(calculationResultCards, /Array\.isArray\(entry\)\?entry:\[entry\?\.label,entry\?\.value\]/);
+  assert.ok(calculationResultCards.includes('export function removeDuplicateDimensionCards'));
+  assert.ok(calculationResultCards.includes('Array.isArray(entry)?entry:[entry?.label,entry?.value]'));
   assert.ok(main.includes('buildDimensionCards(d,result,active)'));
   assert.ok(projectWorkspace.includes('buildDimensionCards(item.input_values||{},item.result_values||{},item.calculation_type)'));
   assert.ok(projectWorkspace.includes('removeDuplicateDimensionCards('));
