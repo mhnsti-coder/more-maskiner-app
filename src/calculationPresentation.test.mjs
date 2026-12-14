@@ -9,7 +9,7 @@ test('presentation retains dimensions, quantities and nested calculation rows',(
  );
  const all=sections.flatMap(section=>section.rows);
  assert.ok(all.some(([label,value])=>label.includes('Materialgrupp')&&value==='Ohyvlat virke'));
- assert.ok(all.some(([label,value])=>label.includes('Dimension / material')&&value==='45x95'));
+ assert.ok(all.some(([label,value])=>label.includes('Dimension / material')&&value==='45x95 mm'));
  assert.ok(all.some(([label,value])=>label.includes('Rekommenderat antal brädor')&&value==='10 st'));
  assert.ok(all.some(([label,value])=>label.includes('Brädlängd')&&value==='4,8 m'));
  assert.ok(all.some(([label,value])=>label.includes('Vägg 1')&&value==='18 m²'));
