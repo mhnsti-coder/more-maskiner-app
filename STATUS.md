@@ -2,9 +2,9 @@
 
 ## Pågående moment – Dagbok arbetsmoment + Projektarkiv arbetstid (14 december 2026)
 
-- **Kod-HEAD:** `6dd00d5eca1564d8048ee4c686268e9850cf27c5` på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
-- **GitHub CI:** SUCCESS, run 49287190413.
-- **Vercel Preview:** READY – https://more-maskiner-1kmewkn0g-mhnsti-coder.vercel.app (deployment `dpl_8rJ4ZYdeyJzdp4js7azSjuHPFdkM`).
+- **Kod-HEAD:** `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e` på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **GitHub CI:** SUCCESS, run 49287536620 (npm test, build och Deno check godkända).
+- **Vercel Preview:** READY – https://more-maskiner-c21jsw5l5-mhnsti-coder.vercel.app (deployment `dpl_RwuQPJWWhj6aRjsoh1CmvWJSHYet`).
 - Dagboken har nytt arbetsmomentsfält under projekt. Valen kommer endast från det valda projektets sparade Tidsuppskattningar. Inga egna moment kan skapas i Dagboken.
 - Dagboken visar tid per projekt/moment och inkluderar momentet i registreringsvyn/PDF. Befintliga kommentarer och gamla registreringar bevaras.
 - Projektarkivet visar summerad arbetstid för alla personer som registrerat tid i just det öppnade projektet: per person, per moment, personsubtotal, momentsumma och projekttotal. RPC-funktionen kräver aktiv företagsmedlem via `private.is_company_member`, vilket även nekar spärrade företag.
