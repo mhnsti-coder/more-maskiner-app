@@ -77,7 +77,7 @@ const formatValue = (key,value) => {
   }
   if(Array.isArray(value)) return '';
   const raw=String(value);
-  if(['item','dimension','selection'].includes(key) && /^(?:\\d+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?x\\d+(?:[.,]\\d+)?)$/i.test(raw)) return raw+' mm';
+  if(['item','dimension','selection'].includes(key) && /^(?:\d+(?:[.,]\d+)?|\d+(?:[.,]\d+)?x\d+(?:[.,]\d+)?)$/i.test(raw)) return raw+' mm';
   return ENUMS[raw]||raw;
 };
 const humanize = key => LABELS[key] || key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
