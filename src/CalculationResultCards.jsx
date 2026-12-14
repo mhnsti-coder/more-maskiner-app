@@ -1,49 +1,46 @@
 import React from 'react';
 
-const LABELS={
- dimension:'Dimension',boardWidthMm:'Bräddimension',thicknessMm:'Tjocklek',widthMm:'Bredd',heightMm:'Höjd',
- widthDm:'Bredd',heightDm:'Höjd',trimWidthMm:'Foderbredd',ccMm:'C/C-avstånd',screwDimension:'Skruvdimension',
- stockLengthM:'Inköpslängd',boardLengthM:'Brädlängd',selectedStockLengthM:'Vald standardlängd',pieceLengthM:'Längd per del',lengthM:'Längd',
- wallLengthM:'Vägglängd',wallHeightM:'Vägghöjd',wastePercent:'Spillpåslag',selection:'Vald dimension / c/c'
-};
-const DIMENSION_KEYS=new Set(Object.keys(LABELS));
 const fmt=value=>typeof value==='number'?new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(value):String(value);
-function collect(value,rows=[],skipArrays=false){
- if(!value||typeof value!=='object')return rows;
- if(Array.isArray(value)){
-  if(skipArrays)return rows;
-  value.forEach(item=>collect(item,rows,skipArrays));
+const clean=value=>value===null||value===undefined||String(value).trim()===''?null:String(value).trim();
+const uniqueValues=values=>[...new Set(values.map(clean).filter(Boolean))];
+const card=(label,values,unit=' mm')=>{
+ const selected=uniqueValues(values);
+ return selected.length?[[label,selected.join(', ')+unit]]:[];
+};
+
+// Only read fields that are actual selectable material dimensions in each calculator.
+// Never recursively inspect measurements, intermediate values or alternative result rows.
+export function buildDimensionCards(input={},result={},calculationType=''){
+ const type=calculationType==='fence'||calculationType==='cladding'?'fence':calculationType;
+ if(type==='material'){
+  const group=input.group;
+  if(!['ohyvlat','hyvlat','spontat','panel','reglarCc'].includes(group))return [];
+  const selected=clean(input.item);
+  return selected?[[group==='reglarCc'?'Vald dimension':'Vald dimension',selected+(String(selected).includes('mm')?'':' mm')]]:[];
+ }
+ if(type==='wall'){
+  const surfaces=Array.isArray(input.surfaces)?input.surfaces:[];
+  const values=uniqueValues(surfaces.map(surface=>surface.selection));
+  if(!values.length)return [];
+  const isCc=input.group==='reglarCc';
+  return [[isCc?'Valt C/C-avstånd':'Vald dimension',values.join(', ')+(isCc?' mm c/c':' mm')]];
+ }
+ if(type==='trall')return card('Tralldimension',[input.dimension]);
+ if(type==='fence'){
+  const mode=input.mode||'fence';
+  const rows=card(mode==='cladding'?'Paneldimension':'Bräddimension',[input.boardWidthMm]);
+  if(mode==='cladding')rows.push(...card('Lockläktsdimension',[input.battenWidthMm]));
   return rows;
  }
- Object.entries(value).forEach(([key,item])=>{
-  if(item===null||item===undefined||item===''||['id','created_at','updated_at','photo','image','blob'].includes(key))return;
-  if(item&&typeof item==='object'){collect(item,rows,skipArrays);return;}
-  if(DIMENSION_KEYS.has(key)){
-   const label=LABELS[key],unit=key.endsWith('Mm')||key==='ccMm'?' mm':key.endsWith('Dm')?' dm':key.endsWith('M')||key.endsWith('LengthM')?' m':key==='wastePercent'?' %':'';
-   const valueText=typeof item==='boolean'?(item?'Ja':'Nej'):fmt(item)+unit;
-   const row=[label,valueText];
-   if(!rows.some(existing=>existing[0]===label&&existing[1]===valueText))rows.push(row);
-  }
- });
- return rows;
-}
-export function buildDimensionCards(input={},result={},calculationType=''){
- const rows=collect(input);
- // Result arrays often contain comparison alternatives, not selected dimensions.
- collect(result,rows,true);
- if(calculationType==='trall'){
-  return rows.filter(([label])=>label!=='Brädlängd'&&label!=='Inköpslängd');
+ if(type==='trim'||type==='openings'){
+  const rows=Array.isArray(input.rows)?input.rows:[];
+  return card('Foderbredd',rows.map(row=>row.trimWidth), ' mm');
  }
- return rows;
+ return [];
 }
-const dimensionGroups={
- 'Inköpslängd':'stockLength','Brädlängd':'stockLength','Vald standardlängd':'stockLength','Längd per bräda':'stockLength',
- 'Spillpåslag':'waste','Spill':'waste',
- 'C/C-avstånd':'cc','Centrumavstånd':'cc','Vald dimension / c/c':'cc'
-};
 export function removeDuplicateDimensionCards(dimensions=[],resultCards=[]){
  return dimensions.filter(([label,value])=>!resultCards.some(card=>
-  dimensionGroups[label]&&dimensionGroups[label]===dimensionGroups[card.label]&&String(value)===String(card.value)
+  String(card.label).toLocaleLowerCase('sv-SE')===String(label).toLocaleLowerCase('sv-SE')&&String(card.value)===String(value)
  ));
 }
 
