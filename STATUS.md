@@ -5271,3 +5271,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Medarbetardelen i **Skapa Projekt** byggs om visuellt enligt referensbilden för Projektmedlemmar: medlemsrader, dropdown **Välj person**, **Lägg till** och möjlighet att ta bort valda medarbetare innan projektet skapas. Den inloggade skaparen visas redan som medlem och väljs inte igen.
 - Endast dessa UI- och återkopplingsändringar. Inga ändringar i övriga projektflöden, projektdata, beräkningar, PDF eller Dagbok.
 - CI, ny Preview och användartest återstår. Endast aktuell utvecklingsgren; ingen Production-deploy eller merge till `main`.
+
+- Sparflödet för startdatum håller nu knappen i laddningsläge tills projektlistan har uppdaterats och uppdaterar datumet direkt från databasens svar, så användaren ser det nya datumet utan att behöva öppna om projektet.
