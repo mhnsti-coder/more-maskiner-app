@@ -5229,3 +5229,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Projektets startdatum hämtas från befintligt `start_date`; ingen databasändring eller ändring av projektdata görs. Om startdatum saknas visas ”Ej angivet”.
 - Endast presentationen i Våra Projekt ändras. Ingen annan funktionalitet, projektdata, beräkningslogik, PDF eller Dagboken ändras.
 - Arbetet sker endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-deploy och ingen merge till `main`. Nästa steg är CI-kontroll och en Preview när Vercel-kvoten tillåter det; användartest återstår.
+
+
+## 2026-12-14 – Startdatum: sparaknapp och återkoppling
+- Riktad fix efter användartest: knappen **Spara startdatum** använder nu det redigerade datumet i stället för det tidigare sparade datumet för att avgöra om den ska vara aktiv.
+- Knappen använder röd `primary-btn`-stil och tydligare storlek/kontrast.
+- Uppdateringen verifierar att databasen faktiskt returnerar den uppdaterade projektraden. Om ingen rad uppdateras visas ett fel i stället för att användaren får intrycket att sparandet lyckades.
+- Ingen schemaändring eller massändring av projektdata. Övriga projektfunktioner, beräkningar, PDF och Dagboken lämnas orörda.
+- CI, Preview och användartest återstår. Endast utvecklingsgrenen; ingen Production-deploy och ingen merge till `main`.
