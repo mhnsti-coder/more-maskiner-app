@@ -20,7 +20,7 @@ export function buildDimensionCards(input={},result={},calculationType=''){
  }
  if(type==='wall'){
   const surfaces=Array.isArray(input.surfaces)?input.surfaces:[];
-  const values=uniqueValues(surfaces.map(surface=>surface.selection));
+  const values=uniqueValues(surfaces.filter(Boolean).map(surface=>surface.selection));
   if(!values.length)return [];
   const isCc=input.group==='reglarCc';
   return [[isCc?'Valt C/C-avstånd':'Vald dimension',values.join(', ')+(isCc?' mm c/c':' mm')]];
@@ -34,7 +34,7 @@ export function buildDimensionCards(input={},result={},calculationType=''){
  }
  if(type==='trim'||type==='openings'){
   const rows=Array.isArray(input.rows)?input.rows:[];
-  return card('Foderbredd',rows.map(row=>row.trimWidth), ' mm');
+  return card('Foderbredd',rows.filter(Boolean).map(row=>row.trimWidth), ' mm');
  }
  return [];
 }
@@ -90,5 +90,5 @@ export function buildCalculationResultCards(item={}){
 }
 export function ResultMetricCards({cards=[]}){
  if(!cards.length)return null;
- return <div className="metric-grid">{cards.map(([label,value],index)=><div className="metric" key={label+'-'+index}><span>{label}</span><strong>{value}</strong></div>)}</div>;
+ return <div className="metric-grid">{cards.map((entry,index)=>{const [label,value]=Array.isArray(entry)?entry:[entry?.label,entry?.value];return label===undefined||value===undefined?null:<div className="metric" key={label+'-'+index}><span>{label}</span><strong>{value}</strong></div>;})}</div>;
 }
