@@ -80,7 +80,7 @@ export default function ProjectDiary({company,session,onBack}) {
   const save=async event=>{
     event.preventDefault();setSaving(true);setError('');setNotice('');
     if(!form.project_id){setError('Välj ett projekt.');setSaving(false);return;}
-    if(!editing&&!form.work_moment_id){setError('Välj ett arbetsmoment från projektets sparade tidsuppskattning.');setSaving(false);return;}
+    if(!form.work_moment_id&&(!editing||selectedWorkMoments.length>0)){setError('Välj ett arbetsmoment från projektets sparade tidsuppskattning.');setSaving(false);return;}
     if(form.entry_type==='time_range'&&(!form.start_time||!form.end_time||form.end_time<=form.start_time)){setError('Sluttiden måste vara senare än starttiden.');setSaving(false);return;}
     if(!(computedHours>0)||computedHours>24){setError('Ange en giltig arbetstid.');setSaving(false);return;}
     const project=projects.find(item=>item.id===form.project_id);
