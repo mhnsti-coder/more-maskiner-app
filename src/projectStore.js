@@ -20,17 +20,49 @@ export async function listProjects(companyId) {
   return (data || []).map(mapProject);
 }
 
+const localDateString = date => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+const normalizeProjectValue = value => String(value || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('sv-SE');
+
 export async function saveProject(project) {
-  if (!project?.name?.trim()) throw new Error('Ge projektet ett namn.');
+  if (!project?.name?.trim()) throw new Error('Ange projektnamn.');
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(project.start_date || ''))) throw new Error('Ange projektets startdatum.');
   const client = requireSupabase();
+  const name = project.name.trim();
+  const projectNumber = String(project.project_number || '').trim();
+  const customer = String(project.customer || '').trim();
+  const address = String(project.address || '').trim();
+  const startDate = project.start_date;
+  const status = startDate <= localDateString(new Date()) ? 'active' : 'planned';
+
+  if (!project.id) {
+    const { data: existing, error: existingError } = await client.from('projects')
+      .select('id,name,customer,address,start_date,project_number')
+      .eq('company_id', project.companyId);
+    fail(existingError, 'Kunde inte kontrollera befintliga projekt');
+    const duplicate = (existing || []).find(row =>
+      normalizeProjectValue(row.name) === normalizeProjectValue(name) &&
+      normalizeProjectValue(row.customer) === normalizeProjectValue(customer) &&
+      normalizeProjectValue(row.address) === normalizeProjectValue(address) &&
+      row.start_date === startDate
+    );
+    if (duplicate) throw new Error('Ett identiskt projekt finns redan i Projektarkivet. Öppna det befintliga projektet i stället.');
+  }
+
   const editableValues = {
-    name: project.name.trim(), customer: project.customer || '', address: project.address || '', notes: project.notes || '',
+    name, project_number: projectNumber || null, start_date: startDate,
+    customer, address, notes: project.notes || '', status,
     updated_at: new Date().toISOString(),
   };
   const query = project.id
     ? client.from('projects').update(editableValues).eq('id', project.id).eq('company_id', project.companyId).select('id').single()
     : client.from('projects').insert({ ...editableValues, company_id: project.companyId, created_by: project.createdBy }).select('id').single();
   const { data, error } = await query;
+  if (error?.code === '23505') throw new Error(projectNumber ? 'Projektnumret används redan i företaget.' : 'Projektet kunde inte skapas eftersom det redan finns.');
   fail(error, 'Kunde inte spara projektet');
   return data.id;
 }

@@ -4,6 +4,7 @@ import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
 import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
+import { emptyProjectDraft } from './ProjectCreationFields.jsx';
 import './time-estimate.css';
 
 const decimal = value => String(value ?? '').replace('.', ',');
@@ -58,7 +59,7 @@ export default function TimeEstimateCalculator({
   const [showSearchResults, setShowSearchResults] = useState(true);
   const [selectedWorkItemIds, setSelectedWorkItemIds] = useState([]);
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || '');
-  const [newProject, setNewProject] = useState({ name: '', customer: '', address: '' });
+  const [newProject, setNewProject] = useState(emptyProjectDraft());
   const [recordId, setRecordId] = useState(editingId || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -153,7 +154,7 @@ export default function TimeEstimateCalculator({
   const save = async destination => {
     if (!lines.length) { setError('Lägg till minst ett arbetsmoment innan du sparar.'); return; }
     if (destination === 'project' && !projectChoice) { setError('Välj ett befintligt projekt.'); return; }
-    if (destination === 'new' && !newProject.name.trim()) { setError('Ange ett namn på det nya projektet.'); return; }
+    if (destination === 'new' && (!newProject.name.trim() || !newProject.start_date)) { setError('Ange projektnamn och startdatum för det nya projektet.'); return; }
     setBusy(true); setError(''); setStatus('');
     try {
       const targetProjectId = destination === 'project' ? projectChoice : '';
@@ -172,7 +173,7 @@ export default function TimeEstimateCalculator({
       setShowSearchResults(true);
       setSelectedWorkItemIds([]);
       setProjectChoice('');
-      setNewProject({ name: '', customer: '', address: '' });
+      setNewProject(emptyProjectDraft());
       setRecordId('');
       setCustomDraft({ description: '', quantity: '', unit: 'm²', ownTime: '' });
       setShowCustom(false);
@@ -326,7 +327,7 @@ export default function TimeEstimateCalculator({
       <SaveDestinationPanel
         name={estimateTitle} onNameChange={setEstimateTitle} projects={projects}
         projectId={projectChoice} onProjectChange={setProjectChoice}
-        newProjectName={newProject.name} onNewProjectNameChange={value=>setNewProject(current=>({...current,name:value}))}
+        newProject={newProject} onNewProjectChange={setNewProject}
         onSaveCalculation={()=>save('saved')} onSaveToProject={()=>save('project')}
         onCreateProject={()=>save('new')} onShowPdf={exportPdf}
         busy={busy} canSave={Boolean(lines.length)} status={status} error={error}

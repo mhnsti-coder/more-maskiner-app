@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
 import { downloadReportPdf } from './pdfExport.js';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
+import { emptyProjectDraft } from './ProjectCreationFields.jsx';
 
 const fmt = n => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(n)||0);
 function NumberField({label,unit,value,onChange,step='0.01'}) {
@@ -16,7 +17,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
   const [error,setError]=useState('');
   const [calculationTitle,setCalculationTitle]=useState(initialTitle||'');
   const [projectId,setProjectId]=useState('');
-  const [newProjectName,setNewProjectName]=useState('');
+  const [newProject,setNewProject]=useState(emptyProjectDraft());
   const [saving,setSaving]=useState(false);
   const [saveMessage,setSaveMessage]=useState('');
   const [recordId,setRecordId]=useState(editingId||'');
@@ -25,7 +26,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
   const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
   const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
   const pageTitle=mode==='fence'?'Staket':'Fasad & panel';
-  const saveCalculation=async destination=>{if(result.error)return;if(!onSaveCalculation){setSaveMessage('Sparfunktionen är inte tillgänglig.');return;}if(destination==='project'&&!projectId){setSaveMessage('Välj ett projekt först.');return;}if(destination==='new'&&!newProjectName.trim()){setSaveMessage('Ange ett projektnamn först.');return;}setSaving(true);setSaveMessage('');try{const saved=await onSaveCalculation({title:calculationTitle.trim()||pageTitle,input:{mode,...d},result,projectId:destination==='project'?projectId:'',newProjectName:destination==='new'?newProjectName.trim():'',editingId:recordId});const projectName=saved?.projectName||projects.find(project=>project.id===saved?.projectId)?.name||newProjectName.trim();setFence({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});setWall({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});setRecordId('');setCalculationTitle('');setProjectId('');setNewProjectName('');setSaveMessage(destination==='saved'?'Beräkningen är sparad i Sparade beräkningar.':'Beräkningen är sparad till projektet '+projectName+'.');}catch(e){setSaveMessage(e.message||'Kunde inte spara beräkningen.');}finally{setSaving(false);}};
+  const saveCalculation=async destination=>{if(result.error)return;if(!onSaveCalculation){setSaveMessage('Sparfunktionen är inte tillgänglig.');return;}if(destination==='project'&&!projectId){setSaveMessage('Välj ett projekt först.');return;}if(destination==='new'&&(!newProject.name.trim()||!newProject.start_date)){setSaveMessage('Ange projektnamn och startdatum för det nya projektet.');return;}setSaving(true);setSaveMessage('');try{const saved=await onSaveCalculation({title:calculationTitle.trim()||pageTitle,input:{mode,...d},result,projectId:destination==='project'?projectId:'',newProject:destination==='new'?newProject:null,editingId:recordId});const projectName=saved?.projectName||projects.find(project=>project.id===saved?.projectId)?.name||newProject.name.trim();setFence({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});setWall({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});setRecordId('');setCalculationTitle('');setProjectId('');setNewProject(emptyProjectDraft());setSaveMessage(destination==='saved'?'Beräkningen är sparad i Sparade beräkningar.':'Beräkningen är sparad till projektet '+projectName+'.');}catch(e){setSaveMessage(e.message||'Kunde inte spara beräkningen.');}finally{setSaving(false);}};
   const exportPdf=async()=>{if(result.error)return;const purchaseRows=mode==='fence'?[['Staketbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m']]:[['Panelbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m'],['Lockläkt '+fmt(d.battenWidthMm)+' mm',fmt(result.battens.recommendedStockLengths)+' st à '+fmt(result.battens.stockLengthM)+' m']];const selectedProject=projects.find(project=>project.id===projectId);await downloadReportPdf({companyId,companyName,companyLogoPath,title:pageTitle,subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',marking:selectedProject?.name||'',calculationName:calculationTitle.trim(),purchaseRows,sections:[{title:'Utförande och beräkningsförutsättningar',data:d},{title:'Beräkning och kontroll',data:result}],filename:'byggkalk-'+pageTitle});};
   return <div className="tool-content">
     <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
@@ -58,7 +59,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
         <SaveDestinationPanel
           name={calculationTitle} onNameChange={setCalculationTitle} projects={projects}
           projectId={projectId} onProjectChange={setProjectId}
-          newProjectName={newProjectName} onNewProjectNameChange={setNewProjectName}
+          newProject={newProject} onNewProjectChange={setNewProject}
           onSaveCalculation={()=>saveCalculation('saved')} onSaveToProject={()=>saveCalculation('project')}
           onCreateProject={()=>saveCalculation('new')} onShowPdf={exportPdf}
           busy={saving} canSave={!result.error} status={saveMessage}

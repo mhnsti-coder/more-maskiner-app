@@ -17,6 +17,7 @@ import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
+import { emptyProjectDraft } from './ProjectCreationFields.jsx';
 import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import ProjectDiary from './ProjectDiary.jsx';
 import { supabase } from './supabase.js';
@@ -337,14 +338,14 @@ function App({company,session,onSignOut,onChangePassword}){
       const {data:row,error}=response;if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''};
       setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setSavedProjectSaveKey('');setError('');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setSavedProjectSaveKey('');setError('');
       setProjectSaveStatus('Beräkningen är sparad i Sparade beräkningar.');
     }catch(error){setError('Beräkningen kunde inte sparas: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
   const [selectedProjectId,setSelectedProjectId]=useState('');
   const [showCreateProject,setShowCreateProject]=useState(false);
-  const [newProject,setNewProject]=useState({name:'',customer:'',address:''});
+  const [newProject,setNewProject]=useState(emptyProjectDraft());
   const [creatingProject,setCreatingProject]=useState(false);
   const [savingToProject,setSavingToProject]=useState(false);
   const [projectSaveStatus,setProjectSaveStatus]=useState('');
@@ -364,7 +365,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(error)throw error;
       setSaved(rows=>rows.filter(item=>item.id!==row.id));
       const savedProjectName=savedProjects.find(project=>project.id===selectedProjectId)?.name||'';
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setSavedProjectSaveKey('');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setSavedProjectSaveKey('');
       setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
@@ -372,7 +373,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const createProjectAndSaveCalculation=async event=>{
     event?.preventDefault?.();
     if(!result){setError(calculation.error||'Fyll i uppgifterna innan du skapar projektet.');return;}
-    if(!newProject.name.trim()){setError('Ange ett projektnamn.');return;}
+    if(!newProject.name.trim()||!newProject.start_date){setError('Ange projektnamn och startdatum för det nya projektet.');return;}
     setCreatingProject(true);setError('');
     let projectId='';
     try{
@@ -386,13 +387,13 @@ function App({company,session,onSignOut,onChangePassword}){
       setSaved(rows=>rows.filter(item=>item.id!==row.id));
       const savedProjectName=newProject.name.trim();
       setSavedProjects(rows=>[{id:projectId,name:savedProjectName},...rows]);
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject({name:'',customer:'',address:''});setShowCreateProject(false);setSavedProjectSaveKey('');setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setShowCreateProject(false);setSavedProjectSaveKey('');setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
   };
-  const saveFenceCalculation=async({title,input,result,projectId,newProjectName,editingId})=>{
+  const saveFenceCalculation=async({title,input,result,projectId,newProject,editingId})=>{
     let targetProjectId=projectId||'';
-    if(!targetProjectId&&newProjectName)targetProjectId=await saveProject({name:newProjectName,companyId:company.id,createdBy:session.user.id});
+    if(!targetProjectId&&newProject?.name?.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
     const payload={title,calculation_type:'fence',input_values:input,result_values:result,project_id:targetProjectId||null};
     const response=editingId
       ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingId).eq('company_id',company.id).select('*').single()
@@ -402,7 +403,7 @@ function App({company,session,onSignOut,onChangePassword}){
     if(targetProjectId){setSaved(items=>items.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
     else setSaved(items=>[entry,...items.filter(item=>item.id!==row.id)]);
     setFenceRecordId('');
-    return {projectId:targetProjectId,projectName:targetProjectId?(newProjectName||savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
+    return {projectId:targetProjectId,projectName:targetProjectId?(newProject?.name||savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
   };
   const saveTimeEstimateCalculation=async({title,input,result,projectId,newProject,editingId})=>{
     let targetProjectId=projectId||'';
@@ -450,7 +451,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const savedVisible=saved.filter(item=>!item.projectId&&(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));
   const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
   const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',saved:saved.filter(item=>!item.projectId).map(item=>({...item,projectName:savedProjects.find(project=>project.id===item.projectId)?.name||''}))});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
-  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setTitle('');setEditingCalculationId('');setSelectedProjectId('');setNewProject({name:'',customer:'',address:''});setProjectSaveStatus('');setError('')};
+  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setTitle('');setEditingCalculationId('');setSelectedProjectId('');setNewProject(emptyProjectDraft());setProjectSaveStatus('');setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
   if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>{setActiveCompanyInsight(null);setShowSuperuser(true);}}/>;
@@ -608,7 +609,7 @@ function App({company,session,onSignOut,onChangePassword}){
               <SaveDestinationPanel
                 name={title} onNameChange={setTitle} projects={savedProjects}
                 projectId={selectedProjectId} onProjectChange={value=>{setSelectedProjectId(value);setProjectSaveStatus('');}}
-                newProjectName={newProject.name} onNewProjectNameChange={value=>setNewProject(current=>({...current,name:value}))}
+                newProject={newProject} onNewProjectChange={setNewProject}
                 onSaveCalculation={saveCurrent} onSaveToProject={saveCurrentToProject}
                 onCreateProject={createProjectAndSaveCalculation} onShowPdf={exportCurrentPdf}
                 busy={savingToProject||creatingProject} canSave={Boolean(result)}
