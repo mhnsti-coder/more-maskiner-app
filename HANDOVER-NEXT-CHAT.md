@@ -1,3 +1,21 @@
+# AKTUELL ÖVERLÄMNING – Projektarkiv: avslut, notering och återaktivering verifierat (14 december 2026)
+
+- **Senaste branch HEAD:** `2801ecd561b93271e9f217895131c7f88901afde`.
+- **Branch:** `byggkalk-boxar-och-fristaende-fonster-dorrar`. Endast denna utvecklingsgren har ändrats. Ingen merge till `main`, ingen Production-publicering och ingen ändring av ByggKalk.se.
+- **Senaste Preview:** READY från exakt HEAD ovan. URL: https://more-maskiner-mcg1w1xdr-mhnsti-coder.vercel.app (deployment `dpl_FmP8TXq7WurFfRFz3DitpaCY1gdC`).
+- **Manuellt verifierat av användaren:** projekt kunde avslutas, en frivillig kommentar kunde skrivas, projektet kunde återaktiveras och hela flödet fungerade. Användaren godkände utformningen: ”Hur snyggt som helst” och bekräftade därefter att hela flödet fungerade.
+- Projektstatusens avsluts-/återaktiveringshändelser sparas i separat historiktabell. Avslutsnoteringen sparas tillsammans med avslutshändelsen och visas i projektets historik. Vid avslut skickas även noteringen med i Interninfo-aviseringen till företagets administratörer/ägare. **Det är inte separat bekräftat av användaren att själva mottagaraviseringen/pushen har mottagits.**
+- UI för avslut har ett separat dialogfönster med frivillig notering. Statusraden/knappen har mobilanpassats.
+- Ändrade appfiler i detta moment: `src/ProjectsWorkspace.jsx`, `src/projectStore.js`, `src/projects.css`.
+- Databasmigration: `20261214130000_project_status_history_and_closure_notes` skapade `public.project_status_history` och RPC-funktionen `public.change_project_status`. Den säkerställer att projektmedlemskap kontrolleras på serversidan och att statusändring plus historiknotering sparas tillsammans.
+- Tidigare i samma projektarkivarbete har `public.project_members` skapats och åtkomstbehörigheter justerats via migrationerna `20261214120000_project_members_and_status_actions` och `20261214123000_grant_project_members_access`. Ett RLS-/tabellbehörighetsfel som först gav ”permission denied for table project_members” rättades; användaren kunde därefter öppna projektarkivet igen.
+- **Inte verifierat i denna senaste manuella testomgång:** ändring av startdatum för planerade projekt, faktisk mottagning av administratörsavisering/push samt medlemsbyte/aviseringar. Dessa ska inte beskrivas som användartestade.
+- **CI:** GitHub workflow-run-listan för HEAD `2801ecd` returnerade inga körningar vid kontroll. Påstå därför inte att CI/testsviten är godkänd. Vercel Preview är däremot bekräftat READY.
+- **Nästa steg:** be användaren testa ändring av startdatum på ett planerat testprojekt och kontrollera att statusen räknas om enligt reglerna. Verifiera separat administratörsaviseringen om det behövs. Därefter fortsätter arbetet enligt den godkända arbetsordningen: Kalender & planering enligt kravspecifikationen. Läs kravspecifikationen före implementation; inga egna tillägg.
+- Följ användarens fasta regler: små ändringar, skydda befintliga funktioner/data, endast ovanstående utvecklingsgren, ingen main/Production/ByggKalk.se. Uppdatera både överlämningsfilerna efter varje avslutat utvecklingsmoment.
+
+---
+
 ## NY ARBETSORDNING BESLUTAD – Kalender & planering och projektstruktur (13 december 2026)
 
 Användaren har beslutat följande ordning för det kommande utvecklingsarbetet i ByggKalk-appen. Detta är den gällande arbetsordningen:
