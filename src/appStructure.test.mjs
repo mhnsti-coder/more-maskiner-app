@@ -340,8 +340,7 @@ test('Project calculation summaries use shared Swedish labels and hide internal 
   assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
   assert.match(calculationResultCards, /stockLengthM:'Längd per bräda'/);
   assert.match(calculationResultCards, /const ignored=new Set\(\['group','sourceRule'/);
-  assert.match(calculationResultCards, /if\(!Number\.isFinite\(numeric\)\)continue/);
-  assert.match(calculationResultCards, /if\(!label\)continue/);
+  assert.match(calculationResultCards, /if\(!label\|\|!Number\.isFinite\(numeric\)\)return \[\]/);
 });
 
 
