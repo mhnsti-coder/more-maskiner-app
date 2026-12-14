@@ -18,13 +18,17 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
       <div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div>
     </header>
     <div className="home-grid">
+      <button className="home-card home-card-quiet home-card-diary" onClick={onDiary}>
+        <span className="home-card-icon"><CalendarDays/></span>
+        <span className="home-card-diary-copy"><b className="home-card-title">Dagbok</b><span className="home-card-desc">Följ arbetstid och anteckningar per projekt.</span></span>
+        <span className="home-card-arrow">Öppna →</span>
+      </button>
       {cards.map(([id,title,desc,Icon,mode])=><button className="home-card" key={title} onClick={()=>onOpen(id,mode)}>
         <span className="home-card-icon"><Icon/></span><b className="home-card-title">{title}</b><span className="home-card-desc">{desc}</span><span className="home-card-arrow">Öppna →</span>
       </button>)}
       <button className="home-card home-card-quiet" onClick={onProjects}><span className="home-card-icon"><FolderOpen/></span><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla projekt, bilder och dokumentation.</span><span className="home-card-arrow">Öppna →</span></button>
       <button className="home-card home-card-quiet" onClick={()=>onOpen('time-estimate')}><span className="home-card-icon"><ClipboardList/></span><b className="home-card-title">Tidsuppskattning</b><span className="home-card-desc">Beräkna och samla arbetstid för projekt.</span><span className="home-card-arrow">Öppna →</span></button>
       <button className="home-card home-card-quiet" onClick={onSaved}><span className="home-card-icon"><Save/></span><b className="home-card-title">Sparade beräkningar</b><span className="home-card-desc">{savedCount} sparade beräkningar.</span><span className="home-card-arrow">Öppna →</span></button>
-      <button className="home-card home-card-quiet" onClick={onDiary}><span className="home-card-icon"><CalendarDays/></span><b className="home-card-title">Dagbok</b><span className="home-card-desc">Följ arbetstid och anteckningar per projekt.</span><span className="home-card-arrow">Öppna →</span></button>
     </div>
   </div>;
 }
