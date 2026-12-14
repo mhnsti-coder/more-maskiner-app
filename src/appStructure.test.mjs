@@ -343,7 +343,7 @@ test('Project calculation summaries use shared Swedish labels and only explicit 
   assert.match(calculationResultCards, /if\\(type==='wall'\\)/);
   assert.match(calculationResultCards, /if\\(type==='fence'\\)/);
   assert.match(calculationResultCards, /if\\(type==='trim'\\|\\|type==='openings'\\)/);
-  assert.doesNotMatch(calculationResultCards, /function collect\\(/);
+  assert.equal(calculationResultCards.includes('function collect('), false);
   assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
   assert.match(main, /buildDimensionCards\\(d,result,active\\)/);
   assert.match(projectWorkspace, /buildDimensionCards\\(item\\.input_values\\|\\|\\{\\},item\\.result_values\\|\\|\\{\\},item\\.calculation_type\\)/);
