@@ -5028,6 +5028,7 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Användaren testade Preview från commit `7d4f36a` och rapporterade svart skärm i Reglar, stomme & panel vid höjdinmatning, Materialåtgång vid inmatning, Trall vid kortsidans mått samt att Smyg & foder inte gick att öppna.
 - Orsak identifierad i `src/main.jsx`: `buildCalculationResultCards` anropades i resultatvyerna men saknades i importen från `CalculationResultCards.jsx`. Det gav ett klientfel (`ReferenceError`) när en kalkyl skulle visa resultat. Smyg & foder hade förifyllda mått och kunde därför krascha direkt vid öppning.
 - Rättat genom att lägga till den saknade importen. Kodcommit: `24de67ee951121db6e8f8eb61b4cd13d13a9c87d`.
-- Regressionstest tillagt i `src/appStructure.test.mjs` så att huvudfilens import och komponentens export kontrolleras. Testcommit: `b89f8472e3103bb0adac4dd014b705bade47c5c4`.
+- Regressionstest tillagt i `src/appStructure.test.mjs` så att huvudfilens import och komponentens export kontrolleras. Testcommit: `ec880c6ee45c9efefb836bc999af892733f28b9d`.
+- Testassertionen använder explicita strängkontroller för att undvika ett felaktigt escape-mönster i testets regex.
 - Fixen är ännu inte verifierad i CI eller i en ny Vercel Preview. Bygg inte vidare på antagandet att felet är löst förrän CI är grön, Preview är READY från uppdaterad branch och användaren har testat alla fyra berörda boxar.
 - Nästa steg: kontrollera CI för senaste branch HEAD, skapa enbart Preview från `byggkalk-boxar-och-fristaende-fonster-dorrar`, verifiera exakt commit och testa Reglar/stomme/panel, Materialåtgång, Trall samt Smyg & foder. Ingen Production-deploy, ingen merge till `main`, inga andra kodändringar.
