@@ -4769,3 +4769,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Användaren önskar att medarbetardelen i **Skapa Projekt** följer utseendet i bifogad referensbild för Projektmedlemmar: befintliga medlemmar i tydliga rader, välj person i dropdown och **Lägg till**-knapp. Skaparen visas redan som medlem och ska inte behöva väljas. Övriga valda medlemmar kan tas bort innan projektet skapas.
 - Riktad UI-ändring genomförd i `CreateProjectWorkspace.jsx`, `ProjectsWorkspace.jsx` och `projects.css`. Endast medlemsväljaren och startdatumets återkoppling/presentation berörs. Ingen annan projektlogik, befintliga projektdata, beräkningar, PDF eller Dagbok ändras.
 - CI och ny Preview krävs; användartest återstår. Endast aktuell utvecklingsgren, ingen Production-deploy eller merge till `main`.
+
+- Förfining av sparflödet: startdatumets bekräftelse uppdaterar nu projektets datum lokalt från den returnerade databasp raden och behåller laddningsläget genom uppdatering av projektlistan. Detta undviker att knappen ser ut att bli färdig innan hela sparflödet är klart.
