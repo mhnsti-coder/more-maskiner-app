@@ -4891,3 +4891,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Testet är uppdaterat att kontrollera att Projektarkivet använder `buildCalculationResultCards(item)` och att den gemensamma hjälparen innehåller svenska etiketter samt filtrering av interna/ogiltiga värden.
 - Ingen produktionskod, beräkningslogik, formel eller UI-design ändrad i denna korrigering.
 - CI ska köras om för denna commit. Ny Vercel Preview är ännu inte verifierad; senast bekräftade Preview är fortfarande `51904af`. Production är orörd.
+
+
+## 2026-12-14 – Justering av CI-testets filtreringskontroll
+- Kodcommit: 85fb49c7c8bf6cbc5859a783299e5bddcdfc13e9. Första uppdateringen av testet pekade fortfarande på den gamla separata `continue`-filtreringen. Den gemensamma hjälparen använder i stället en kombinerad kontroll och returnerar en tom lista för okända/ogiltiga värden.
+- Testet är korrigerat för att verifiera den faktiska implementationen i `CalculationResultCards.jsx`; ingen appkod eller beräkningslogik ändras.
+- CI och Preview för den senaste korrigeringen inväntas. Senast skapade Preview för kodändringen är commit `8cf9577`; senast tidigare verifierade Preview före denna arbetsinsats är `51904af`. Production är orörd.
