@@ -1,3 +1,22 @@
+
+
+## Pågående moment – Dagbok arbetsmoment + Projektarkiv arbetstid (14 december 2026)
+
+- **Kod-HEAD:** `6dd00d5eca1564d8048ee4c686268e9850cf27c5` på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **GitHub CI:** SUCCESS, run 49287190413.
+- **Vercel Preview:** READY – https://more-maskiner-1kmewkn0g-mhnsti-coder.vercel.app (deployment `dpl_8rJ4ZYdeyJzdp4js7azSjuHPFdkM`).
+- Dagboken har nytt arbetsmomentsfält under projekt. Valen kommer endast från det valda projektets sparade Tidsuppskattningar. Inga egna moment kan skapas i Dagboken.
+- Dagboken visar tid per projekt/moment och inkluderar momentet i registreringsvyn/PDF. Befintliga kommentarer och gamla registreringar bevaras.
+- Projektarkivet visar summerad arbetstid för alla personer som registrerat tid i just det öppnade projektet: per person, per moment, personsubtotal, momentsumma och projekttotal.
+- Ny knapp **Visa arbetstid PDF** bredvid **Inköpslista PDF**. PDF-underlaget är avgränsat till valt projekt.
+- Nya filer: `src/projectDiaryWorkMoments.js`, `src/projectDiaryWorkMoments.test.mjs`, `supabase/migrations/20261214170000_project_diary_work_moments.sql`.
+- Ändrade filer: `src/ProjectDiary.jsx`, `src/ProjectsWorkspace.jsx`, `src/style.css`, `src/projects.css`.
+- **Databasmigrationen är endast förberedd i utvecklingsgrenen och INTE applicerad.** Den lägger till två fält på `project_diary_entries`, ett index och RPC för projektspecifik aggregering. Ingen live-databas eller befintlig dagboksrad har ändrats.
+- Supabase-projektet `More-maskiner` är den aktiva delade databasen. Eftersom migrationen påverkar den gemensamma databasen krävs användarens uttryckliga godkännande innan applicering.
+- Manuellt test återstår och ska göras först efter migrationen: val av projektmoment, spara/redigera tid, Dagbokens summering, projektets totalsammanställning och **Visa arbetstid PDF**.
+- **Nästa steg:** invänta godkännande att applicera migrationen på Supabase-projektet `More-maskiner`. Därefter verifiera schema/RPC/advisors och låt användaren testa Preview.
+- Endast utvecklingsgrenen ändrad. `main`, Production och ByggKalk.se orörda.
+
 ## Verifiering – Inköpslista PDF (14 december 2026)
 
 - Kod-HEAD: `e7e627413b035ed54d42c09efb9528e594604185`.
