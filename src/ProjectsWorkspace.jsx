@@ -141,20 +141,32 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    const project=bundle.project;
    const statusLabel=({planned:'Planerat',active:'Aktivt',completed:'Avslutat',archived:'Avslutat'})[project.status]||project.status||'–';
    const projectRows=[
-    ['Projektnamn',project.name||'–'],['Projektnummer',project.project_number||'–'],
+    ['Projektnamn',project.name||'–'],
+    ...(project.project_number?[['Projektnummer',project.project_number]]:[]),
     ['Startdatum',project.start_date?new Date(project.start_date+'T00:00:00').toLocaleDateString('sv-SE'):'–'],
-    ['Status',statusLabel],['Kund / arbetsplats',project.customer||'–'],['Adress',project.address||'–'],
-    ['Projektanteckningar',project.notes||'–']
+    ['Status',statusLabel],
+    ...(project.customer?[['Kund / arbetsplats',project.customer]]:[])
    ];
    const sections=[{title:'Projektuppgifter',rows:projectRows}];
    calculations.forEach((item,index)=>{
     const label=item.title||calculationLabel(item.calculation_type);
-    const date=item.created_at?new Date(item.created_at).toLocaleDateString('sv-SE'):'–';
-    sections.push({title:`Beräkning ${index+1}: ${label}`,rows:[['Typ',calculationLabel(item.calculation_type)],['Sparad',date]]});
-    if(item.input_values&&Object.keys(item.input_values).length)sections.push({title:'Indata – '+label,data:item.input_values});
-    if(item.result_values&&Object.keys(item.result_values).length)sections.push({title:'Resultat – '+label,data:item.result_values});
+    const summary=calculationSummary(item);
+    const rows=[
+     ['Beräkningstyp',calculationLabel(item.calculation_type)],
+     ['Sparad',item.created_at?new Date(item.created_at).toLocaleDateString('sv-SE'):'–'],
+     ...summary.map(metric=>[metric.label,metric.value])
+    ];
+    sections.push({title:`Beräkning ${index+1}: ${label}`,rows});
    });
-   await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:'Projektunderlag – '+projectLabel(project),subtitle:'Sammanställning av valt projekt och dess sparade beräkningar.',sections,filename:'byggkalk-projekt-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')});
+   await downloadReportPdf({
+    companyId:company.id,
+    companyName:company.name,
+    companyLogoPath:company.logo_path||'',
+    title:'Projektunderlag – '+projectLabel(project),
+    subtitle:'Översikt över projektet och dess sparade beräkningar.',
+    sections,
+    filename:'byggkalk-projekt-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
+   });
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   finally{setBusy(false);}
  };
