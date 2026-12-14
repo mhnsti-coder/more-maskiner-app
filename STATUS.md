@@ -4998,3 +4998,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Inköpsrader och resultatkort/dimensioner behålls som färdiga beräkningsresultat.
 - Kodcommit: `1d0dfdcfe8fe56f13283df41e137b8b82d02d92e`.
 - Väntar på Preview-verifiering tillsammans med övriga ändringar.
+
+- `src/appStructure.test.mjs` uppdaterad för att kontrollera renodlad PDF utan projektuppgiftsblock (commit `383a2a08f5cf3e69719d3f0d78aae8a0364f8682`). CI körs på senaste ändringen.
