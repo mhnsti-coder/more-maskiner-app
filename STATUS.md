@@ -4958,3 +4958,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommits: `a47a8bb` (resultatkort), `0b025ba` (sparade PDF-resultat), `70fbcc4` (takvy och fristående PDF). Test- och dokumentationsuppdatering följer separat.
 - Detta är en pågående standardisering, inte slutgodkänd: kvar att verifiera alla beräkningsvyer och PDF-flöden visuellt, särskilt att varje typ visar rätt och tillräckligt resultat utan dubbletter eller utelämnade värden. CI och ny Preview måste verifieras innan användartest. Ingen Production-publicering.
 - Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, Production eller ByggKalk.se.
+
+
+## Utökad gemensam resultatvy – samtliga huvudberäkningar och PDF (14 december 2026)
+- Den gemensamma resultatkortsfunktionen används nu även i Materialåtgång, Reglar/stomme/panel, Trall, Smyg/Foder, Fönster/Dörrar, Volym, Procent samt Staket/Fasad & panel. Befintliga detaljtabeller och valfunktioner har lämnats kvar där de behövs.
+- Staket/Fasad & panel har fått samma resultatkortskomponent och deras fristående PDF visar nu resultatkort och valda dimensioner, inte hela indataredovisningen.
+- Resultatkortens urval är typstyrt; Tak visar takarea, pannor/pallar, nock samt relevanta mängder, längder och antal för ströläkt, bärläkt och råspont. Projektarkivets resultatkort använder samma hjälpare.
+- PDF-flöden ändrade: fristående beräknings-PDF, sparade beräkningar-PDF, Staket/Fasad & panel-PDF och Projektarkivets inköps-PDF. PDF-underlagen ska redovisa resultat och inköpsrader, inte alla inmatningsfält eller interna beräkningssteg.
+- Ytterligare commits: `34cf47b` (gemensamma kort i huvudberäkningar), `65f0bc1` (utökade typstyrda kort), `a03f243` (Staket/Fasad & panel-vy), `edc860f` (Staket/Fasad & panel-PDF).
+- Kvar före godkännande: kontrollera att korturvalet är komplett och korrekt för varje materialtyp och varje specialfall; kontrollera att ingen relevant resultatrad har tappats bort. Kör CI/build och skapa Preview när Vercels kvot tillåter. Manuellt test i alla beräkningar och PDF-flöden krävs.
+- Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; Production och ByggKalk.se orörda.
