@@ -189,7 +189,7 @@ export async function getCompanyLogoDataUrl(companyId, _logoPath) {
   }
 }
 
-export async function downloadReportPdf({companyId,companyName,companyLogoPath='',title,subtitle='',marking='',calculationName='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
+export async function downloadReportPdf({companyId,companyName,companyLogoPath='',title,subtitle='',marking='',projectName='',calculationName='',purchaseRows=[],sections=[],filename='byggkalk-underlag'}) {
   const logoDataUrl=await getCompanyLogoDataUrl(companyId,companyLogoPath);
   const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   const left=16, right=194, bottom=278;
@@ -208,11 +208,13 @@ export async function downloadReportPdf({companyId,companyName,companyLogoPath='
     addByggKalkPdfFooter(pdf);
   };
   pageHeader();
-  pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);
-  const titleLines=pdf.splitTextToSize(String(title||'ByggKalk-underlag'),right-left);
-  pdf.text(titleLines,left,y);y+=titleLines.length*8+2;
+  if(String(title||'').trim()){
+    pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);
+    const titleLines=pdf.splitTextToSize(String(title),right-left);
+    pdf.text(titleLines,left,y);y+=titleLines.length*8+2;
+  }
   if(subtitle){pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(80,80,80);const lines=pdf.splitTextToSize(String(subtitle),right-left);pdf.text(lines,left,y);y+=lines.length*5+4;}
-  const metadataRows=[['Märkning',marking],['Beräkning',calculationName]].filter(([,value])=>String(value||'').trim());
+  const metadataRows=[['Märkning',marking],['Projekt',projectName],['Beräkning',calculationName]].filter(([,value])=>String(value||'').trim());
   if(metadataRows.length){
     metadataRows.forEach(([label,value])=>{const lines=pdf.splitTextToSize(String(value),right-left-30);const height=Math.max(1,lines.length)*4.5+2;if(y+height>bottom){pdf.addPage();pageHeader();y=20;}pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.setTextColor(70,70,70);pdf.text(label+':',left,y);pdf.setFont('helvetica','normal');pdf.setTextColor(25,25,25);pdf.text(lines,left+30,y);y+=height;});
     y+=2;
