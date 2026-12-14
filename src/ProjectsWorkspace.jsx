@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X,FileText,Upload,Download} from 'lucide-react';
 import {listProjects,saveProject,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,openProjectDocument,deleteProjectDocument,listProjectMembers,addProjectMember,removeProjectMember,updateProjectStatus,updatePlannedProjectStartDate,listProjectStatusHistory} from './projectStore.js';
-import {downloadReportPdf} from './pdfExport.js';
+import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl, downloadReportPdf} from './pdfExport.js';
 import { supabase } from './supabase.js';
 import './projects.css';
 import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
@@ -158,6 +158,43 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   finally{setBusy(false);}
  };
+ const createFacadePdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+    const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
+   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+   const left=15,right=195,bottom=278;let y=18;
+   const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),companyLogoDataUrl?right-29:right,10,{align:'right'});if(companyLogoDataUrl){try{pdf.addImage(companyLogoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
+   const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
+   header();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,y);y+=9;
+   pdf.setFontSize(14);pdf.text('Märkning:',left,y);pdf.setFont('helvetica','normal');pdf.text(projectLabel(bundle.project),left+25,y);y+=7;
+   pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(65,65,65);
+   [bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean).forEach(line=>{const lines=pdf.splitTextToSize(String(line),right-left);ensure(lines.length*4+2);pdf.text(lines,left,y);y+=lines.length*4+2;});
+   y+=3;
+   for(const facade of bundle.facades){
+    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(30,30,30);pdf.text(facadeLabel(facade.name),left,y);y+=5;
+    if(facade.imageUrl){
+     const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
+     const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
+     pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
+     bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
+     y=top+h+9;
+
+    }else{
+     ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
+    }
+    const items=bundle.openings.filter(o=>o.facadeId===facade.id);
+    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text('#'+o.number+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
+    y+=4;
+   }
+   ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
+   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
+   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
+    addByggKalkPdfFooter(pdf);
+   pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
+  finally{setBusy(false);}
+ };
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/><button className="primary-btn" disabled={busy || !draft.name.trim() || !draft.start_date}><Plus size={16}/> Skapa projekt</button></form>
@@ -208,6 +245,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  </section>)}</div>
  {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
  <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div>
+ <button className="secondary-btn" onClick={createFacadePdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag för Fönster & dörrar</button>
  <button type="button" className="secondary-btn project-edit-openings" onClick={()=>onEditOpenings?.(bundle.project.id)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
  </div>
  </details>
