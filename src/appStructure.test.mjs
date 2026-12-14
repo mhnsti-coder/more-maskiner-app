@@ -373,10 +373,11 @@ test('Project workspace supports private project documents and drawing files', (
 test('Saved calculations PDF uses Swedish labels and formatted values', () => {
   assert.match(main, /saved:saved\.filter\(item=>!item\.projectId\)\.map/);
   assert.match(pdfExport, /export async function downloadSavedCalculationsPdf/);
-  assert.match(pdfExport, /flatten\(inputData\)/);
-  assert.match(pdfExport, /Indata \/ /);
-  assert.match(pdfExport, /Resultat \/ /);
-  assert.match(pdfExport, /pdfLabel\(key\)/);
+  assert.match(pdfExport, /buildCalculationResultCards\(calculation\)/);
+  assert.match(pdfExport, /buildDimensionCards\(calculation\.input_values,calculation\.result_values,item\.tool\)/);
+  assert.doesNotMatch(pdfExport, /flatten\(inputData\)/);
+  assert.doesNotMatch(pdfExport, /Indata \/ /);
+  assert.match(pdfExport, /Resultat/);
 });
 
 test('Saved-calculation PDF does not expose untranslated technical field names', () => {
