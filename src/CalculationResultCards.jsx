@@ -26,6 +26,51 @@ function collect(value,rows=[],prefix=''){
 export function buildDimensionCards(input={},result={}){
  return collect(input,collect(result));
 }
+
+const RESULT_LABELS={
+ totalAreaM2:'Total yta',totalArea:'Total yta',
+ stockLengthM:'Längd per bräda',boardLengthM:'Längd per bräda',
+ wastePercent:'Spill',excelLpm:'Beräknad löpmeter',totalExcelLpm:'Beräknad löpmeter',
+ totalExcelPieces:'Antal längder',excelPieces:'Antal längder',
+ totalStandingStuds:'Antal stående reglar',standingStuds:'Antal stående reglar',
+ totalExcelWithWaste:'Antal längder inklusive spill',excelWithWaste:'Antal längder inklusive spill',
+ totalTheoreticalLpm:'Teoretisk löpmeter',theoreticalLpm:'Teoretisk löpmeter',
+ recommendedPurchaseLengths:'Rekommenderade inköpslängder',
+ recommendedPurchaseCount:'Rekommenderade inköpslängder',
+ recommendedPieces:'Rekommenderat antal',recommendedBoards:'Rekommenderat antal brädor',
+ recommendedLpm:'Rekommenderad löpmeter',recommendedCount:'Rekommenderat antal',
+ tileCount:'Antal takpannor',purchasePallets:'Hela pallar',
+ recommendedTrimLpm:'Rekommenderad fodermängd',revealLpm:'Smyglängd',
+ joists:'Antal bjälkar',ccMm:'Centrumavstånd',recommendedScrews:'Rekommenderat antal skruv',
+ boardCount:'Antal brädor',pieces:'Antal delar',totalLpm:'Total löpmeter',
+ areaM2:'Yta',ridgeCount:'Antal nockpannor'
+};
+const RESULT_UNITS={
+ totalAreaM2:'m²',totalArea:'m²',stockLengthM:'m',boardLengthM:'m',
+ wastePercent:'%',excelLpm:'löpmeter',totalExcelLpm:'löpmeter',
+ totalTheoreticalLpm:'löpmeter',theoreticalLpm:'löpmeter',
+ recommendedLpm:'löpmeter',recommendedTrimLpm:'löpmeter',revealLpm:'löpmeter',
+ ccMm:'mm',areaM2:'m²'
+};
+export function buildCalculationResultCards(item={}){
+ const result=item.result_values||{};
+ if(item.calculation_type==='time_estimate'){
+  const fmtHours=value=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value)||0)+' h';
+  return [
+   {label:'Arbetsmoment',value:String(item.input_values?.lines?.length||0)},
+   {label:'Total referenstid',value:fmtHours(result.totalReferenceHours)},
+   {label:'Total egen uppskattad tid',value:fmtHours(result.totalOwnHours)}
+  ];
+ }
+ const ignored=new Set(['group','sourceRule','source_rule','kind','type','mode','unit','label','id','key']);
+ return Object.entries(result).flatMap(([key,value])=>{
+  if(ignored.has(key)||value===null||value===undefined||typeof value==='object'||typeof value==='boolean'||value==='')return [];
+  const numeric=typeof value==='number'?value:Number(value);
+  const label=RESULT_LABELS[key];
+  if(!label||!Number.isFinite(numeric))return [];
+  return [{label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(numeric)+(RESULT_UNITS[key]?' '+RESULT_UNITS[key]:'')}];
+ });
+}
 export function ResultMetricCards({cards=[]}){
  if(!cards.length)return null;
  return <div className="metric-grid">{cards.map(([label,value],index)=><div className="metric" key={label+'-'+index}><span>{label}</span><strong>{value}</strong></div>)}</div>;
