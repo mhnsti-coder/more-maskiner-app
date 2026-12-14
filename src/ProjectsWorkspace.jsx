@@ -8,58 +8,11 @@ import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 import ProjectCreationFields, { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
-import { buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
 const calculationLabel=type=>({material:'Materialåtgång',wall:'Reglar, stomme & panel',roof:'Takberäkning',trall:'Trall',trim:'Smyg & foder',openings:'Fönster & dörrar',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
-const calculationSummary=item=>{
- const result=item.result_values||{};
- const rows=[];
- if(item.calculation_type==='time_estimate'){
-  const fmt=value=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value)||0)+' h';
-  return [
-   {label:'Arbetsmoment',value:String(item.input_values?.lines?.length||0)},
-   {label:'Total referenstid',value:fmt(result.totalReferenceHours)},
-   {label:'Total egen uppskattad tid',value:fmt(result.totalOwnHours)}
-  ];
- }
- const labels={
-  totalAreaM2:'Total yta',totalArea:'Total yta',
-  stockLengthM:'Längd per bräda',boardLengthM:'Längd per bräda',
-  wastePercent:'Spill',excelLpm:'Beräknad löpmeter',totalExcelLpm:'Beräknad löpmeter',
-  totalExcelPieces:'Antal längder',excelPieces:'Antal längder',
-  totalStandingStuds:'Antal stående reglar',standingStuds:'Antal stående reglar',
-  totalExcelWithWaste:'Antal längder inklusive spill',excelWithWaste:'Antal längder inklusive spill',
-  totalTheoreticalLpm:'Teoretisk löpmeter',theoreticalLpm:'Teoretisk löpmeter',
-  recommendedPurchaseLengths:'Rekommenderade inköpslängder',
-  recommendedPurchaseCount:'Rekommenderade inköpslängder',
-  recommendedPieces:'Rekommenderat antal',recommendedBoards:'Rekommenderat antal brädor',
-  recommendedLpm:'Rekommenderad löpmeter',recommendedCount:'Rekommenderat antal',
-  tileCount:'Antal takpannor',purchasePallets:'Hela pallar',
-  recommendedTrimLpm:'Rekommenderad fodermängd',revealLpm:'Smyglängd',
-  joists:'Antal bjälkar',ccMm:'Centrumavstånd',recommendedScrews:'Rekommenderat antal skruv',
-  boardCount:'Antal brädor',pieces:'Antal delar',totalLpm:'Total löpmeter',
-  areaM2:'Yta',ridgeCount:'Antal nockpannor'
- };
- const units={
-  totalAreaM2:'m²',totalArea:'m²',stockLengthM:'m',boardLengthM:'m',
-  wastePercent:'%',excelLpm:'löpmeter',totalExcelLpm:'löpmeter',
-  totalTheoreticalLpm:'löpmeter',theoreticalLpm:'löpmeter',
-  recommendedLpm:'löpmeter',recommendedTrimLpm:'löpmeter',revealLpm:'löpmeter',
-  ccMm:'mm',areaM2:'m²'
- };
- const ignored=new Set(['group','sourceRule','source_rule','kind','type','mode','unit','label','id','key']);
- for(const [key,value] of Object.entries(result)){
-  if(ignored.has(key)||value===null||value===undefined||typeof value==='object'||typeof value==='boolean'||value==='')continue;
-  const numeric=typeof value==='number'?value:Number(value);
-  if(!Number.isFinite(numeric))continue;
-  const label=labels[key];
-  if(!label)continue;
-  rows.push({label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(numeric)+(units[key]?' '+units[key]:'')});
- }
- return rows;
-};
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
@@ -192,10 +145,15 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    });
    const sections=[{title:'Projektuppgifter',rows:projectRows}];
    calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
-    const presentation=buildCalculationPresentation(item.input_values||{},item.result_values||{});
-    presentation.forEach(section=>{
-     sections.push({title:(item.title||calculationLabel(item.calculation_type))+' – '+section.title,rows:section.rows});
-    });
+    const input=item.input_values||{},result=item.result_values||{};
+    const presentation=buildCalculationPresentation(input,result);
+    const title=item.title||calculationLabel(item.calculation_type);
+    sections.push({title:title+' – '+presentation[0].title,rows:presentation[0].rows});
+    const resultCards=[
+     ...buildCalculationResultCards(item),
+     ...buildDimensionCards(input,result).map(([label,value])=>({label,value}))
+    ];
+    sections.push({title:title+' – Resultatboxar',rows:resultCards.map(card=>[card.label,card.value])});
    });
    if(!purchaseRows.length)sections.push({title:'Inköpslista',rows:[['Information','Inga materialberäkningar med inköpsmängder finns sparade i projektet.']]});
    await downloadReportPdf({
@@ -329,7 +287,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  </section>}
 
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=>{const presentation=buildCalculationPresentation(item.input_values||{},item.result_values||{});return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-full-details"><div className="metric-grid">{calculationSummary(item).map((card,index)=><div className="metric" key={card.label+index}><span>{card.label}</span><strong>{card.value}</strong></div>)}</div><ResultMetricCards cards={buildDimensionCards(item.input_values||{},item.result_values||{})}/></div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=>{const presentation=buildCalculationPresentation(item.input_values||{},item.result_values||{});return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-full-details"><div className="metric-grid">{buildCalculationResultCards(item).map((card,index)=><div className="metric" key={card.label+index}><span>{card.label}</span><strong>{card.value}</strong></div>)}</div><ResultMetricCards cards={buildDimensionCards(item.input_values||{},item.result_values||{})}/></div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
  </section>
 
  <section className="project-documents">
