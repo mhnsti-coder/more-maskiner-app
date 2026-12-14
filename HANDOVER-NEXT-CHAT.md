@@ -4293,3 +4293,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Komplettering efter första implementationen: dimensioner i materialval och standardlängder visas nu med enhet (mm/m), och rekommenderade antal visas med stycken. Testet kontrollerar även den formaterade dimensionen. Commits: `72ccb50`, `087a512`.
 
 - CI-run 2293 (HEAD `51ee54c`) fångade två testjusteringar: dimensionstolkningen behövde korrigeras i formatteraren, och ett befintligt strukturtest förväntade den gamla PDF-hjälparen. Båda är nu rättade utan ändring av beräkningslogik. Kodcommits: `1d6d02f`, `8041ff4`. Ny CI-körning krävs.
+
+
+## Verifieringsstatus – komplett beräkningspresentation (14 december 2026)
+- Senaste kodändringens CI: **SUCCESS**, run #2295 (run ID `49305963698`), inklusive `npm test` och `npm run build`. Dokumentations-HEAD CI: **SUCCESS**, run #2297 (run ID `49306007693`).
+- Testresultatet för kod-HEAD `8041ff4`: alla tester och Vite-build godkända. Den tidigare körningen #2294 misslyckades på två testförväntningar; dessa är korrigerade och #2295 passerade.
+- Senaste branch HEAD efter dokumentation: `1a8767624dee2843f8113a3643c29ce6c08c1be2`.
+- **Vercel Preview är inte uppdaterad till denna ändring.** Senaste READY Preview är byggd från äldre commit `50fe40a` och saknar senare resultatvy-/PDF-/Staket-ändringar. Vercel-status för nyare commits visar build-rate-limit. Använd inte den äldre Preview för användartest.
+- Nästa steg: invänta Vercels kvot och skapa/verifiera Preview från aktuell branch HEAD (eller senare commit). Därefter manuellt kontrollera samtliga beräkningsboxar: resultatvyn, sparad post i Projektarkivet, Projekt-PDF och fristående PDF. Testa även att Tidsuppskattning fortfarande är oförändrad och separat.
+- Ingen main-/Production-/Supabase-/ByggKalk.se-ändring. Main pekar fortsatt på tidigare oförändrad HEAD `73a9476`.
