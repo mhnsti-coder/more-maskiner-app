@@ -1,6 +1,6 @@
 # AKTUELL ÖVERLÄMNING – Projektarkiv: avslut, notering och återaktivering verifierat (14 december 2026)
 
-- **Senaste branch HEAD:** `2801ecd561b93271e9f217895131c7f88901afde`.
+- **Senaste kod-HEAD och Preview-commit:** `2801ecd561b93271e9f217895131c7f88901afde`. Överlämningsfilerna uppdaterades därefter i dokumentationscommits `e9406ff` och `236d1be`; dessa ändrade endast dokumentationen.
 - **Branch:** `byggkalk-boxar-och-fristaende-fonster-dorrar`. Endast denna utvecklingsgren har ändrats. Ingen merge till `main`, ingen Production-publicering och ingen ändring av ByggKalk.se.
 - **Senaste Preview:** READY från exakt HEAD ovan. URL: https://more-maskiner-mcg1w1xdr-mhnsti-coder.vercel.app (deployment `dpl_FmP8TXq7WurFfRFz3DitpaCY1gdC`).
 - **Manuellt verifierat av användaren:** projekt kunde avslutas, en frivillig kommentar kunde skrivas, projektet kunde återaktiveras och hela flödet fungerade. Användaren godkände utformningen: ”Hur snyggt som helst” och bekräftade därefter att hela flödet fungerade.
