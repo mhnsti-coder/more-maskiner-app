@@ -4219,3 +4219,18 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Regressionstestet verifierar att sparade projektposter visas, att tidsuppskattning utesluts och att poster från andra projekt inte blandas in.
 - Kodcommits: `7d9ebd1` (hjälpare), `26659d6` (test), `ef3cc81` (Dagboken). CI och aktuell Vercel Preview ska verifieras innan användaren testar igen.
 - Ingen databasändring gjord i denna rättelse. Den tidigare dagboksmigrationen finns kvar; inga ändringar i `TimeEstimateCalculator`, tidsuppskattningsdata, beräkningsmotor eller dess sparflöde. Ingen ändring i `main`, Production eller ByggKalk.se.
+
+
+# RÄTTELSE – Namn och arbetsmoment i arbetstidssammanställningen (14 december 2026)
+
+- Användaren visade att Projektarkivets arbetstidssammanställning och **Visa arbetstid PDF** visade den generiska texten **Medarbetare** i stället för personens namn.
+- Orsaken är att RPC:n get_project_diary_summary endast läste company_members.full_name, medan företagets kollegolista hämtar visningsnamn även från användarens Auth-metadata. RPC:n använde dessutom samma generiska reservtext.
+- Ny migration supabase/migrations/20261214193000_project_diary_summary_profile_names.sql uppdaterar RPC:n så att namn hämtas med samma prioritering som företagskatalogen: företagsmedlemmens full_name, Auth full_name, för-/efternamn, given_name/firstName, e-post och slutligen **Användare**. Behörighetskontrollerna och åtkomstbegränsningarna är oförändrade.
+- Migrationen fyller även i arbetsmomentets namn endast för äldre rader där ett work_moment_id redan finns och kan matchas mot samma projekts sparade Projektarkiv-post. Den gissar inte arbetsmoment för historiska rader utan ID.
+- src/projectDiaryWorkMoments.js har neutral reservtext **Användare** i stället för **Medarbetare**. Regressionstest tillagt.
+- Ändrade/nya filer: src/projectDiaryWorkMoments.js, src/projectDiaryWorkMoments.test.mjs, supabase/migrations/20261214193000_project_diary_summary_profile_names.sql.
+- Commits: cde2f60, 8543e47, 21c31fb.
+- **Viktigt nästa steg:** verifiera CI och granska/applicera den nya migrationen på Supabase More-maskiner innan namnändringen kan visas i Projektarkivet och PDF. Databasen är gemensam för Preview/Production; ingen Production-appdeployment får göras.
+- Gamla registreringar utan work_moment_id kan inte få ett korrekt arbetsmoment tilldelat i efterhand utan att användaren anger vilket moment som avsågs. Nya registreringar med valt moment ska visas med sparat namn.
+- Endast utvecklingsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge, ingen Production-appdeployment och ingen ändring på ByggKalk.se.
+- Efter varje ytterligare ändring ska både HANDOVER-NEXT-CHAT.md och STATUS.md uppdateras.
