@@ -59,7 +59,7 @@ const calculationSummary=item=>{
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
- const [projects,setProjects]=useState([]),[projectStats,setProjectStats]=useState({}),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState(emptyProjectDraft()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
+ const [projects,setProjects]=useState([]),[projectStats,setProjectStats]=useState({}),[selectedStatus,setSelectedStatus]=useState(null),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState(emptyProjectDraft()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
  const refresh=async()=>{
   const rows=await listProjects(company.id);
   setProjects(rows);
@@ -150,11 +150,15 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/><button className="primary-btn" disabled={busy || !draft.name.trim() || !draft.start_date}><Plus size={16}/> Skapa projekt</button></form>
  <h3><FolderOpen size={18}/> Projektarkiv ({visibleProjects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>
- <div className="project-status-grid">
-  <section className="project-status-box"><h3>Planerade ({plannedProjects.length})</h3>{plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>}</section>
-  <section className="project-status-box"><h3>Aktiva ({activeProjects.length})</h3>{activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>}</section>
-  <section className="project-status-box"><h3>Avslutade ({completedProjects.length})</h3>{completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>}</section>
- </div></>
+ <div className="project-status-grid" aria-label="Projektstatus">
+  <button type="button" className={`project-status-box planned${selectedStatus==='planned'?' selected':''}`} aria-pressed={selectedStatus==='planned'} onClick={()=>setSelectedStatus(current=>current==='planned'?null:'planned')}><span>Planerade</span><strong>{plannedProjects.length}</strong></button>
+  <button type="button" className={`project-status-box active${selectedStatus==='active'?' selected':''}`} aria-pressed={selectedStatus==='active'} onClick={()=>setSelectedStatus(current=>current==='active'?null:'active')}><span>Aktiva</span><strong>{activeProjects.length}</strong></button>
+  <button type="button" className={`project-status-box completed${selectedStatus==='completed'?' selected':''}`} aria-pressed={selectedStatus==='completed'} onClick={()=>setSelectedStatus(current=>current==='completed'?null:'completed')}><span>Avslutade</span><strong>{completedProjects.length}</strong></button>
+ </div>
+ {selectedStatus&&<section className="project-status-results">
+  <h3>{selectedStatus==='planned'?'Planerade':selectedStatus==='active'?'Aktiva':'Avslutade'} projekt</h3>
+  {selectedStatus==='planned'?(plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>):selectedStatus==='active'?(activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>):(completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>)}
+ </section>}</>
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
