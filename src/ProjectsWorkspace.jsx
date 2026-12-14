@@ -7,6 +7,7 @@ import './projects.css';
 import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 import ProjectCreationFields, { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
+import { buildCalculationPresentation } from './calculationPresentation.js';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
@@ -191,6 +192,12 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     }
    });
    const sections=[{title:'Projektuppgifter',rows:projectRows}];
+   calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
+    const presentation=buildCalculationPresentation(item.input_values||{},item.result_values||{});
+    presentation.forEach(section=>{
+     sections.push({title:(item.title||calculationLabel(item.calculation_type))+' – '+section.title,rows:section.rows});
+    });
+   });
    if(!purchaseRows.length)sections.push({title:'Inköpslista',rows:[['Information','Inga materialberäkningar med inköpsmängder finns sparade i projektet.']]});
    await downloadReportPdf({
     companyId:company.id,
@@ -323,7 +330,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  </section>}
 
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=>{const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=>{const presentation=buildCalculationPresentation(item.input_values||{},item.result_values||{});return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-full-details">{presentation.map(section=><section className="project-calculation-detail-section" key={section.title}><h4>{section.title}</h4>{section.rows.length?<div className="project-calculation-detail-table">{section.rows.map(([label,value],index)=><div className="project-calculation-detail-row" key={index}><span>{label}</span><b>{value}</b></div>)}</div>:<p>Inga uppgifter sparade.</p>}</section>)}</div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
  </section>
 
  <section className="project-documents">
