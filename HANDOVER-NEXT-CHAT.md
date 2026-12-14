@@ -1,5 +1,14 @@
 
 
+## FÖRTYDLIGANDE – efterhandskoppling av sparade beräkningar finns redan (14 december 2026)
+
+- Användaren har kontrollerat och bekräftat att funktionen att koppla en redan sparad beräkning till ett projekt **redan finns**.
+- Detta är alltså inte en ny funktion eller ett utvecklingskrav. Den ska bevaras oförändrad.
+- Den framtida förenklingen ska endast flytta själva skapandet av projekt till boxen **Skapa Projekt**, ta bort projektskapandet ur beräkningsboxarna och byta namn på Projektarkivet till **Våra Projekt**.
+- Beräkningar utan projekt ska fortsatt kunna sparas under **Sparade beräkningar** och befintlig efterhandskoppling till ett projekt ska fortsätta fungera.
+- Arbetsordningen ändras inte: **Kalender & planering är fortsatt prio 1**. Projektbox-förändringen görs först efter kalenderarbetet.
+
+
 ## BESLUTAD KOMMANDE FÖRENKLING – separat box för att skapa projekt (14 december 2026)
 
 - **Prioritet 1 är Kalender & planering.** Den ska genomföras först enligt befintlig kravspecifikation. Projektbox-förändringen nedan är ett senare, separat moment och får inte tränga undan eller blandas in i kalenderarbetet.
