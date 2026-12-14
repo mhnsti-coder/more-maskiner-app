@@ -117,3 +117,6 @@
 .project-close-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
 .project-close-dialog-actions button{min-height:42px}
 @media(max-width:480px){.project-summary:has(.project-status-action){align-items:stretch;flex-direction:column}.project-summary:has(.project-status-action)>b{flex:auto}.project-summary .project-status-action{width:100%;justify-content:center}.project-close-dialog{padding:16px}.project-close-dialog-actions{flex-direction:column-reverse}.project-close-dialog-actions button{width:100%;justify-content:center}}
+
+
+.project-worktime-summary{display:grid;gap:12px}.project-worktime-people{display:grid;gap:12px}.project-worktime-person{padding:10px 0;border-bottom:1px solid #e6e6e6}.project-worktime-person-total,.project-worktime-moment,.project-worktime-totals>div{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.project-worktime-person-total{padding-bottom:6px}.project-worktime-moment{padding:3px 0 3px 12px;color:#666;font-size:.9rem}.project-worktime-totals{display:grid;gap:6px}.project-worktime-grand-total{padding-top:10px;margin-top:5px;border-top:1px solid #d5d5d5}
