@@ -4459,3 +4459,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 
 
 - CI-uppföljning: första körningen för de nya PDF-/resultatändringarna fångade två föråldrade strukturassertioner (testerna förväntade den gamla `buildCalculationPresentation`-exporten och en generell Resultat-text i PDF-källan). Testerna är uppdaterade till den nya gemensamma resultatkortsfunktionen. Ny CI-körning inväntas; ändringen är inte godkänd förrän hela test/build-flödet passerar.
+
+
+## Reglar, stomme & panel – dubbla resultat och kraschskydd (14 december 2026)
+- `CalculationResultCards.jsx`: Projektarkivets gemensamma resultatkort för väggberäkningar visar nu endast totalsammanfattningen. Per-väggvärden finns redan i den separata väggtabellen och upprepas därför inte som ytterligare resultatkort. Kompletterande stomvirke visas bara när användaren faktiskt har angett en mängd; tomma nollrader döljs.
+- `main.jsx`: väggberäkningen hanterar nu saknad/ogiltig `surfaces`-lista och nullrader defensivt vid beräkning och rendering. Resultattabeller kontrollerar att raderna verkligen är arrayer innan de renderas. Detta skyddar bland annat äldre/ofullständigt sparade indata från att slå ut hela React-vyn.
+- Detta är en riktad stabilitets- och presentationskorrigering; beräkningsformlerna är oförändrade. Orsaken till användarens specifika mobilkrasch är ännu inte slutligt bekräftad genom reproduktion på Preview; därför markeras inte felet som verifierat löst.
+- Ändrade appfiler: `src/CalculationResultCards.jsx`, `src/main.jsx`. CI och ny Preview behöver verifieras. Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; Production/main/ByggKalk.se orörda.
