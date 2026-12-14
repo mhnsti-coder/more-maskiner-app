@@ -17,7 +17,22 @@ export async function listProjects(companyId) {
   const { data, error } = await requireSupabase().from('projects').select('*')
     .eq('company_id', companyId).order('updated_at', { ascending: false });
   fail(error, 'Kunde inte hämta projekten');
-  return (data || []).map(mapProject);
+  const projects = (data || []).map(mapProject);
+  const today = localDateString(new Date());
+  const stale = projects.filter(project =>
+    project.start_date &&
+    !['completed', 'archived'].includes(project.status) &&
+    project.status !== (project.start_date <= today ? 'active' : 'planned')
+  );
+  for (const project of stale) {
+    const nextStatus = project.start_date <= today ? 'active' : 'planned';
+    const { error: statusError } = await requireSupabase().from('projects')
+      .update({ status: nextStatus, updated_at: new Date().toISOString() })
+      .eq('id', project.id).eq('company_id', companyId);
+    fail(statusError, 'Kunde inte uppdatera projektstatus');
+    project.status = nextStatus;
+  }
+  return projects;
 }
 
 const localDateString = date => {
@@ -45,6 +60,7 @@ export async function saveProject(project) {
       .eq('company_id', project.companyId);
     fail(existingError, 'Kunde inte kontrollera befintliga projekt');
     const duplicate = (existing || []).find(row =>
+      Boolean(customer || address) &&
       normalizeProjectValue(row.name) === normalizeProjectValue(name) &&
       normalizeProjectValue(row.customer) === normalizeProjectValue(customer) &&
       normalizeProjectValue(row.address) === normalizeProjectValue(address) &&
