@@ -54,7 +54,7 @@ export default function ProjectDiary({company,session,onBack}) {
     setLoading(true);setError('');
     const [projectResult,entryResult,commentResult]=await Promise.all([
       supabase.from('projects').select('id,name,project_number,customer,status').eq('company_id',company.id).order('name'),
-      supabase.from('project_diary_entries').select('id,project_id,project_name,work_date,entry_type,hours,start_time,end_time,break_minutes,comment').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',range[0]).lte('work_date',range[1]).order('work_date').order('created_at'),
+      supabase.from('project_diary_entries').select('id,project_id,project_name,work_moment_id,work_moment_name,work_date,entry_type,hours,start_time,end_time,break_minutes,comment').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',range[0]).lte('work_date',range[1]).order('work_date').order('created_at'),
       supabase.from('project_diary_comments').select('id,comment').eq('company_id',company.id).eq('user_id',session.user.id).order('comment')
     ]);
     const projectIds=(projectResult.data||[]).map(project=>project.id);
@@ -100,7 +100,7 @@ export default function ProjectDiary({company,session,onBack}) {
     const exportRange=customPdfPeriod?[pdfFrom,pdfTo]:range;
     if(!exportRange[0]||!exportRange[1]||exportRange[0]>exportRange[1]){setError('Välj en giltig PDF-period.');return;}
     setError('');
-    const {data:pdfEntries,error:pdfError}=await supabase.from('project_diary_entries').select('id,project_id,project_name,work_date,hours,comment,start_time,end_time,break_minutes').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',exportRange[0]).lte('work_date',exportRange[1]).order('work_date').order('created_at');
+    const {data:pdfEntries,error:pdfError}=await supabase.from('project_diary_entries').select('id,project_id,project_name,work_moment_id,work_moment_name,work_date,hours,comment,start_time,end_time,break_minutes').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',exportRange[0]).lte('work_date',exportRange[1]).order('work_date').order('created_at');
     if(pdfError){setError('Kunde inte hämta underlaget till PDF.');return;}
     const selectedEntries=projectFilter==='all'?pdfEntries||[]:(pdfEntries||[]).filter(item=>item.project_id===projectFilter);
     const groupedProjects=new Map();
@@ -117,7 +117,7 @@ export default function ProjectDiary({company,session,onBack}) {
         time:item.start_time&&item.end_time
           ? String(item.start_time).slice(0,5)+'–'+String(item.end_time).slice(0,5)+' · Rast '+Number(item.break_minutes||0)+' min'
           : '',
-        workMoment:item.comment||''
+        workMoment:[item.work_moment_name,item.comment].filter(Boolean).join(' · ')
       });
     });
     const projectGroups=[...groupedProjects.values()]
