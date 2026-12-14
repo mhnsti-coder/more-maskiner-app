@@ -1,5 +1,17 @@
 
 
+## Uppföljning – Dagbok arbetsmoment / Projektarkiv arbetstid: databasmigration genomförd (14 december 2026)
+
+- Användaren godkände migrationen med ”Kör”.
+- Migration applicerad på Supabase **More-maskiner** (`gjjtavsxpznxcuzfoqfq`), registrerad som `20261214123808` / `project_diary_work_moments`.
+- Verifierat: `work_moment_id` och `work_moment_name` finns i `public.project_diary_entries`; RPC `public.get_project_diary_summary(uuid, uuid)` finns; authenticated kan köra funktionen, anon kan inte.
+- Migrationen uppdaterade inte befintliga dagboksrader. Databasen är gemensam för Preview/Production; ingen Production-appdeployment har gjorts.
+- Supabase Issues efter ändringen: varning för SECURITY DEFINER-RPC som authenticated kan anropa. Avsiktlig åtkomst: RPC:n kräver inloggad användare, aktivt företagsmedlemskap och matchande projekt/företag; PUBLIC och anon har ingen EXECUTE. Även andra tidigare varningar finns (RLS-initplaner, leaked password protection och andra funktioner). Inga kritiska fynd rapporterades i warning-urvalet.
+- Kod-HEAD `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e`, CI SUCCESS run 49287536620 och Preview READY: https://more-maskiner-c21jsw5l5-mhnsti-coder.vercel.app.
+- **Nästa steg är manuellt användartest** av projektets momentval, spara/redigera tid, Dagbokens summering, Projektarkivets summering och **Visa arbetstid PDF**. Test ännu inte utfört.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar` har ändrats i kod. Ingen main, Production-deploy eller ByggKalk.se.
+
+
 ## Pågående moment – Dagbok arbetsmoment + Projektarkiv arbetstid (14 december 2026)
 
 - **Kod-HEAD:** `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e` på utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`.
