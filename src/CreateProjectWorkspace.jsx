@@ -27,10 +27,13 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
         const rows=data.members.map(member=>{
           const ownAccount=member.user_id===currentUser?.id;
           const metadata=currentUser?.user_metadata||{};
-          const ownName=typeof metadata.full_name==='string'?metadata.full_name.trim():
+          const metadataName=typeof metadata.full_name==='string'?metadata.full_name.trim():
             [metadata.first_name,metadata.last_name].filter(value=>typeof value==='string'&&value.trim()).join(' ').trim();
+          const storedMemberName=member.full_name?.trim()||'';
+          const displayName=member.display_name?.trim()||'';
+          const ownName=storedMemberName||(displayName&&displayName!==currentUser?.email?displayName:'')||metadataName;
           const name=ownAccount?(ownName||currentUser?.email||'Inloggad användare'):
-            (member.display_name?.trim()||member.full_name?.trim()||member.email?.trim()||'Användare');
+            (storedMemberName||displayName||member.email?.trim()||'Användare');
           return {user_id:member.user_id,full_name:name};
         });
         setMembers(rows.filter((member,index)=>member.user_id&&rows.findIndex(row=>row.user_id===member.user_id)===index));
@@ -45,11 +48,11 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
         setError('Företagets medarbetare kunde inte hämtas: '+rowsError.message);
       }else{
         const metadata=currentUser?.user_metadata||{};
-        const ownName=typeof metadata.full_name==='string'?metadata.full_name.trim():
+        const metadataName=typeof metadata.full_name==='string'?metadata.full_name.trim():
           [metadata.first_name,metadata.last_name].filter(value=>typeof value==='string'&&value.trim()).join(' ').trim();
         setMembers((rows||[]).map(member=>({
           user_id:member.user_id,
-          full_name:member.user_id===currentUser?.id?(ownName||currentUser?.email||'Inloggad användare'):(member.full_name?.trim()||'Medarbetare')
+          full_name:member.user_id===currentUser?.id?(member.full_name?.trim()||metadataName||currentUser?.email||'Inloggad användare'):(member.full_name?.trim()||'Medarbetare')
         })).filter((member,index,list)=>member.user_id&&list.findIndex(row=>row.user_id===member.user_id)===index));
       }
       setMembersLoading(false);
@@ -79,7 +82,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
     <form className="create-project-panel" onSubmit={create}>
       <ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/>
       <section className="create-project-members">
-        <h3><Users size={17}/> Medarbetare</h3>
+        <h3><Users size={17}/> Projektmedlemmar</h3>
         <div className="create-project-member-manager">
           {membersLoading?<p>Hämtar företagets medarbetare…</p>:<>
             <div className="create-project-member-rows">
