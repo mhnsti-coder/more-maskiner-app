@@ -453,8 +453,9 @@ test('Project purchase PDF uses concise selected results without dumping all inp
   assert.match(projectWorkspace, /title:'Inköpslista – '\+\(project\.project_number/);
 });
 
+
 test('Main calculator imports the shared result-card builder before rendering calculation results', () => {
-  assert.match(main, /import \\{[^}]*buildCalculationResultCards[^}]*\\} from ['"]\\.\\/CalculationResultCards\\.jsx['"]/);
-  assert.match(calculationResultCards, /export function buildCalculationResultCards\\(/);
-  assert.match(main, /buildCalculationResultCards\\(\\{calculation_type:/);
+  assert.ok(main.includes("import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';"));
+  assert.ok(calculationResultCards.includes('export function buildCalculationResultCards(item={})'));
+  assert.ok(main.includes('buildCalculationResultCards({calculation_type:active,input_values:d,result_values:result})'));
 });
