@@ -100,10 +100,20 @@ export async function removeProjectMember({ projectId, companyId, userId }) {
   const { error } = await requireSupabase().from('project_members').delete().eq('project_id', projectId).eq('company_id', companyId).eq('user_id', userId);
   fail(error, 'Kunde inte ta bort projektmedlemmen');
 }
-export async function updateProjectStatus({ projectId, companyId, status }) {
+export async function updateProjectStatus({ projectId, companyId, status, note = '' }) {
   if (!['active','completed'].includes(status)) throw new Error('Ogiltig projektstatus.');
-  const { error } = await requireSupabase().from('projects').update({ status, updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
+  const { error } = await requireSupabase().rpc('change_project_status', {
+    p_project_id: projectId, p_company_id: companyId, p_status: status, p_note: note,
+  });
   fail(error, 'Kunde inte ändra projektstatus');
+}
+export async function listProjectStatusHistory(projectId, companyId) {
+  const { data, error } = await requireSupabase().from('project_status_history')
+    .select('id,status,note,changed_by,created_at')
+    .eq('project_id', projectId).eq('company_id', companyId)
+    .order('created_at', { ascending: false });
+  fail(error, 'Kunde inte hämta projektets historik');
+  return data || [];
 }
 export async function updatePlannedProjectStartDate({ projectId, companyId, startDate }) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(startDate || ''))) throw new Error('Ange ett giltigt startdatum.');
