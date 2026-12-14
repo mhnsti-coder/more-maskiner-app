@@ -447,7 +447,8 @@ test('TRALL length choice is exclusive, highlights the recommendation, and feeds
 
 test('Project purchase PDF uses concise selected results without dumping all input fields', () => {
   assert.match(projectWorkspace, /title\+' – Resultat'/);
-  assert.match(projectWorkspace, /subtitle:'Färdiga inköpsmängder och beräkningsresultat/);\n  assert.doesNotMatch(projectWorkspace, /title:'Projektuppgifter'/);
+  assert.match(projectWorkspace, /subtitle:'Färdiga inköpsmängder och beräkningsresultat/);
+  assert.doesNotMatch(projectWorkspace, /title:'Projektuppgifter'/);
   assert.doesNotMatch(projectWorkspace, /presentation\[0\]\.rows/);
   assert.match(projectWorkspace, /title:'Inköpslista – '\+\(project\.project_number/);
 });
