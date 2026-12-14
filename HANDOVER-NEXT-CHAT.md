@@ -1,3 +1,34 @@
+
+
+# PÅGÅENDE MOMENT – Dagbok kopplas till projektets arbetsmoment och Projektarkivets arbetstid (14 december 2026)
+
+- **Kod-HEAD:** `6dd00d5eca1564d8048ee4c686268e9850cf27c5` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **CI:** SUCCESS för kod-HEAD `6dd00d5` (GitHub Actions run 49287190413).
+- **Vercel Preview:** READY från exakt kod-HEAD: https://more-maskiner-1kmewkn0g-mhnsti-coder.vercel.app (deployment `dpl_8rJ4ZYdeyJzdp4js7azSjuHPFdkM`).
+- **Viktigt:** Preview är byggd, men den nya funktionen är inte färdig att användartesta förrän den nya Supabase-migrationen har godkänts och applicerats. Ingen live-databasändring har gjorts.
+
+## Genomfört i kod
+- Dagbokens formulär har fått ett fält **Arbetsmoment** under Projekt. Valbara moment hämtas endast från projektets sparade Tidsuppskattningar; snickaren kan inte skapa egna moment i Dagboken.
+- Tidsregistreringar sparar arbetsmomentets ID och namn som historisk ögonblicksbild. Befintliga äldre registreringar bevaras; äldre poster utan arbetsmoment visas som **Ej valt arbetsmoment**.
+- Dagbokens översikt visar arbetstid per projekt och moment. Registreringarna visar valt arbetsmoment. Dagbokens PDF-underlag tar med arbetsmomentet utan att ta bort befintliga kommentarer.
+- Projektarkivet har en arbetstidssammanställning för det öppnade projektet: per person, per arbetsmoment, total per person, total per moment och total för projektet.
+- Ny PDF-åtgärd **Visa arbetstid PDF** ligger bredvid **Inköpslista PDF** och använder endast det öppnade projektets arbetstidsdata.
+- Sammanställningens databasfunktion filtrerar på både projekt-ID och företags-ID och kräver inloggad företagsmedlem. Den returnerar aggregerade timmar, inte dagbokens råa poster.
+- Nya filer: `src/projectDiaryWorkMoments.js`, `src/projectDiaryWorkMoments.test.mjs`, `supabase/migrations/20261214170000_project_diary_work_moments.sql`.
+- Ändrade filer: `src/ProjectDiary.jsx`, `src/ProjectsWorkspace.jsx`, `src/style.css`, `src/projects.css`.
+
+## Databas – väntar på uttryckligt godkännande
+- Förberedd migration lägger till `work_moment_id` och `work_moment_name` på `public.project_diary_entries`, ett projekt-/momentindex samt RPC-funktionen `public.get_project_diary_summary(uuid, uuid)`.
+- Migrationen har **inte applicerats** på Supabase-projektet `More-maskiner`. Inga befintliga rader har ändrats och ingen databas har migrerats.
+- Nästa steg är att inhämta användarens uttryckliga godkännande innan migrationen appliceras. Supabase-projektet är gemensamt för Preview/Production, så schemaändringen påverkar den delade databasen.
+
+## Test och nästa steg
+- Riktade tester för källmoment och summering har lagts till. CI SUCCESS och Vercel Preview READY.
+- Manuellt test återstår: momentlistan ska endast visa det valda projektets sparade moment; spara/redigera tid; verifiera Dagbokens momentssummering; kontrollera att Projektarkivet visar alla personer i valt projekt men inga andra projekt; kontrollera PDF.
+- **Exakt nästa steg:** fråga om godkännande att applicera migrationen på Supabase-projektet `More-maskiner`. Applicera inte utan godkännande. Efter godkännande: kör migrationen, verifiera schema/RPC och Supabase advisors, därefter användartest i Preview.
+- Endast utvecklingsgrenen har ändrats. Ingen ändring i `main`, Production-deploy eller ByggKalk.se.
+- Överlämningsfilerna ska uppdateras efter varje avslutat utvecklingsmoment.
+
 # VERIFIERING – Inköpslista PDF (14 december 2026)
 
 - **Kod-HEAD för funktionen:** `e7e627413b035ed54d42c09efb9528e594604185`.
