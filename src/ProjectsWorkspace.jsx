@@ -151,9 +151,9 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <form className="project-create" onSubmit={create}><ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/><button className="primary-btn" disabled={busy || !draft.name.trim() || !draft.start_date}><Plus size={16}/> Skapa projekt</button></form>
  <h3><FolderOpen size={18}/> Projektarkiv ({visibleProjects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>
  <div className="project-status-grid">
-  <section className="project-status-box"><h3>Planerat ({plannedProjects.length})</h3>{plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>}</section>
-  <section className="project-status-box"><h3>Aktivt ({activeProjects.length})</h3>{activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>}</section>
-  <section className="project-status-box"><h3>Avslutat ({completedProjects.length})</h3>{completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>}</section>
+  <section className="project-status-box"><h3>Planerade ({plannedProjects.length})</h3>{plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>}</section>
+  <section className="project-status-box"><h3>Aktiva ({activeProjects.length})</h3>{activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>}</section>
+  <section className="project-status-box"><h3>Avslutade ({completedProjects.length})</h3>{completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>}</section>
  </div></>
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
