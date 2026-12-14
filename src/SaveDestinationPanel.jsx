@@ -7,7 +7,9 @@ export default function SaveDestinationPanel({
   newProject = {}, onNewProjectChange, onSaveCalculation, onSaveToProject,
   onCreateProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
 }) {
-  const canCreate = Boolean(newProject?.name?.trim() && newProject?.start_date);\n  const selectableProjects = projects.filter(project => ['planned', 'active'].includes(project.status));\n  const selectedProject = selectableProjects.find(project => project.id === projectId);
+  const canCreate = Boolean(newProject?.name?.trim() && newProject?.start_date);
+  const selectableProjects = projects.filter(project => ['planned', 'active'].includes(project.status));
+  const selectedProject = selectableProjects.find(project => project.id === projectId);
   return <div className="save-destination-panel">
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
