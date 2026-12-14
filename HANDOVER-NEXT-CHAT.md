@@ -4234,3 +4234,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Gamla registreringar utan work_moment_id kan inte få ett korrekt arbetsmoment tilldelat i efterhand utan att användaren anger vilket moment som avsågs. Nya registreringar med valt moment ska visas med sparat namn.
 - Endast utvecklingsgrenen byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, ingen merge, ingen Production-appdeployment och ingen ändring på ByggKalk.se.
 - Efter varje ytterligare ändring ska både HANDOVER-NEXT-CHAT.md och STATUS.md uppdateras.
+
+
+## Uppföljning – profilnamn saknas på ett konto (14 december 2026)
+
+- Den nya migrationen project_diary_summary_profile_names är applicerad på Supabase More-maskiner. Den uppdaterar endast RPC-funktionen och fyller arbetsmomentstitel endast där ett redan sparat work_moment_id kan matchas mot samma projekt och företag.
+- GitHub CI run 2264 för dokumentations-HEAD e796911 är SUCCESS; tester och build godkända.
+- Datakontroll för projektet Mickes Altan visar att ett av de två kontona har namnet Testing Testing i Auth-metadata, medan det andra kontot saknar full_name, first_name, last_name, given_name och firstName samt saknar company_members.full_name. Där finns endast e-postadress. RPC:n kan därför inte visa ett verkligt namn för det kontot förrän ett namn har registrerats på profilen/medlemsraden.
+- **Nästa steg:** be användaren bekräfta vilket fullständigt namn som ska kopplas till kontot som saknar profilnamn. Lägg inte in ett gissat namn. Därefter välj en minimal, säker uppdatering av profilnamnet och kontrollera att Projektarkivet och arbetstid-PDF visar det.
+- Vercel Preview för aktuell HEAD är ännu inte verifierad. Användaren ska inte testa äldre Preview.
