@@ -29,13 +29,8 @@ begin
     raise exception 'Authentication required';
   end if;
 
-  if not exists (
-    select 1
-    from public.company_members cm
-    where cm.company_id = p_company_id
-      and cm.user_id = auth.uid()
-  ) then
-    raise exception 'Company membership required';
+  if not coalesce(private.is_company_member(p_company_id), false) then
+    raise exception 'Active company membership required';
   end if;
 
   if not exists (
