@@ -140,3 +140,24 @@
 @media(max-width:520px){.project-calculation-detail-row{grid-template-columns:minmax(0,1fr) minmax(76px,auto);gap:8px;font-size:11px}}
 
 .create-project-workspace{max-width:900px;margin:0 auto}.create-project-panel{background:#1a1b1d;border:1px solid #383a3d;border-radius:14px;padding:20px;margin-top:18px}.create-project-panel>p{color:#aaa;line-height:1.5}.create-project-members{border-top:1px solid #383a3d;margin-top:20px;padding-top:16px}.create-project-members h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:16px}.create-project-members>p{color:#aaa;font-size:13px;margin:0 0 12px}.create-project-member-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.create-project-member{display:flex;align-items:center;gap:10px;padding:11px 12px;background:#111315;border:1px solid #383a3d;border-radius:9px;color:#eee}.create-project-member input{width:17px;height:17px;accent-color:#c49b4a}.create-project-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.create-project-error{color:#ff9b9b;margin-top:12px}@media(max-width:600px){.create-project-panel{padding:14px}.create-project-member-list{grid-template-columns:1fr}.create-project-actions>*{width:100%}}
+
+
+/* Tydligare projektkort och projektinformation i projektvyn. */
+.project-list-row{gap:14px;padding:18px;margin:10px 0}
+.project-list-main{gap:8px}
+.project-list-main>b{font-size:18px;line-height:1.3}
+.project-list-main>small{font-size:14px;line-height:1.5;color:#c5c7ca}
+.project-list-row>span:last-child{font-size:15px;font-weight:650;color:#f1f1f1}
+.project-detail-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 20px;padding:16px;background:#1b1c1e;border:1px solid #44474b;border-radius:12px}
+.project-detail-meta>div{display:grid;gap:6px;min-width:0}
+.project-detail-meta span{font-size:14px;font-weight:650;color:#bfc2c6}
+.project-detail-meta strong{font-size:18px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .project-list-row{padding:16px 14px;gap:10px}
+ .project-list-main>b{font-size:17px}
+ .project-list-main>small{font-size:13px;line-height:1.5}
+ .project-list-row>span:last-child{font-size:13px}
+ .project-detail-meta{grid-template-columns:1fr 1fr;padding:14px}
+ .project-detail-meta span{font-size:13px}
+ .project-detail-meta strong{font-size:17px}
+}
