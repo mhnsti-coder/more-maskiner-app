@@ -4984,3 +4984,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Reproducerat av användaren: svart skärm omedelbart när första siffran trycks i fältet Höjd i Reglar, stomme & panel.
 - Ändring gjord i `src/main.jsx` (commit `bd10538d39aab8ad12f9f48e3b251e7b7bd794a9`): väggberäkningen väntar tills alla påbörjade ytor har både längd och höjd; ytuppdateraren har defensiv arrayhantering.
 - Ändringen är ännu inte testad i Preview. Nästa steg: bygg ny Preview från committen, testa höjdfältet och verifiera att ingen svart skärm uppstår. Felstatus kvarstår tills testet är godkänt.
+
+
+## 2026-12-14 – Projektvy: klickbar arbetstid
+- Implementerat utfällbar rad ”Arbetstid i projektet”. Total tid visas alltid; klick visar fördelning per snickare och arbetsmoment.
+- Endast presentationen ändrad. Dagbokens datakälla och registrering är oförändrade.
+- Kodcommits: `6a01daccbce4dfeb555a832c0d317f70597e6418`, `ef7f84edb6accb6d4a3bc5668bfe3c6f31c61507`.
+- Väntar på nästa Vercel Preview för verifiering. Ändringen ska testas tillsammans med höjdfältsfixen.
