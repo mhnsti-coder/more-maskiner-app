@@ -5070,3 +5070,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Korrigering avgränsas till att lägga till den saknade named importen. Regressionstestet kontrollerar både import och export.
 - CI och ny Preview måste verifieras. Användaren ska testa Smyg & foder, Materialåtgång, Trall och Reglar/stomme/panel på den nya READY Preview-versionen. Därefter verifieras PDF-export.
 - Inte löst/godkänt förrän användartest passerat. Endast utvecklingsgrenen; main, Production och ByggKalk.se orörda.
+
+
+## 2026-12-14 – Resultatvisning för syll, hammarband och bärlina
+- Ändring enligt användarens instruktion i boxen Reglar, stomme & panel.
+- Syll, hammarband och bärlina ska inte visas när respektive mängd är 0.
+- När mängd finns visas löpmeter, löpmeter inklusive spill och inköpsantal som vanliga gemensamma resultatkort, inte i en separat tabell/sektion.
+- Beräkningslogik och inköpsregler är oförändrade. Separat tabellrubrik och tabell för strukturLpm har tagits bort från resultatvyn.
+- Ändrade filer: src/CalculationResultCards.jsx, src/main.jsx, src/appStructure.test.mjs.
+- Commits: 84e8cf2, bd6d9f0, 36bf41d.
+- Kvar före användartest: verifiera CI/test/build och skapa en ny READY Vercel Preview från aktuell branch HEAD. Ändringen är inte godkänd förrän användaren testat den nya Preview-versionen.
+- Endast branch byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, Production, eller ByggKalk.se.
