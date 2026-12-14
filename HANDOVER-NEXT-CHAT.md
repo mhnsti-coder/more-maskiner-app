@@ -4739,3 +4739,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ny Vercel Preview från exakt denna kodcommit kunde inte skapas. Vercel returnerade HTTP 402 `api-deployments-free-per-day` och `retryAfter: 86400` (försök igen om cirka 24 timmar). Ingen ny deployment skapades och ingen Production-miljö berördes.
 - Senaste READY Preview är fortsatt äldre commit `37a5cba`; den innehåller inte startdatumfixen. Användaren ska inte testa den som verifiering av denna ändring.
 - Nästa steg: när kvoten tillåter, skapa endast Preview från aktuell branch HEAD, verifiera commit-hash och testa att ändra/spara startdatum samt att knappen är röd och tydlig.
+
+## 2026-12-14 – Startdatum i projektlistan
+- Användartest av senaste Preview visade att startdatum saknas i kortet under **Våra Projekt**.
+- Riktad ändring: varje projektkort visar nu **Startdatum ÅÅÅÅ-MM-DD** i svensk datumordning, eller **Ej angivet** om projektet saknar datum.
+- Detta gäller projektlistans kort och kompletterar startdatumet som redan visas inne i projektvyn. Ingen datamodell, sparfunktion eller befintlig projektinformation ändras.
+- Användartestet av medarbetarrutan: skaparen/inloggad användare läggs automatiskt till som projektmedlem och filtreras därför bort från valbara kryssrutor. När Mikael är inloggad visas Testing Testing som den andra valbara medarbetaren; när Testing är inloggad visas Mikael. Detta är enligt den befintliga avsedda logiken, inte en omkastning av inloggat konto.
+- Ändringen av projektkortets startdatum är gjord på utvecklingsgrenen. CI och ny Preview krävs; ingen Production-deploy eller merge till `main`.
