@@ -164,3 +164,14 @@
  .project-detail-meta span{font-size:13px}
  .project-detail-meta strong{font-size:17px}
 }
+.create-project-member-manager{display:grid;gap:12px;padding:14px;background:#222426;border:1px solid #383a3d;border-radius:12px}
+.create-project-member-rows{display:grid;gap:0}
+.create-project-member-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:10px 0;border-bottom:1px solid #3a3c3f;color:#ddd;font-size:16px}
+.create-project-member-row:last-child{border-bottom:0}
+.create-project-member-row small{display:block;color:#aaa;font-size:12px}
+.create-project-member-add{display:grid;gap:10px}
+.create-project-member-add select{width:100%;min-height:48px;padding:10px 12px;background:#101112;color:#fff;border:1px solid #505357;border-radius:9px;font-size:16px}
+.create-project-member-add .secondary-btn{width:100%;min-height:48px}
+.project-start-date-success,.project-start-date-error{margin:10px 0 0;padding:11px 13px;border-radius:8px;font-size:15px;line-height:1.45}
+.project-start-date-success{background:#173d2d;border:1px solid #2d8056;color:#b9f1d0}
+.project-start-date-error{background:#421f20;border:1px solid #a84242;color:#ffd0d0}
