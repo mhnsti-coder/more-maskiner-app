@@ -4562,3 +4562,14 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Regressionstestet i `src/appStructure.test.mjs` kontrollerar nu både importen i `main.jsx` och att hjälpfunktionen exporteras från komponentfilen.
 - Kvar: verifiera CI/test/build, skapa ny Vercel Preview från aktuell branch-HEAD, testa de fyra tidigare berörda boxarna samt PDF-export. Felet är inte markerat som löst förrän användaren testat den nya Preview-versionen.
 - Endast branch `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, Production eller ByggKalk.se.
+
+
+## 2026-12-14 – Resultatvisning för syll, hammarband och bärlina
+- Ändring enligt användarens instruktion i boxen Reglar, stomme & panel.
+- Syll, hammarband och bärlina ska inte visas när respektive mängd är 0.
+- När mängd finns visas löpmeter, löpmeter inklusive spill och inköpsantal som vanliga gemensamma resultatkort, inte i en separat tabell/sektion.
+- Beräkningslogik och inköpsregler är oförändrade. Separat tabellrubrik och tabell för strukturLpm har tagits bort från resultatvyn.
+- Ändrade filer: src/CalculationResultCards.jsx, src/main.jsx, src/appStructure.test.mjs.
+- Commits: 84e8cf2, bd6d9f0, 36bf41d.
+- Kvar före användartest: verifiera CI/test/build och skapa en ny READY Vercel Preview från aktuell branch HEAD. Ändringen är inte godkänd förrän användaren testat den nya Preview-versionen.
+- Endast branch byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, Production, eller ByggKalk.se.
