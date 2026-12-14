@@ -5038,3 +5038,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Försök att skapa Preview från uppdaterad branch HEAD efter fixen nekades av Vercel med 402 `api-deployments-free-per-day` och `retryAfter: 86400` (nytt försök om cirka 24 timmar). Ingen ny deployment skapades och ingen Production-miljö berördes.
 - Kodfixen och regressionstestet finns i branch: `src/main.jsx` importerar nu `buildCalculationResultCards`; `src/appStructure.test.mjs` kontrollerar import/export. GitHub CI run 2400 är SUCCESS med test, build och Deno-kontroll godkända.
 - Nästa steg när Vercel-kvoten återställts: skapa Preview från senaste branch HEAD `1d44d58` eller senare, verifiera att deploymenten använder den uppdaterade koden och testa de fyra boxarna. Gör inga fler kodändringar innan detta test.
+
+
+## 2026-12-14 – Importfixen verifierad som otillräcklig
+- Användaren testade den nya READY Preview-deployen `dpl_Dvaw7nJHutCf8YxUkMVEfrVG16iX`, URL: https://more-maskiner-5stpcziz6-mhnsti-coder.vercel.app.
+- Preview använder branch `byggkalk-boxar-och-fristaende-fonster-dorrar` och commit `4a387d7960dc6d8a4f1eb04b430fa30d46e2d2dc`. Bygget blev READY och Vite byggde 1859 moduler.
+- Användarens testresultat: Smyg & foder = svart skärm; Materialåtgång = svart skärm; Trall = svart skärm; Reglar, stomme & panel = svart skärm. Ingen märkbar skillnad efter importfixen.
+- Slutsats: den tidigare hypotesen om en saknad import var inte tillräcklig och felet är fortfarande olöst. Markera INTE kalkylboxarna som fungerande.
+- Vercel runtime logs för denna Preview gav inga loggrader. Det är väntat att Vercel inte fångar klientens React-/JavaScript-fel för en statisk Vite-SPA; lyckad Vercel-build bevisar inte att klientrenderingen fungerar.
+- Nästa steg: undersök gemensam klientrendering och fånga det faktiska browserfel som orsakar svart skärm. Lägg inte till fler gissningsfixar. Ingen Production-deploy, ingen merge till main. Gör kodändring först när felet har identifierats eller en riktad diagnostikplan finns. Efter nästa ändring uppdateras både denna fil och HANDOVER-NEXT-CHAT.md.
