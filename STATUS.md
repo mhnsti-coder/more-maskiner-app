@@ -5123,3 +5123,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Skilj på projektets planerade information och arbetstid som faktiskt registrerats. Dagbokens nuvarande registrering är fortsatt källa för faktisk arbetstid.
 - Bevara befintlig efterhandskoppling av sparade beräkningar till projekt samt sparande utan projekt under **Sparade beräkningar**.
 - Ingen kodimplementation är gjord för detta förtydligande. Kravbilden dokumenteras för ett senare avgränsat moment.
+
+
+## 2026-12-14 – Korrigering: flera anställda per projekt
+
+- **Skapa Projekt** ska stödja tilldelning av **flera anställda till samma projekt** – inte bara en anställd.
+- Kalendern ska kunna visa projektets bemanning och registrerad faktisk arbetstid per arbetare från Dagboken.
+- Detta ersätter tidigare formulering om en anställd. Kalender & planering är fortsatt prio 1; projektboxen är ett senare moment.
