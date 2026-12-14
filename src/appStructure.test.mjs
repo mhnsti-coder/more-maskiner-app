@@ -526,3 +526,21 @@ test('create project clearly explains that the creator is already a project memb
   assert.match(workspace, /Du behöver inte välja dig själv här/);
   assert.match(workspace, /Markera de övriga medarbetare/);
 });
+
+
+test('create project uses the project member manager layout with add and remove controls', () => {
+  const workspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(workspace, /create-project-member-manager/);
+  assert.match(workspace, /Du är redan med i projektet/);
+  assert.match(workspace, /Välj person/);
+  assert.match(workspace, /Lägg till/);
+  assert.match(workspace, /removeSelectedMember/);
+});
+
+test('planned project start-date save provides visible saving and success feedback', () => {
+  const workspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(workspace, /busy\?'Sparar…'/);
+  assert.match(workspace, /Startdatum sparat/);
+  assert.match(workspace, /Startdatumet har uppdaterats och sparats/);
+  assert.match(workspace, /project-start-date-success/);
+});
