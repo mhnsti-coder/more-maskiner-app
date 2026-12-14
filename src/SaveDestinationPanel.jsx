@@ -1,5 +1,6 @@
 import React from 'react';
-import { Save, FolderOpen, Plus, FileText, ChevronDown, Check } from 'lucide-react';
+import { Save, FolderOpen, Plus, FileText } from 'lucide-react';
+import ProjectStatusPicker from './ProjectStatusPicker.jsx';
 import ProjectCreationFields, { projectLabel } from './ProjectCreationFields.jsx';
 
 export default function SaveDestinationPanel({
@@ -8,8 +9,6 @@ export default function SaveDestinationPanel({
   onCreateProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
 }) {
   const canCreate = Boolean(newProject?.name?.trim() && newProject?.start_date);
-  const selectableProjects = projects.filter(project => ['planned', 'active'].includes(project.status));
-  const selectedProject = selectableProjects.find(project => project.id === projectId);
   return <div className="save-destination-panel">
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
@@ -20,19 +19,7 @@ export default function SaveDestinationPanel({
     </div>
     <div className="save-destination-row">
       <label><span>Spara till projekt</span>
-        <details className="save-project-picker">
-          <summary className={selectedProject?'has-selection':''} aria-disabled={busy}>
-            <span>{selectedProject?<><span className={`save-project-status-dot ${selectedProject.status}`}/><span className="save-project-selected-status">{selectedProject.status==='planned'?'Planerad':'Aktiv'}</span><span className="save-project-selected-name">{projectLabel(selectedProject)}</span></>:'Välj projekt'}</span>
-            <ChevronDown size={17}/>
-          </summary>
-          <div className="save-project-options">
-            {selectableProjects.length===0?<p>Inga planerade eller aktiva projekt.</p>:selectableProjects.map(project=><button type="button" key={project.id} className={`save-project-option ${project.status}${project.id===projectId?' selected':''}`} disabled={busy} onClick={event=>{onProjectChange?.(project.id);event.currentTarget.closest('details')?.removeAttribute('open')}}>
-              <span className={`save-project-status-badge ${project.status}`}>{project.status==='planned'?'Planerad':'Aktiv'}</span>
-              <span className="save-project-option-name">{projectLabel(project)}</span>
-              {project.id===projectId&&<Check size={17}/>}
-            </button>)}
-          </div>
-        </details>
+        <ProjectStatusPicker projects={projects} value={projectId} onChange={onProjectChange} placeholder="Välj projekt" includeCompleted={false} disabled={busy}/>
       </label>
       <button type="button" className="primary-btn" onClick={onSaveToProject} disabled={busy || !canSave || !projectId}><FolderOpen size={16}/>Spara till projekt</button>
     </div>
