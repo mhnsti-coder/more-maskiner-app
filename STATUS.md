@@ -5243,3 +5243,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommit `fdb25c5b5cf79411b531f277fef192ee636e1592` har **grön CI**, run #2459 (tester, build och Deno-kontroll godkända).
 - Vercel Preview är blockerad av HTTP 402 `api-deployments-free-per-day`, med nytt försök om cirka 24 timmar. Senaste READY Preview är äldre och verifierar inte fixen.
 - Vänta med användartest tills en Preview från aktuell branch HEAD är READY. Testa både datumändring/sparning och knappens röda, tydliga utseende. Ingen Production-deploy eller merge till `main`.
+
+## 2026-12-14 – Startdatum synligt i Våra Projekt
+- Efter användartest kompletteras varje projektkort med **Startdatum** i svensk datumordning; om datum saknas visas **Ej angivet**.
+- Endast presentationen i projektlistan ändras. Projektdata och sparfunktion lämnas orörda.
+- Medarbetarrutan visar avsiktligt endast övriga medarbetare: den inloggade skaparen läggs automatiskt till som projektmedlem. Därför visas Testing Testing när Mikael är inloggad och Mikael när Testing är inloggad. Ingen namnbytesändring görs utifrån detta test.
+- CI och Preview återstår. Endast utvecklingsgrenen; ingen Production-deploy eller merge till `main`.
