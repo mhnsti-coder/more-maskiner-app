@@ -455,7 +455,8 @@ test('Project purchase PDF uses concise selected results without dumping all inp
 
 
 test('Main calculator imports the shared result-card builder before rendering calculation results', () => {
-  assert.ok(main.includes("import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';"));
+  assert.ok(main.includes("import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';"));
+  assert.ok(calculationResultCards.includes("export function removeDuplicateDimensionCards(dimensions=[],resultCards=[])"));
   assert.ok(calculationResultCards.includes('export function buildCalculationResultCards(item={})'));
   assert.ok(main.includes('buildCalculationResultCards({calculation_type:active,input_values:d,result_values:result})'));
 });
