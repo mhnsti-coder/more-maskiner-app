@@ -27,3 +27,10 @@ test('project work time summary totals by person, moment, and project', () => {
   assert.equal(summary.people[0].totalHours, 4);
   assert.equal(summary.moments.find(item => item.id === 'm1').hours, 5.5);
 });
+
+test('missing profile name uses neutral fallback instead of generic employee label', () => {
+  const summary = buildProjectWorkTimeSummary([
+    { user_id: 'u1', full_name: '', work_moment_id: 'm1', work_moment_name: 'Trall', total_hours: 1 },
+  ]);
+  assert.equal(summary.people[0].name, 'Användare');
+});
