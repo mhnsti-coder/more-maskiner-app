@@ -7,8 +7,7 @@ import './projects.css';
 import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 import ProjectCreationFields, { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
-import { buildCalculationPresentation } from './calculationPresentation.js';
-import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
@@ -146,14 +145,14 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    const sections=[{title:'Projektuppgifter',rows:projectRows}];
    calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
     const input=item.input_values||{},result=item.result_values||{};
-    const presentation=buildCalculationPresentation(input,result);
     const title=item.title||calculationLabel(item.calculation_type);
-    sections.push({title:title+' – '+presentation[0].title,rows:presentation[0].rows});
-    const resultCards=[
-     ...buildCalculationResultCards(item),
-     ...buildDimensionCards(input,result).map(([label,value])=>({label,value}))
-    ];
-    sections.push({title:title+' – Resultatboxar',rows:resultCards.map(card=>[card.label,card.value])});
+    const resultCards=buildCalculationResultCards(item);
+    const dimensionCards=removeDuplicateDimensionCards(
+     buildDimensionCards(input,result,item.calculation_type),
+     resultCards
+    ).map(([label,value])=>({label,value}));
+    const rows=[...resultCards,...dimensionCards].map(card=>[card.label,card.value]);
+    sections.push({title:title+' – Resultat',rows:rows.length?rows:[['Information','Inga resultatvärden finns sparade.']]});
    });
    if(!purchaseRows.length)sections.push({title:'Inköpslista',rows:[['Information','Inga materialberäkningar med inköpsmängder finns sparade i projektet.']]});
    await downloadReportPdf({
@@ -161,7 +160,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     companyName:company.name,
     companyLogoPath:company.logo_path||'',
     title:'Inköpslista – '+projectLabel(project),
-    subtitle:'Projektuppgifter och fullständiga resultat från projektets sparade beräkningar. Inköpsmängder visas separat där de finns.',
+    subtitle:'Inköpsmängder och valda beräkningsresultat, redovisade separat per beräkning.',
     purchaseRows,
     sections,
     filename:'byggkalk-inkopslista-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
