@@ -4773,3 +4773,8 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Förfining av sparflödet: startdatumets bekräftelse uppdaterar nu projektets datum lokalt från den returnerade databasp raden och behåller laddningsläget genom uppdatering av projektlistan. Detta undviker att knappen ser ut att bli färdig innan hela sparflödet är klart.
 
 - Testet för skaparen som projektmedlem har anpassats till den nya referenslayouten: verifierar att skaparen visas som inkluderad medlem och filtreras bort från dropdown-listan. Ingen funktionell ändring av medlemslogiken.
+
+## 2026-12-14 – CI och Preview-status för medlemslayout/startdatumskvittens
+- Senaste fullständiga CI för dokumentations-HEAD `7ac7cbf96edd2f706044137936cb6cf4a0112408` är **SUCCESS**, run #2485. Test, Vite build och Deno-kontroll passerade.
+- Vercel-försök från aktuell branch HEAD stoppades av HTTP 402 `api-deployments-free-per-day`, `retryAfter: 86400`. Ingen ny Preview skapades. Senaste Preview är äldre commit `7f46b83` och innehåller inte de nya UI-ändringarna.
+- Nästa steg: när Vercel-kvoten återställts, skapa en enda Preview från aktuell branch HEAD och testa (1) startdatumssparning, uppdaterad sammanfattning och synlig kvittens, (2) medlemsväljaren i Skapa Projekt enligt referensbilden. Databasgrant för UPDATE på `public.projects` finns och RLS/företagsmedlemsbaserad policy är fortsatt aktiv.
