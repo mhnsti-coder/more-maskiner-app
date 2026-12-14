@@ -6,8 +6,10 @@ import { supabase } from './supabase.js';
 import './projects.css';
 import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 import ProjectCreationFields, { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
+import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
+const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
 const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
 const calculationSummary=item=>{
  const result=item.result_values||{};
@@ -59,7 +61,7 @@ const calculationSummary=item=>{
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
- const [projects,setProjects]=useState([]),[projectMemberships,setProjectMemberships]=useState([]),[projectStats,setProjectStats]=useState({}),[selectedStatus,setSelectedStatus]=useState(null),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[companyMembers,setCompanyMembers]=useState([]),[projectMembers,setProjectMembers]=useState([]),[memberToAdd,setMemberToAdd]=useState(''),[startDateDraft,setStartDateDraft]=useState(''),[statusHistory,setStatusHistory]=useState([]),[showCloseDialog,setShowCloseDialog]=useState(false),[closureNote,setClosureNote]=useState(''),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState(emptyProjectDraft()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
+ const [projects,setProjects]=useState([]),[projectMemberships,setProjectMemberships]=useState([]),[projectStats,setProjectStats]=useState({}),[selectedStatus,setSelectedStatus]=useState(null),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[workTimeSummary,setWorkTimeSummary]=useState([]),[workTimeError,setWorkTimeError]=useState(''),[companyMembers,setCompanyMembers]=useState([]),[projectMembers,setProjectMembers]=useState([]),[memberToAdd,setMemberToAdd]=useState(''),[startDateDraft,setStartDateDraft]=useState(''),[statusHistory,setStatusHistory]=useState([]),[showCloseDialog,setShowCloseDialog]=useState(false),[closureNote,setClosureNote]=useState(''),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[draft,setDraft]=useState(emptyProjectDraft()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
  const refresh=async()=>{
   const rows=await listProjects(company.id);
   setProjects(rows);
@@ -113,10 +115,11 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   const [nextBundle,calcResponse,nextDocuments]=await Promise.all([
     getProjectBundle(id,company.id),
     supabase.from('build_saved_calculations').select('id,title,calculation_type,input_values,result_values,created_at,user_id').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false}),
-    listProjectDocuments(id,company.id)
+    listProjectDocuments(id,company.id),
+    supabase.rpc('get_project_diary_summary',{p_project_id:id,p_company_id:company.id})
   ]);
   if(calcResponse.error)throw calcResponse.error;
-  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setDocuments(nextDocuments);setProjectMembers(await listProjectMembers(id,company.id));setStatusHistory(await listProjectStatusHistory(id,company.id));setStartDateDraft(nextBundle.project.start_date||'');setShowCloseDialog(false);setClosureNote('');setPending(null);setEditingOpeningId(null);
+  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setDocuments(nextDocuments);setWorkTimeSummary(workTimeResponse.data||[]);setWorkTimeError(workTimeResponse.error?.message||'');setProjectMembers(await listProjectMembers(id,company.id));setStatusHistory(await listProjectStatusHistory(id,company.id));setStartDateDraft(nextBundle.project.start_date||'');setShowCloseDialog(false);setClosureNote('');setPending(null);setEditingOpeningId(null);
  }catch(e){setError('Projektet kunde inte öppnas: '+e.message)}finally{setBusy(false)}};
  const create=async e=>{e.preventDefault();setBusy(true);setError('');try{const id=await saveProject({...draft,companyId:company.id,createdBy:session.user.id});setDraft(emptyProjectDraft());await refresh();await onProjectsChanged?.();await open(id);}catch(e){setError(e.message)}finally{setBusy(false)}};
  const upload=async e=>{const files=Array.from(e.target.files||[]);if(!files.length||!bundle)return;setBusy(true);setError('');try{const maxBytes=20*1024*1024;const tooLarge=files.find(file=>file.size>maxBytes);if(tooLarge)throw new Error('"'+tooLarge.name+'" är större än 20 MB. Välj mindre bilder.');for(let index=0;index<files.length;index+=1){const file=files[index];const baseName=file.name.replace(/\.[^.]+$/,'')||'Fasad';const name=files.length===1?baseName:baseName+' '+(index+1);await saveFacade({projectId:bundle.project.id,companyId:company.id,userId:session.user.id,name,imageBlob:file,mimeType:file.type});}await open(bundle.project.id);}catch(e){setError(e.message)}finally{setBusy(false);e.target.value=''}};
@@ -202,6 +205,29 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   finally{setBusy(false);}
  };
+ const createWorkTimePdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+   const summary=buildProjectWorkTimeSummary(workTimeSummary);
+   const personRows=summary.people.flatMap(person=>[
+    ...person.moments.map(moment=>[person.name+' – '+moment.name,formatWorkHours(moment.hours)]),
+    ['Summa '+person.name,formatWorkHours(person.totalHours)]
+   ]);
+   const momentRows=summary.moments.map(moment=>[moment.name,formatWorkHours(moment.hours)]);
+   await downloadReportPdf({
+    companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',
+    title:'Arbetstid – '+projectLabel(bundle.project),
+    subtitle:'Sammanställning av registrerad arbetstid för samtliga personer i det valda projektet.',
+    sections:[
+     {title:'Arbetstid per snickare och arbetsmoment',rows:personRows.length?personRows:[['Information','Ingen arbetstid är registrerad i projektet.']]},
+     {title:'Total arbetstid per arbetsmoment',rows:momentRows.length?momentRows:[['Information','Inga arbetsmoment har registrerad tid.']]},
+     {title:'Total arbetstid i projektet',rows:[['Totalt',formatWorkHours(summary.totalHours)]]}
+    ],
+    filename:'byggkalk-arbetstid-'+String(bundle.project.name||'projekt').replace(/[^a-z0-9åäö_-]+/gi,'_')
+   });
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
+  finally{setBusy(false);}
+ };
  const createFacadePdf=async()=>{
   if(!bundle)return;setBusy(true);setError('');
   try{
@@ -256,13 +282,14 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
- <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button></div>
+ <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button><button type="button" className="secondary-btn" onClick={createWorkTimePdf} disabled={busy}><Printer size={16}/> Visa arbetstid PDF</button></div>
  <section className="project-summary">
   <b>Projektstatus: {bundle.project.status==='planned'?'Planerat':bundle.project.status==='active'?'Aktivt':'Avslutat'}</b>
   {bundle.project.status==='planned'&&<form className="project-start-date-form" onSubmit={saveStartDate}><label>Startdatum<input type="date" value={startDateDraft} onChange={e=>setStartDateDraft(e.target.value)} required/></label><button className="secondary-btn" disabled={busy||!bundle.project.start_date}>Spara startdatum</button></form>}
   {isProjectMember&&bundle.project.status==='active'&&<button type="button" className="primary-btn project-status-action" disabled={busy} onClick={()=>{setClosureNote('');setShowCloseDialog(true)}}>Markera som avslutat</button>}
   {isProjectMember&&['completed','archived'].includes(bundle.project.status)&&<button type="button" className="secondary-btn project-status-action" disabled={busy} onClick={()=>changeProjectStatus('active')}>Återöppna projekt</button>}
  </section>
+ <section className="project-summary project-worktime-summary"><div className="section-title"><h3>Arbetstid i projektet</h3></div>{workTimeError?<p>Arbetstidssammanställningen kunde inte hämtas. Kontrollera att databasmigreringen för arbetstid är installerad.</p>:workTimeSummary.length?<><div className="project-worktime-people">{buildProjectWorkTimeSummary(workTimeSummary).people.map(person=><div className="project-worktime-person" key={person.userId}><div className="project-worktime-person-total"><b>{person.name}</b><strong>{formatWorkHours(person.totalHours)}</strong></div>{person.moments.map(moment=><div className="project-worktime-moment" key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}</div>)}</div><div className="project-worktime-totals"><b>Total per arbetsmoment</b>{buildProjectWorkTimeSummary(workTimeSummary).moments.map(moment=><div key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}<div className="project-worktime-grand-total"><strong>Total arbetstid i projektet</strong><strong>{formatWorkHours(buildProjectWorkTimeSummary(workTimeSummary).totalHours)}</strong></div></div></>:<p>Ingen arbetstid är registrerad i projektet ännu.</p>}</section>
  {statusHistory.length>0&&<section className="project-summary project-status-history"><b>Projektets historik</b>{statusHistory.map(event=><div className="project-status-history-item" key={event.id}><span><strong>{event.status==='completed'?'Projekt avslutat':'Projekt återöppnat'}</strong><small>{new Date(event.created_at).toLocaleString('sv-SE')} · {memberName(event.changed_by)}</small></span>{event.note&&<p>{event.note}</p>}</div>)}</section>}
  <section className="project-summary"><b>Projektmedlemmar</b>
   <div className="project-member-list">{projectMembers.map(member=><div key={member.user_id}><span>{memberName(member.user_id)}</span>{canManage&&<button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+memberName(member.user_id)} onClick={()=>removeMember(member.user_id)}><Trash2 size={14}/></button>}</div>)}</div>
