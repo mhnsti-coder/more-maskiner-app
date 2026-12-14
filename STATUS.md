@@ -4916,3 +4916,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
   - `ProjectsWorkspace.jsx`: Projektarkivet använder samma deduplicerade dimensionsurval. Inköps-PDF visar nu inköpslista, projektuppgifter och kompakta resultat per beräkning i stället för att skriva ut hela den nästlade indatan. Projektnamn i PDF-titeln visas inte dubbelt när kund och projektnamn är samma.
   - `appStructure.test.mjs`: tester uppdaterade för valda trallängder, deduplicering och kompakt PDF.
 - Ändringarna är inte godkända förrän CI passerat, ny Vercel Preview är tillgänglig och användaren har granskat Trall, Projektarkivet och PDF visuellt. Production får inte röras.
+
+
+## 2026-12-14 – Testjustering för ny PDF-titel
+- CI hittade ett befintligt test som förutsatte den gamla dubblerade projekttiteln `projectLabel(project)`. PDF-titeln är nu avsiktligt ändrad till projektnummer + projektnamn, eller enbart projektnamn, så kundnamn inte upprepas när det är identiskt med projektnamnet.
+- Testförväntningen är uppdaterad. Appändringarna i föregående korrigeringsserie är oförändrade.
+- Ny CI-körning inväntas. Vercel Preview är fortsatt blockerad av Vercels gräns för deployment-anrop. Production är orörd.
