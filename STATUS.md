@@ -1,3 +1,16 @@
+## Senaste ändring – gemensam projektväljare med status (14 december 2026)
+
+- Kod-HEAD: `f32dc0b8860cd414bba5e53a6132fdb7669ce824`.
+- Preview READY: https://more-maskiner-qpfhbhu2s-mhnsti-coder.vercel.app
+- Ny komponent `src/ProjectStatusPicker.jsx` visar Planerad (blå), Aktiv (grön), Avslutad (grå) i mobilanpassad meny.
+- Används i Dagboken (tidsregistrering + projektfilter) och gemensamma sparpanelen för befintliga projekt (Staket/Fasad & panel + Tidsuppskattning).
+- Beräkningspanelen visar fortsatt endast Planerade och Aktiva projekt. Dagbokens listor visar status även för avslutade projekt.
+- Filer: `src/ProjectStatusPicker.jsx`, `src/ProjectDiary.jsx`, `src/SaveDestinationPanel.jsx`, `src/style.css`.
+- Preview READY. Manuellt användartest återstår. Kalender & planering får inte påbörjas förrän användaren godkänt samtliga projektväljare.
+- Endast utvecklingsgrenen ändrad; Production och ByggKalk.se orörda.
+
+---
+
 ## Senaste ändring – projektstatus i väljaren för spara till projekt (14 december 2026)
 
 - Kod-HEAD: `624a844a054f2a70c187f871b14a769a41edfc5a`.
