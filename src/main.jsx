@@ -25,6 +25,7 @@ import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
 import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import RuntimeErrorMonitor, { RuntimeErrorBoundary } from './RuntimeErrorDiagnostics.jsx';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
@@ -630,4 +631,4 @@ function App({company,session,onSignOut,onChangePassword}){
   </div>
 }
 
-createRoot(document.getElementById('root')).render(<AuthGate>{props=><App {...props}/>}</AuthGate>);
+createRoot(document.getElementById('root')).render(<RuntimeErrorMonitor><RuntimeErrorBoundary><AuthGate>{props=><App {...props}/>}</AuthGate></RuntimeErrorBoundary></RuntimeErrorMonitor>);
