@@ -235,7 +235,11 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
- <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
+ <section className="project-detail-meta" aria-label="Projektinformation">
+  <div><span>Startdatum</span><strong>{bundle.project.start_date?new Date(bundle.project.start_date+'T00:00:00').toLocaleDateString('sv-SE'):'Ej angivet'}</strong></div>
+  {bundle.project.customer&&<div><span>Kund</span><strong>{bundle.project.customer}</strong></div>}
+  {bundle.project.address&&<div><span>Adress</span><strong>{bundle.project.address}</strong></div>}
+ </section>
  <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button><button type="button" className="secondary-btn" onClick={createWorkTimePdf} disabled={busy||Boolean(workTimeError)}><Printer size={16}/> Visa arbetstid PDF</button></div>
  <section className="project-summary">
   <b>Projektstatus: {bundle.project.status==='planned'?'Planerat':bundle.project.status==='active'?'Aktivt':'Avslutat'}</b>
