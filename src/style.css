@@ -766,3 +766,6 @@
 .save-project-status-badge.completed,.save-project-status-badge.archived{background:#41464d;border:1px solid #777f89;color:#f1f3f5}
 .save-project-picker{display:block;width:100%;min-width:0}
 .save-project-picker>summary{min-height:46px}
+
+
+.diary-project-summary-item{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e8e8e8}.diary-project-summary-total{display:flex;justify-content:space-between;gap:12px;font-weight:600}.diary-project-moment-totals{display:grid;gap:4px;padding-left:12px}.diary-project-moment-totals small{display:flex;justify-content:space-between;gap:10px;color:#686868}.diary-entry-work-moment{display:block;color:#8a3035;font-size:.82rem;margin-top:2px}
