@@ -4311,3 +4311,48 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ändringarna är gjorda endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Beräkningsmotor och formler har inte ändrats.
 - Kodändringar: `CalculationResultCards.jsx`, `main.jsx`, `ProjectsWorkspace.jsx`. Commitkedja: `51904af`, `6164b66`, `4cb9e40`.
 - Status: kodändring inlagd; build/test och Preview-verifiering återstår. Användaren behöver därefter kontrollera visningen i Preview innan funktionen kan markeras som godkänd.
+
+
+## Överlämning – resultatboxar, Projektarkiv och inköps-PDF (14 december 2026, ny chatt)
+
+### Fastställd kravbild från användaren
+- Behåll exakt samma visuella stil som befintliga resultatboxar i respektive beräkningsbox.
+- Lägg till de resultatboxar som saknas, särskilt dimension där dimension ingår i beräkningen. Visa också relevanta mängder/antal och inköpsmängd inklusive spill när dessa värden finns.
+- När en sparad beräkning öppnas i Projektarkivet ska samma resultatboxar och samma värden visas – inte en separat tabell eller förenklad sammanställning.
+- Inköpslista-PDF ska innehålla resultatet som visas i resultatboxarna. Den får inte skapa en egen tolkning eller hitta på/ersätta värden.
+- Ändra inte beräkningslogik, formler eller Tidsuppskattning. Endast överenskommen presentation och export.
+
+### Kodstatus på aktiv utvecklingsbranch
+- Branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Ny fil: `src/CalculationResultCards.jsx` (gemensam komponent för dimensionsboxar med befintliga `.metric-grid` / `.metric`-klasser).
+- `src/main.jsx`: kompletterad resultatvy med dimension-/måttboxar och borttagning av den separata panelen ”Fullständigt beräkningsunderlag”.
+- `src/ProjectsWorkspace.jsx`: kompletterad öppnad sparad beräkning med resultatöversiktens boxar och gemensamma dimensionsboxar.
+- Kodcommitmeddelanden: `51904af` (gemensam komponent), `6164b66` (resultatvyn), `4cb9e40` (Projektvyn).
+- `src/pdfExport.js` är inte ändrad i denna del. PDF-inköpslistan är därför INTE verifierad eller färdig enligt det nya kravet.
+- CI/build-teststatus för hela den senaste kodkedjan är inte verifierad i denna överlämning. Påstå inte att testerna är gröna.
+
+### Vercel Preview – viktig versionskontroll
+- Vercel Preview har nu status **READY**.
+- Deployment: `dpl_3RsA4EufMGaAFiAjZZHhnLscz1Uh`.
+- URL: https://more-maskiner-3gu5k88bf-mhnsti-coder.vercel.app
+- Branch-URL: https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app
+- Den deployment som Vercel redovisade byggdes från commit `51904af` (gemensam dimensionskomponent). Efterföljande kodändringar har commitmeddelandena `6164b66` och `4cb9e40`. Bekräfta i GitHub/Vercel om Preview faktiskt innehåller båda dessa senare ändringar innan användaren testar. READY betyder bara att just den committen byggts.
+
+### Kvar att göra – i denna ordning
+1. Börja nya chatten med att verifiera aktuell branch HEAD och läsa aktuella `HANDOVER-NEXT-CHAT.md` samt `STATUS.md`. Kontrollera vilka commits som ligger på grenen och exakt vilken commit Preview kör.
+2. Kontrollera lokalt/CI att `main.jsx` och `ProjectsWorkspace.jsx` kompilerar och att befintliga tester passerar. Om fel uppstår: utred grundorsaken, ändra inte bara testförväntningar för att få grönt.
+3. Manuellt verifiera att resultatboxarnas utseende är samma som de befintliga korten, och att dimension/mängd/antal/spill visas rätt i varje beräkningsbox som har dimensioner.
+4. Verifiera att öppnad beräkning i Projektarkivet visar samma kort och värden som resultatvyn.
+5. Implementera PDF-kopplingen: inköpslistan ska använda samma resultatdata som resultatboxarna. Varje sparad beräkning ska hållas i sin egen sektion; blanda inte ihop olika beräkningar. Ta med dimension, beräknat antal och antal inklusive spill där de finns. Ändra inte beräkningslogik.
+6. Kör tester/build lokalt/CI. Hushåll med Vercel-kvoten; gör en samlad Preview när koden är redo.
+7. Låt användaren testa Preview. Uppgiften är inte godkänd förrän användaren bekräftat resultatvyn, Projektarkivet och inköps-PDF:en.
+8. Uppdatera båda överlämningsfilerna efter varje kodändring och verifiera att de speglar faktisk branch/commit, tester och Preview.
+
+### Arbetsregler – gäller fortfarande
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra aldrig `main`, Production eller ByggKalk.se.
+- Inga ändringar i Tidsuppskattning.
+- Ingen beräkningslogik eller formler får ändras.
+- Gör inga sidofunktioner eller designombyggnader. Behåll den befintliga resultatbox-stilen.
+- Ändra inte kod förrän aktuell branch/HEAD och Preview-commit har verifierats.
+
+**Starttext för nästa chatt:** ”Vi fortsätter ByggKalk. Läs denna överlämning och börja med att verifiera aktuell branch HEAD, de två statusfilerna och exakt vilken commit Vercel Preview kör. Gör inga kodändringar innan du bekräftat nuläget. Vårt krav är samma resultatboxar i beräkningsvyn och Projektarkivet, och att inköps-PDF:en använder exakt samma resultatdata.”
