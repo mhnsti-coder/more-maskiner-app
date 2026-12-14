@@ -5153,3 +5153,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - **Utanför omfattningen:** alla andra funktioner, särskilt beräkningar, resultat, PDF:er och Dagbokens nuvarande tidsregistrering. Ingen kodändring är gjord genom detta förtydligande.
 - Arbetet sker endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i `main`, Production eller ByggKalk.se.
 - Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` ska uppdateras efter varje utvecklingssteg.
+
+
+## Förtydligande – Skapa Projekt är försteget till Kalender & planering (14 december 2026)
+
+- Boxen **Skapa Projekt** är inte ett fristående slutmål. Den är det avsiktliga **första steget och den gemensamma projektgrunden inför den kommande Kalender & planering**.
+- Projektets grunduppgifter och tilldelning av flera anställda ska registreras på ett gemensamt ställe. Denna projektinformation ska sedan kunna användas av **Våra Projekt** och ligga till grund för kalenderns planering och bemanning.
+- I nästa steg byggs **Kalender & planering** ovanpå denna grund. Kalendern ska kunna knyta ihop projekten, tilldelade anställda och faktisk arbetstid som fortsatt hämtas från Dagboken.
+- Syftet med ordningen är att kalendern ska kunna återanvända en gemensam projektstruktur, i stället för att skapa parallell projektinformation eller behöva bygga om projektflödet senare.
+- Denna koppling till den kommande kalendern ändrar inte avgränsningen för det aktuella arbetet: nu byggs endast **Skapa Projekt** och nödvändig koppling till befintliga **Våra Projekt**. Kalendern byggs senare. Beräkningar, befintliga projektdata och Dagbokens nuvarande tidsregistrering ska lämnas orörda.
