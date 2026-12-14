@@ -4615,3 +4615,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Kalendern ska dessutom visa/uppdateras med registrerad arbetstid per arbetare, baserat på arbetstiderna från Dagboken. Håll isär planerad projektinformation och faktiskt registrerad arbetstid; Dagboken är fortsatt källan för den faktiska tiden.
 - Befintlig funktion att koppla redan sparade beräkningar till ett befintligt projekt ska bevaras oförändrad. Beräkningar utan projekt ska fortsatt kunna sparas under **Sparade beräkningar**.
 - Ingen implementation av denna projektbox eller utökning av kalendern påbörjas i detta moment. Kalender & planering är fortfarande prio 1; följ den befintliga kravspecifikationen och inhämta godkännande innan senare projektbox-arbete.
+
+
+## KORRIGERING – flera anställda per projekt (14 december 2026)
+
+- I boxen **Skapa Projekt** ska användaren kunna tilldela **flera anställda** till samma projekt, inte bara en enda anställd.
+- Projektets bemanning ska alltså stödja en lista/grupp av tilldelade anställda. Kalendern ska kunna visa projektets bemanning och faktisk registrerad arbetstid per arbetare från Dagboken.
+- Detta ersätter formuleringen om att tilldela ”en anställd”. Övrig målbild och prioritering är oförändrad: Kalender & planering först; projektboxen är ett senare moment.
