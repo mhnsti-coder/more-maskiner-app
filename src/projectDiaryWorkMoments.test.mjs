@@ -1,23 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
-import { calculateTimeEstimate } from './timeEstimateEngine.js';
 import { buildProjectWorkMoments, buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
 
-test('project work moments are sourced only from saved project time estimates and deduplicated', () => {
-  const item = TIME_ESTIMATE_DATA.items[0];
-  const line = { id: 'line-1', itemId: item.id, quantity: '1', ownTime: '1' };
-  const result = calculateTimeEstimate([line]);
+test('Diary work moments come from saved entries in the selected project archive', () => {
   const calculations = [
-    { id: 'estimate-1', project_id: 'project-1', calculation_type: 'time_estimate', input_values: { lines: [line] }, result_values: result },
-    { id: 'estimate-2', project_id: 'project-1', calculation_type: 'time_estimate', input_values: { lines: [line] }, result_values: result },
-    { id: 'estimate-other', project_id: 'project-2', calculation_type: 'time_estimate', input_values: { lines: [line] }, result_values: result },
-    { id: 'material-1', project_id: 'project-1', calculation_type: 'material', input_values: {}, result_values: {} },
+    { id: 'archive-1', project_id: 'project-1', title: 'Reglar, stomme & panel', calculation_type: 'wall' },
+    { id: 'archive-2', project_id: 'project-1', title: 'Trall', calculation_type: 'trall' },
+    { id: 'archive-3', project_id: 'project-1', title: 'Staket', calculation_type: 'fence' },
+    { id: 'estimate-1', project_id: 'project-1', title: 'Must not appear', calculation_type: 'time_estimate' },
+    { id: 'other-project', project_id: 'project-2', title: 'Other project moment', calculation_type: 'wall' },
+    { id: 'untitled', project_id: 'project-1', title: ' ', calculation_type: 'wall' },
   ];
   const moments = buildProjectWorkMoments(calculations.filter(item => item.project_id === 'project-1'));
-  assert.equal(moments.length, 1);
-  assert.equal(moments[0].label, result.lines[0].activity);
-  assert.ok(moments[0].detail);
+  assert.deepEqual(moments.map(item => item.label), ['Reglar, stomme & panel', 'Trall', 'Staket']);
+  assert.deepEqual(moments.map(item => item.id), ['archive-1', 'archive-2', 'archive-3']);
 });
 
 test('project work time summary totals by person, moment, and project', () => {
