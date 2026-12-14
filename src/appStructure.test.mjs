@@ -520,11 +520,11 @@ test('project list cards display the saved project start date', () => {
 });
 
 
-test('create project clearly explains that the creator is already a project member', () => {
+test('create project clearly shows the creator as an included project member', () => {
   const workspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(workspace, /currentMember\.full_name/);
   assert.match(workspace, /Du är redan med i projektet/);
-  assert.match(workspace, /Du behöver inte välja dig själv här/);
-  assert.match(workspace, /Markera de övriga medarbetare/);
+  assert.match(workspace, /members\.filter\(member=>member\.user_id!==loggedInUserId/);
 });
 
 
