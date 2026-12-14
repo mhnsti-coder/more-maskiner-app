@@ -339,8 +339,14 @@ test('Project calculation summaries use shared Swedish labels and hide internal 
   assert.match(calculationResultCards, /totalExcelPieces:'Antal längder'/);
   assert.match(calculationResultCards, /totalStandingStuds:'Antal stående reglar'/);
   assert.match(calculationResultCards, /stockLengthM:'Längd per bräda'/);
-  assert.match(calculationResultCards, /const ignored=new Set\(\['group','sourceRule'/);
   assert.match(calculationResultCards, /if\(!label\|\|!Number\.isFinite\(numeric\)\)return \[\]/);
+  assert.match(calculationResultCards, /if\(skipArrays\)return rows/);
+  assert.match(calculationResultCards, /selectedStockLengthM:'Vald standardlängd'/);
+  assert.match(calculationResultCards, /calculationType==='trall'/);
+  assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
+  assert.match(main, /buildDimensionCards\(d,result,active\)/);
+  assert.match(projectWorkspace, /buildDimensionCards\(item\.input_values\|\|\{\},item\.result_values\|\|\{\},item\.calculation_type\)/);
+  assert.match(projectWorkspace, /removeDuplicateDimensionCards\(/);
 });
 
 
@@ -432,4 +438,12 @@ test('TRALL length choice is exclusive, highlights the recommendation, and feeds
   assert.doesNotMatch(main, /spillPerStandardlängd:result\.alternatives\.map/);
   assert.match(styles, /\.trall-best-row\.is-best td/);
   assert.match(styles, /\.trall-best-pill/);
+});
+
+
+test('Project purchase PDF uses concise selected results without dumping all input fields', () => {
+  assert.match(projectWorkspace, /title\+' – Resultat'/);
+  assert.match(projectWorkspace, /subtitle:'Inköpsmängder och valda beräkningsresultat/);
+  assert.doesNotMatch(projectWorkspace, /presentation\[0\]\.rows/);
+  assert.match(projectWorkspace, /title:'Inköpslista – '\+\(project\.project_number/);
 });
