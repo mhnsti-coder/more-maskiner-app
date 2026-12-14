@@ -139,6 +139,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   if(!bundle)return;setBusy(true);setError('');
   try{
    const project=bundle.project;
+   const displayNumber=value=>value===null||value===undefined||value===''?'–':new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value));
    const statusLabel=({planned:'Planerat',active:'Aktivt',completed:'Avslutat',archived:'Avslutat'})[project.status]||project.status||'–';
    const projectRows=[
     ['Projektnamn',project.name||'–'],
@@ -160,9 +161,9 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      const dimension=result.dimension||input.dimension||'';
      const stockCounts=Array.isArray(result.recommendedStockCounts)?result.recommendedStockCounts:[];
      if(stockCounts.length){
-      stockCounts.forEach(stock=>addRow('Trallbräda – '+title,stock.purchaseCount??stock.count,(dimension?dimension+' · ':'')+fmt(stock.boardLengthM)+' m inköpslängd'));
+      stockCounts.forEach(stock=>addRow('Trallbräda – '+title,stock.purchaseCount??stock.count,(dimension?dimension+' · ':'')+displayNumber(stock.boardLengthM)+' m inköpslängd'));
      }else{
-      addRow('Trallbräda – '+title,result.totalPurchaseCount,dimension?'Dimension '+dimension+' · '+fmt(result.recommendedBoardLengthM||result.selectedStockLengthM)+' m inköpslängd':'Dimension: kompletteras hos bygghandeln');
+      addRow('Trallbräda – '+title,result.totalPurchaseCount,dimension?'Dimension '+dimension+' · '+displayNumber(result.recommendedBoardLengthM||result.selectedStockLengthM)+' m inköpslängd':'Dimension: kompletteras hos bygghandeln');
      }
      addRow('Bjälkar – '+title,result.joists,'Dimension: kompletteras hos bygghandeln');
      addRow('Trallskruv – '+title,result.recommendedScrews??result.excelScrews,result.screwDimension?'Dimension '+result.screwDimension:'Dimension: kompletteras hos bygghandeln');
@@ -171,7 +172,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      const dimension=result.boardWidthMm||input.boardWidthMm;
      const length=boards.pieceLengthM||result.heightM||input.heightM;
      const purchaseLength=boards.stockLengthM||input.stockLengthM;
-     addRow('Staketbräda – '+title,boards.recommendedStockLengths||result.recommendedStockLengths,(dimension?dimension+' mm × ':'')+fmt(length)+' m kaplängd · '+fmt(purchaseLength)+' m inköpslängd');
+     addRow('Staketbräda – '+title,boards.recommendedStockLengths||result.recommendedStockLengths,(dimension?dimension+' mm × ':'')+displayNumber(length)+' m kaplängd · '+displayNumber(purchaseLength)+' m inköpslängd');
     }else if(item.calculation_type==='wall'){
      const stockLength=result.stockLengthM||input.stock;
      const surfaces=Array.isArray(input.surfaces)?input.surfaces:[];
@@ -181,7 +182,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      addRow('Reglar – '+title,result.recommendedPurchaseCount,detail);
      addRow('Stående reglar – '+title,result.totalStandingStuds,'Dimension: kompletteras hos bygghandeln');
      const structure=result.structureLpm||{};
-     (structure.rows||[]).filter(row=>Number(row.purchaseCount)>0).forEach(row=>addRow(row.label+' – '+title,row.purchaseCount,'Dimension: kompletteras hos bygghandeln · '+fmt(structure.stockLengthM||stockLength)+' m inköpslängd'));
+     (structure.rows||[]).filter(row=>Number(row.purchaseCount)>0).forEach(row=>addRow(row.label+' – '+title,row.purchaseCount,'Dimension: kompletteras hos bygghandeln · '+displayNumber(structure.stockLengthM||stockLength)+' m inköpslängd'));
     }else{
      purchaseRows.push([title,'Mängd och dimension kompletteras hos bygghandeln']);
     }
