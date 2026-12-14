@@ -4753,3 +4753,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Texten är nu en framträdande informationsruta med rubriken **Du är redan med i projektet**, följd av förklaringen att skaparen läggs till automatiskt och inte behöver väljas i listan. Texten ovanför kryssrutorna förtydligar att man markerar övriga medarbetare.
 - Ingen ändring av medlemslogik, inloggad användare, behörigheter eller databas. Endast text och presentation i Skapa Projekt.
 - CI och Preview krävs innan användartest. Ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-14 – Behörighetsfel vid ändring av projektets startdatum
+- Användartest visade felet `permission denied for table projects` när ett planerat projekts startdatum skulle ändras.
+- Databaskontroll i Supabase-projektet More-maskiner visade att RLS var aktiverat och att en befintlig UPDATE-policy för `authenticated` redan begränsar ändringar till aktiva företagsmedlemmar via `private.is_company_member(company_id)`. Däremot saknades själva SQL-behörigheten UPDATE för rollen `authenticated` på `public.projects`.
+- Rättning applicerad i Supabase via migration `20261214200000_grant_projects_update_access`: `GRANT UPDATE ON TABLE public.projects TO authenticated;`. Migrationen är versionshanterad i `supabase/migrations/20261214200000_grant_projects_update_access.sql`.
+- Efterkontroll bekräftar: UPDATE-grant finns, RLS är fortsatt aktiverat och befintlig företagsmedlemsbaserad UPDATE-policy är oförändrad. Ingen öppen policy eller RLS-avstängning har införts.
+- Nästa steg: CI, ny Preview från aktuell branch HEAD och användartest av att ändra/spara startdatum. Ingen Production-deploy och ingen merge till `main`.
