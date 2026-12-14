@@ -1,3 +1,21 @@
+# SENASTE ÄNDRING – Gemensam projektväljare med status i hela appen (14 december 2026)
+
+- **Kod-HEAD:** `f32dc0b8860cd414bba5e53a6132fdb7669ce824`.
+- **Preview READY:** https://more-maskiner-qpfhbhu2s-mhnsti-coder.vercel.app (deployment `dpl_5tei4otwJpuJ88D1TDhhxKLSJ7H8`).
+- Användaren påpekade att status inte syntes i Dagboken och förtydligade att status ska visas överallt där projekt väljs. Den tidigare ändringen med status som vanlig text i en iOS native select ersattes.
+- Ny gemensam komponent: `src/ProjectStatusPicker.jsx`. Den visar status som tydliga färgade etiketter bredvid projektnamn i en egen mobilanpassad meny, inte i iOS native select.
+- Gemensamma komponenten används nu i:
+  - `src/ProjectDiary.jsx`: projektval vid tidsregistrering samt projektfilter under ”Tid per projekt”.
+  - `src/SaveDestinationPanel.jsx`: spara beräkning till befintligt projekt; används därmed av Staket/Fasad & panel och Tidsuppskattning.
+- Statusfärger: Planerad blå, Aktiv grön, Avslutad grå.
+- Beräkningsväljaren fortsätter att endast visa Planerade och Aktiva projekt, enligt tidigare överenskommelse. Dagbokens projektväljare och filter visar status för de projekt som finns i listan, inklusive avslutade.
+- CSS tillägg i `src/style.css`.
+- Själva sparandet, tidsregistreringen, filtreringen och projektdata-/statuslogiken är oförändrade.
+- Preview byggd och status **READY**. Användartest av samtliga väljare återstår. Vänta på användarens godkännande innan Kalender & planering påbörjas.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar` ändrad. Production och ByggKalk.se orörda.
+
+---
+
 # SENASTE ÄNDRING – Status i projektväljaren vid sparande av beräkning (14 december 2026)
 
 - **Kod-HEAD:** `624a844a054f2a70c187f871b14a769a41edfc5a`.
