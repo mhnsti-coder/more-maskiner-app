@@ -4302,3 +4302,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - **Vercel Preview är inte uppdaterad till denna ändring.** Senaste READY Preview är byggd från äldre commit `50fe40a` och saknar senare resultatvy-/PDF-/Staket-ändringar. Vercel-status för nyare commits visar build-rate-limit. Använd inte den äldre Preview för användartest.
 - Nästa steg: invänta Vercels kvot och skapa/verifiera Preview från aktuell branch HEAD (eller senare commit). Därefter manuellt kontrollera samtliga beräkningsboxar: resultatvyn, sparad post i Projektarkivet, Projekt-PDF och fristående PDF. Testa även att Tidsuppskattning fortfarande är oförändrad och separat.
 - Ingen main-/Production-/Supabase-/ByggKalk.se-ändring. Main pekar fortsatt på tidigare oförändrad HEAD `73a9476`.
+
+
+## 2026-12-14 – Resultatboxar och dimensioner i resultat-/projektvy
+- Ny gemensam komponentmodul `src/CalculationResultCards.jsx` samlar dimensionsuppgifter från sparade indata och beräkningsresultat till boxar med samma `.metric-grid` / `.metric`-utseende som befintliga resultatboxar.
+- Resultatvyn kompletterades med boxar för dimensioner och valda mått. Den tidigare generella panelen ”Fullständigt beräkningsunderlag” togs bort.
+- Projektvyn visar nu resultatöversiktens boxar samt samma dimensionsboxar när en sparad kalkyl öppnas. Tidsuppskattningens särskilda visning lämnades orörd.
+- Ändringarna är gjorda endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Beräkningsmotor och formler har inte ändrats.
+- Kodändringar: `CalculationResultCards.jsx`, `main.jsx`, `ProjectsWorkspace.jsx`. Commitkedja: `51904af`, `6164b66`, `4cb9e40`.
+- Status: kodändring inlagd; build/test och Preview-verifiering återstår. Användaren behöver därefter kontrollera visningen i Preview innan funktionen kan markeras som godkänd.
