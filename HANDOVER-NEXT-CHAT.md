@@ -1,3 +1,20 @@
+# SENASTE ÄNDRING – Status i projektväljaren vid sparande av beräkning (14 december 2026)
+
+- **Kod-HEAD:** `624a844a054f2a70c187f871b14a769a41edfc5a`.
+- **Preview:** READY – https://more-maskiner-26f3yievw-mhnsti-coder.vercel.app (deployment `dpl_8KRB6qkhoxswMnJSApzHobxhTvPX`).
+- Ändringen är gjord i den gemensamma komponenten `src/SaveDestinationPanel.jsx`, som används av Staket/Fasad & panel och Tidsuppskattning.
+- Projektväljaren visar nu endast projekt med status `planned` och `active`. Avslutade/arkiverade projekt visas inte.
+- Varje projekt visas med statusmärke: Planerad i blått, Aktiv i grönt. Samma färgprincip som Projektarkivet.
+- Väljaren är en egen mobilanpassad lista i stället för iOS native select, så statusmärke och projektnamn kan visas tydligt.
+- Själva sparflödet och sparlogiken är oförändrade.
+- Berörda filer: `src/SaveDestinationPanel.jsx`, `src/style.css`.
+- **Build:** Vercel Preview är READY. Första byggförsöket hade ett syntaxfel med en inskjuten escape-sekvens; detta rättades innan READY-bygget. GitHub CI-workflow runs returnerade inga körningar för aktuell kod-HEAD.
+- **Användartest återstår:** kontrollera projektväljaren i båda beräkningsflödena, att Planerad/Aktiv har rätt färger, att avslutade projekt saknas och att vald uträkning fortfarande sparas till rätt projekt.
+- Detta är den sista överenskomna finjusteringen före nästa steg. Gå inte vidare till Kalender & planering förrän användaren har testat och godkänt denna ändring.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar` har ändrats. Ingen Production-deploy eller ändring av ByggKalk.se.
+
+---
+
 # AKTUELL ÖVERLÄMNING – Projektarkiv: avslut, notering och återaktivering verifierat (14 december 2026)
 
 - **Senaste kod-HEAD och Preview-commit:** `2801ecd561b93271e9f217895131c7f88901afde`. Överlämningsfilerna uppdaterades därefter i dokumentationscommits `e9406ff` och `236d1be`; dessa ändrade endast dokumentationen.
