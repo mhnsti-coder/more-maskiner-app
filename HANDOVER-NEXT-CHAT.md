@@ -1,3 +1,20 @@
+# SENASTE ÄNDRING – Inköpslista PDF i Projektarkivet (14 december 2026)
+
+- Aktiv kodgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Aktuell kodändring finns i `src/ProjectsWorkspace.jsx`; testjustering i `src/ProjectsWorkspace.test.mjs`.
+- Projektarkivets PDF-knapp heter **Inköpslista PDF** och skapar dokumentet **Inköpslista – [projektnamn]**.
+- Underlaget hämtas från projektets sparade beräkningar. Trall, staket och vägg har typanpassade materialrader. Mängder hålls separata per sparad beräkning; inga summeringar mellan beräkningar.
+- Saknade dimensioner markeras uttryckligen för manuell komplettering hos bygghandeln. Inga dimensioner eller mängder uppskattas.
+- Övriga beräkningstyper utan särskild mappning visas med besked om att mängd/dimension kompletteras hos bygghandeln.
+- Tidsuppskattning filtreras bort. Dagboken och dess arbetstider ingår inte.
+- Kodcommits: `921c17f`, `2cc0b01`, `15ef075`, `0744a8c`, `fb2101d`, `002e9e1`, `c79e0b1`, `a9fd2f3`, `e7e6274` (senaste kodcommit). Testfilen justerades för att spegla den aktuella PDF-importen och knapplabeln.
+- Preview från commit `a9fd2f3` var BUILDING vid senaste kontroll. Ny Preview för senaste commit `e7e6274` ska kontrolleras innan användartest.
+- CI har fallerat på gamla/nya PDF-testassertioner under korrigering. CI för senaste commit ska kontrolleras; inget godkänt testresultat påstås här.
+- Nästa steg: kontrollera CI och Preview från senaste HEAD. Därefter användartest av trall, staket, vägg, dimensionstomrum och PDF-utskrift/sidbrytning.
+- Ingen ändring av beräkningsmotor, sparade beräkningar, Dagbok, Tidsuppskattningens funktion, Supabase-data, main, Production eller ByggKalk.se.
+- Obligatoriskt: uppdatera både HANDOVER-NEXT-CHAT.md och STATUS.md efter varje avslutat utvecklingsmoment.
+
+---
+
 # SENASTE ÄNDRING – Inköpslista från Projektarkivet (14 december 2026)
 
 - Ändringen är gjord endast i `src/ProjectsWorkspace.jsx`.
