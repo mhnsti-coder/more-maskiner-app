@@ -1,5 +1,11 @@
 
 
+## 2026-12-14 – CI-fynd och korrigeringssteg
+- Första samlade committen är `67821405e4289aadce223432cafc7b7c92ed52f6`. GitHub Actions hittade testjusteringar som behövs efter att projektboxen flyttats: huvudmenyn har avsiktligt `onCreateProject` endast för nya startsidesboxen, och Tidsuppskattningstestet ska nu förvänta sig namnet **Våra Projekt**.
+- CI visade även att den nya komponentfilen behöver läggas in som ett Git-blobobjekt så att den ingår i branchens träd. Detta korrigeras i nästa commit.
+- Vercel Preview har inte skapats manuellt. Ingen Production-deploy eller merge till `main`.
+
+
 ## 2026-12-14 – Skapa Projekt centraliseras (samlad implementation)
 - Arbetet sker endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, från branch HEAD `77b62d6283b72905bd410a8f00154f3dd7538dd0`.
 - Vercel Preview hålls nere under arbetet. Projektboxen och borttagningen av gamla skapandevägar samlas i en ändring; ingen Preview skapas innan kod och tester har kontrollerats.

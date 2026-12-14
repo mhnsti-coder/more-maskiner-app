@@ -13,7 +13,7 @@ test('Tidsuppskattning is its own home card directly after Project archive', () 
   const estimate = home.indexOf('onClick={()=>onOpen(\'time-estimate\')}');
   const saved = home.indexOf('onClick={onSaved}');
   assert.ok(project >= 0 && estimate > project && saved > estimate);
-  assert.match(home.slice(project, estimate), /Projektarkiv/);
+  assert.match(home.slice(project, estimate), /Våra Projekt/);
   assert.match(home.slice(estimate, saved), /Tidsuppskattning/);
 });
 

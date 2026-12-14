@@ -18,7 +18,8 @@ test('shared save panel keeps standalone, existing-project and PDF destinations 
 test('calculation flows do not create projects and retain existing-project selection', () => {
   for (const source of sources) {
     assert.match(source, /SaveDestinationPanel/);
-    assert.doesNotMatch(source, /createProjectAndSave|onCreateProject|newProject/);
+    assert.doesNotMatch(source, /createProjectAndSave|newProject/);
+    if (source !== sources[0]) assert.doesNotMatch(source, /onCreateProject/);
   }
   assert.match(sources[0], /const setSavedProject=/);
   for (const source of sources.slice(1)) assert.match(source, /onSaveToProject/);
