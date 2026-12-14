@@ -210,3 +210,38 @@ body {
 @media (max-width: 350px) {
   .home-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Dagbok överst på startsidan: full bredd och kompakt horisontell layout. */
+.home-card-diary {
+  grid-column: 1 / -1;
+  min-height: 76px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.home-card-diary .home-card-icon {
+  flex: 0 0 30px;
+  margin: 0;
+}
+.home-card-diary-copy {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.home-card-diary .home-card-title { font-size: 13px; }
+.home-card-diary .home-card-desc { margin: 0; }
+.home-card-diary .home-card-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .home-card-diary { min-height: 70px; padding: 9px 11px; gap: 9px; }
+  .home-card-diary .home-card-arrow { font-size: 10px; }
+}
