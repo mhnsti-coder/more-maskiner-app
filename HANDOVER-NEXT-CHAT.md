@@ -4716,3 +4716,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - I nästa steg byggs **Kalender & planering** ovanpå denna grund. Kalendern ska kunna knyta ihop projekten, tilldelade anställda och faktisk arbetstid som fortsatt hämtas från Dagboken.
 - Syftet med ordningen är att kalendern ska kunna återanvända en gemensam projektstruktur, i stället för att skapa parallell projektinformation eller behöva bygga om projektflödet senare.
 - Denna koppling till den kommande kalendern ändrar inte avgränsningen för det aktuella arbetet: nu byggs endast **Skapa Projekt** och nödvändig koppling till befintliga **Våra Projekt**. Kalendern byggs senare. Beräkningar, befintliga projektdata och Dagbokens nuvarande tidsregistrering ska lämnas orörda.
+
+
+## 2026-12-14 – Förtydligad projektinformation i Våra Projekt
+- Nästa avgränsade ändring i `src/ProjectsWorkspace.jsx` och `src/projects.css`: visa projektets befintliga startdatum tydligt när ett projekt öppnas.
+- Projektkortens informationsrader och projektvyns metadata får större text, tydligare kontrast och bättre radindelning för mobil läsbarhet.
+- Projektets startdatum hämtas från befintligt `start_date`; ingen databasändring eller ändring av projektdata görs. Om startdatum saknas visas ”Ej angivet”.
+- Endast presentationen i Våra Projekt ändras. Ingen annan funktionalitet, projektdata, beräkningslogik, PDF eller Dagboken ändras.
+- Arbetet sker endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-deploy och ingen merge till `main`. Nästa steg är CI-kontroll och en Preview när Vercel-kvoten tillåter det; användartest återstår.
