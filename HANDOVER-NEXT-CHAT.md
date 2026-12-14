@@ -4724,3 +4724,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Projektets startdatum hämtas från befintligt `start_date`; ingen databasändring eller ändring av projektdata görs. Om startdatum saknas visas ”Ej angivet”.
 - Endast presentationen i Våra Projekt ändras. Ingen annan funktionalitet, projektdata, beräkningslogik, PDF eller Dagboken ändras.
 - Arbetet sker endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-deploy och ingen merge till `main`. Nästa steg är CI-kontroll och en Preview när Vercel-kvoten tillåter det; användartest återstår.
+
+
+## 2026-12-14 – Fel i ändring av projektets startdatum
+- Användartest visade att knappen **Spara startdatum** inte fungerade när startdatum ändrades. Knappen var dessutom grå/sekundär trots att övriga huvudåtgärder är röda.
+- Granskning visade att knappen var kopplad till det gamla sparade datumet (`bundle.project.start_date`) för disabled-villkoret. Det hindrade även sparande när ett projekt saknade tidigare startdatum. Uppdateringsfunktionen kontrollerade inte om databasen faktiskt returnerade en uppdaterad projektrad.
+- Riktad korrigering: knappen styrs nu av det redigerade datumet, blir röd med befintlig `primary-btn`-stil och har tydlig mobilstorlek. Databasuppdateringen kontrollerar att en rad faktiskt uppdaterades och visar ett begripligt fel om projektet inte längre är planerat eller behörighet saknas.
+- Ingen databasstruktur, befintlig projektinformation, beräkning, PDF eller Dagboksfunktion ändras. Endast startdatumets befintliga uppdateringsflöde och knappens presentation berörs.
+- Ändringen är gjord på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och ny Vercel Preview krävs; användartest återstår. Ingen Production-deploy och ingen merge till `main`.
