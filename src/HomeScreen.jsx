@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, Save, Fence, House, CalendarDays } from 'lucide-react';
+import { Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, FolderPlus, Save, Fence, House, CalendarDays } from 'lucide-react';
 
 const cards = [
   ['material','Materialåtgång','Skivor, skruv, puts, block och övrigt byggmaterial',Layers],
@@ -12,7 +12,7 @@ const cards = [
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
 ];
 
-export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onSaved,onDiary}) {
+export default function HomeScreen({companyName,savedCount,onOpen,onCreateProject,onProjects,onSaved,onDiary}) {
   return <div className="home-screen">
     <header className="home-heading">
       <div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div>
@@ -23,9 +23,14 @@ export default function HomeScreen({companyName,savedCount,onOpen,onProjects,onS
         <span className="home-card-diary-copy"><b className="home-card-title">Dagbok</b><span className="home-card-desc">Följ arbetstid och anteckningar per projekt.</span></span>
         <span className="home-card-arrow">Öppna →</span>
       </button>
+      <button className="home-card home-card-quiet home-card-projects" onClick={onCreateProject}>
+        <span className="home-card-icon"><FolderPlus/></span>
+        <span className="home-card-projects-copy"><b className="home-card-title">Skapa Projekt</b><span className="home-card-desc">Registrera projektuppgifter och välj medarbetare.</span></span>
+        <span className="home-card-arrow">Öppna →</span>
+      </button>
       <button className="home-card home-card-quiet home-card-projects" onClick={onProjects}>
         <span className="home-card-icon"><FolderOpen/></span>
-        <span className="home-card-projects-copy"><b className="home-card-title">Projektarkiv</b><span className="home-card-desc">Samla projekt, bilder och dokumentation.</span></span>
+        <span className="home-card-projects-copy"><b className="home-card-title">Våra Projekt</b><span className="home-card-desc">Samla projekt, bilder och dokumentation.</span></span>
         <span className="home-card-arrow">Öppna →</span>
       </button>
       {cards.map(([id,title,desc,Icon,mode])=><button className="home-card" key={title} onClick={()=>onOpen(id,mode)}>

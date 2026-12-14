@@ -12,12 +12,12 @@ import SuperuserPanel from './SuperuserPanel.jsx';
 import Interninfo from './Interninfo.jsx';
 import GlobalInterninfo from './GlobalInterninfo.jsx';
 import ProjectsWorkspace from './ProjectsWorkspace.jsx';
-import { listProjects, saveProject } from './projectStore.js';
+import { listProjects } from './projectStore.js';
 import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
-import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
+import CreateProjectWorkspace from './CreateProjectWorkspace.jsx';
 import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import ProjectDiary from './ProjectDiary.jsx';
 import { supabase } from './supabase.js';
@@ -342,15 +342,12 @@ function App({company,session,onSignOut,onChangePassword}){
       const {data:row,error}=response;if(error)throw error;
       const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:selectedTool[1],userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''};
       setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setMarking('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setSavedProjectSaveKey('');setError('');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setMarking('');setEditingCalculationId('');setSavedProjectSaveKey('');setError('');
       setProjectSaveStatus('Beräkningen är sparad i Sparade beräkningar.');
     }catch(error){setError('Beräkningen kunde inte sparas: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
   const [selectedProjectId,setSelectedProjectId]=useState('');
-  const [showCreateProject,setShowCreateProject]=useState(false);
-  const [newProject,setNewProject]=useState(emptyProjectDraft());
-  const [creatingProject,setCreatingProject]=useState(false);
   const [savingToProject,setSavingToProject]=useState(false);
   const [projectSaveStatus,setProjectSaveStatus]=useState('');
   const [savedProjectSaveKey,setSavedProjectSaveKey]=useState('');
@@ -369,61 +366,37 @@ function App({company,session,onSignOut,onChangePassword}){
       if(error)throw error;
       setSaved(rows=>rows.filter(item=>item.id!==row.id));
       const savedProjectName=savedProjects.find(project=>project.id===selectedProjectId)?.name||'';
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setMarking('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setSavedProjectSaveKey('');
+      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setMarking('');setEditingCalculationId('');setSavedProjectSaveKey('');
       setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setProjectSaveStatus('Kunde inte spara beräkningen: '+(error.message||'Okänt fel'));}
     finally{setSavingToProject(false);}
   };
-  const createProjectAndSaveCalculation=async event=>{
-    event?.preventDefault?.();
-    if(!result){setError(calculation.error||'Fyll i uppgifterna innan du skapar projektet.');return;}
-    if(!newProject.name.trim()||!newProject.start_date){setError('Ange projektnamn och startdatum för det nya projektet.');return;}
-    setCreatingProject(true);setError('');
-    let projectId='';
-    try{
-      projectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
-      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:{...d,marking:marking.trim()},result_values:result,project_id:projectId};
-      const response=editingCalculationId
-        ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
-        : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
-      const {data:row,error}=response;
-      if(error)throw new Error('Projektet skapades, men beräkningen kunde inte sparas: '+error.message);
-      setSaved(rows=>rows.filter(item=>item.id!==row.id));
-      const savedProjectName=newProject.name.trim();
-      setSavedProjects(rows=>[{id:projectId,name:savedProjectName,project_number:newProject.project_number,customer:newProject.customer,start_date:newProject.start_date},...rows]);
-      setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setMarking('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setShowCreateProject(false);setSavedProjectSaveKey('');setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
-    }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
-    finally{setCreatingProject(false);}
-  };
-  const saveFenceCalculation=async({title,input,result,projectId,newProject,editingId})=>{
-    let targetProjectId=projectId||'';
-    if(!targetProjectId&&newProject?.name?.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
+  const saveFenceCalculation=async({title,input,result,projectId,editingId})=>{
+    const targetProjectId=projectId||'';
     const payload={title,calculation_type:'fence',input_values:input,result_values:result,project_id:targetProjectId||null};
     const response=editingId
       ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingId).eq('company_id',company.id).select('*').single()
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
     const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:row.calculation_type,toolName:input.mode==='cladding'?'Fasad & panel':'Staket',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    if(targetProjectId){setSaved(items=>items.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
+    if(targetProjectId){setSaved(items=>items.filter(item=>item.id!==row.id));}
     else setSaved(items=>[entry,...items.filter(item=>item.id!==row.id)]);
     setFenceRecordId('');
-    return {projectId:targetProjectId,projectName:targetProjectId?(newProject?.name||savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
+    return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||''):'',recordId:row.id};
   };
-  const saveTimeEstimateCalculation=async({title,input,result,projectId,newProject,editingId})=>{
-    let targetProjectId=projectId||'';
-    if(!targetProjectId&&newProject?.name?.trim())targetProjectId=await saveProject({...newProject,name:newProject.name.trim(),companyId:company.id,createdBy:session.user.id});
+  const saveTimeEstimateCalculation=async({title,input,result,projectId,editingId})=>{
+    const targetProjectId=projectId||'';
     const savedInput={...input,projectId:targetProjectId};
     const payload={title:title||'Tidsuppskattning',calculation_type:'time_estimate',input_values:savedInput,result_values:result,project_id:targetProjectId||null};
     const response=editingId
       ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingId).eq('company_id',company.id).select('*').single()
       : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
-    const {data:row,error}=response;
-    if(error)throw error;
+    const {data:row,error}=response;if(error)throw error;
     const entry={id:row.id,title:row.title,tool:'time_estimate',toolName:'Tidsuppskattning',userId:row.user_id||session.user.id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''};
-    if(targetProjectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));setSavedProjects(await listProjects(company.id));}
+    if(targetProjectId){setSaved(rows=>rows.filter(item=>item.id!==row.id));}
     else setSaved(rows=>[entry,...rows.filter(item=>item.id!==row.id)]);
     setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');
-    return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||newProject?.name||''): '',recordId:row.id};
+    return {projectId:targetProjectId,projectName:targetProjectId?(savedProjects.find(project=>project.id===targetProjectId)?.name||''): '',recordId:row.id};
   };
   const setSavedProject=async(id,projectId)=>{const {error}=await supabase.from('build_saved_calculations').update({project_id:projectId||null}).eq('id',id).eq('company_id',company.id);if(error){setError('Projektkopplingen kunde inte sparas: '+error.message);return;}setSaved(rows=>rows.map(item=>item.id===id?{...item,projectId:projectId||''}:item));};
   const saveOpeningsCalculation=async({title,input,result,projectId,editingId})=>{
@@ -455,7 +428,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const savedVisible=saved.filter(item=>!item.projectId&&(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));
   const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
   const exportSavedPdf=async()=>{try{await downloadSavedCalculationsPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',saved:saved.filter(item=>!item.projectId).map(item=>({...item,projectName:savedProjects.find(project=>project.id===item.projectId)?.name||''}))});}catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}};
-  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setTitle('');setMarking('');setEditingCalculationId('');setSelectedProjectId('');setNewProject(emptyProjectDraft());setProjectSaveStatus('');setError('')};
+  const reset=()=>{setData(x=>({...x,[active]:initial[active]}));setTitle('');setMarking('');setEditingCalculationId('');setSelectedProjectId('');setProjectSaveStatus('');setError('')};
   const iconFor=name=>({layers:<Layers/>,ruler:<Ruler/>,triangle:<Triangle/>,hammer:<Hammer/>,calculator:<Calculator/>,wallet:<Wallet/>,clipboard:<ClipboardList/>}[name]||<Calculator/>);
 
   if(activeCompanyInsight) return <CompanyInsightWorkspace company={activeCompanyInsight} onExit={()=>{setActiveCompanyInsight(null);setShowSuperuser(true);}}/>;
@@ -481,7 +454,7 @@ function App({company,session,onSignOut,onChangePassword}){
         {isSuperuser&&!memberPreview ? <div className="superuser-menu-wrap"><button className="outline-btn superuser-menu-trigger" aria-haspopup="menu" aria-expanded={showSuperuserMenu} onClick={()=>setShowSuperuserMenu(v=>!v)}><Shield size={15}/>Superuser<ChevronDown size={14}/></button>{showSuperuserMenu&&<div className="superuser-menu superuser-menu-organized" role="menu"><div className="superuser-menu-label">SYSTEMADMINISTRATION</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowSuperuser(true)}}><Shield size={15}/>Superuserpanel</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowAdmin(true)}}><Settings2 size={15}/>Adminverktyg</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setMemberPreview(true)}}><Menu size={15}/>Testa medarbetarläge</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setActive('superuser-interninfo')}}><Bell size={15}/>Interninfo{globalUnreadInterninfoCount>0&&<span className="account-menu-count">{globalUnreadInterninfoCount}</span>}</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">HJÄLP</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);setShowHelp(true)}}><BookOpen size={15}/>Manual</button><div className="superuser-menu-divider"/><div className="superuser-menu-label">MITT KONTO</div><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onChangePassword()}}><KeyRound size={15}/>Byt lösenord</button><button role="menuitem" onClick={()=>{setShowSuperuserMenu(false);onSignOut()}}><LogOut size={15}/>Logga ut</button></div>}</div> : <div className="superuser-account-actions">{!memberPreview&&company.role==='admin'&&<button className="outline-btn" onClick={()=>setShowAdmin(true)}>Admin</button>}{company.role==='admin'&&memberPreview&&<button className="outline-btn" onClick={()=>setMemberPreview(false)}>Tillbaka till admin</button>}<button className="icon-action" aria-label="Logga ut" title="Logga ut" onClick={onSignOut}><LogOut size={18}/></button></div>}
         
       </div></header>
-      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session} onEditOpenings={projectId=>{setOpeningProjectId(projectId);setOpeningDraft(null);setOpeningRecordId('');setProjectView(false);setActive('openings');}} onProjectsChanged={async()=>{const rows=await listProjects(company.id);setSavedProjects(rows||[]);}} onEditCalculation={item=>{if(item.calculation_type==='time_estimate'){setTimeEstimateDraft(item.input_values||null);setTimeEstimateRecordId(item.id);setSelectedProjectId(item.project_id||'');setActive('time-estimate');setProjectView(false);setError('');return;}if(item.calculation_type==='openings'){setOpeningDraft(item.input_values?.survey||null);setOpeningRecordId(item.id);setOpeningProjectId(item.project_id||'');setActive('openings');setProjectView(false);setError('');return;}if(item.calculation_type==='fence'){setFenceMode(item.input_values?.mode||'fence');setFenceDraft(item.input_values||null);setFenceRecordId(item.id);setFenceTitle(item.title||'');setActive('fence');setProjectView(false);setError('');return;}setActive(item.calculation_type);setData(current=>({...current,[item.calculation_type]:item.input_values||{}}));setTitle(item.title||"");setMarking(item.input_values?.marking||'');setEditingCalculationId(item.id);setSelectedProjectId(item.project_id||"");setProjectSaveStatus("");setProjectView(false);setError("");}}/></>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.filter(item=>!item.projectId).length} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);if(id==='time-estimate'){setTimeEstimateDraft(null);setTimeEstimateRecordId('');}if(id==='openings'){setOpeningDraft(null);setOpeningRecordId('');setOpeningProjectId('');}if(id==='fence'){setFenceDraft(null);setFenceRecordId('');setFenceTitle('');}changeActiveTool(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)} onDiary={()=>{setActive('project-diary');setProjectView(false);}}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} initialValue={fenceDraft} initialTitle={fenceTitle} editingId={fenceRecordId} companyName={company.name} companyId={company.id} companyLogoPath={company.logo_path||''} projects={savedProjects} onSaveCalculation={saveFenceCalculation}/>:active==='time-estimate'?<TimeEstimateCalculator company={company} session={session} projects={savedProjects} initialValue={timeEstimateDraft} editingId={timeEstimateRecordId} selectedProjectId={selectedProjectId} onSave={saveTimeEstimateCalculation} onBack={()=>{setActive('home');setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');}}/>:active==='project-diary'?<ProjectDiary company={company} session={session} onBack={()=>setActive('home')}/>:active==='superuser-interninfo'?<GlobalInterninfo session={session} onBack={()=>{setActive('home');}}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session} initialProjectId={openingProjectId||undefined} initialSurvey={openingDraft} editingId={openingRecordId} onSaveCalculation={saveOpeningsCalculation} projects={savedProjects} onBack={()=>{setProjectView(Boolean(openingProjectId));setOpeningProjectId('');setOpeningDraft(null);setOpeningRecordId('');setActive('home');}}/>:<div className="tool-content">
+      <div className="print-brand"><img src={BYGGKALK_PDF_MARK} alt="ByggKalk"/></div><div className="content">{projectView?<><button className="home-back" onClick={()=>setProjectView(false)}>← Till startsidan</button><ProjectsWorkspace company={company} session={session} onEditOpenings={projectId=>{setOpeningProjectId(projectId);setOpeningDraft(null);setOpeningRecordId('');setProjectView(false);setActive('openings');}} onProjectsChanged={async()=>{const rows=await listProjects(company.id);setSavedProjects(rows||[]);}} onEditCalculation={item=>{if(item.calculation_type==='time_estimate'){setTimeEstimateDraft(item.input_values||null);setTimeEstimateRecordId(item.id);setSelectedProjectId(item.project_id||'');setActive('time-estimate');setProjectView(false);setError('');return;}if(item.calculation_type==='openings'){setOpeningDraft(item.input_values?.survey||null);setOpeningRecordId(item.id);setOpeningProjectId(item.project_id||'');setActive('openings');setProjectView(false);setError('');return;}if(item.calculation_type==='fence'){setFenceMode(item.input_values?.mode||'fence');setFenceDraft(item.input_values||null);setFenceRecordId(item.id);setFenceTitle(item.title||'');setActive('fence');setProjectView(false);setError('');return;}setActive(item.calculation_type);setData(current=>({...current,[item.calculation_type]:item.input_values||{}}));setTitle(item.title||"");setMarking(item.input_values?.marking||'');setEditingCalculationId(item.id);setSelectedProjectId(item.project_id||"");setProjectSaveStatus("");setProjectView(false);setError("");}}/></>:active==='create-project'?<CreateProjectWorkspace company={company} session={session} onBack={()=>setActive('home')} onCreated={async()=>{const rows=await listProjects(company.id);setSavedProjects(rows||[]);setActive('home');setProjectView(true);}}/>:active==='home'?<HomeScreen companyName={company.name} savedCount={saved.filter(item=>!item.projectId).length} onCreateProject={()=>{setProjectView(false);setActive('create-project');}} onOpen={(id,mode)=>{if(mode)setFenceMode(mode);if(id==='time-estimate'){setTimeEstimateDraft(null);setTimeEstimateRecordId('');}if(id==='openings'){setOpeningDraft(null);setOpeningRecordId('');setOpeningProjectId('');}if(id==='fence'){setFenceDraft(null);setFenceRecordId('');setFenceTitle('');}changeActiveTool(id)}} onProjects={()=>setProjectView(true)} onSaved={()=>setShowSaved(true)} onDiary={()=>{setActive('project-diary');setProjectView(false);}}/>:active==='fence'?<FenceCladdingCalculator initialMode={fenceMode} initialValue={fenceDraft} initialTitle={fenceTitle} editingId={fenceRecordId} companyName={company.name} companyId={company.id} companyLogoPath={company.logo_path||''} projects={savedProjects} onSaveCalculation={saveFenceCalculation}/>:active==='time-estimate'?<TimeEstimateCalculator company={company} session={session} projects={savedProjects} initialValue={timeEstimateDraft} editingId={timeEstimateRecordId} selectedProjectId={selectedProjectId} onSave={saveTimeEstimateCalculation} onBack={()=>{setActive('home');setTimeEstimateDraft(null);setTimeEstimateRecordId('');setSelectedProjectId('');}}/>:active==='project-diary'?<ProjectDiary company={company} session={session} onBack={()=>setActive('home')}/>:active==='superuser-interninfo'?<GlobalInterninfo session={session} onBack={()=>{setActive('home');}}/>:active==='interninfo'?<Interninfo company={effectiveCompany} session={session} onBack={()=>{setActive('home');refreshUnreadInterninfo();}}/>:active==='openings'?<OpeningsSurvey company={company} session={session} initialProjectId={openingProjectId||undefined} initialSurvey={openingDraft} editingId={openingRecordId} onSaveCalculation={saveOpeningsCalculation} projects={savedProjects} onBack={()=>{setProjectView(Boolean(openingProjectId));setOpeningProjectId('');setOpeningDraft(null);setOpeningRecordId('');setActive('home');}}/>:<div className="tool-content">
         <section className="page-heading"><div><div className="eyebrow">BYGGKALK / {selectedTool[1].toUpperCase()}</div><h1>{selectedTool[1]}</h1><p>{selectedTool[2]}</p></div><button className="reset-btn" onClick={reset}><X size={15}/> Rensa fält</button></section>
         <div className="workspace">
           <section className="input-panel"><div className="panel-heading"><div><span className="step">01</span><div><h2>Indata</h2><p>Fyll i uppgifterna för beräkningen</p></div></div><Settings2 size={19}/></div>
@@ -606,10 +579,9 @@ function App({company,session,onSignOut,onChangePassword}){
               <SaveDestinationPanel
                 name={title} onNameChange={setTitle} marking={marking} onMarkingChange={setMarking} projects={savedProjects}
                 projectId={selectedProjectId} onProjectChange={value=>{setSelectedProjectId(value);setProjectSaveStatus('');}}
-                newProject={newProject} onNewProjectChange={setNewProject}
                 onSaveCalculation={saveCurrent} onSaveToProject={saveCurrentToProject}
-                onCreateProject={createProjectAndSaveCalculation} onShowPdf={exportCurrentPdf}
-                busy={savingToProject||creatingProject} canSave={Boolean(result)}
+                onShowPdf={exportCurrentPdf}
+                busy={savingToProject} canSave={Boolean(result)}
                 status={projectSaveStatus} error={error}
               /><div className="print-only print-meta"><b>Byggkalkyl</b><span>{selectedTool[1]} · {new Date().toLocaleDateString('sv-SE')}</span></div>
             </>}

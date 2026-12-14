@@ -35,7 +35,8 @@ test('project archive opens window and door documentation for the selected proje
 
 test('Home screen keeps member management and sign-out out of the quick cards', () => {
   assert.doesNotMatch(home, /onMembers|onSignOut|Medlemmar|Logga ut/);
-  assert.match(home, /Projektarkiv/);
+  assert.match(home, /Våra Projekt/);
+  assert.match(home, /Skapa Projekt/);
   assert.match(home, /Sparade beräkningar/);
 });
 
@@ -209,8 +210,8 @@ test('Home cards follow the approved two-column order and keep archive actions l
   const positions = orderedTitles.map(title => home.indexOf(`'${title}'`));
   assert.ok(positions.every(position => position >= 0));
   assert.deepEqual([...positions].sort((a, b) => a - b), positions);
-  assert.ok(home.indexOf('Projektarkiv') > positions.at(-1));
-  assert.ok(home.indexOf('Sparade beräkningar') > home.indexOf('Projektarkiv'));
+  assert.ok(home.indexOf('Våra Projekt') > positions.at(-1));
+  assert.ok(home.indexOf('Sparade beräkningar') > home.indexOf('Våra Projekt'));
 });
 
  
@@ -479,4 +480,18 @@ test('Wall structural timber is hidden at zero and shown in the shared result ca
   assert.match(calculationResultCards, /row\.label\+' – löpmeter inklusive spill'/);
   assert.match(calculationResultCards, /row\.label\+' – inköp'/);
   assert.doesNotMatch(main, /Syll, hammarband och bärlina – separat mängd/);
+});
+
+const createProjectWorkspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
+
+test('new project creation is centralized and assigns multiple existing company members', () => {
+  assert.match(home, /Skapa Projekt/);
+  assert.match(createProjectWorkspace, /saveProject/);
+  assert.match(createProjectWorkspace, /addProjectMember/);
+  assert.match(createProjectWorkspace, /selectedMembers/);
+  assert.match(createProjectWorkspace, /company-list-members/);
+  assert.doesNotMatch(projectWorkspace, /import ProjectCreationFields|<ProjectCreationFields|className="project-create"/);
+  assert.match(projectWorkspace, /Våra Projekt/);
+  assert.doesNotMatch(savePanel, /Skapa nytt projekt|onCreateProject|newProject/);
+  assert.match(main, /<CreateProjectWorkspace/);
 });

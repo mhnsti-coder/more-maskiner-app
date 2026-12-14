@@ -3,7 +3,7 @@ import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculat
 import { downloadReportPdf } from './pdfExport.js';
 import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
-import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
+import { projectLabel } from './ProjectCreationFields.jsx';
 
 const fmt = n => new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(n)||0);
 function NumberField({label,unit,value,onChange,step='0.01'}) {
@@ -19,7 +19,6 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
   const [calculationTitle,setCalculationTitle]=useState(initialTitle||'');
   const [marking,setMarking]=useState(initialValue?.marking||'');
   const [projectId,setProjectId]=useState('');
-  const [newProject,setNewProject]=useState(emptyProjectDraft());
   const [saving,setSaving]=useState(false);
   const [saveMessage,setSaveMessage]=useState('');
   const [recordId,setRecordId]=useState(editingId||'');
@@ -28,7 +27,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
   const d=mode==='fence'?fence:wall, setD=mode==='fence'?setFence:setWall;
   const line=(name,v)=> <div className="materials-list"><div><span>{name}</span><b>{fmt(v.theoreticalLpm)} lpm</b></div><div><span>Spill ({fmt(d.wastePercent)} %)</span><b>{fmt(v.wasteLpm)} lpm</b></div><div><span>Med spill</span><b>{fmt(v.totalWithWasteLpm)} lpm</b></div><div><span>Inköpsförslag à {fmt(v.stockLengthM)} m</span><b>{fmt(v.recommendedStockLengths)} st</b></div></div>;
   const pageTitle=mode==='fence'?'Staket':'Fasad & panel';
-  const saveCalculation=async destination=>{if(result.error)return;if(!onSaveCalculation){setSaveMessage('Sparfunktionen är inte tillgänglig.');return;}if(destination==='project'&&!projectId){setSaveMessage('Välj ett projekt först.');return;}if(destination==='new'&&(!newProject.name.trim()||!newProject.start_date)){setSaveMessage('Ange projektnamn och startdatum för det nya projektet.');return;}setSaving(true);setSaveMessage('');try{const saved=await onSaveCalculation({title:calculationTitle.trim()||pageTitle,input:{mode,...d,marking:marking.trim()},result,projectId:destination==='project'?projectId:'',newProject:destination==='new'?newProject:null,editingId:recordId});const projectName=saved?.projectName||projectLabel(projects.find(project=>project.id===saved?.projectId))||newProject.name.trim();setFence({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});setWall({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});setRecordId('');setCalculationTitle('');setMarking('');setProjectId('');setNewProject(emptyProjectDraft());setSaveMessage(destination==='saved'?'Beräkningen är sparad i Sparade beräkningar.':'Beräkningen är sparad till projektet '+projectName+'.');}catch(e){setSaveMessage(e.message||'Kunde inte spara beräkningen.');}finally{setSaving(false);}};
+  const saveCalculation=async destination=>{if(result.error)return;if(!onSaveCalculation){setSaveMessage('Sparfunktionen är inte tillgänglig.');return;}if(destination==='project'&&!projectId){setSaveMessage('Välj ett projekt först.');return;}setSaving(true);setSaveMessage('');try{const saved=await onSaveCalculation({title:calculationTitle.trim()||pageTitle,input:{mode,...d,marking:marking.trim()},result,projectId:destination==='project'?projectId:'',editingId:recordId});const projectName=saved?.projectName||projectLabel(projects.find(project=>project.id===saved?.projectId));setFence({lengthM:'10',heightM:'1.8',boardWidthMm:'95',gapMm:'20',stockLengthM:'4.8',wastePercent:'10'});setWall({wallLengthM:'8',wallHeightM:'2.4',boardWidthMm:'95',gapMm:'25',battenWidthMm:'45',boardStockLengthM:'4.8',battenStockLengthM:'4.8',wastePercent:'5'});setRecordId('');setCalculationTitle('');setMarking('');setProjectId('');setSaveMessage(destination==='saved'?'Beräkningen är sparad i Sparade beräkningar.':'Beräkningen är sparad till projektet '+projectName+'.');}catch(e){setSaveMessage(e.message||'Kunde inte spara beräkningen.');}finally{setSaving(false);}};
   const exportPdf=async()=>{if(result.error)return;const purchaseRows=mode==='fence'?[['Staketbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m']]:[['Panelbrädor '+fmt(d.boardWidthMm)+' mm',fmt(result.boards.recommendedStockLengths)+' st à '+fmt(result.boards.stockLengthM)+' m'],['Lockläkt '+fmt(d.battenWidthMm)+' mm',fmt(result.battens.recommendedStockLengths)+' st à '+fmt(result.battens.stockLengthM)+' m']];await downloadReportPdf({companyId,companyName,companyLogoPath,title:pageTitle,subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',marking:marking.trim(),calculationName:calculationTitle.trim(),purchaseRows,sections:[{title:'Beräkningsresultat',rows:[...buildCalculationResultCards({calculation_type:'fence',input_values:{mode,...d},result_values:result}),...removeDuplicateDimensionCards(buildDimensionCards({mode,...d},result,'fence'),buildCalculationResultCards({calculation_type:'fence',input_values:{mode,...d},result_values:result})).map(([label,value])=>({label,value}))].map(card=>[card.label,card.value])}],filename:'byggkalk-'+pageTitle});};
   return <div className="tool-content">
     <section className="page-heading"><div><div className="eyebrow">BYGGKALK / BERÄKNINGAR</div><h1>{pageTitle}</h1><p>{mode==='fence'?'Beräkna stående staketbrädor med dina valda dimensioner och mellanrum.':'Beräkna panelbrädor och lockläkt för fasaden med dina valda dimensioner och mellanrum.'}</p></div></section>
@@ -57,9 +56,8 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
         <SaveDestinationPanel
           name={calculationTitle} onNameChange={setCalculationTitle} marking={marking} onMarkingChange={setMarking} projects={projects}
           projectId={projectId} onProjectChange={setProjectId}
-          newProject={newProject} onNewProjectChange={setNewProject}
           onSaveCalculation={()=>saveCalculation('saved')} onSaveToProject={()=>saveCalculation('project')}
-          onCreateProject={()=>saveCalculation('new')} onShowPdf={exportPdf}
+          onShowPdf={exportPdf}
           busy={saving} canSave={!result.error} status={saveMessage}
         />
       </section>

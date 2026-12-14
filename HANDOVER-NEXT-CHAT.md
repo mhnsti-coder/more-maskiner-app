@@ -1,3 +1,13 @@
+
+
+## 2026-12-14 – Skapa Projekt centraliseras (samlad implementation)
+- Arbetet sker endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`, från branch HEAD `77b62d6283b72905bd410a8f00154f3dd7538dd0`.
+- Vercel Preview hålls nere under arbetet. Projektboxen och borttagningen av gamla skapandevägar samlas i en ändring; ingen Preview skapas innan kod och tester har kontrollerats.
+- Ny startsidebox **Skapa Projekt** använder befintlig `projects`-modell och `project_members`. Skaparen blir automatiskt medlem; flera valda företagsmedarbetare tilldelas via befintlig medlemsfunktion.
+- Beräkningsflöden ska endast kunna spara fristående eller till valt befintligt projekt. Skapande tas bort ur gemensam sparpanel, Staket/Fasad & panel, Tidsuppskattning och Fönster & dörrar.
+- Projektarkivet visas som **Våra Projekt** och ska inte längre innehålla projektformulär. Befintliga projektfunktioner och efterhandskoppling av sparade beräkningar bevaras.
+- Beräkningslogik, resultat, PDF och Dagbokens tidsregistrering ligger utanför ändringen. Kalender byggs senare ovanpå projektgrunden.
+- Status: kodändring sammanställd; CI och Preview är ännu inte verifierade. Ingen Production-deploy eller merge till `main`.
 ## SENASTE BESLUT – enda platsen för att skapa projekt (14 december 2026)
 
 Detta är den gällande och styrande instruktionen för nästa utvecklingsmoment. Den ersätter äldre formuleringar i dokumentationen som säger att Kalender & planering ska byggas före projektboxen.

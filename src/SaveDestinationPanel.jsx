@@ -1,14 +1,11 @@
 import React from 'react';
-import { Save, FolderOpen, Plus, FileText } from 'lucide-react';
+import { Save, FolderOpen, FileText } from 'lucide-react';
 import ProjectStatusPicker from './ProjectStatusPicker.jsx';
-import ProjectCreationFields, { projectLabel } from './ProjectCreationFields.jsx';
 
 export default function SaveDestinationPanel({
   name = '', onNameChange, marking = '', onMarkingChange, projects = [], projectId = '', onProjectChange,
-  newProject = {}, onNewProjectChange, onSaveCalculation, onSaveToProject,
-  onCreateProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
+  onSaveCalculation, onSaveToProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
 }) {
-  const canCreate = Boolean(newProject?.name?.trim() && newProject?.start_date);
   return <div className="save-destination-panel">
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
@@ -22,11 +19,6 @@ export default function SaveDestinationPanel({
         <ProjectStatusPicker projects={projects} value={projectId} onChange={onProjectChange} placeholder="Välj projekt" includeCompleted={false} disabled={busy}/>
       </label>
       <button type="button" className="primary-btn" onClick={onSaveToProject} disabled={busy || !canSave || !projectId}><FolderOpen size={16}/>Spara till projekt</button>
-    </div>
-    <div className="save-destination-create">
-      <div className="save-destination-create-heading"><Plus size={16}/><b>Skapa nytt projekt</b></div>
-      <ProjectCreationFields value={newProject} onChange={onNewProjectChange} disabled={busy}/>
-      <button type="button" className="primary-btn" onClick={onCreateProject} disabled={busy || !canSave || !canCreate}><Plus size={16}/>Skapa projekt och spara</button>
     </div>
     {status && <p className="project-save-status" role="status">{status}</p>}
     {error && <p className="status-message" role="status">{error}</p>}

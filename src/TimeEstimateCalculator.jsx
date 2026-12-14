@@ -4,7 +4,7 @@ import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
 import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
-import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
+import { projectLabel } from './ProjectCreationFields.jsx';
 import './time-estimate.css';
 
 const decimal = value => String(value ?? '').replace('.', ',');
@@ -60,7 +60,6 @@ export default function TimeEstimateCalculator({
   const [showSearchResults, setShowSearchResults] = useState(true);
   const [selectedWorkItemIds, setSelectedWorkItemIds] = useState([]);
   const [projectChoice, setProjectChoice] = useState(initialValue?.projectId || selectedProjectId || '');
-  const [newProject, setNewProject] = useState(emptyProjectDraft());
   const [recordId, setRecordId] = useState(editingId || '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -115,7 +114,6 @@ export default function TimeEstimateCalculator({
   };
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
-  const projectName = projectLabel(selectedProject) || (projectChoice === '__new__' ? newProject.name : '');
 
   const updateLine = (id, key, value) => {
     setLines(current => current.map(line => line.id === id ? { ...line, [key]: value } : line));
@@ -155,7 +153,6 @@ export default function TimeEstimateCalculator({
   const save = async destination => {
     if (!lines.length) { setError('Lägg till minst ett arbetsmoment innan du sparar.'); return; }
     if (destination === 'project' && !projectChoice) { setError('Välj ett befintligt projekt.'); return; }
-    if (destination === 'new' && (!newProject.name.trim() || !newProject.start_date)) { setError('Ange projektnamn och startdatum för det nya projektet.'); return; }
     setBusy(true); setError(''); setStatus('');
     try {
       const targetProjectId = destination === 'project' ? projectChoice : '';
@@ -163,10 +160,9 @@ export default function TimeEstimateCalculator({
       const saved = await onSave({
         title: input.title, input, result: calculation,
         projectId: targetProjectId,
-        newProject: destination === 'new' ? newProject : null,
         editingId: recordId,
       });
-      const projectName = saved?.projectName || projectLabel(projects.find(project => project.id === targetProjectId)) || newProject.name.trim();
+      const projectName = saved?.projectName || projectLabel(projects.find(project => project.id === targetProjectId));
       setLines([]);
       setEstimateTitle('Tidsuppskattning');
       setMarking('');
@@ -175,7 +171,6 @@ export default function TimeEstimateCalculator({
       setShowSearchResults(true);
       setSelectedWorkItemIds([]);
       setProjectChoice('');
-      setNewProject(emptyProjectDraft());
       setRecordId('');
       setCustomDraft({ description: '', quantity: '', unit: 'm²', ownTime: '' });
       setShowCustom(false);
@@ -191,7 +186,7 @@ export default function TimeEstimateCalculator({
     try {
       await downloadTimeEstimatePdf({
         companyId: company.id, companyName: company.name, companyLogoPath: company.logo_path || '',
-        title: estimateTitle, marking: marking.trim(), project: selectedProject || (projectChoice === '__new__' ? newProject : null),
+        title: estimateTitle, marking: marking.trim(), project: selectedProject || null,
         lines: calculation.lines, totalReferenceHours: calculation.totalReferenceHours,
         totalOwnHours: calculation.totalOwnHours, notices: calculation.notices,
       });
@@ -329,9 +324,8 @@ export default function TimeEstimateCalculator({
       <SaveDestinationPanel
         name={estimateTitle} onNameChange={setEstimateTitle} marking={marking} onMarkingChange={setMarking} projects={projects}
         projectId={projectChoice} onProjectChange={setProjectChoice}
-        newProject={newProject} onNewProjectChange={setNewProject}
         onSaveCalculation={()=>save('saved')} onSaveToProject={()=>save('project')}
-        onCreateProject={()=>save('new')} onShowPdf={exportPdf}
+        onShowPdf={exportPdf}
         busy={busy} canSave={Boolean(lines.length)} status={status} error={error}
       />
     </section>
