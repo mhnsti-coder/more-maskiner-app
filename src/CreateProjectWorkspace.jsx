@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {ArrowLeft,FolderPlus,Users} from 'lucide-react';
+import {ArrowLeft,FolderPlus,Users,Trash2} from 'lucide-react';
 import ProjectCreationFields,{emptyProjectDraft} from './ProjectCreationFields.jsx';
 import {saveProject,addProjectMember} from './projectStore.js';
 import {supabase} from './supabase.js';
@@ -11,6 +11,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
   const [membersLoading,setMembersLoading]=useState(true);
   const [loggedInUserId,setLoggedInUserId]=useState(session?.user?.id||'');
   const [selectedMembers,setSelectedMembers]=useState([]);
+  const [memberToAdd,setMemberToAdd]=useState('');
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   useEffect(()=>{
@@ -56,7 +57,9 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
     loadMembers();
     return()=>{active=false;};
   },[company.id,session?.user?.id]);
-  const toggleMember=userId=>setSelectedMembers(current=>current.includes(userId)?current.filter(id=>id!==userId):[...current,userId]);
+  const addSelectedMember=()=>{if(!memberToAdd)return;setSelectedMembers(current=>current.includes(memberToAdd)?current:[...current,memberToAdd]);setMemberToAdd('');};
+  const removeSelectedMember=userId=>setSelectedMembers(current=>current.filter(id=>id!==userId));
+  const currentMember=members.find(member=>member.user_id===loggedInUserId);
   const create=async event=>{
     event.preventDefault();
     if(!draft.name.trim()||!draft.start_date){setError('Ange projektnamn och startdatum.');return;}
@@ -77,10 +80,22 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
       <ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/>
       <section className="create-project-members">
         <h3><Users size={17}/> Medarbetare</h3>
-        <div className="create-project-current-member"><strong>Du är redan med i projektet</strong><span>Den som skapar projektet läggs automatiskt till som projektmedlem. Du behöver inte välja dig själv här.</span></div><p>Markera de övriga medarbetare som också ska vara med i projektet:</p>
-        {membersLoading?<p>Hämtar företagets medarbetare…</p>:members.filter(member=>member.user_id!==loggedInUserId).length?
-          <div className="create-project-member-list">{members.filter(member=>member.user_id!==loggedInUserId).map(member=><label className="create-project-member" key={member.user_id}><input type="checkbox" checked={selectedMembers.includes(member.user_id)} onChange={()=>toggleMember(member.user_id)} disabled={busy}/><span>{member.full_name||'Medarbetare'}</span></label>)}</div>
-          :<p>{error||'Inga ytterligare medarbetare finns tillgängliga.'}</p>}
+        <div className="create-project-member-manager">
+          {membersLoading?<p>Hämtar företagets medarbetare…</p>:<>
+            <div className="create-project-member-rows">
+              {currentMember&&<div className="create-project-member-row"><span>{currentMember.full_name||'Du'}</span><small>Du är redan med i projektet</small></div>}
+              {selectedMembers.map(userId=>{const member=members.find(item=>item.user_id===userId);return member?<div className="create-project-member-row" key={userId}><span>{member.full_name||'Medarbetare'}</span><button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+member.full_name} onClick={()=>removeSelectedMember(userId)}><Trash2 size={16}/></button></div>:null;})}
+            </div>
+            <div className="create-project-member-add">
+              <select value={memberToAdd} onChange={event=>setMemberToAdd(event.target.value)} disabled={busy}>
+                <option value="">Välj person</option>
+                {members.filter(member=>member.user_id!==loggedInUserId&&!selectedMembers.includes(member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}
+              </select>
+              <button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addSelectedMember}>Lägg till</button>
+            </div>
+            {!members.some(member=>member.user_id!==loggedInUserId)&&<p>Inga ytterligare medarbetare finns tillgängliga.</p>}
+          </>}
+        </div>
       </section>
       {error&&<p className="create-project-error" role="alert">{error}</p>}
       <div className="create-project-actions"><button type="button" className="secondary-btn" onClick={onBack} disabled={busy}>Avbryt</button><button type="submit" className="primary-btn" disabled={busy||!draft.name.trim()||!draft.start_date}><FolderPlus size={16}/>{busy?'Skapar projekt…':'Skapa projekt'}</button></div>
