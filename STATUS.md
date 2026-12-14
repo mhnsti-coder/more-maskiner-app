@@ -3,7 +3,7 @@
 - Kod-HEAD: `e7e627413b035ed54d42c09efb9528e594604185`.
 - Vercel Preview: **READY** – https://more-maskiner-37h4g8p7p-mhnsti-coder.vercel.app.
 - GitHub CI: **SUCCESS** för kod-HEAD `e7e6274` (test- och build-jobb godkänt).
-- Senaste branch-HEAD efter dokumentationsuppdatering: följer i nästa commit.
+- Senaste kod-HEAD: `e7e627413b035ed54d42c09efb9528e594604185`. Därefter har endast överlämningsdokumentationen uppdaterats.
 - Manuellt användartest återstår. Invänta användarens test av trall, staket, vägg och utskrift innan ytterligare ändringar.
 - Ingen Production-ändring.
 
