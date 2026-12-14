@@ -80,7 +80,37 @@ export async function saveProject(project) {
   const { data, error } = await query;
   if (error?.code === '23505') throw new Error(projectNumber ? 'Projektnumret används redan i företaget.' : 'Projektet kunde inte skapas eftersom det redan finns.');
   fail(error, 'Kunde inte spara projektet');
+  if (!project.id) {
+    const { error: memberError } = await client.from('project_members').insert({ project_id: data.id, company_id: project.companyId, user_id: project.createdBy, added_by: project.createdBy });
+    fail(memberError, 'Projektet skapades men projektmedlemmen kunde inte registreras');
+  }
   return data.id;
+}
+
+export async function listProjectMembers(projectId, companyId) {
+  const { data, error } = await requireSupabase().from('project_members').select('user_id,added_by,created_at').eq('project_id', projectId).eq('company_id', companyId).order('created_at');
+  fail(error, 'Kunde inte hämta projektmedlemmar');
+  return data || [];
+}
+export async function addProjectMember({ projectId, companyId, userId, addedBy }) {
+  const { error } = await requireSupabase().from('project_members').upsert({ project_id: projectId, company_id: companyId, user_id: userId, added_by: addedBy }, { onConflict: 'project_id,user_id', ignoreDuplicates: true });
+  fail(error, 'Kunde inte lägga till projektmedlemmen');
+}
+export async function removeProjectMember({ projectId, companyId, userId }) {
+  const { error } = await requireSupabase().from('project_members').delete().eq('project_id', projectId).eq('company_id', companyId).eq('user_id', userId);
+  fail(error, 'Kunde inte ta bort projektmedlemmen');
+}
+export async function updateProjectStatus({ projectId, companyId, status }) {
+  if (!['active','completed'].includes(status)) throw new Error('Ogiltig projektstatus.');
+  const { error } = await requireSupabase().from('projects').update({ status, updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId);
+  fail(error, 'Kunde inte ändra projektstatus');
+}
+export async function updatePlannedProjectStartDate({ projectId, companyId, startDate }) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(startDate || ''))) throw new Error('Ange ett giltigt startdatum.');
+  const today = localDateString(new Date());
+  const status = startDate <= today ? 'active' : 'planned';
+  const { error } = await requireSupabase().from('projects').update({ start_date: startDate, status, updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId).eq('status', 'planned');
+  fail(error, 'Kunde inte ändra startdatumet. Kontrollera att projektet fortfarande är planerat.');
 }
 
 export async function getProjectBundle(projectId, companyId) {
