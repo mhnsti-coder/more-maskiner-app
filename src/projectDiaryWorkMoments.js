@@ -17,7 +17,7 @@ export function buildProjectWorkTimeSummary(rows = []) {
   let totalHours = 0;
   for (const row of rows) {
     const userId = String(row.user_id || '');
-    const personName = String(row.full_name || 'Medarbetare');
+    const personName = String(row.full_name || 'Användare');
     const momentId = String(row.work_moment_id || 'legacy:' + (row.work_moment_name || ''));
     const momentName = String(row.work_moment_name || 'Ej valt arbetsmoment');
     const hours = Number(row.total_hours) || 0;
