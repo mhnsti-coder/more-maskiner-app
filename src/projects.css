@@ -120,3 +120,21 @@
 
 
 .project-worktime-summary{display:grid;gap:12px}.project-worktime-people{display:grid;gap:12px}.project-worktime-person{padding:10px 0;border-bottom:1px solid #e6e6e6}.project-worktime-person-total,.project-worktime-moment,.project-worktime-totals>div{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.project-worktime-person-total{padding-bottom:6px}.project-worktime-moment{padding:3px 0 3px 12px;color:#666;font-size:.9rem}.project-worktime-totals{display:grid;gap:6px}.project-worktime-grand-total{padding-top:10px;margin-top:5px;border-top:1px solid #d5d5d5}
+
+
+.project-calculation-full-details{display:grid;gap:14px;padding:12px 0}
+.project-calculation-detail-section{min-width:0}
+.project-calculation-detail-section h4{margin:0 0 8px;color:#a52e36;font-size:13px;font-weight:750}
+.project-calculation-detail-table{display:grid;border-top:1px solid #e4e4e4}
+.project-calculation-detail-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,auto);gap:12px;padding:8px 2px;border-bottom:1px solid #e9e9e9;font-size:12px;line-height:1.4}
+.project-calculation-detail-row span{color:#686868;overflow-wrap:anywhere}
+.project-calculation-detail-row b{color:#252525;text-align:right;overflow-wrap:anywhere}
+.calculation-complete-details{display:grid;gap:14px;margin-top:18px;padding-top:14px;border-top:1px solid #dedede}
+.calculation-complete-details>h3{margin:0;font-size:15px}
+.calculation-complete-section{display:grid;gap:7px}
+.calculation-complete-section h4{margin:0;font-size:13px;color:#a52e36}
+.calculation-complete-section .table-wrap{margin:0}
+.calculation-complete-section table{width:100%}
+.calculation-complete-section th{text-align:left;color:#686868;font-weight:600}
+.calculation-complete-section td{text-align:right;overflow-wrap:anywhere}
+@media(max-width:520px){.project-calculation-detail-row{grid-template-columns:minmax(0,1fr) minmax(76px,auto);gap:8px;font-size:11px}}
