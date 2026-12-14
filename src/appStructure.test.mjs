@@ -345,6 +345,7 @@ test('Project calculation summaries use shared Swedish labels and only explicit 
   assert.match(calculationResultCards, /if\\(type==='trim'\\|\\|type==='openings'\\)/);
   assert.equal(calculationResultCards.includes('function collect('), false);
   assert.match(calculationResultCards, /export function removeDuplicateDimensionCards/);
+  assert.match(calculationResultCards, /Array\.isArray\(entry\)\?entry:\[entry\?\.label,entry\?\.value\]/);
   assert.match(main, /buildDimensionCards\\(d,result,active\\)/);
   assert.match(projectWorkspace, /buildDimensionCards\\(item\\.input_values\\|\\|\\{\\},item\\.result_values\\|\\|\\{\\},item\\.calculation_type\\)/);
   assert.match(projectWorkspace, /removeDuplicateDimensionCards\\(/);
