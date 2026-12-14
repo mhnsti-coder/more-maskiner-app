@@ -56,16 +56,6 @@ const calculationSummary=item=>{
  }
  return rows;
 };
-const groupDuplicateCalculations=items=>{
- const groups=[];
- for(const item of items){
-  const signature=JSON.stringify([item.title,item.calculation_type,item.input_values,item.result_values]);
-  const existing=groups.find(group=>group.signature===signature);
-  if(existing)existing.items.push(item);else groups.push({signature,items:[item]});
- }
- return groups;
-};
-
 const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
 const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
 export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged}){
@@ -93,6 +83,10 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  };
  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
  const visibleProjects=projects.filter(project=>projectOwnerFilter==='mine'?project.created_by===session.user.id:projectOwnerFilter==='all'?true:project.created_by===projectOwnerFilter);
+ const renderProjectCard=p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):stats.hasOpenings?'Fönster & dörrar':'Projekt';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{projectLabel(p)}</b><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>};
+ const plannedProjects=visibleProjects.filter(project=>project.status==='planned');
+ const activeProjects=visibleProjects.filter(project=>project.status==='active');
+ const completedProjects=visibleProjects.filter(project=>['completed','archived'].includes(project.status));
  useEffect(()=>{refresh().catch(e=>setError(e.message));supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(!error)setCompanyMembers(data||[]);});},[company.id]);
  const open=async id=>{setBusy(true);setError('');try{
   const [nextBundle,calcResponse,nextDocuments]=await Promise.all([
@@ -155,13 +149,18 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  return <div className="projects-workspace">
  {!bundle?<><h2>Projektarkiv</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <form className="project-create" onSubmit={create}><ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/><button className="primary-btn" disabled={busy || !draft.name.trim() || !draft.start_date}><Plus size={16}/> Skapa projekt</button></form>
- <h3><FolderOpen size={18}/> Sparade projekt ({projects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>{visibleProjects.length===0?<p>Inga projekt i det här urvalet.</p>:visibleProjects.map(p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):stats.hasOpenings?'Fönster & dörrar':'Projekt';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{projectLabel(p)}</b><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>})}</>
+ <h3><FolderOpen size={18}/> Projektarkiv ({visibleProjects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>
+ <div className="project-status-grid">
+  <section className="project-status-box"><h3>Planerat ({plannedProjects.length})</h3>{plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>}</section>
+  <section className="project-status-box"><h3>Aktivt ({activeProjects.length})</h3>{activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>}</section>
+  <section className="project-status-box"><h3>Avslutat ({completedProjects.length})</h3>{completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>}</section>
+ </div></>
  :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
- <section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
+ {(bundle.facades.length>0||bundle.openings.length>0)&&<section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
  <div className="facade-add"><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
  <details className="project-calculation-item project-facade-item">
  <summary>
@@ -184,10 +183,10 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <button type="button" className="secondary-btn project-edit-openings" onClick={()=>onEditOpenings?.(bundle.project.id)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
  </div>
  </details>
- </section>
+ </section>}
 
  <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
- {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:groupDuplicateCalculations(calculations).map(group=>{const item=group.items[0];const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}{group.items.length>1?' · Sparad '+group.items.length+' gånger':''}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})}
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=>{const summary=calculationSummary(item);return <details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-metrics">{summary.length?summary.map((metric,index)=><div className="project-calculation-metric" key={index}><span>{metric.label}</span><b>{metric.value}</b></div>):<p>Resultat saknas för den här beräkningen.</p>}</div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>})
  </section>
 
  <section className="project-documents">
