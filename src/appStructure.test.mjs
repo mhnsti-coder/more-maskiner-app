@@ -459,3 +459,15 @@ test('Main calculator imports the shared result-card builder before rendering ca
   assert.ok(calculationResultCards.includes('export function buildCalculationResultCards(item={})'));
   assert.ok(main.includes('buildCalculationResultCards({calculation_type:active,input_values:d,result_values:result})'));
 });
+
+
+test('Client render and unhandled JavaScript errors are shown locally instead of a silent black screen', () => {
+  const diagnostics = readFileSync(new URL('./RuntimeErrorDiagnostics.jsx', import.meta.url), 'utf8');
+  assert.match(main, /RuntimeErrorMonitor, \{ RuntimeErrorBoundary \} from '\.\/RuntimeErrorDiagnostics\.jsx'/);
+  assert.match(main, /<RuntimeErrorMonitor><RuntimeErrorBoundary><AuthGate>/);
+  assert.match(diagnostics, /static getDerivedStateFromError/);
+  assert.match(diagnostics, /window\.addEventListener\('error'/);
+  assert.match(diagnostics, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(diagnostics, /ByggKalk – klientfel/);
+  assert.doesNotMatch(diagnostics, /fetch\(|sendBeacon|localStorage|sessionStorage/);
+});
