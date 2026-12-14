@@ -1,3 +1,16 @@
+# VERIFIERING – Inköpslista PDF (14 december 2026)
+
+- **Kod-HEAD för funktionen:** `e7e627413b035ed54d42c09efb9528e594604185`.
+- **Preview för kod-HEAD:** READY – https://more-maskiner-37h4g8p7p-mhnsti-coder.vercel.app (deployment `dpl_2VA6o9RSx2dMu79pmCzTmp2Y7ude`).
+- **GitHub CI:** SUCCESS för kod-HEAD `e7e6274`; test- och build-jobbet är godkänt.
+- **Senaste branch-HEAD efter dokumentationsuppdatering:** `f665ed7b2a4c3c159b49e33739939dd4c6f826ff`. Den committen uppdaterar endast överlämningsdokumentationen efter verifieringen.
+- **Användartest återstår.** Be användaren öppna Preview och testa inköpslistan i projekt med trall, staket och vägg. Kontrollera att antal/längder/dimensioner blir begripliga, att saknade dimensioner har skrivutrymme/kompletteringstext och att PDF:en fungerar vid utskrift. Ändra inget mer innan återkopplingen.
+- Ändrade appfiler: `src/ProjectsWorkspace.jsx`; testfil: `src/ProjectsWorkspace.test.mjs`.
+- Tidsuppskattning och Dagboken är inte inblandade. Ingen ändring av beräkningsmotor eller projektdata.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; main, Production och ByggKalk.se orörda.
+
+---
+
 # SENASTE ÄNDRING – Inköpslista PDF i Projektarkivet (14 december 2026)
 
 - Aktiv kodgren: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Aktuell kodändring finns i `src/ProjectsWorkspace.jsx`; testjustering i `src/ProjectsWorkspace.test.mjs`.
