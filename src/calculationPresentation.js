@@ -64,7 +64,7 @@ const UNIT_KEYS = {
   totalLpm:'löpm', totalExcelLpm:'löpm', excelLpm:'löpm', theoreticalLpm:'löpm',
   recommendedLpm:'löpm', revealLpm:'löpm', excelTrimLpm:'löpm', recommendedTrimLpm:'löpm',
   wastePercent:'%', waste:'%', gapMm:'mm', ccMm:'mm', trimWidthMm:'mm', boardWidthMm:'mm',
-  recommendedScrews:'st', count:'st', pieces:'st', boardCount:'st', joists:'st',
+  recommendedScrews:'st', recommendedBoards:'st', recommendedSheets:'st', recommendedBlocks:'st', recommendedCount:'st', recommendedPieces:'st', count:'st', pieces:'st', boardCount:'st', joists:'st',
   tileCount:'st', purchasePallets:'pall', totalPieces:'st', totalPurchaseCount:'st'
 };
 const formatValue = (key,value) => {
