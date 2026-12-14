@@ -4547,3 +4547,9 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - `src/main.jsx` omsluter nu appen med diagnostiken. `src/appStructure.test.mjs` har test som kontrollerar gränsen, eventlyssnarna och att ingen nätverks-/lagringsöverföring används.
 - Kodändringarna är gjorda i denna branch. GitHub Actions har ännu inte rapporterat någon körning för den senaste committen; Vercel Preview ska skapas först efter kontroll av branch HEAD och ska endast vara Preview. Användaren ska inte testa äldre Preview.
 - Nästa steg: kontrollera senaste branch HEAD, invänta/validera CI om den startar, skapa enbart Preview från aktuell kod, verifiera READY och rätt commit. Användaren öppnar därefter en berörd box och skickar felmeddelandet som visas. Ingen Production-deploy och ingen merge till main.
+
+
+## 2026-12-14 – Diagnostik-Preview blockerad av Vercel-kvot
+- Försök att skapa Preview från senaste dokumentationscommit `424437216f6d1c4bef17e685f3169eb5c36136df` (som innehåller diagnostikkomponenten) nekades av Vercel med HTTP 402 `api-deployments-free-per-day`, `retryAfter: 86400`.
+- Ingen ny deployment skapades. Ingen Production-miljö berördes.
+- Diagnostikändringen ligger kvar i rätt branch men kan inte testas förrän Vercel-kvoten återställts. Skapa inte Preview från äldre kod; nästa försök ska använda senaste branch HEAD.
