@@ -77,7 +77,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
       <ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/>
       <section className="create-project-members">
         <h3><Users size={17}/> Medarbetare</h3>
-        <p>Du läggs till automatiskt som projektmedlem. Välj övriga medarbetare som ska tilldelas projektet.</p>
+        <div className="create-project-current-member"><strong>Du är redan med i projektet</strong><span>Den som skapar projektet läggs automatiskt till som projektmedlem. Du behöver inte välja dig själv här.</span></div><p>Markera de övriga medarbetare som också ska vara med i projektet:</p>
         {membersLoading?<p>Hämtar företagets medarbetare…</p>:members.filter(member=>member.user_id!==loggedInUserId).length?
           <div className="create-project-member-list">{members.filter(member=>member.user_id!==loggedInUserId).map(member=><label className="create-project-member" key={member.user_id}><input type="checkbox" checked={selectedMembers.includes(member.user_id)} onChange={()=>toggleMember(member.user_id)} disabled={busy}/><span>{member.full_name||'Medarbetare'}</span></label>)}</div>
           :<p>{error||'Inga ytterligare medarbetare finns tillgängliga.'}</p>}
