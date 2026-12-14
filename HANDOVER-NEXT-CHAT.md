@@ -4778,3 +4778,17 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Senaste fullständiga CI för dokumentations-HEAD `7ac7cbf96edd2f706044137936cb6cf4a0112408` är **SUCCESS**, run #2485. Test, Vite build och Deno-kontroll passerade.
 - Vercel-försök från aktuell branch HEAD stoppades av HTTP 402 `api-deployments-free-per-day`, `retryAfter: 86400`. Ingen ny Preview skapades. Senaste Preview är äldre commit `7f46b83` och innehåller inte de nya UI-ändringarna.
 - Nästa steg: när Vercel-kvoten återställts, skapa en enda Preview från aktuell branch HEAD och testa (1) startdatumssparning, uppdaterad sammanfattning och synlig kvittens, (2) medlemsväljaren i Skapa Projekt enligt referensbilden. Databasgrant för UPDATE på `public.projects` finns och RLS/företagsmedlemsbaserad policy är fortsatt aktiv.
+
+## Senaste verifiering inför chattbyte – 15 december 2026
+- Aktuell branch HEAD: `b913a3c9fe532a2e6fb81776956fcd1a6a4269fc`.
+- GitHub Actions CI run **#2487** för commit `b913a3c` är **SUCCESS**. De föregående kodändringarnas tester och build passerade; run #2485 bekräftade test, Vite build och Deno-kontroll. Dokumentationsuppdateringarna efteråt har också grön CI.
+- Vercel Preview-försök för den senaste HEAD stoppades av HTTP 402 `api-deployments-free-per-day` med `retryAfter: 86400`. Ingen ny Preview skapades. Senaste Preview som användaren testat är äldre commit `7f46b83`; testa inte nya UI-ändringar i den.
+- Användaren har bekräftat att startdatum nu syns i projektkorten i **Våra Projekt** under Planerade, Aktiva och Avslutade. Den delen är klar.
+- Ändring av startdatum fungerar tekniskt efter Supabase UPDATE-grant, men användaren vill ha tydlig kvittens: **Sparar…**, därefter **Startdatum sparat**, synligt bekräftelsemeddelande och uppdaterat datum i projektvyn. Koden för detta finns på grenen men väntar på Preview/användartest.
+- Medarbetardelen i **Skapa Projekt** är ombyggd enligt användarens referens: aktuell skapare visas som redan inkluderad, befintliga valda medlemmar visas i rader, dropdown **Välj person**, **Lägg till** och borttagning före skapande. Väntar på Preview/användartest.
+- Tydlig text ska visa **Du är redan med i projektet**; skaparen läggs automatiskt till och behöver inte väljas igen. Övriga medarbetare väljs separat.
+- Supabase migration `20261214200000_grant_projects_update_access` är applicerad. UPDATE-grant finns för `authenticated`; RLS är fortsatt aktivt och befintlig policy `private.is_company_member(company_id)` begränsar uppdatering till företagets medlemmar.
+- Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` har uppdaterats. Efter varje nytt utvecklingssteg ska båda uppdateras igen.
+- Nästa steg: när Vercel-kvoten återställts, skapa **en enda Preview från aktuell branch HEAD** `b913a3c` (eller senare HEAD om dokumentationen ändrats). Kontrollera deploymentens commit-SHA innan användartest. Testa (1) medlemsväljaren mot referensbilden, (2) skapa projekt med flera medlemmar, (3) ändra startdatum och se tydlig sparbekräftelse.
+- Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till `main`, ingen Production-deploy och inga ändringar i ByggKalk.se.
+- Ändra inte beräkningsboxar, beräkningslogik, resultat, PDF eller Dagbokens nuvarande tidsregistrering. Kalender & planering byggs senare ovanpå projektgrunden.
