@@ -5263,3 +5263,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Supabase-migration `20261214200000_grant_projects_update_access` har applicerats och versionshanterats i `supabase/migrations/20261214200000_grant_projects_update_access.sql`: `GRANT UPDATE ON TABLE public.projects TO authenticated;`.
 - Verifierat efteråt: authenticated har UPDATE, RLS är fortsatt aktiverat och befintlig policy `private.is_company_member(company_id)` gäller fortsatt. Behörigheten öppnas alltså inte för anonyma användare eller utanför befintlig RLS.
 - CI, Preview och användartest återstår. Endast aktuell utvecklingsgren; ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-14 – Startdatumskvittens och medlemslayout i Skapa Projekt
+- Startdatumets sparflöde får tydlig status: **Sparar…** under pågående sparning, därefter **Startdatum sparat** och bekräftelsetext i projektstatusrutan. Projektets sammanfattningsdatum uppdateras efter lyckad sparning.
+- Supabase-migration `20261214224806_grant_projects_update_access` är registrerad. Verifierat att `authenticated` har UPDATE på `public.projects` och att RLS fortfarande är aktiverat. Befintlig företagsmedlemsbaserad UPDATE-policy ska inte ändras.
+- Medarbetardelen i **Skapa Projekt** byggs om visuellt enligt referensbilden för Projektmedlemmar: medlemsrader, dropdown **Välj person**, **Lägg till** och möjlighet att ta bort valda medarbetare innan projektet skapas. Den inloggade skaparen visas redan som medlem och väljs inte igen.
+- Endast dessa UI- och återkopplingsändringar. Inga ändringar i övriga projektflöden, projektdata, beräkningar, PDF eller Dagbok.
+- CI, ny Preview och användartest återstår. Endast aktuell utvecklingsgren; ingen Production-deploy eller merge till `main`.
