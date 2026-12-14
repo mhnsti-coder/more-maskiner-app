@@ -17,7 +17,7 @@ import CompanyInsightWorkspace from './CompanyInsightWorkspace.jsx';
 import OpeningsSurvey from './OpeningsSurvey.jsx';
 import FenceCladdingCalculator from './FenceCladdingCalculator.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
-import { emptyProjectDraft } from './ProjectCreationFields.jsx';
+import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import ProjectDiary from './ProjectDiary.jsx';
 import { supabase } from './supabase.js';
@@ -386,7 +386,7 @@ function App({company,session,onSignOut,onChangePassword}){
       if(error)throw new Error('Projektet skapades, men beräkningen kunde inte sparas: '+error.message);
       setSaved(rows=>rows.filter(item=>item.id!==row.id));
       const savedProjectName=newProject.name.trim();
-      setSavedProjects(rows=>[{id:projectId,name:savedProjectName},...rows]);
+      setSavedProjects(rows=>[{id:projectId,name:savedProjectName,project_number:newProject.project_number,customer:newProject.customer,start_date:newProject.start_date},...rows]);
       setData(current=>({...current,[active]:initial[active]}));setSelectedProjectId('');setTitle('');setEditingCalculationId('');setNewProject(emptyProjectDraft());setShowCreateProject(false);setSavedProjectSaveKey('');setProjectSaveStatus('Beräkningen är sparad till projektet '+savedProjectName+'.');
     }catch(error){setError(error.message||'Projektet kunde inte skapas.');}
     finally{setCreatingProject(false);}
@@ -445,7 +445,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const exportCurrentPdf=async()=>{
     if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
     setError('');
-    try{await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',marking:savedProjects.find(project=>project.id===selectedProjectId)?.name||(active==='openings'?d.projectName:''),calculationName:title.trim(),purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d,result)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
+    try{await downloadReportPdf({companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',title:selectedTool?.[1]||'ByggKalk-underlag',subtitle:'Inköpslista och beräkningsunderlag från ByggKalk',marking:projectLabel(savedProjects.find(project=>project.id===selectedProjectId))||(active==='openings'?d.projectName:''),calculationName:title.trim(),purchaseRows:buildPurchaseRows(active,d,result),sections:[{title:'Utförande och beräkningsförutsättningar',data:pdfInputDetails(active,d,result)},{title:'Beräkning och kontroll',data:pdfResultDetails(active,result,d)}],filename:'byggkalk-'+(selectedTool?.[1]||'underlag')});}
     catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
   };
   const savedVisible=saved.filter(item=>!item.projectId&&(savedOwnerFilter==='mine'?item.userId===session.user.id:savedOwnerFilter==='all'?true:item.userId===savedOwnerFilter)&&(item.title+' '+item.toolName).toLowerCase().includes(search.toLowerCase()));

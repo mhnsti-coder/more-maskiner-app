@@ -4,7 +4,7 @@ import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
 import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
-import { emptyProjectDraft } from './ProjectCreationFields.jsx';
+import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 import './time-estimate.css';
 
 const decimal = value => String(value ?? '').replace('.', ',');
@@ -114,7 +114,7 @@ export default function TimeEstimateCalculator({
   };
   const calculation = useMemo(() => calculateTimeEstimate(lines), [lines]);
   const selectedProject = projects.find(project => project.id === projectChoice);
-  const projectName = selectedProject?.name || (projectChoice === '__new__' ? newProject.name : '');
+  const projectName = projectLabel(selectedProject) || (projectChoice === '__new__' ? newProject.name : '');
 
   const updateLine = (id, key, value) => {
     setLines(current => current.map(line => line.id === id ? { ...line, [key]: value } : line));
@@ -165,7 +165,7 @@ export default function TimeEstimateCalculator({
         newProject: destination === 'new' ? newProject : null,
         editingId: recordId,
       });
-      const projectName = saved?.projectName || projects.find(project => project.id === targetProjectId)?.name || newProject.name.trim();
+      const projectName = saved?.projectName || projectLabel(projects.find(project => project.id === targetProjectId)) || newProject.name.trim();
       setLines([]);
       setEstimateTitle('Tidsuppskattning');
       setItemSearch('');
