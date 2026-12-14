@@ -119,8 +119,13 @@ export async function updatePlannedProjectStartDate({ projectId, companyId, star
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(startDate || ''))) throw new Error('Ange ett giltigt startdatum.');
   const today = localDateString(new Date());
   const status = startDate <= today ? 'active' : 'planned';
-  const { error } = await requireSupabase().from('projects').update({ start_date: startDate, status, updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId).eq('status', 'planned');
-  fail(error, 'Kunde inte ändra startdatumet. Kontrollera att projektet fortfarande är planerat.');
+  const { data, error } = await requireSupabase().from('projects')
+    .update({ start_date: startDate, status, updated_at: new Date().toISOString() })
+    .eq('id', projectId).eq('company_id', companyId).eq('status', 'planned')
+    .select('id,start_date,status').maybeSingle();
+  fail(error, 'Kunde inte ändra startdatumet');
+  if (!data) throw new Error('Startdatumet sparades inte. Projektet är inte längre planerat eller så saknas behörighet att ändra det.');
+  return data;
 }
 
 export async function getProjectBundle(projectId, companyId) {
