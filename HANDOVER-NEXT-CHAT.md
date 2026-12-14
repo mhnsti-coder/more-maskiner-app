@@ -4491,3 +4491,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ej verifierat i Preview. Ska ingå i samma nästa Preview som väggfixen och den klickbara arbetstidsraden.
 
 - Testuppdatering: `src/appStructure.test.mjs` verifierar nu den nya PDF-underrubriken och att sektionen ”Projektuppgifter” inte längre ingår. Commit `383a2a08f5cf3e69719d3f0d78aae8a0364f8682`.
+
+- CI-följdjustering: testfilen fick en felaktig radbrytning i assertionen; korrigerad i `src/appStructure.test.mjs`, commit `5aaa64335b9927962591e2616afd73a7d5611b5a`. Ny CI körs.
