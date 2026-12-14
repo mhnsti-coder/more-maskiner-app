@@ -4604,3 +4604,14 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Branch HEAD vid dokumentationsuppdateringen: `53048ab92a26098ee7e9b11f18e70fda76d1ec21`. GitHub Actions `test-and-build` för exakt HEAD är SUCCESS (run `49373015653`). Vercels enda status för denna HEAD är rate-limit-fel; försök till ny deployment blockerades av `api-deployments-free-per-day` i 24 timmar. Det påverkar inte att Preview från `84e8cf2` är READY och användartestad.
 - Ingen Production-deploy, ingen merge till `main`, ingen ändring av ByggKalk.se.
 - Nästa steg: fortsätt från aktuell branch HEAD och bevara användarens godkännande av PDF:en. Skapa inte om eller ändra den godkända PDF-layouten utan nytt önskemål. Vid nästa Preview ska exakt commit verifieras innan användartest.
+
+
+## FÖRTYDLIGANDE – Skapa Projekt som nav för projekt, kalender och bemanning (14 december 2026)
+
+- Användaren har förtydligat målbilden för den framtida boxen **Skapa Projekt**. Detta är fortsatt ett senare, separat moment efter att **Kalender & planering (prio 1)** har genomförts enligt befintlig kravspecifikation.
+- I **Skapa Projekt** ska användaren ange projektets uppgifter och redan vid skapandet kunna tilldela projektet till en anställd i företaget.
+- När projektet skapas ska informationen uppdatera/vara kopplad till både **Kalendern** och **Våra Projekt** (nuvarande Projektarkiv, som ska byta visningsnamn).
+- **Dagboken** ska fortsätta registrera och uppdatera arbetstid precis som idag. Den befintliga tidsregistreringen får inte byggas om eller försämras.
+- Kalendern ska dessutom visa/uppdateras med registrerad arbetstid per arbetare, baserat på arbetstiderna från Dagboken. Håll isär planerad projektinformation och faktiskt registrerad arbetstid; Dagboken är fortsatt källan för den faktiska tiden.
+- Befintlig funktion att koppla redan sparade beräkningar till ett befintligt projekt ska bevaras oförändrad. Beräkningar utan projekt ska fortsatt kunna sparas under **Sparade beräkningar**.
+- Ingen implementation av denna projektbox eller utökning av kalendern påbörjas i detta moment. Kalender & planering är fortfarande prio 1; följ den befintliga kravspecifikationen och inhämta godkännande innan senare projektbox-arbete.
