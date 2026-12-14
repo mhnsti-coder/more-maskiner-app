@@ -13,7 +13,7 @@
 - Dagbokens översikt visar arbetstid per projekt och moment. Registreringarna visar valt arbetsmoment. Dagbokens PDF-underlag tar med arbetsmomentet utan att ta bort befintliga kommentarer.
 - Projektarkivet har en arbetstidssammanställning för det öppnade projektet: per person, per arbetsmoment, total per person, total per moment och total för projektet.
 - Ny PDF-åtgärd **Visa arbetstid PDF** ligger bredvid **Inköpslista PDF** och använder endast det öppnade projektets arbetstidsdata.
-- Sammanställningens databasfunktion filtrerar på både projekt-ID och företags-ID och kräver inloggad företagsmedlem. Den returnerar aggregerade timmar, inte dagbokens råa poster.
+- Sammanställningens databasfunktion filtrerar på både projekt-ID och företags-ID och kräver aktiv företagsmedlem via `private.is_company_member` (så spärrade företag nekas). Den returnerar aggregerade timmar, inte dagbokens råa poster.
 - Nya filer: `src/projectDiaryWorkMoments.js`, `src/projectDiaryWorkMoments.test.mjs`, `supabase/migrations/20261214170000_project_diary_work_moments.sql`.
 - Ändrade filer: `src/ProjectDiary.jsx`, `src/ProjectsWorkspace.jsx`, `src/style.css`, `src/projects.css`.
 
