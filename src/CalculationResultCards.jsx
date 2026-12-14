@@ -129,7 +129,7 @@ export function buildCalculationResultCards(item={}){
  }
  if(type==='material'){
   const out=[];
-  const map={excelLpm:['Beräknad löpmeter','lpm'],recommendedLpm:['Rekommenderad löpmeter','lpm'],recommendedBoards:['Rekommenderat antal brädor','st'],recommendedSheets:['Rekommenderat antal skivor','st'],recommendedCount:['Rekommenderat antal','st'],recommendedKg:['Rekommenderad vikt','kg'],recommendedBlocks:['Rekommenderat antal block','st'],mortarKg:['Torrbruk','kg'],concreteLitres:['Betong','liter'],verticalRebarLpm:['Vertikal armering','lpm'],horizontalRebarLpm:['Horisontell armering','lpm'],excelSheets:['Beräknat antal skivor','st'],excelBlocks:['Beräknat antal block','st'],excelKg:['Beräknad vikt','kg'],excelQuantity:['Beräknad mängd','st'],recommendedScrews:['Rekommenderat antal skruv','st']};
+  const map={excelLpm:['Beräknad löpmeter','lpm'],excelBoards:['Beräknat antal längder','st'],recommendedLpm:['Rekommenderad löpmeter','lpm'],recommendedBoards:['Rekommenderat antal brädor','st'],recommendedSheets:['Rekommenderat antal skivor','st'],recommendedCount:['Rekommenderat antal','st'],recommendedKg:['Rekommenderad vikt','kg'],recommendedBlocks:['Rekommenderat antal block','st'],mortarKg:['Torrbruk','kg'],concreteLitres:['Betong','liter'],verticalRebarLpm:['Vertikal armering','lpm'],horizontalRebarLpm:['Horisontell armering','lpm'],excelSheets:['Beräknat antal skivor','st'],excelBlocks:['Beräknat antal block','st'],excelKg:['Beräknad vikt','kg'],excelQuantity:['Beräknad mängd','st'],recommendedScrews:['Rekommenderat antal skruv','st']};
   Object.entries(map).forEach(([key,[label,unit]])=>out.push(...add(label,number(result[key],unit))));
   return out;
  }
@@ -142,7 +142,7 @@ export function buildCalculationResultCards(item={}){
  if(type==='fence'||type==='cladding'){
   const out=[];
   const boards=result.boards||{},battens=result.battens||{};
-  for(const [label,value,unit] of [['Total yta',result.areaM2,'m²'],['Antal brädor',boards.pieces??boards.recommendedPurchaseCount??boards.recommendedStockLengths,'st'],['Brädlängd',boards.pieceLengthM,'m'],['Antal lockläkt',battens.pieces??battens.recommendedPurchaseCount??battens.recommendedStockLengths,'st'],['Lockläktslängd',battens.pieceLengthM,'m']])out.push(...add(label,number(value,unit)));
+  for(const [label,value,unit] of [['Total yta',result.areaM2,'m²'],['Beräknat antal brädor',result.boardCount,'st'],['Antal lockläkter',result.jointCount,'st'],['Beräknad täckbredd',result.coveredWidthMm,'mm'],['Antal brädor',boards.pieces??boards.recommendedPurchaseCount??boards.recommendedStockLengths,'st'],['Brädlängd',boards.pieceLengthM,'m'],['Antal lockläkt',battens.pieces??battens.recommendedPurchaseCount??battens.recommendedStockLengths,'st'],['Lockläktslängd',battens.pieceLengthM,'m']])out.push(...add(label,number(value,unit)));
   return out;
  }
  if(type==='cubic')return [
