@@ -289,7 +289,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
 
 
 test('Calculator changes clear the previous project selection', () => {
-  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setEditingCalculationId\(''\);setTitle\(''\);setMarking\(''\);setActive\(id\);\}/);
+  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setEditingCalculationId\(''\);setTitle\(''\);setActive\(id\);\}/);
   assert.match(main, /changeActiveTool\(t\[0\]\)/);
   assert.ok(main.includes('changeActiveTool(id)'));
 });
@@ -419,12 +419,12 @@ test('PDFs use the current company logo in the header and the ByggKalk mark in t
 
 
 test('Calculation PDFs show project name as Märkning and keep calculation name separate', () => {
-  assert.match(main, /marking:marking\.trim\(\)\|\|d\.marking\|\|''/);
+  assert.match(main, /marking:savedProjects\.find\(project=>project\.id===selectedProjectId\)\?\.project_number\|\|''/);
   assert.match(main, /calculationName:title\.trim\(\)/);
   assert.match(pdfExport, /\['Märkning',marking\]/);
   assert.match(pdfExport, /\['Beräkning',calculationName\]/);
   assert.match(pdfExport, /String\(marking \|\| ''\)\.trim\(\)/);
-  assert.match(savePanel, /Märkning \(frivillig – för fakturering\)/);
+  assert.doesNotMatch(savePanel, /Märkning|onMarkingChange/);
   assert.match(pdfExport, /item\.data\?\.marking/);
   assert.match(projectWorkspace, /pdf\.text\('Märkning:',left,y\)/);
 });

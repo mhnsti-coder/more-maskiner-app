@@ -1,5 +1,11 @@
 
 
+## 2026-12-14 – PDF-märkning hämtas från valt projekt
+- När en beräkning exporteras med ett valt befintligt projekt hämtas PDF:ens **Märkning** från projektets befintliga `project_number`-värde. Tidsuppskattning och Fönster & dörrar följer samma princip.
+- Beräkningsboxarna har ingen egen märkning längre. PDF:ens beräkningsnamn hålls separat.
+- CI:s tidigare fel var två föråldrade tester som fortfarande krävde den borttagna märkning-rutan och den gamla state-rensningen. Testerna har uppdaterats till den nya avtalade funktionen; ny CI inväntas.
+
+
 ## 2026-12-14 – Slutkontroll av märkning och inloggad användare
 - Medarbetarlistan använder nu användar-ID från den verifierade Supabase-sessionen även vid filtrering och tilldelning; aktuell användare visas inte som ett valbart extra konto.
 - Äldre märkningsegenskaper filtreras bort när en gammal beräkning redigeras och sparas på nytt. Nya sparade beräkningar får inte längre egen märkning.

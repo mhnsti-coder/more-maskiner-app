@@ -184,7 +184,7 @@ export default function TimeEstimateCalculator({
     try {
       await downloadTimeEstimatePdf({
         companyId: company.id, companyName: company.name, companyLogoPath: company.logo_path || '',
-        title: estimateTitle, project: selectedProject || null,
+        title: estimateTitle, marking: selectedProject?.project_number || '', project: selectedProject || null,
         lines: calculation.lines, totalReferenceHours: calculation.totalReferenceHours,
         totalOwnHours: calculation.totalOwnHours, notices: calculation.notices,
       });
