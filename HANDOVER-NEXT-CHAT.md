@@ -1,5 +1,12 @@
 
 
+## 2026-12-14 – Slutkontroll av märkning och inloggad användare
+- Medarbetarlistan använder nu användar-ID från den verifierade Supabase-sessionen även vid filtrering och tilldelning; aktuell användare visas inte som ett valbart extra konto.
+- Äldre märkningsegenskaper filtreras bort när en gammal beräkning redigeras och sparas på nytt. Nya sparade beräkningar får inte längre egen märkning.
+- Lagt till tester för att märkning inte längre finns i den gemensamma sparpanelen och att projektfältets visningsnamn är **Märkning**.
+- Korrigeringen är incheckad på utvecklingsgrenen. Preview för föregående korrigeringscommit är READY; CI för senaste commit inväntas.
+
+
 ## 2026-12-14 – Märkning flyttas till projekt och medlemslista rättas
 - Den gemensamma Märkning-rutan tas bort från alla beräkningsflöden. Nya fristående beräkningar sparar inte längre en egen märkning. Äldre sparade data lämnas orörda tills de redigeras och sparas på nytt.
 - Projektets befintliga fält `project_number` visas som **Märkning** i Skapa Projekt. Databasschema och befintliga projektvärden ändras inte.

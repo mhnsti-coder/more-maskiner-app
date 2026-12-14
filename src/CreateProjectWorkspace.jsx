@@ -9,6 +9,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
   const [draft,setDraft]=useState(emptyProjectDraft());
   const [members,setMembers]=useState([]);
   const [membersLoading,setMembersLoading]=useState(true);
+  const [loggedInUserId,setLoggedInUserId]=useState(session?.user?.id||'');
   const [selectedMembers,setSelectedMembers]=useState([]);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -18,6 +19,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
       setMembersLoading(true);setError('');
       const {data:authData}=await supabase.auth.getUser();
       const currentUser=authData?.user||session?.user;
+      if(currentUser?.id)setLoggedInUserId(currentUser.id);
       const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
       if(!active)return;
       if(!error&&!data?.error&&Array.isArray(data?.members)){
@@ -61,7 +63,7 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
     setBusy(true);setError('');
     try{
       const projectId=await saveProject({...draft,name:draft.name.trim(),companyId:company.id,createdBy:session.user.id});
-      for(const userId of selectedMembers.filter(id=>id!==session.user.id)){
+      for(const userId of selectedMembers.filter(id=>id!==loggedInUserId)){
         await addProjectMember({projectId,companyId:company.id,userId,addedBy:session.user.id});
       }
       await onCreated?.(projectId);
@@ -76,8 +78,8 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
       <section className="create-project-members">
         <h3><Users size={17}/> Medarbetare</h3>
         <p>Du läggs till automatiskt som projektmedlem. Välj övriga medarbetare som ska tilldelas projektet.</p>
-        {membersLoading?<p>Hämtar företagets medarbetare…</p>:members.filter(member=>member.user_id!==session.user.id).length?
-          <div className="create-project-member-list">{members.filter(member=>member.user_id!==session.user.id).map(member=><label className="create-project-member" key={member.user_id}><input type="checkbox" checked={selectedMembers.includes(member.user_id)} onChange={()=>toggleMember(member.user_id)} disabled={busy}/><span>{member.full_name||'Medarbetare'}</span></label>)}</div>
+        {membersLoading?<p>Hämtar företagets medarbetare…</p>:members.filter(member=>member.user_id!==loggedInUserId).length?
+          <div className="create-project-member-list">{members.filter(member=>member.user_id!==loggedInUserId).map(member=><label className="create-project-member" key={member.user_id}><input type="checkbox" checked={selectedMembers.includes(member.user_id)} onChange={()=>toggleMember(member.user_id)} disabled={busy}/><span>{member.full_name||'Medarbetare'}</span></label>)}</div>
           :<p>{error||'Inga ytterligare medarbetare finns tillgängliga.'}</p>}
       </section>
       {error&&<p className="create-project-error" role="alert">{error}</p>}

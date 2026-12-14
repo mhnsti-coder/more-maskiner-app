@@ -495,3 +495,9 @@ test('new project creation is centralized and assigns multiple existing company 
   assert.doesNotMatch(savePanel, /Skapa nytt projekt|onCreateProject|newProject/);
   assert.match(main, /<CreateProjectWorkspace/);
 });
+
+test('project creation labels the existing project-number field as marking', () => {
+  const projectFields = readFileSync(new URL('./ProjectCreationFields.jsx', import.meta.url), 'utf8');
+  assert.match(projectFields, /Märkning \(frivilligt\)/);
+  assert.doesNotMatch(projectFields, /Projektnummer/);
+});

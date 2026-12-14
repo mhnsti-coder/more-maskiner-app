@@ -35,3 +35,7 @@ test('standalone calculations remain saved separately from project-bound records
   assert.match(openings, /const resetAfterSave=/);
   assert.match(openings, /setSurvey\(blank\(\)\)/);
 });
+
+test('marking is not part of the shared calculation save panel', () => {
+  assert.doesNotMatch(panel, /Märkning|onMarkingChange|marking/);
+});

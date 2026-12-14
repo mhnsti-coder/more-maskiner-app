@@ -334,7 +334,7 @@ function App({company,session,onSignOut,onChangePassword}){
     if(!result){setError(calculation.error||'Fyll i de uppgifter som behövs innan du sparar.');return;}
     setSavingToProject(true);setError('');setProjectSaveStatus('');
     try{
-      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:null};
+      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:Object.fromEntries(Object.entries(d).filter(([key])=>key!=='marking')),result_values:result,project_id:null};
       const response=editingCalculationId
         ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
         : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
@@ -357,7 +357,7 @@ function App({company,session,onSignOut,onChangePassword}){
     if(!selectedProjectId){setProjectSaveStatus('Välj ett projekt först.');return;}
     setSavingToProject(true);setProjectSaveStatus('');
     try{
-      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:d,result_values:result,project_id:selectedProjectId};
+      const payload={title:title.trim()||selectedTool[1],calculation_type:active,input_values:Object.fromEntries(Object.entries(d).filter(([key])=>key!=='marking')),result_values:result,project_id:selectedProjectId};
       const response=editingCalculationId
         ? await supabase.from('build_saved_calculations').update(payload).eq('id',editingCalculationId).eq('company_id',company.id).select('*').single()
         : await supabase.from('build_saved_calculations').insert({company_id:company.id,user_id:session.user.id,...payload}).select('*').single();
