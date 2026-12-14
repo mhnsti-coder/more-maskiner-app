@@ -1,5 +1,15 @@
 
 
+## Startsidan – Dagbok flyttad överst och gjord fullbredd (14 december 2026)
+- Användaren godkände enbart steg 1: flytta upp Dagbok. Kalender & planering ska inte skapas i detta moment.
+- Dagbok ligger nu först i startsidans funktionsgrid, före samtliga övriga boxar.
+- Dagboksboxen spänner över båda kolumnerna och har en kompakt horisontell layout med ikon, rubrik, befintlig beskrivning och Öppna-länk. Nuvarande färger och knappfunktion/onDiary är bevarade.
+- Alla övriga boxar behåller befintlig ordning, tvåkolumnslayout och funktion. Ingen kalenderbox, ingen ändring av Dagbokens innehåll eller tidslogik.
+- Ändrade appfiler: src/HomeScreen.jsx och src/legacy.css.
+- Arbetet ligger endast på byggkalk-boxar-och-fristaende-fonster-dorrar. Ingen ändring i main, Production, Supabase eller ByggKalk.se.
+- Kodändringen är incheckad; CI/Preview och manuellt mobiltest ska verifieras separat. Nästa steg: kontrollera CI och aktuell Preview, låt användaren testa startsidan och invänta godkännande innan Kalender & planering påbörjas.
+
+
 ## Uppföljning – Dagbok arbetsmoment / Projektarkiv arbetstid: databasmigration genomförd (14 december 2026)
 
 - Användaren godkände migrationen med ”Kör”.
