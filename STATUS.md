@@ -4748,3 +4748,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - **Ej klart för användartest:** CI och migrationens applicering/SQL-verifiering återstår. Databasen More-maskiner delas mellan Preview och Production. Ingen Production-appdeployment har gjorts.
 - Historiska rader utan arbetsmoment-ID kan inte automatiskt kopplas till Trall/Vägg/etc. utan att gissa. Nya tidsregistreringar med valt moment ska ha namn kopplat.
 - Endast byggkalk-boxar-och-fristaende-fonster-dorrar; main, merge, Production-appdeployment och ByggKalk.se är orörda.
+
+
+## Uppföljning – migration applicerad, profilnamn saknas på ett konto (14 december 2026)
+
+- Migration project_diary_summary_profile_names är applicerad på Supabase More-maskiner.
+- CI run 2264 för dokumentations-HEAD e796911 är SUCCESS.
+- Kontrollen av Mickes Altan visar att ett konto har namnet Testing Testing i Auth-metadata. Det andra kontot saknar alla kontrollerade namnuppgifter och company_members.full_name; endast e-postadress finns. Ingen faktisk personnamn kan visas för det kontot förrän namnet registreras.
+- Invänder användarens bekräftelse av vilket namn som ska kopplas till kontot som saknar profilnamn. Gissa inte och använd inte e-postadressen som namn.
+- Vercel Preview för aktuell HEAD är inte verifierad. Inget användartest ska göras mot äldre Preview.
