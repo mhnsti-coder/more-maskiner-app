@@ -5112,3 +5112,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Branch HEAD vid dokumentationsuppdateringen: `53048ab92a26098ee7e9b11f18e70fda76d1ec21`. GitHub Actions `test-and-build` för exakt HEAD är SUCCESS (run `49373015653`). Vercels enda status för denna HEAD är rate-limit-fel; försök till ny deployment blockerades av `api-deployments-free-per-day` i 24 timmar. Det påverkar inte att Preview från `84e8cf2` är READY och användartestad.
 - Ingen Production-deploy, ingen merge till `main`, ingen ändring av ByggKalk.se.
 - Nästa steg: fortsätt från aktuell branch HEAD och bevara användarens godkännande av PDF:en. Skapa inte om eller ändra den godkända PDF-layouten utan nytt önskemål. Vid nästa Preview ska exakt commit verifieras innan användartest.
+
+
+## 2026-12-14 – Förtydligad målbild för Skapa Projekt (senare moment)
+
+- **Kalender & planering är fortsatt prio 1.** Projektboxen nedan är ett senare, separat moment och får inte blandas in i kalenderns första implementation.
+- Boxen **Skapa Projekt** ska samla projektets grunduppgifter och låta användaren tilldela projektet till en anställd i företaget redan vid skapandet.
+- Skapandet ska uppdatera/vara kopplat till **Kalendern** och **Våra Projekt** (nuvarande Projektarkiv, namnbyte).
+- **Dagboken** fortsätter registrera arbetstid enligt nuvarande funktion. Kalendern ska också uppdateras med faktisk registrerad arbetstid per arbetare från Dagboken.
+- Skilj på projektets planerade information och arbetstid som faktiskt registrerats. Dagbokens nuvarande registrering är fortsatt källa för faktisk arbetstid.
+- Bevara befintlig efterhandskoppling av sparade beräkningar till projekt samt sparande utan projekt under **Sparade beräkningar**.
+- Ingen kodimplementation är gjord för detta förtydligande. Kravbilden dokumenteras för ett senare avgränsat moment.
