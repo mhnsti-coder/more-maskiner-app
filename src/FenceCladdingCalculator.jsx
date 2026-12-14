@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
 import { downloadReportPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
-import { buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 
@@ -49,12 +49,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
       </section>
       <section className="result-panel"><div className="result-head"><div><span className="eyebrow">RESULTAT</span><h2>{mode==='fence'?'Staket':'Panel med lockläkt'}</h2></div></div>
         {result.error?<div className="warning-box">{result.error}</div>:<>
-          <div className="metric-grid">
-            <Metric label={mode==='fence'?'Antal staketbrädor':'Antal panelbrädor'} value={fmt(result.boardCount)+' st'}/>
-            {mode==='cladding'&&<Metric label="Antal lockläkter" value={fmt(result.jointCount)+' st'} sub="En per skarv mellan panelbrädor"/>}
-            <Metric label="Beräknad täckbredd" value={fmt(result.coveredWidthMm)+' mm'} sub={`Ändjustering: ${fmt(result.endAdjustmentMm)} mm`}/>
-          </div>
-          <ResultMetricCards cards={buildDimensionCards({mode,...d},result,'fence')}/>
+          <ResultMetricCards cards={[...buildCalculationResultCards({calculation_type:'fence',input_values:{mode,...d},result_values:result}),...removeDuplicateDimensionCards(buildDimensionCards({mode,...d},result,'fence'),buildCalculationResultCards({calculation_type:'fence',input_values:{mode,...d},result_values:result})).map(([label,value])=>({label,value}))]}/>
           <h3>{mode==='fence'?'Staketbrädor':'Panelbrädor'}</h3>{line('Brädor',result.boards)}
           {mode==='cladding'&&<><h3>Lockläkt</h3>{line('Lockläkt',result.battens)}</>}
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
