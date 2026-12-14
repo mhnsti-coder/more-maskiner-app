@@ -24,7 +24,7 @@ import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
-import { buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
