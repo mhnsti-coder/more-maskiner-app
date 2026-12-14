@@ -58,7 +58,7 @@ const ENUMS = {
 };
 const SKIP = new Set(['id','uuid','created_at','updated_at','createdAt','updatedAt','user_id','project_id','photo','image','imageUrl','photoData','blob','base64','mimeType']);
 const UNIT_KEYS = {
-  length:'m', lengthM:'m', lengthDm:'dm', widthDm:'dm', heightDm:'dm', widthMm:'mm', heightMm:'mm',
+  length:'m', lengthM:'m', lengthDm:'dm', widthDm:'dm', heightDm:'dm', widthMm:'mm', heightMm:'mm', stock:'m', batten:'m', strapping:'m', loose:'m', board:'m', boardStockLengthM:'m', battenStockLengthM:'m',
   wallLengthM:'m', wallHeightM:'m', stockLengthM:'m', boardLengthM:'m', pieceLengthM:'m',
   ridge:'m', ridgeLengthM:'m', slope:'m', area:'m²', areaM2:'m²', totalAreaM2:'m²',
   totalLpm:'löpm', totalExcelLpm:'löpm', excelLpm:'löpm', theoreticalLpm:'löpm',
@@ -77,6 +77,7 @@ const formatValue = (key,value) => {
   }
   if(Array.isArray(value)) return '';
   const raw=String(value);
+  if(['item','dimension','selection'].includes(key) && /^(?:\\d+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)?x\\d+(?:[.,]\\d+)?)$/i.test(raw)) return raw+' mm';
   return ENUMS[raw]||raw;
 };
 const humanize = key => LABELS[key] || key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
