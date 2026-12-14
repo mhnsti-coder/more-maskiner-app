@@ -472,3 +472,11 @@ test('Client render and unhandled JavaScript errors are shown locally instead of
   assert.match(diagnostics, /ByggKalk – klientfel/);
   assert.doesNotMatch(diagnostics, /fetch\(|sendBeacon|localStorage|sessionStorage/);
 });
+
+
+test('Wall structural timber is hidden at zero and shown in the shared result cards when nonzero', () => {
+  assert.match(calculationResultCards, /\(result\.structureLpm\?\.rows\|\|\[\]\)\.filter\(row=>Number\(row\.lpm\)>0\|\|Number\(row\.withWasteLpm\)>0\|\|Number\(row\.purchaseCount\)>0\)/);
+  assert.match(calculationResultCards, /row\.label\+' – löpmeter inklusive spill'/);
+  assert.match(calculationResultCards, /row\.label\+' – inköp'/);
+  assert.doesNotMatch(main, /Syll, hammarband och bärlina – separat mängd/);
+});
