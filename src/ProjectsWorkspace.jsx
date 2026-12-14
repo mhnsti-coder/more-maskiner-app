@@ -11,7 +11,7 @@ import { buildCalculationPresentation } from './calculationPresentation.js';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
 const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
-const calculationLabel=type=>({material:'Materialåtgång',wall:'Vägg',roof:'Tak',trall:'Trall',trim:'Foder',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
+const calculationLabel=type=>({material:'Materialåtgång',wall:'Reglar, stomme & panel',roof:'Takberäkning',trall:'Trall',trim:'Smyg & foder',openings:'Fönster & dörrar',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
 const calculationSummary=item=>{
  const result=item.result_values||{};
  const rows=[];
