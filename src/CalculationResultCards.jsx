@@ -70,23 +70,93 @@ const RESULT_UNITS={
  ccMm:'mm',areaM2:'m²'
 };
 export function buildCalculationResultCards(item={}){
- const result=item.result_values||{};
- if(item.calculation_type==='time_estimate'){
-  const fmtHours=value=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value)||0)+' h';
-  return [
-   {label:'Arbetsmoment',value:String(item.input_values?.lines?.length||0)},
-   {label:'Total referenstid',value:fmtHours(result.totalReferenceHours)},
-   {label:'Total egen uppskattad tid',value:fmtHours(result.totalOwnHours)}
-  ];
+ const result=item.result_values||item.result||{};
+ const type=item.calculation_type||item.tool||'';
+ const number=(value,unit='')=>value===null||value===undefined||value===''?null:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value))+(unit?' '+unit:'');
+ const add=(label,value)=>value===null||value===undefined||value===''?[]:[{label,value:String(value)}];
+ if(type==='time_estimate'){
+  const fmtHours=value=>number(Number(value)||0,'h');
+  return [...add('Arbetsmoment',item.input_values?.lines?.length||0),...add('Total referenstid',fmtHours(result.totalReferenceHours)),...add('Total egen uppskattad tid',fmtHours(result.totalOwnHours))];
  }
- const ignored=new Set(['group','sourceRule','source_rule','kind','type','mode','unit','label','id','key']);
- return Object.entries(result).flatMap(([key,value])=>{
-  if(ignored.has(key)||value===null||value===undefined||typeof value==='object'||typeof value==='boolean'||value==='')return [];
-  const numeric=typeof value==='number'?value:Number(value);
-  const label=RESULT_LABELS[key];
-  if(!label||!Number.isFinite(numeric))return [];
-  return [{label,value:new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(numeric)+(RESULT_UNITS[key]?' '+RESULT_UNITS[key]:'')}];
- });
+ if(type==='roof'){
+  const out=[
+   ...add('Takarea',number(result.areaM2,'m²')),
+   ...add('Takpannor',number(result.tileCount,'st')),
+   ...add('Beräknade pallar',number(result.excelPalletsRounded1,'st')),
+   ...add('Hela pallar att köpa',number(result.purchasePallets,'st'))
+  ];
+  if(result.ridgeCount!==null&&result.ridgeCount!==undefined)out.push(...add('Nockpannor',number(result.ridgeCount,'st')));
+  const addMaterial=(label,entry)=>{
+   if(!entry)return;
+   out.push(...add(label+' – löpmeter',number(entry.totalLpm,'lpm')));
+   out.push(...add(label+' – antal längder',number(entry.pieces,'st')));
+   if(entry.pieceLengthM!==null&&entry.pieceLengthM!==undefined)out.push(...add(label+' – längd per del',number(entry.pieceLengthM,'m')));
+   if(entry.areaM2>0)out.push(...add(label+' – yta',number(entry.areaM2,'m²')));
+  };
+  addMaterial('Ströläkt',result.strapping);
+  addMaterial('Bärläkt',result.batten);
+  if(result.roofingMode!=='boards')addMaterial('Lös råspont',result.looseRoofing);
+  if(result.roofingMode!=='loose')addMaterial('Råspontluckor',result.roofingBoards);
+  return out;
+ }
+ if(type==='wall'){
+  const out=[];
+  for(const [label,value,unit] of [
+   ['Total yta',result.totalAreaM2,'m²'],['Beräknad löpmeter',result.totalExcelLpm,'lpm'],
+   ['Antal längder',result.totalExcelPieces,'st'],['Antal längder inklusive spill',result.totalExcelWithWaste,'st'],
+   ['Rekommenderat inköp',result.recommendedPurchaseCount,'st'],['Antal stående reglar',result.totalStandingStuds,'st']
+  ])out.push(...add(label,number(value,unit)));
+  (Array.isArray(result.rows)?result.rows:[]).forEach(row=>{
+   const label=row.label||'Yta';
+   out.push(...add(label+' – yta',number(row.areaM2,'m²')));
+   out.push(...add(label+' – löpmeter',number(row.excelLpm,'lpm')));
+   out.push(...add(label+' – antal längder',number(row.excelPieces,'st')));
+   out.push(...add(label+' – inklusive spill',number(row.excelWithWaste,'st')));
+  });
+  (result.structureLpm?.rows||[]).forEach(row=>out.push(...add(row.label+' – inköpsantal',number(row.purchaseCount,'st'))));
+  (result.additionalTimber?.rows||[]).forEach(row=>out.push(...add(row.label+' – antal',number(row.count,'st'))));
+  return out;
+ }
+ if(type==='trall'){
+  const out=[];
+  for(const [label,value,unit] of [
+   ['Beräknad area',result.areaFromDimensionsM2,'m²'],['Antal brädrader',result.rowCount,'st'],
+   ['Vald standardlängd',result.selectedStockLengthM,'m'],['Inköp inklusive spill',result.totalPurchaseCount,'st'],
+   ['Antal bjälkar',result.joists,'st'],['Centrumavstånd',result.ccMm,'mm'],
+   ['Trallskruv',result.recommendedScrews,'st']
+  ])out.push(...add(label,number(value,unit)));
+  return out;
+ }
+ if(type==='material'){
+  const out=[];
+  const map={excelLpm:['Beräknad löpmeter','lpm'],recommendedLpm:['Rekommenderad löpmeter','lpm'],recommendedBoards:['Rekommenderat antal brädor','st'],recommendedSheets:['Rekommenderat antal skivor','st'],recommendedCount:['Rekommenderat antal','st'],recommendedKg:['Rekommenderad vikt','kg'],recommendedBlocks:['Rekommenderat antal block','st'],mortarKg:['Torrbruk','kg'],concreteLitres:['Betong','liter'],verticalRebarLpm:['Vertikal armering','lpm'],horizontalRebarLpm:['Horisontell armering','lpm'],excelSheets:['Beräknat antal skivor','st'],excelBlocks:['Beräknat antal block','st'],excelKg:['Beräknad vikt','kg'],excelQuantity:['Beräknad mängd','st'],recommendedScrews:['Rekommenderat antal skruv','st']};
+  Object.entries(map).forEach(([key,[label,unit]])=>out.push(...add(label,number(result[key],unit))));
+  return out;
+ }
+ if(type==='trim'||type==='openings'){
+  const out=[];
+  for(const [label,value,unit] of [['Antal enheter',result.rows?.reduce((n,row)=>n+Number(row.count||0),0),'st'],['Total smyg',result.revealLpm,'lpm'],['Beräknat foder',result.excelTrimLpm,'lpm'],['Rekommenderat foder',result.recommendedTrimLpm,'lpm']])out.push(...add(label,number(value,unit)));
+  (result.rows||[]).forEach(row=>out.push(...add((row.label||'Öppning')+' – foder',number(row.excelTrimLpm,'lpm'))));
+  return out;
+ }
+ if(type==='fence'||type==='cladding'){
+  const out=[];
+  const boards=result.boards||{},battens=result.battens||{};
+  for(const [label,value,unit] of [['Total yta',result.areaM2,'m²'],['Antal brädor',boards.pieces??boards.recommendedPurchaseCount??boards.recommendedStockLengths,'st'],['Brädlängd',boards.pieceLengthM,'m'],['Antal lockläkt',battens.pieces??battens.recommendedPurchaseCount??battens.recommendedStockLengths,'st'],['Lockläktslängd',battens.pieceLengthM,'m']])out.push(...add(label,number(value,unit)));
+  return out;
+ }
+ if(type==='cubic')return [
+  ...add('Löpmeter per m³',number(result.lpmPerM3,'m')),
+  ...add('Antal stycken per m³',number(result.piecesPerM3,'st')),
+  ...add('Total löpmeter',number(result.totalLpm,'m')),
+  ...add('Totalt antal stycken',number(result.totalPieces,'st'))
+ ];
+ if(type==='percent')return [
+  ...add('Ursprungligt',number(result.amount,'kr')),
+  ...add('Skillnad',number(result.difference,'kr')),
+  ...add('Slutresultat',number(result.finalAmount,'kr'))
+ ];
+ return [];
 }
 export function ResultMetricCards({cards=[]}){
  if(!cards.length)return null;
