@@ -1,5 +1,17 @@
 
 
+## BESLUTAD KOMMANDE FÖRENKLING – separat box för att skapa projekt (14 december 2026)
+
+- **Prioritet 1 är Kalender & planering.** Den ska genomföras först enligt befintlig kravspecifikation. Projektbox-förändringen nedan är ett senare, separat moment och får inte tränga undan eller blandas in i kalenderarbetet.
+- Efter Kalender & planering ska en ny box med exakt namnet **Skapa Projekt** läggas på startsidan, ovanför Dagboken.
+- Funktionen att skapa nya projekt ska tas bort ur de enskilda beräkningsboxarna. Beräkningsboxarna ska fortsatt kunna spara beräkningar utan att ett projekt finns eller väljs.
+- Beräkningar som sparas utan projekt ska även fortsättningsvis hamna under **Sparade beräkningar**. När ett projekt senare har skapats ska användaren kunna koppla en eller flera sådana sparade beräkningar till projektet.
+- Befintligt projektarkiv ska byta visningsnamn till **Våra Projekt**. Det är där användaren ser och öppnar sina skapade projekt. Det är alltså skilt från boxen **Skapa Projekt**, som endast är platsen där nya projekt skapas.
+- Avsikten är en avgränsad förenkling av projektflödet: behåll befintlig hantering av sparade beräkningar, projektinnehåll och projektarkiv i övrigt. Bygg inte om mer än vad som krävs för att flytta projekt skapandet till den gemensamma boxen och stödja efterhandskoppling av sparade beräkningar.
+- **Ingen implementation nu.** Först slutförs Kalender & planering. Därefter läses aktuell kod och kravspecifikation igenom för att kontrollera omfattningen och säkra att befintliga data/flöden bevaras. Ingen extra funktionalitet får läggas till utan uttryckligt godkännande.
+- Detta beslut ska finnas kvar i båda överlämningsfilerna och följas upp när Kalender & planering är klar.
+
+
 ## Startsidan – Dagbok flyttad överst och gjord fullbredd (14 december 2026)
 - Användaren godkände enbart steg 1: flytta upp Dagbok. Kalender & planering ska inte skapas i detta moment.
 - Dagbok ligger nu först i startsidans funktionsgrid, före samtliga övriga boxar.
