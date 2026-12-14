@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { calculateFence, calculateBoardAndBatten } from './fenceCladdingCalculations.js';
 import { downloadReportPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
+import { buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 import { emptyProjectDraft, projectLabel } from './ProjectCreationFields.jsx';
 
@@ -53,6 +54,7 @@ export default function FenceCladdingCalculator({initialMode='fence',initialValu
             {mode==='cladding'&&<Metric label="Antal lockläkter" value={fmt(result.jointCount)+' st'} sub="En per skarv mellan panelbrädor"/>}
             <Metric label="Beräknad täckbredd" value={fmt(result.coveredWidthMm)+' mm'} sub={`Ändjustering: ${fmt(result.endAdjustmentMm)} mm`}/>
           </div>
+          <ResultMetricCards cards={buildDimensionCards({mode,...d},result,'fence')}/>
           <h3>{mode==='fence'?'Staketbrädor':'Panelbrädor'}</h3>{line('Brädor',result.boards)}
           {mode==='cladding'&&<><h3>Lockläkt</h3>{line('Lockläkt',result.battens)}</>}
           <div className="hint">Kantavslut, hörn, över-/underliggande konstruktion och infästning ingår inte. De kan läggas till separat när behov och utförande är bestämda.</div>
