@@ -1,3 +1,19 @@
+## Senaste ändring – projektstatus i väljaren för spara till projekt (14 december 2026)
+
+- Kod-HEAD: `624a844a054f2a70c187f871b14a769a41edfc5a`.
+- Preview READY: https://more-maskiner-26f3yievw-mhnsti-coder.vercel.app
+- Gemensam projektväljare visar Planerad (blå) och Aktiv (grön).
+- Avslutade/arkiverade projekt visas inte i listan.
+- Väljaren visar statusmärke + projektnamn i en mobilanpassad lista.
+- Sparlogiken är oförändrad.
+- Filer: `src/SaveDestinationPanel.jsx`, `src/style.css`.
+- Vercel build lyckades efter rättning av ett syntaxfel. CI-workflow runs är inte bekräftade.
+- Användartest återstår. Kontrollera båda beräkningsflödena, statusfärger, att avslutade projekt är dolda och att sparandet fortfarande kopplar till rätt projekt.
+- Detta är sista punkten före Kalender & planering. Vänta på användarens test/godkännande innan nästa steg.
+- Endast utvecklingsgrenen ändrad; Production och ByggKalk.se orörda.
+
+---
+
 # AKTUELL STATUS – Projektarkivets avslutsflöde godkänt (14 december 2026)
 
 ## Senaste verifierade version
