@@ -4746,3 +4746,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Detta gäller projektlistans kort och kompletterar startdatumet som redan visas inne i projektvyn. Ingen datamodell, sparfunktion eller befintlig projektinformation ändras.
 - Användartestet av medarbetarrutan: skaparen/inloggad användare läggs automatiskt till som projektmedlem och filtreras därför bort från valbara kryssrutor. När Mikael är inloggad visas Testing Testing som den andra valbara medarbetaren; när Testing är inloggad visas Mikael. Detta är enligt den befintliga avsedda logiken, inte en omkastning av inloggat konto.
 - Ändringen av projektkortets startdatum är gjord på utvecklingsgrenen. CI och ny Preview krävs; ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-14 – Tydligare information om skaparen som projektmedlem
+- Användaren önskade att det tydligt ska framgå att den som skapar projektet redan ingår i projektet; den tidigare förklaringen var för diskret.
+- Texten är nu en framträdande informationsruta med rubriken **Du är redan med i projektet**, följd av förklaringen att skaparen läggs till automatiskt och inte behöver väljas i listan. Texten ovanför kryssrutorna förtydligar att man markerar övriga medarbetare.
+- Ingen ändring av medlemslogik, inloggad användare, behörigheter eller databas. Endast text och presentation i Skapa Projekt.
+- CI och Preview krävs innan användartest. Ingen Production-deploy eller merge till `main`.
