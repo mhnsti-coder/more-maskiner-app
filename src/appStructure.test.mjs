@@ -11,6 +11,7 @@ const main = readFileSync(new URL('./main.jsx', import.meta.url), 'utf8');
 const styles = readFileSync(new URL('./style.css', import.meta.url), 'utf8');
 const projectWorkspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
 const pdfExport = readFileSync(new URL('./pdfExport.js', import.meta.url), 'utf8');
+const savePanel = readFileSync(new URL('./SaveDestinationPanel.jsx', import.meta.url), 'utf8');
 const openingsSurvey = readFileSync(new URL('./OpeningsSurvey.jsx', import.meta.url), 'utf8');
 const superuserPanel = readFileSync(new URL('./SuperuserPanel.jsx', import.meta.url), 'utf8');
 const projectStore = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
