@@ -5032,3 +5032,9 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Testassertionen använder explicita strängkontroller för att undvika ett felaktigt escape-mönster i testets regex.
 - GitHub CI run 2400 för kod-/testcommit `ec880c6ee45c9efefb836bc999af892733f28b9d` är SUCCESS: `npm test`, `npm run build` och Deno-kontrollen passerade. En ny Vercel Preview med fixen är ännu inte verifierad. Felet får inte markeras som användartestat/löst förrän Preview är READY och användaren har testat alla fyra berörda boxar.
 - Nästa steg: kontrollera CI för senaste branch HEAD, skapa enbart Preview från `byggkalk-boxar-och-fristaende-fonster-dorrar`, verifiera exakt commit och testa Reglar/stomme/panel, Materialåtgång, Trall samt Smyg & foder. Ingen Production-deploy, ingen merge till `main`, inga andra kodändringar.
+
+## 2026-12-14 – Preview-försök efter klientfixen
+- Senaste READY Preview som användaren testat är från commit `7d4f36acc01ee119ac7d4bf5938804108afe45e9`: https://more-maskiner-ab3ok0i0w-mhnsti-coder.vercel.app. Den innehåller INTE den nya importfixen.
+- Försök att skapa Preview från uppdaterad branch HEAD efter fixen nekades av Vercel med 402 `api-deployments-free-per-day` och `retryAfter: 86400` (nytt försök om cirka 24 timmar). Ingen ny deployment skapades och ingen Production-miljö berördes.
+- Kodfixen och regressionstestet finns i branch: `src/main.jsx` importerar nu `buildCalculationResultCards`; `src/appStructure.test.mjs` kontrollerar import/export. GitHub CI run 2400 är SUCCESS med test, build och Deno-kontroll godkända.
+- Nästa steg när Vercel-kvoten återställts: skapa Preview från senaste branch HEAD `1d44d58` eller senare, verifiera att deploymenten använder den uppdaterade koden och testa de fyra boxarna. Gör inga fler kodändringar innan detta test.
