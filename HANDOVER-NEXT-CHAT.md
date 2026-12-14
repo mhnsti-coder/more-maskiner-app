@@ -4372,3 +4372,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Förutsättningssektionen behålls. Befintliga inköpsrader läser fortfarande sparade resultatvärden; ingen beräkningslogik eller formel har ändrats. Tidsuppskattning filtreras fortsatt bort från inköps-PDF.
 - CI för denna kodcommit och samlad Vercel Preview är ännu inte verifierade. Manuellt test av resultatvy, Projektarkiv och PDF återstår.
 - Båda överlämningsfilerna uppdateras efter nästa kodändring också.
+
+
+## 2026-12-14 – CI-test uppdaterat för gemensamma resultatkort
+- Kodcommit: 8cf95773ab96f9567dd72c7df7a2360e63283ea6. Det tidigare strukturtestet letade efter resultatetiketter och filtreringslogik i `ProjectsWorkspace.jsx`, trots att dessa nu ligger korrekt samlade i `CalculationResultCards.jsx`.
+- Testet är uppdaterat att kontrollera att Projektarkivet använder `buildCalculationResultCards(item)` och att den gemensamma hjälparen innehåller svenska etiketter samt filtrering av interna/ogiltiga värden.
+- Ingen produktionskod, beräkningslogik, formel eller UI-design ändrad i denna korrigering.
+- CI ska köras om för denna commit. Ny Vercel Preview är ännu inte verifierad; senast bekräftade Preview är fortfarande `51904af`. Production är orörd.
