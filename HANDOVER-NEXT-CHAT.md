@@ -4291,3 +4291,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen avsedd ändring av Supabase, `main`, Production eller ByggKalk.se. Kalenderboxen är inte en del av detta arbete.
 
 - Komplettering efter första implementationen: dimensioner i materialval och standardlängder visas nu med enhet (mm/m), och rekommenderade antal visas med stycken. Testet kontrollerar även den formaterade dimensionen. Commits: `72ccb50`, `087a512`.
+
+- CI-run 2293 (HEAD `51ee54c`) fångade två testjusteringar: dimensionstolkningen behövde korrigeras i formatteraren, och ett befintligt strukturtest förväntade den gamla PDF-hjälparen. Båda är nu rättade utan ändring av beräkningslogik. Kodcommits: `1d6d02f`, `8041ff4`. Ny CI-körning krävs.
