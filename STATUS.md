@@ -4734,3 +4734,17 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Regressionstestet verifierar att sparade projektposter visas, att tidsuppskattning utesluts och att poster från andra projekt inte blandas in.
 - Kodcommits: `7d9ebd1` (hjälpare), `26659d6` (test), `ef3cc81` (Dagboken). CI och aktuell Vercel Preview ska verifieras innan användaren testar igen.
 - Ingen databasändring gjord i denna rättelse. Den tidigare dagboksmigrationen finns kvar; inga ändringar i `TimeEstimateCalculator`, tidsuppskattningsdata, beräkningsmotor eller dess sparflöde. Ingen ändring i `main`, Production eller ByggKalk.se.
+
+
+## Rättelse – namn i Projektarkivets arbetstidssammanställning och PDF (14 december 2026)
+
+- Användaren rapporterade att både Projektarkivets kort **Arbetstid i projektet** och **Visa arbetstid PDF** visade **Medarbetare** i stället för respektive persons namn.
+- Rotorsak: SQL-RPC:n läste endast company_members.full_name, medan företagets medlemslista hämtar visningsnamn från både medlemsraden och Auth-metadata.
+- Förberedd migration: supabase/migrations/20261214193000_project_diary_summary_profile_names.sql. RPC:n hämtar nu visningsnamn med samma källor/prioritering som företagets medlemslista och behåller befintliga auth-, medlems- och projektkontroller.
+- Migrationen kan fylla i arbetsmomentets namn för äldre poster endast när befintligt work_moment_id kan matchas mot en sparad post i samma projektarkiv. Inga moment gissas för äldre rader som saknar ID.
+- Frontendens reservnamn är ändrat från **Medarbetare** till **Användare**. Regressionstest tillagt.
+- Filer: src/projectDiaryWorkMoments.js, src/projectDiaryWorkMoments.test.mjs, ny SQL-migration ovan.
+- Commits: cde2f60, 8543e47, 21c31fb.
+- **Ej klart för användartest:** CI och migrationens applicering/SQL-verifiering återstår. Databasen More-maskiner delas mellan Preview och Production. Ingen Production-appdeployment har gjorts.
+- Historiska rader utan arbetsmoment-ID kan inte automatiskt kopplas till Trall/Vägg/etc. utan att gissa. Nya tidsregistreringar med valt moment ska ha namn kopplat.
+- Endast byggkalk-boxar-och-fristaende-fonster-dorrar; main, merge, Production-appdeployment och ByggKalk.se är orörda.
