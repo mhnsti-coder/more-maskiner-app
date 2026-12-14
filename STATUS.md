@@ -4947,3 +4947,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändringen är avgränsad till att ta bort det felaktiga, oanvända anropet. Ingen beräkningslogik, sparad data, PDF, Dagbok eller Tidsuppskattning ändras.
 - Efterföljande verifiering krävs: CI/build, ny Vercel Preview från aktuell branch-HEAD och användarens test att öppna ett projekt med sparade beräkningar.
 - Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; `main`, Production och ByggKalk.se är orörda.
+
+
+## Resultatpresentation och PDF – gemensam korrigering (14 december 2026)
+- Användarens övergripande krav: resultat ska presenteras enhetligt i samtliga beräkningar, visa efterfrågade resultatvärden och valda dimensioner, återges likadant i Projektarkivet och i PDF. PDF ska redovisa resultatet – inte dumpa indata eller interna beräkningssteg.
+- `src/CalculationResultCards.jsx` har fått typstyrd resultatredovisning för Tak, Reglar/stomme/panel, Trall, Material, Smyg/Foder, Fönster/Dörrar, Staket/Panel, Volym och Procent. Takets delresultat för ströläkt, bärläkt och råspont redovisas med relevanta mängder/längder.
+- Takets live-resultatvy använder nu samma resultatkortskomponent som Projektarkivet.
+- Fristående PDF och PDF för sparade beräkningar använder nu gemensamma resultatkort och valda dimensionskort. De tidigare fullständiga indatautskrifterna har tagits bort från dessa PDF-flöden. Projektets inköps-PDF behåller inköpsrader och resultat per beräkning.
+- Ändrade appfiler: `src/CalculationResultCards.jsx`, `src/pdfExport.js`, `src/main.jsx`. Testfil: `src/appStructure.test.mjs`.
+- Kodcommits: `a47a8bb` (resultatkort), `0b025ba` (sparade PDF-resultat), `70fbcc4` (takvy och fristående PDF). Test- och dokumentationsuppdatering följer separat.
+- Detta är en pågående standardisering, inte slutgodkänd: kvar att verifiera alla beräkningsvyer och PDF-flöden visuellt, särskilt att varje typ visar rätt och tillräckligt resultat utan dubbletter eller utelämnade värden. CI och ny Preview måste verifieras innan användartest. Ingen Production-publicering.
+- Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, Production eller ByggKalk.se.
