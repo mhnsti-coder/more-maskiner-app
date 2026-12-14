@@ -5062,3 +5062,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Försök att skapa Preview från senaste dokumentationscommit `424437216f6d1c4bef17e685f3169eb5c36136df` (som innehåller diagnostikkomponenten) nekades av Vercel med HTTP 402 `api-deployments-free-per-day`, `retryAfter: 86400`.
 - Ingen ny deployment skapades. Ingen Production-miljö berördes.
 - Diagnostikändringen ligger kvar i rätt branch men kan inte testas förrän Vercel-kvoten återställts. Skapa inte Preview från äldre kod; nästa försök ska använda senaste branch HEAD.
+
+
+## 2026-12-14 – Diagnostik gav exakt orsak till svart skärm
+- Felbild från användarens diagnostik-Preview: `Can't find variable: removeDuplicateDimensionCards`.
+- Källkodskontroll bekräftade att funktionen redan exporteras från `src/CalculationResultCards.jsx` och anropas i `src/main.jsx`, men saknades i importen.
+- Korrigering avgränsas till att lägga till den saknade named importen. Regressionstestet kontrollerar både import och export.
+- CI och ny Preview måste verifieras. Användaren ska testa Smyg & foder, Materialåtgång, Trall och Reglar/stomme/panel på den nya READY Preview-versionen. Därefter verifieras PDF-export.
+- Inte löst/godkänt förrän användartest passerat. Endast utvecklingsgrenen; main, Production och ByggKalk.se orörda.
