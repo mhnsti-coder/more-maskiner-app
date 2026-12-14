@@ -48,3 +48,11 @@ test('window and door section uses the same outer card styling as project calcul
   const styles = await readFile(new URL('./projects.css', import.meta.url), 'utf8');
   assert.match(styles, /\.project-facades\{margin:18px 0;padding:15px;background:#1b1c1e;border:1px solid #383a3d;border-radius:11px;color:#eee\}/);
 });
+
+test('project purchase list excludes time estimates and leaves missing dimensions for supplier completion', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /calculations\.filter\(item=>item\.calculation_type!=='time_estimate'\)/);
+  assert.match(source, /Inköpslista – '\+projectLabel\(project\)/);
+  assert.match(source, /Dimension: kompletteras hos bygghandeln/);
+  assert.match(source, /Inköpslista PDF/);
+});
