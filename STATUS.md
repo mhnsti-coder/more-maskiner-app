@@ -4897,3 +4897,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Kodcommit: 85fb49c7c8bf6cbc5859a783299e5bddcdfc13e9. Första uppdateringen av testet pekade fortfarande på den gamla separata `continue`-filtreringen. Den gemensamma hjälparen använder i stället en kombinerad kontroll och returnerar en tom lista för okända/ogiltiga värden.
 - Testet är korrigerat för att verifiera den faktiska implementationen i `CalculationResultCards.jsx`; ingen appkod eller beräkningslogik ändras.
 - CI och Preview för den senaste korrigeringen inväntas. Senast skapade Preview för kodändringen är commit `8cf9577`; senast tidigare verifierade Preview före denna arbetsinsats är `51904af`. Production är orörd.
+
+
+## 2026-12-14 – CI godkänd, Preview spärrad av Vercel-kvot
+- CI-körning `49317868449` för commit `de30d47a766239f1eb1a33ed63ef9215ef5e42c9` är grön: npm test, npm run build och Deno-kontrollen passerade.
+- Den korrigerade testsviten passerar nu samtliga 261 tester.
+- Befintlig Preview `https://more-maskiner-nwygouuy4-mhnsti-coder.vercel.app` är READY på commit `8cf9577`. Den innehåller appändringarna men inte den efterföljande testfilskorrigeringen.
+- Försök att skapa ny Preview för korrigerad commit stoppades av Vercel med 402 `api-deployments-free-per-day`: gränsen är nådd och Vercel anger att ny deployment kan försökas om 24 timmar. Ingen Production-deployment eller promotion har gjorts.
+- Nästa steg: när Vercel-kvoten återställts skapas en Preview från aktuell branch/HEAD och användaren testar resultatvyn, Projektarkivet och inköps-PDF:en.
