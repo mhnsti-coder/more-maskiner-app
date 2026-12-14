@@ -9,8 +9,8 @@ test('clicking an existing facade marker does not bubble into placement of a new
 
 test('project PDF uses the shared ByggKalk footer while retaining the company logo in its header', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(source, /import \\{jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl, downloadReportPdf\\} from '\\.\\/pdfExport\\.js'/);
-  assert.match(source, /addByggKalkPdfFooter\(pdf\)/);
+  assert.ok(source.includes("import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl, downloadReportPdf} from './pdfExport.js'"));
+  assert.match(source, /addByggKalkPdfFooter\\(pdf\\)/);
   assert.match(source, /companyLogoDataUrl/);
 });
 
@@ -49,10 +49,11 @@ test('window and door section uses the same outer card styling as project calcul
   assert.match(styles, /\.project-facades\{margin:18px 0;padding:15px;background:#1b1c1e;border:1px solid #383a3d;border-radius:11px;color:#eee\}/);
 });
 
+
 test('project purchase list excludes time estimates and leaves missing dimensions for supplier completion', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(source, /calculations\.filter\(item=>item\.calculation_type!=='time_estimate'\)/);
-  assert.match(source, /Inköpslista – '\+projectLabel\(project\)/);
-  assert.match(source, /Dimension: kompletteras hos bygghandeln/);
-  assert.match(source, /Inköpslista PDF/);
+  assert.ok(source.includes("calculations.filter(item=>item.calculation_type!=='time_estimate')"));
+  assert.ok(source.includes("Inköpslista – '+projectLabel(project)"));
+  assert.ok(source.includes("Dimension: kompletteras hos bygghandeln"));
+  assert.ok(source.includes("Inköpslista PDF"));
 });
