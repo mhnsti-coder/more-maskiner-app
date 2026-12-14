@@ -5014,3 +5014,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Viktigt ursprungligt krav: PDF:er ska redovisa färdiga resultat, valda dimensioner och inköpsmängder – aldrig fullständig indata eller mellanled. Resultatpresentation ska vara konsekvent mellan live-resultat, Projektarkiv och PDF. Boxar utan dimensionsval ska inte få påhittad dimensionsruta. Trall ska endast visa vald standardlängd, inte alla jämförelsealternativ.
 - Nästa steg: (1) kontrollera senaste GitHub CI för branch HEAD `7d4f36a`; (2) skapa/kontrollera Vercel Preview från exakt HEAD; (3) användartesta höjdinmatningen, öppna projekt i Projektarkivet, verifiera att väggresultat inte dubbleras, klicka på arbetstidsraden, granska Inköpslista-PDF och övriga beräknings-PDF:er; (4) dokumentera testutfall. Ändra inte fler saker utan att användaren rapporterat testresultat eller godkänt nästa avgränsade moment.
 - Ingen Production-deploy, ingen merge till `main`, ingen ändring av ByggKalk.se. Överlämningsfilerna ska uppdateras efter varje utvecklingsmoment.
+
+
+## 2026-12-14 – Användartest: höjdfältet kraschar fortfarande
+- Användaren har testat och bekräftat att skärmen fortfarande blir svart när höjd ska fyllas i i Reglar, stomme & panel. Den tidigare ändringen i `src/main.jsx` (vänta tills alla påbörjade ytor har både längd och höjd) löste alltså INTE felet i praktiken. Markera inte buggen som löst.
+- Ingen ny appkodändring gjord efter denna återrapportering. Nästa chatt ska fortsätta felsökningen i den befintliga koden och inte upprepa den tidigare lösningen som om den vore tillräcklig.
+- GitHub CI för branch HEAD `7d4f36acc01ee119ac7d4bf5938804108afe45e9` är SUCCESS (run 49344746570).
+- Försök att skapa ny Preview från exakt HEAD `7d4f36a` nekades av Vercel med 402 `api-deployments-free-per-day`; Vercel anger att ny deployment kan försökas om 24 timmar. Den senast READY Preview är äldre commit `1d0dfdc`, så den verifierar inte hela aktuell branch.
+- Vercels aggregerade runtime error-kontroll för senaste 24 timmarna returnerade inga runtime errors; det utesluter inte ett klientfel i React i höjdfältet.
+- Nästa steg: analysera hela väggformulärets state-/renderflöde och beräkningsresultat vid tangenttryckning; lägg till ett reproducerbart test eller tydlig felgräns/loggning om det behövs. Ändra inte bara beräkningsvillkoret igen utan att identifiera renderfelet. När Vercel-kvoten återställts, skapa Preview från aktuell HEAD och testa höjdfältet innan andra moment godkänns.
