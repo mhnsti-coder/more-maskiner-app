@@ -4553,3 +4553,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Försök att skapa Preview från senaste dokumentationscommit `424437216f6d1c4bef17e685f3169eb5c36136df` (som innehåller diagnostikkomponenten) nekades av Vercel med HTTP 402 `api-deployments-free-per-day`, `retryAfter: 86400`.
 - Ingen ny deployment skapades. Ingen Production-miljö berördes.
 - Diagnostikändringen ligger kvar i rätt branch men kan inte testas förrän Vercel-kvoten återställts. Skapa inte Preview från äldre kod; nästa försök ska använda senaste branch HEAD.
+
+
+## 2026-12-14 – Klientfelet från diagnostik-Preview identifierat och import korrigerad
+- Användaren testade diagnostik-Preview och skickade felbild med exakt fel: `Can't find variable: removeDuplicateDimensionCards`.
+- Orsak verifierad i källkoden: `src/main.jsx` anropade `removeDuplicateDimensionCards(...)` i resultatvyer och PDF-export. Funktionen är exporterad från `src/CalculationResultCards.jsx`, men saknades i importlistan i `main.jsx`.
+- Riktad korrigering: `removeDuplicateDimensionCards` har lagts till i den befintliga named importen från `CalculationResultCards.jsx`. Ingen beräkningslogik eller resultatpresentation ändras.
+- Regressionstestet i `src/appStructure.test.mjs` kontrollerar nu både importen i `main.jsx` och att hjälpfunktionen exporteras från komponentfilen.
+- Kvar: verifiera CI/test/build, skapa ny Vercel Preview från aktuell branch-HEAD, testa de fyra tidigare berörda boxarna samt PDF-export. Felet är inte markerat som löst förrän användaren testat den nya Preview-versionen.
+- Endast branch `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring i `main`, Production eller ByggKalk.se.
