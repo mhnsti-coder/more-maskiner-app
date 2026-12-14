@@ -111,7 +111,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   loadCompanyMembers();
   return ()=>{active=false;};
  },[company.id]);
- const open=async id=>{setBusy(true);setError('');try{
+ const open=async id=>{setBusy(true);setError('');setWorkTimeSummary([]);setWorkTimeError('');try{
   const [nextBundle,calcResponse,nextDocuments,workTimeResponse]=await Promise.all([
     getProjectBundle(id,company.id),
     supabase.from('build_saved_calculations').select('id,title,calculation_type,input_values,result_values,created_at,user_id').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false}),
@@ -282,7 +282,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
- <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button><button type="button" className="secondary-btn" onClick={createWorkTimePdf} disabled={busy}><Printer size={16}/> Visa arbetstid PDF</button></div>
+ <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button><button type="button" className="secondary-btn" onClick={createWorkTimePdf} disabled={busy||Boolean(workTimeError)}><Printer size={16}/> Visa arbetstid PDF</button></div>
  <section className="project-summary">
   <b>Projektstatus: {bundle.project.status==='planned'?'Planerat':bundle.project.status==='active'?'Aktivt':'Avslutat'}</b>
   {bundle.project.status==='planned'&&<form className="project-start-date-form" onSubmit={saveStartDate}><label>Startdatum<input type="date" value={startDateDraft} onChange={e=>setStartDateDraft(e.target.value)} required/></label><button className="secondary-btn" disabled={busy||!bundle.project.start_date}>Spara startdatum</button></form>}
