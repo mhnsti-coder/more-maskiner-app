@@ -4419,3 +4419,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Valda fält: materialdimension för relevanta materialgrupper; valda dimensioner/c/c per väggyta; tralldimension; bräd-/panel-/lockläktsdimension; foderbredd i Smyg & foder samt Fönster & dörrar.
 - Inga formler, beräkningsregler, valbara alternativ eller andra funktioner ska ändras. PDF:ens befintliga layout behålls.
 - Ändrade filer: src/CalculationResultCards.jsx, src/main.jsx, src/ProjectsWorkspace.jsx, src/FenceCladdingCalculator.jsx. Tester och CI/Preview ska verifieras innan användartest.
+
+- Testuppföljning: CI fångade ett fel i själva testfilens regex-assertion (inte i applikationskoden). Assertionen är korrigerad i `src/appStructure.test.mjs`; ny CI-körning inväntas.
