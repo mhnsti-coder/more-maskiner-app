@@ -187,8 +187,6 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      addRow('Stående reglar – '+title,result.totalStandingStuds,'Dimension: kompletteras hos bygghandeln');
      const structure=result.structureLpm||{};
      (structure.rows||[]).filter(row=>Number(row.purchaseCount)>0).forEach(row=>addRow(row.label+' – '+title,row.purchaseCount,'Dimension: kompletteras hos bygghandeln · '+displayNumber(structure.stockLengthM||stockLength)+' m inköpslängd'));
-    }else{
-     purchaseRows.push([title,'Mängd och dimension kompletteras hos bygghandeln']);
     }
    });
    const sections=[{title:'Projektuppgifter',rows:projectRows}];
@@ -204,7 +202,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     companyName:company.name,
     companyLogoPath:company.logo_path||'',
     title:'Inköpslista – '+projectLabel(project),
-    subtitle:'Materialunderlag från projektets sparade beräkningar. Saknade dimensioner kompletteras hos bygghandeln.',
+    subtitle:'Projektuppgifter och fullständiga resultat från projektets sparade beräkningar. Inköpsmängder visas separat där de finns.',
     purchaseRows,
     sections,
     filename:'byggkalk-inkopslista-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
