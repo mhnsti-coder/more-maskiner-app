@@ -733,3 +733,31 @@
 .project-create-notes{grid-column:1/-1}
 .project-create-notes textarea{display:block;width:100%;min-height:70px;margin-top:6px;padding:11px;background:#101112;color:#fff;border:1px solid #444;border-radius:8px}
 @media(max-width:600px){.project-creation-fields{grid-template-columns:1fr}.save-destination-create>.primary-btn{width:100%;justify-self:stretch}}
+
+
+/* Projektväljare i sparpanelen: visa status och dölj avslutade projekt. */
+.save-project-picker{position:relative;width:100%;min-width:0}
+.save-project-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box;width:100%;min-height:48px;padding:10px 13px;border:1px solid #45474a;border-radius:8px;background:#101112;color:#b8b8b8;font:inherit;font-weight:400;list-style:none;cursor:pointer}
+.save-project-picker>summary::-webkit-details-marker{display:none}
+.save-project-picker>summary>span{display:flex;align-items:center;gap:8px;min-width:0}
+.save-project-picker>summary>svg{flex:0 0 auto;color:#aaa;transition:transform .15s}
+.save-project-picker[open]>summary>svg{transform:rotate(180deg)}
+.save-project-picker>summary:focus-visible{outline:2px solid #d94a4a;outline-offset:2px}
+.save-project-picker>summary[aria-disabled="true"]{opacity:.6;pointer-events:none}
+.save-project-picker>summary.has-selection{color:#f4f4f5}
+.save-project-status-dot{width:9px;height:9px;flex:0 0 auto;border-radius:50%}
+.save-project-status-dot.planned{background:#438ed4}
+.save-project-status-dot.active{background:#39a879}
+.save-project-selected-status{flex:0 0 auto;font-size:12px;font-weight:750}
+.save-project-selected-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.save-project-options{position:absolute;z-index:40;top:calc(100% + 6px);left:0;right:0;display:flex;flex-direction:column;max-height:250px;overflow-y:auto;border:1px solid #45474a;border-radius:9px;background:#1a1c1e;box-shadow:0 12px 30px rgba(0,0,0,.48);-webkit-overflow-scrolling:touch}
+.save-project-options>p{margin:0;padding:14px;color:#aaa;font-size:13px}
+.save-project-option{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:12px;border:0;border-bottom:1px solid #34373a;background:transparent;color:#eee;text-align:left;font:inherit;cursor:pointer}
+.save-project-option:last-child{border-bottom:0}
+.save-project-option:active,.save-project-option.selected{background:#292c2f}
+.save-project-option:focus-visible{outline:2px solid #d94a4a;outline-offset:-2px}
+.save-project-status-badge{flex:0 0 auto;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:750;line-height:1.2}
+.save-project-status-badge.planned{background:#173f70;border:1px solid #3979b9;color:#e5f1ff}
+.save-project-status-badge.active{background:#174d39;border:1px solid #3a936b;color:#e5fff2}
+.save-project-option-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
+.save-project-option>svg{flex:0 0 auto;color:#fff}
