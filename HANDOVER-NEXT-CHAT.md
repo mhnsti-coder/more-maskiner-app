@@ -1,3 +1,22 @@
+# SENASTE ÄNDRING – Inköpslista från Projektarkivet (14 december 2026)
+
+- Ändringen är gjord endast i `src/ProjectsWorkspace.jsx`.
+- Projektarkivets PDF-åtgärd heter nu **Inköpslista PDF** och dokumentets titel är **Inköpslista – [projektnamn]**.
+- PDF:en använder materialmängder från projektets sparade beräkningar och håller varje beräkning/materialrad separat. Ingen summering mellan olika beräkningar görs.
+- Stöd i aktuell kod för sparade beräkningstyper:
+  - **Trall:** dimension när den finns, antal rekommenderade inköpsbrädor och inköpslängd, bjälkar samt skruv. Saknad dimension anges för komplettering hos bygghandeln.
+  - **Staket & panel:** rekommenderat antal inköpslängder samt brädmått/kaplängd/inköpslängd när de finns.
+  - **Vägg:** rekommenderat antal regellängder, c/c där det finns, inköpslängd och separat antal stående reglar. Dimension som saknas lämnas för manuell komplettering.
+  - Övriga materialberäkningstyper som inte har särskild inköpsmappning visas med tydlig uppgift om att mängd och dimension kompletteras hos bygghandeln; inga värden räknas fram eller gissas.
+- **Tidsuppskattning filtreras bort** och används inte i inköpslistan.
+- Projektuppgifter visas separat ovanför inköpsraderna. Ingen ändring av beräkningsmotor, sparade beräkningar, Dagbok eller projektdata.
+- Kodcommits för detta moment: `921c17f`, `2cc0b01`, `15ef075`, `0744a8c` (senaste kodcommit).
+- **Build/Preview/manuellt test:** ännu inte verifierat i denna dokumentationspost. Vänta med användartest tills Preview är READY från aktuell HEAD. Kontrollera särskilt trall, staket och vägg samt sidbrytning/utskrift.
+- Aktiv branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring i main, Production eller ByggKalk.se.
+- Obligatorisk rutin: både HANDOVER-NEXT-CHAT.md och STATUS.md uppdateras efter varje utvecklingsmoment.
+
+---
+
 # SENASTE ÄNDRING – Gemensam projektväljare med status i hela appen (14 december 2026)
 
 - **Kod-HEAD:** `f32dc0b8860cd414bba5e53a6132fdb7669ce824`.
