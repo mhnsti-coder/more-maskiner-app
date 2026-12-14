@@ -7,7 +7,7 @@
 - **Vercel Preview:** READY – https://more-maskiner-1kmewkn0g-mhnsti-coder.vercel.app (deployment `dpl_8rJ4ZYdeyJzdp4js7azSjuHPFdkM`).
 - Dagboken har nytt arbetsmomentsfält under projekt. Valen kommer endast från det valda projektets sparade Tidsuppskattningar. Inga egna moment kan skapas i Dagboken.
 - Dagboken visar tid per projekt/moment och inkluderar momentet i registreringsvyn/PDF. Befintliga kommentarer och gamla registreringar bevaras.
-- Projektarkivet visar summerad arbetstid för alla personer som registrerat tid i just det öppnade projektet: per person, per moment, personsubtotal, momentsumma och projekttotal.
+- Projektarkivet visar summerad arbetstid för alla personer som registrerat tid i just det öppnade projektet: per person, per moment, personsubtotal, momentsumma och projekttotal. RPC-funktionen kräver aktiv företagsmedlem via `private.is_company_member`, vilket även nekar spärrade företag.
 - Ny knapp **Visa arbetstid PDF** bredvid **Inköpslista PDF**. PDF-underlaget är avgränsat till valt projekt.
 - Nya filer: `src/projectDiaryWorkMoments.js`, `src/projectDiaryWorkMoments.test.mjs`, `supabase/migrations/20261214170000_project_diary_work_moments.sql`.
 - Ändrade filer: `src/ProjectDiary.jsx`, `src/ProjectsWorkspace.jsx`, `src/style.css`, `src/projects.css`.
