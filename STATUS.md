@@ -4933,3 +4933,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändrade filer: src/CalculationResultCards.jsx, src/main.jsx, src/ProjectsWorkspace.jsx, src/FenceCladdingCalculator.jsx. Tester och CI/Preview ska verifieras innan användartest.
 
 - Testuppföljning: CI fångade ett fel i själva testfilens regex-assertion (inte i applikationskoden). Assertionen är korrigerad i `src/appStructure.test.mjs`; ny CI-körning inväntas.
+
+- Akut Preview-fel 14 december: Projektarkivet kraschade när ett projekt med beräkningar öppnades. Orsak: `ProjectsWorkspace.jsx` skickade dimensionskort som objekt `{label,value}` till `ResultMetricCards`, medan komponenten tidigare endast hanterade tupler `[label,value]`. Komponenten är nu korrigerad för båda formaten och har null-skydd för eventuella tomma yt-/radposter. Inväntar ny CI och Preview-kontroll.
