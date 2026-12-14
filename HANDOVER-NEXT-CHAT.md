@@ -1,5 +1,12 @@
 
 
+## 2026-12-14 – Märkning flyttas till projekt och medlemslista rättas
+- Den gemensamma Märkning-rutan tas bort från alla beräkningsflöden. Nya fristående beräkningar sparar inte längre en egen märkning. Äldre sparade data lämnas orörda tills de redigeras och sparas på nytt.
+- Projektets befintliga fält `project_number` visas som **Märkning** i Skapa Projekt. Databasschema och befintliga projektvärden ändras inte.
+- Medarbetarlistan hämtar samtliga företagsposter från `company-list-members`, deduplicerar på användar-ID och utesluter endast den faktiskt inloggade användaren från valbara medlemmar. För den egna kontoraden prioriteras inloggad användares metadata/e-post framför ett eventuellt gammalt namn i medlemsraden. Fallback hämtar hela `company_members`-listan och visar laddnings-/felstatus.
+- Inga ändringar i beräkningslogik, befintliga projekt, projektkopplingar eller Dagbokens tidsregistrering. CI/Preview för denna korrigering inväntas.
+
+
 ## 2026-12-14 – CI-fynd och korrigeringssteg
 - Första samlade committen är `67821405e4289aadce223432cafc7b7c92ed52f6`. GitHub Actions hittade testjusteringar som behövs efter att projektboxen flyttats: huvudmenyn har avsiktligt `onCreateProject` endast för nya startsidesboxen, och Tidsuppskattningstestet ska nu förvänta sig namnet **Våra Projekt**.
 - CI visade även att den nya komponentfilen behöver läggas in som ett Git-blobobjekt så att den ingår i branchens träd. Detta korrigeras i nästa commit.

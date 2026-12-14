@@ -3,16 +3,13 @@ import { Save, FolderOpen, FileText } from 'lucide-react';
 import ProjectStatusPicker from './ProjectStatusPicker.jsx';
 
 export default function SaveDestinationPanel({
-  name = '', onNameChange, marking = '', onMarkingChange, projects = [], projectId = '', onProjectChange,
+  name = '', onNameChange, projects = [], projectId = '', onProjectChange,
   onSaveCalculation, onSaveToProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
 }) {
   return <div className="save-destination-panel">
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
       <button type="button" className="primary-btn" onClick={onSaveCalculation} disabled={busy || !canSave}><Save size={16}/>Spara beräkning</button>
-    </div>
-    <div className="save-destination-row">
-      <label><span>Märkning (frivillig – för fakturering)</span><input value={marking} onChange={event => onMarkingChange?.(event.target.value)} placeholder="Kan vara samma som projektnamnet" disabled={busy}/></label>
     </div>
     <div className="save-destination-row">
       <label><span>Spara till projekt</span>

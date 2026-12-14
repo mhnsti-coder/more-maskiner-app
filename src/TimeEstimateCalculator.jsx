@@ -54,7 +54,6 @@ export default function TimeEstimateCalculator({
 }) {
   const [lines, setLines] = useState(() => initialValue?.lines || []);
   const [estimateTitle, setEstimateTitle] = useState(initialValue?.title || 'Tidsuppskattning');
-  const [marking, setMarking] = useState(initialValue?.marking || '');
   const [itemSearch, setItemSearch] = useState('');
   const [searchedQuery, setSearchedQuery] = useState('');
   const [showSearchResults, setShowSearchResults] = useState(true);
@@ -156,7 +155,7 @@ export default function TimeEstimateCalculator({
     setBusy(true); setError(''); setStatus('');
     try {
       const targetProjectId = destination === 'project' ? projectChoice : '';
-      const input = { title: estimateTitle.trim() || 'Tidsuppskattning', lines, projectId: targetProjectId, marking: marking.trim() };
+      const input = { title: estimateTitle.trim() || 'Tidsuppskattning', lines, projectId: targetProjectId };
       const saved = await onSave({
         title: input.title, input, result: calculation,
         projectId: targetProjectId,
@@ -165,7 +164,6 @@ export default function TimeEstimateCalculator({
       const projectName = saved?.projectName || projectLabel(projects.find(project => project.id === targetProjectId));
       setLines([]);
       setEstimateTitle('Tidsuppskattning');
-      setMarking('');
       setItemSearch('');
       setSearchedQuery('');
       setShowSearchResults(true);
@@ -186,7 +184,7 @@ export default function TimeEstimateCalculator({
     try {
       await downloadTimeEstimatePdf({
         companyId: company.id, companyName: company.name, companyLogoPath: company.logo_path || '',
-        title: estimateTitle, marking: marking.trim(), project: selectedProject || null,
+        title: estimateTitle, project: selectedProject || null,
         lines: calculation.lines, totalReferenceHours: calculation.totalReferenceHours,
         totalOwnHours: calculation.totalOwnHours, notices: calculation.notices,
       });
@@ -322,7 +320,7 @@ export default function TimeEstimateCalculator({
     <section className="te-panel">
       <h2>2. Spara tidsuppskattningen</h2>
       <SaveDestinationPanel
-        name={estimateTitle} onNameChange={setEstimateTitle} marking={marking} onMarkingChange={setMarking} projects={projects}
+        name={estimateTitle} onNameChange={setEstimateTitle} projects={projects}
         projectId={projectChoice} onProjectChange={setProjectChoice}
         onSaveCalculation={()=>save('saved')} onSaveToProject={()=>save('project')}
         onShowPdf={exportPdf}
