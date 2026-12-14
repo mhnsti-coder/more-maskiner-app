@@ -332,7 +332,7 @@ export async function downloadSavedCalculationsPdf({companyId,companyName,compan
   const sections=saved.map(item=>({
     title:String(item.toolName||'Beräkning'),
     rows:[
-      ...(item.projectName?[['Märkning',item.projectName]]:[]),
+      ...(String(item.data?.marking||'').trim()?[['Märkning',String(item.data.marking).trim()]]:[]),
       ['Beräkning',String(item.title||item.toolName||'Beräkning')],
       ['Sparad',new Date(item.createdAt).toLocaleString('sv-SE')],
       ...flatten(item.data||{}).map(([label,value])=>['Indata / '+label,value]),
@@ -344,7 +344,7 @@ export async function downloadSavedCalculationsPdf({companyId,companyName,compan
 
 export async function downloadTimeEstimatePdf({
   companyId, companyName, companyLogoPath = '', title = 'Tidsuppskattning',
-  project = null, lines = [], totalReferenceHours = 0, totalOwnHours = 0, notices = [],
+  project = null, marking = '', lines = [], totalReferenceHours = 0, totalOwnHours = 0, notices = [],
 }) {
   const logoDataUrl = await getCompanyLogoDataUrl(companyId, companyLogoPath);
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -386,6 +386,7 @@ export async function downloadTimeEstimatePdf({
   pdf.text(titleLines, left, y); y += titleLines.length * 8 + 3;
   pdf.setFont('helvetica', 'normal'); pdf.setFontSize(10); pdf.setTextColor(65, 65, 65);
   if (project?.name) { pdf.text('Projekt: ' + String(project.name), left, y); y += 5; }
+  if (String(marking || '').trim()) { const markingLines = pdf.splitTextToSize('Märkning: ' + String(marking).trim(), right - left); pdf.text(markingLines, left, y); y += markingLines.length * 5; }
   if (project?.customer) { pdf.text('Kund: ' + String(project.customer), left, y); y += 5; }
   if (project?.address) { pdf.text('Adress: ' + String(project.address), left, y); y += 5; }
   y += 4;

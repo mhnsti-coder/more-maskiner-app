@@ -3,7 +3,7 @@ import { Save, FolderOpen, Plus, FileText } from 'lucide-react';
 import ProjectCreationFields, { projectLabel } from './ProjectCreationFields.jsx';
 
 export default function SaveDestinationPanel({
-  name = '', onNameChange, projects = [], projectId = '', onProjectChange,
+  name = '', onNameChange, marking = '', onMarkingChange, projects = [], projectId = '', onProjectChange,
   newProject = {}, onNewProjectChange, onSaveCalculation, onSaveToProject,
   onCreateProject, onShowPdf, busy = false, canSave = true, status = '', error = '',
 }) {
@@ -12,6 +12,9 @@ export default function SaveDestinationPanel({
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
       <button type="button" className="primary-btn" onClick={onSaveCalculation} disabled={busy || !canSave}><Save size={16}/>Spara beräkning</button>
+    </div>
+    <div className="save-destination-row">
+      <label><span>Märkning (frivillig – för fakturering)</span><input value={marking} onChange={event => onMarkingChange?.(event.target.value)} placeholder="Kan vara samma som projektnamnet" disabled={busy}/></label>
     </div>
     <div className="save-destination-row">
       <label><span>Spara till projekt</span><select value={projectId} onChange={event => onProjectChange?.(event.target.value)} disabled={busy}><option value="">Välj projekt</option>{projects.map(project => <option key={project.id} value={project.id}>{projectLabel(project)}</option>)}</select></label>
