@@ -56,7 +56,7 @@ const ENUMS = {
   none:'Inget', loose:'Endast lös råspont', boardsOnly:'Endast råspontluckor', both:'Båda',
   percent:'Procent', decrease:'Minska', increase:'Öka'
 };
-const SKIP = new Set(['id','uuid','created_at','updated_at','createdAt','updatedAt','user_id','project_id']);
+const SKIP = new Set(['id','uuid','created_at','updated_at','createdAt','updatedAt','user_id','project_id','photo','image','imageUrl','photoData','blob','base64','mimeType']);
 const UNIT_KEYS = {
   length:'m', lengthM:'m', lengthDm:'dm', widthDm:'dm', heightDm:'dm', widthMm:'mm', heightMm:'mm',
   wallLengthM:'m', wallHeightM:'m', stockLengthM:'m', boardLengthM:'m', pieceLengthM:'m',
