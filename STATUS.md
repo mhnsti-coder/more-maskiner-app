@@ -5130,3 +5130,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - **Skapa Projekt** ska stödja tilldelning av **flera anställda till samma projekt** – inte bara en anställd.
 - Kalendern ska kunna visa projektets bemanning och registrerad faktisk arbetstid per arbetare från Dagboken.
 - Detta ersätter tidigare formulering om en anställd. Kalender & planering är fortsatt prio 1; projektboxen är ett senare moment.
+
+
+## 2026-12-14 – Ändrad arbetsordning: projektgrund före kalender
+
+- Användaren har beslutat att bygga projektgrunden först för att ge Kalender & planering en färdig struktur att koppla till.
+- **Ny ordning:** (1) **Skapa Projekt** med projektuppgifter och tilldelning av flera anställda per projekt, (2) koppla till befintligt arkiv och byt visningsnamn till **Våra Projekt** utan att förlora befintlig funktionalitet, (3) bygg **Kalender & planering** och koppla den till projekt, bemanning och faktisk arbetstid per arbetare från Dagboken.
+- Dagbokens nuvarande registrering ska bevaras oförändrad och fortsätta vara källan för faktisk arbetstid.
+- Bevara befintlig efterhandskoppling av sparade beräkningar till projekt samt sparande utan projekt under **Sparade beräkningar**.
+- Denna arbetsordning ersätter tidigare anteckningar om att Kalender & planering ska implementeras först. Ingen kodändring är gjord genom detta beslut; endast planeringen ändras.
