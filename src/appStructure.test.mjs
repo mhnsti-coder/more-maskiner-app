@@ -377,7 +377,7 @@ test('Saved calculations PDF uses Swedish labels and formatted values', () => {
   assert.match(pdfExport, /buildDimensionCards\(calculation\.input_values,calculation\.result_values,item\.tool\)/);
   assert.doesNotMatch(pdfExport, /flatten\(inputData\)/);
   assert.doesNotMatch(pdfExport, /Indata \/ /);
-  assert.match(pdfExport, /Resultat/);
+  assert.match(pdfExport, /resultCards\.map\(card=>\[card\.label,card\.value\]\)/);
 });
 
 test('Saved-calculation PDF does not expose untranslated technical field names', () => {
@@ -434,7 +434,7 @@ test('TRALL length choice is exclusive, highlights the recommendation, and feeds
   assert.match(main, /checked=\{option\.boardLengthM===result\.selectedStockLengthM\}/);
   assert.match(main, /boardLength:String\(option\.boardLengthM\)/);
   assert.match(main, /trall-best-row/);
-  assert.match(main, /buildCalculationPresentation\(d,result\)\.map/);
+  assert.match(main, /buildCalculationResultCards\(\{calculation_type:active,input_values:d,result_values:result\}\)/);
   assert.match(main, /valdStandardlangd:\(result\?\.selectedStockLengthM\?\?input\.boardLength\?\?'–'\)\+' m'/);
   assert.match(main, /buildPurchaseRows\(active,d,result\)/);
   assert.match(main, /selectedAlternative=result\.alternatives\?\.find\(option=>Number\(option\.boardLengthM\)===Number\(result\.selectedStockLengthM\)\)/);
