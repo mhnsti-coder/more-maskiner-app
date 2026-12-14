@@ -5249,3 +5249,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Endast presentationen i projektlistan ändras. Projektdata och sparfunktion lämnas orörda.
 - Medarbetarrutan visar avsiktligt endast övriga medarbetare: den inloggade skaparen läggs automatiskt till som projektmedlem. Därför visas Testing Testing när Mikael är inloggad och Mikael när Testing är inloggad. Ingen namnbytesändring görs utifrån detta test.
 - CI och Preview återstår. Endast utvecklingsgrenen; ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-14 – Förtydligad projektmedlemsinformation
+- I **Skapa Projekt** visas nu en tydlig informationsruta: **Du är redan med i projektet**. Den förklarar att skaparen automatiskt blir projektmedlem och inte ska väljas igen.
+- Texten vid medarbetarlistan säger uttryckligen att användaren ska markera övriga medarbetare.
+- Endast information/presentation ändras. Befintlig medlemslogik och projektdata lämnas orörda.
+- CI och Preview återstår. Endast utvecklingsgrenen; ingen Production-deploy eller merge till `main`.
