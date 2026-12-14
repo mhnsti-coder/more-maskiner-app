@@ -4723,3 +4723,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Vercel-checken rapporterar fortfarande build-rate-limit (HTTP 402 / `api-deployments-free-per-day`). Ingen Preview för aktuell HEAD är verifierad ännu.
 - Nästa steg: invänta att Vercel-kvoten tillåter ny Preview. Kontrollera att deploymenten byggts från aktuell branch HEAD `c95e811` eller senare innan användaren testar båda visningsplatserna. Ändra inget annat.
 - Ingen merge, ingen ändring i `main`, ingen Production-publicering och ingen ändring på ByggKalk.se.
+
+
+## Rättelse – Dagbokens arbetsmoment hämtas från Projektarkivet (14 december 2026)
+- Användarens krav är att arbetsmomenten väljs från det som redan är sparat under det valda projektet i **Projektarkivet**. **Tidsuppskattning är helt fristående och får inte användas, kopplas in eller ändras.**
+- Felet i föregående implementation var att `ProjectDiary.jsx` hämtade endast `build_saved_calculations` med `calculation_type='time_estimate' och byggde alternativen från tidsuppskattningens rader. Detta var fel källa.
+- Datakontroll av projektet **Mickes Altan** i Supabase visade två sparade poster i Projektarkivets `build_saved_calculations`: **Reglar, stomme & panel** (`wall`) och **Trall** (`trall`). De är de arbetsmoment som ska kunna väljas i Dagboken för projektet.
+- Rättelse på endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`: Dagboken hämtar nu sparade projektposter (ID och titel) från `build_saved_calculations`, filtrerar bort `time_estimate` och använder respektive sparad post som arbetsmoment. Varje val är bundet till postens ID och titel. Inga poster från andra projekt kan visas.
+- Felmeddelandet/valideringstexten hänvisar nu till Projektarkivet. Hjälparen har förenklats och använder inte längre tidsuppskattningens beräkningsmotor eller data.
+- Regressionstestet verifierar att sparade projektposter visas, att tidsuppskattning utesluts och att poster från andra projekt inte blandas in.
+- Kodcommits: `7d9ebd1` (hjälpare), `26659d6` (test), `ef3cc81` (Dagboken). CI och aktuell Vercel Preview ska verifieras innan användaren testar igen.
+- Ingen databasändring gjord i denna rättelse. Den tidigare dagboksmigrationen finns kvar; inga ändringar i `TimeEstimateCalculator`, tidsuppskattningsdata, beräkningsmotor eller dess sparflöde. Ingen ändring i `main`, Production eller ByggKalk.se.
