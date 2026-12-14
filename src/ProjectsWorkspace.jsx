@@ -256,7 +256,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <p>{bundle.project.customer}{bundle.project.address?' · '+bundle.project.address:''}</p>
- <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Visa PDF</button></div>
+ <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button></div>
  <section className="project-summary">
   <b>Projektstatus: {bundle.project.status==='planned'?'Planerat':bundle.project.status==='active'?'Aktivt':'Avslutat'}</b>
   {bundle.project.status==='planned'&&<form className="project-start-date-form" onSubmit={saveStartDate}><label>Startdatum<input type="date" value={startDateDraft} onChange={e=>setStartDateDraft(e.target.value)} required/></label><button className="secondary-btn" disabled={busy||!bundle.project.start_date}>Spara startdatum</button></form>}
