@@ -1,35 +1,14 @@
-import { buildCompanyInsightTimeEstimate } from './companyInsightTimeEstimate.js';
-
-const momentKey = line => [
-  String(line.category || 'Arbetsmoment').trim(),
-  String(line.point || '').trim(),
-  String(line.activity || 'Arbetsmoment').trim(),
-].join('::');
-
 export function buildProjectWorkMoments(calculations = []) {
-  const moments = new Map();
-  calculations
-    .filter(item => item?.calculation_type === 'time_estimate' && item?.project_id)
-    .forEach(item => {
-      const summary = buildCompanyInsightTimeEstimate(item.input_values || {}, item.result_values || {});
-      summary.lines.forEach(line => {
-        const activity = String(line.activity || 'Arbetsmoment').trim();
-        const category = String(line.category || 'Arbetsmoment').trim();
-        const point = String(line.point || '').trim();
-        const id = momentKey({ activity, category, point });
-        if (moments.has(id)) return;
-        moments.set(id, {
-          id,
-          name: activity,
-          label: activity,
-          detail: category + (point ? ' · Punkt ' + point : ''),
-          savedCalculationId: item.id,
-        });
-      });
-    });
-  return [...moments.values()].sort((a, b) =>
-    a.label.localeCompare(b.label, 'sv') || a.detail.localeCompare(b.detail, 'sv')
-  );
+  return calculations
+    .filter(item => item?.project_id && item?.calculation_type !== 'time_estimate')
+    .filter(item => String(item?.title || '').trim())
+    .map(item => ({
+      id: String(item.id),
+      name: String(item.title).trim(),
+      label: String(item.title).trim(),
+      calculationType: item.calculation_type || '',
+      savedCalculationId: item.id,
+    }));
 }
 
 export function buildProjectWorkTimeSummary(rows = []) {
