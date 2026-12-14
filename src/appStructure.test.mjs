@@ -518,3 +518,11 @@ test('project list cards display the saved project start date', () => {
   assert.match(workspace, /Startdatum \{startDate\}/);
   assert.match(workspace, /p\.start_date\?new Date\(p\.start_date\+'T00:00:00'\)\.toLocaleDateString\('sv-SE'\)/);
 });
+
+
+test('create project clearly explains that the creator is already a project member', () => {
+  const workspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(workspace, /Du är redan med i projektet/);
+  assert.match(workspace, /Du behöver inte välja dig själv här/);
+  assert.match(workspace, /Markera de övriga medarbetare/);
+});
