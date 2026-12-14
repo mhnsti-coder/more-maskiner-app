@@ -98,13 +98,6 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    const project=bundle.project;
    const displayNumber=value=>value===null||value===undefined||value===''?'–':new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value));
    const statusLabel=({planned:'Planerat',active:'Aktivt',completed:'Avslutat',archived:'Avslutat'})[project.status]||project.status||'–';
-   const projectRows=[
-    ['Projektnamn',project.name||'–'],
-    ...(project.project_number?[['Projektnummer',project.project_number]]:[]),
-    ['Startdatum',project.start_date?new Date(project.start_date+'T00:00:00').toLocaleDateString('sv-SE'):'–'],
-    ['Status',statusLabel],
-    ...(project.customer?[['Kund / arbetsplats',project.customer]]:[])
-   ];
    const purchaseRows=[];
    const addRow=(label,quantity,detail='')=>{
     if(quantity===null||quantity===undefined||quantity===''||Number(quantity)===0)return;
@@ -142,7 +135,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      (structure.rows||[]).filter(row=>Number(row.purchaseCount)>0).forEach(row=>addRow(row.label+' – '+title,row.purchaseCount,'Dimension: kompletteras hos bygghandeln · '+displayNumber(structure.stockLengthM||stockLength)+' m inköpslängd'));
     }
    });
-   const sections=[{title:'Projektuppgifter',rows:projectRows}];
+   const sections=[];
    calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
     const input=item.input_values||{},result=item.result_values||{};
     const title=item.title||calculationLabel(item.calculation_type);
@@ -160,7 +153,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     companyName:company.name,
     companyLogoPath:company.logo_path||'',
     title:'Inköpslista – '+(project.project_number?project.project_number+' – '+(project.name||'Projekt'):(project.name||'Projekt')),
-    subtitle:'Inköpsmängder och valda beräkningsresultat, redovisade separat per beräkning.',
+    subtitle:'Färdiga inköpsmängder och beräkningsresultat. Inga inmatningsvärden eller beräkningssteg visas.',
     purchaseRows,
     sections,
     filename:'byggkalk-inkopslista-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
