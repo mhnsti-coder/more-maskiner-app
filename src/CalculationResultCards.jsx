@@ -106,15 +106,14 @@ export function buildCalculationResultCards(item={}){
    ['Antal längder',result.totalExcelPieces,'st'],['Antal längder inklusive spill',result.totalExcelWithWaste,'st'],
    ['Rekommenderat inköp',result.recommendedPurchaseCount,'st'],['Antal stående reglar',result.totalStandingStuds,'st']
   ])out.push(...add(label,number(value,unit)));
-  (Array.isArray(result.rows)?result.rows:[]).forEach(row=>{
-   const label=row.label||'Yta';
-   out.push(...add(label+' – yta',number(row.areaM2,'m²')));
-   out.push(...add(label+' – löpmeter',number(row.excelLpm,'lpm')));
-   out.push(...add(label+' – antal längder',number(row.excelPieces,'st')));
-   out.push(...add(label+' – inklusive spill',number(row.excelWithWaste,'st')));
+  // Per-wall detail rows are already shown in the dedicated wall breakdown table.
+  // Keep the shared result cards to one concise project-wide summary and only
+  // show manually entered supplementary timber when it has a real quantity.
+  (result.additionalTimber?.rows||[]).filter(row=>Number(row.count)>0).forEach(row=>{
+   out.push(...add(row.label+' – antal',number(row.count,'st')));
+   out.push(...add(row.label+' – längd per styck',number(row.lengthM,'m')));
+   out.push(...add(row.label+' – total löpmeter',number(row.totalLpm,'lpm')));
   });
-  (result.structureLpm?.rows||[]).forEach(row=>out.push(...add(row.label+' – inköpsantal',number(row.purchaseCount,'st'))));
-  (result.additionalTimber?.rows||[]).forEach(row=>out.push(...add(row.label+' – antal',number(row.count,'st'))));
   return out;
  }
  if(type==='trall'){
