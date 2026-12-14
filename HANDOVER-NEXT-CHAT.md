@@ -4262,3 +4262,15 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Databaskontroll efter uppdateringen bekräftar full_name = Mikael Stigsson.
 - Tillsammans med migrationen project_diary_summary_profile_names ska RPC:n nu returnera det bekräftade namnet i Projektarkivets arbetstidssammanställning och PDF.
 - Nästa steg: kontrollera aktuell Vercel Preview från utvecklingsgrenen och låt användaren testa arbetstidssammanställning och PDF där. Ingen Production-appdeployment.
+
+
+## Startsidan – Projektarkivet flyttas upp (14 december 2026)
+
+- Användaren har testat och godkänt utformningen av Dagbokskortet: överst, full bredd och kompakt horisontell layout.
+- Nästa avgränsade ändring: **Projektarkiv** flyttas direkt under Dagbok och får samma kompakta fullbreddsstil. Befintlig ikon, rubrik, beskrivning och öppningsfunktion behålls.
+- Övriga boxar ska ligga kvar i nuvarande tvåkolumnslayout och befintliga ordning.
+- **Kalender & planering** ska senare placeras direkt under Projektarkivet, men den boxen skapas inte i denna ändring.
+- Endast startsidans placering/presentation ändras. Projektarkivets funktion, Dagboken, Tidsuppskattning och övriga boxar påverkas inte.
+- Ändringen görs endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen main, merge, Production eller ByggKalk.se.
+- Vercel-kvoten är en begränsning: gör en samlad ändring och invänta resultatet av den automatiska Preview-deploymenten. Om Vercel stoppar bygget med kvotfel ska ingen äldre Preview användas som bevis för den nya ändringen.
+- Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` ska fortsätta uppdateras vid varje ändring.

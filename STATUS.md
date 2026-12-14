@@ -4775,3 +4775,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - `public.company_members.full_name` uppdaterades till **Mikael Stigsson** för rätt användare och företag kopplat till projektet Mickes Altan. Endast den matchande medlemsraden ändrades.
 - Efterkontroll i databasen bekräftar namnet. Tillsammans med migrationen project_diary_summary_profile_names ska RPC:n returnera Mikael Stigsson i projektets arbetstidssammanställning och PDF.
 - Nästa steg: verifiera aktuell Vercel Preview och be användaren testa sammanställning/PDF. Ingen Production-appdeployment.
+
+
+## Startsidan – Projektarkivet flyttas upp (14 december 2026)
+
+- Dagbokskortet är användartestat och godkänt: överst, full bredd och kompakt.
+- Projektarkivet är nu flyttat direkt under Dagbok och har samma kompakta fullbreddslayout. Befintlig funktion och kortinnehåll är bevarade.
+- Övriga befintliga boxar behåller tvåkolumnslayout och tidigare ordning.
+- Kalender & planering är **inte** skapad ännu; den ska senare placeras direkt under Projektarkivet.
+- Ändringen är avgränsad till `src/HomeScreen.jsx` och `src/legacy.css`, samt dokumentationsuppdatering i denna fil och `HANDOVER-NEXT-CHAT.md`.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen main, merge, Production eller ByggKalk.se.
+- Vercel Preview/CI för den nya HEAD ska kontrolleras. Om Vercel stoppar Preview på grund av kvot ska det rapporteras tydligt; testa inte en äldre deployment.
