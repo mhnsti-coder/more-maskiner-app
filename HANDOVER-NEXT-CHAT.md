@@ -4732,3 +4732,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Riktad korrigering: knappen styrs nu av det redigerade datumet, blir röd med befintlig `primary-btn`-stil och har tydlig mobilstorlek. Databasuppdateringen kontrollerar att en rad faktiskt uppdaterades och visar ett begripligt fel om projektet inte längre är planerat eller behörighet saknas.
 - Ingen databasstruktur, befintlig projektinformation, beräkning, PDF eller Dagboksfunktion ändras. Endast startdatumets befintliga uppdateringsflöde och knappens presentation berörs.
 - Ändringen är gjord på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och ny Vercel Preview krävs; användartest återstår. Ingen Production-deploy och ingen merge till `main`.
+
+
+## 2026-12-14 – CI och Vercel efter startdatumfixen
+- GitHub Actions **Byggkalk CI run #2459** för kodcommit `fdb25c5b5cf79411b531f277fef192ee636e1592` är **SUCCESS**: npm test, Vite build och Deno-kontrollen passerade.
+- Ny Vercel Preview från exakt denna kodcommit kunde inte skapas. Vercel returnerade HTTP 402 `api-deployments-free-per-day` och `retryAfter: 86400` (försök igen om cirka 24 timmar). Ingen ny deployment skapades och ingen Production-miljö berördes.
+- Senaste READY Preview är fortsatt äldre commit `37a5cba`; den innehåller inte startdatumfixen. Användaren ska inte testa den som verifiering av denna ändring.
+- Nästa steg: när kvoten tillåter, skapa endast Preview från aktuell branch HEAD, verifiera commit-hash och testa att ändra/spara startdatum samt att knappen är röd och tydlig.
