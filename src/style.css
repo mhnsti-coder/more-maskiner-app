@@ -761,3 +761,8 @@
 .save-project-status-badge.active{background:#174d39;border:1px solid #3a936b;color:#e5fff2}
 .save-project-option-name{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.35}
 .save-project-option>svg{flex:0 0 auto;color:#fff}
+
+
+.save-project-status-badge.completed,.save-project-status-badge.archived{background:#41464d;border:1px solid #777f89;color:#f1f3f5}
+.save-project-picker{display:block;width:100%;min-width:0}
+.save-project-picker>summary{min-height:46px}
