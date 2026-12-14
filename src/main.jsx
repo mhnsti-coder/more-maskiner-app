@@ -24,7 +24,7 @@ import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
-import { buildCalculationResultCards, buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
+import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import RuntimeErrorMonitor, { RuntimeErrorBoundary } from './RuntimeErrorDiagnostics.jsx';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
