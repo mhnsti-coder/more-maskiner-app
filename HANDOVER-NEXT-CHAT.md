@@ -4466,3 +4466,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - `main.jsx`: väggberäkningen hanterar nu saknad/ogiltig `surfaces`-lista och nullrader defensivt vid beräkning och rendering. Resultattabeller kontrollerar att raderna verkligen är arrayer innan de renderas. Detta skyddar bland annat äldre/ofullständigt sparade indata från att slå ut hela React-vyn.
 - Detta är en riktad stabilitets- och presentationskorrigering; beräkningsformlerna är oförändrade. Orsaken till användarens specifika mobilkrasch är ännu inte slutligt bekräftad genom reproduktion på Preview; därför markeras inte felet som verifierat löst.
 - Ändrade appfiler: `src/CalculationResultCards.jsx`, `src/main.jsx`. CI och ny Preview behöver verifieras. Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; Production/main/ByggKalk.se orörda.
+
+
+## 2026-12-14 – Reglar, stomme & panel: svart skärm vid höjdinmatning
+- Användaren rapporterade att appen blir svart omedelbart vid första siffertrycket i fältet Höjd.
+- Föregående beräkningsflöde startade väggberäkningen så snart antingen längd eller höjd hade ett värde. Under pågående inmatning skickades därmed ofullständiga ytor in i beräkningsmotorn. Felhantering fanns runt beräkningen, men detta gav ett onödigt beräknings-/renderingsvarv vid varje tangenttryckning.
+- Ändring i `src/main.jsx` (commit `bd10538d39aab8ad12f9f48e3b251e7b7bd794a9`): beräkning körs nu först när minst en yta har påbörjats och samtliga påbörjade ytor har både längd och höjd. Ofullständiga ytor väntar utan att starta beräkningen. Vägguppdateraren hanterar även saknad/ogiltig ytlista defensivt.
+- Status: kodändringen är gjord på utvecklingsgrenen. Den är INTE verifierad i Vercel Preview ännu. Skapa ny Preview från commit `bd10538d39aab8ad12f9f48e3b251e7b7bd794a9` och testa höjdfältet på nytt. Markera inte felet som löst förrän användaren har bekräftat testet.
