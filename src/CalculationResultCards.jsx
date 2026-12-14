@@ -109,6 +109,12 @@ export function buildCalculationResultCards(item={}){
   // Per-wall detail rows are already shown in the dedicated wall breakdown table.
   // Keep the shared result cards to one concise project-wide summary and only
   // show manually entered supplementary timber when it has a real quantity.
+  // Show optional structural timber in the same result cards, but omit zero quantities.
+  (result.structureLpm?.rows||[]).filter(row=>Number(row.lpm)>0||Number(row.withWasteLpm)>0||Number(row.purchaseCount)>0).forEach(row=>{
+   if(Number(row.lpm)>0)out.push(...add(row.label+' – löpmeter',number(row.lpm,'lpm')));
+   if(Number(row.withWasteLpm)>0)out.push(...add(row.label+' – löpmeter inklusive spill',number(row.withWasteLpm,'lpm')));
+   if(Number(row.purchaseCount)>0)out.push(...add(row.label+' – inköp',number(row.purchaseCount,'st')));
+  });
   (result.additionalTimber?.rows||[]).filter(row=>Number(row.count)>0).forEach(row=>{
    out.push(...add(row.label+' – antal',number(row.count,'st')));
    out.push(...add(row.label+' – längd per styck',number(row.lengthM,'m')));
