@@ -112,7 +112,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   return ()=>{active=false;};
  },[company.id]);
  const open=async id=>{setBusy(true);setError('');try{
-  const [nextBundle,calcResponse,nextDocuments]=await Promise.all([
+  const [nextBundle,calcResponse,nextDocuments,workTimeResponse]=await Promise.all([
     getProjectBundle(id,company.id),
     supabase.from('build_saved_calculations').select('id,title,calculation_type,input_values,result_values,created_at,user_id').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false}),
     listProjectDocuments(id,company.id),
