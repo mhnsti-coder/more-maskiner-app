@@ -4473,3 +4473,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Föregående beräkningsflöde startade väggberäkningen så snart antingen längd eller höjd hade ett värde. Under pågående inmatning skickades därmed ofullständiga ytor in i beräkningsmotorn. Felhantering fanns runt beräkningen, men detta gav ett onödigt beräknings-/renderingsvarv vid varje tangenttryckning.
 - Ändring i `src/main.jsx` (commit `bd10538d39aab8ad12f9f48e3b251e7b7bd794a9`): beräkning körs nu först när minst en yta har påbörjats och samtliga påbörjade ytor har både längd och höjd. Ofullständiga ytor väntar utan att starta beräkningen. Vägguppdateraren hanterar även saknad/ogiltig ytlista defensivt.
 - Status: kodändringen är gjord på utvecklingsgrenen. Den är INTE verifierad i Vercel Preview ännu. Skapa ny Preview från commit `bd10538d39aab8ad12f9f48e3b251e7b7bd794a9` och testa höjdfältet på nytt. Markera inte felet som löst förrän användaren har bekräftat testet.
+
+
+## 2026-12-14 – Projektvy: klickbar arbetstid
+- Önskemål: raden ”Arbetstid i projektet” ska vara klickbar. Total arbetstid ska alltid synas på raden; vid öppning visas fördelningen per snickare och respektive persons arbetsmoment.
+- Genomfört i `src/ProjectsWorkspace.jsx`: arbetstidspanelen är nu en utfällbar `<details>`-sektion. Totalen visas i sammanfattningsraden även när sektionen är stängd. Utfällt läge visar befintlig fördelning per person, arbetsmoment och total per arbetsmoment. Ingen ändring av dagbokens registrering eller datakälla.
+- Styling tillagd i `src/projects.css` för klickbar sammanfattningsrad och indikator.
+- Kodcommits: `6a01daccbce4dfeb555a832c0d317f70597e6418` och `ef7f84edb6accb6d4a3bc5668bfe3c6f31c61507`.
+- Ej verifierat i Preview ännu. Ska ingå i nästa Preview tillsammans med fixen för svart skärm i höjdfältet.
