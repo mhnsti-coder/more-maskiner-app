@@ -501,3 +501,13 @@ test('project creation labels the existing project-number field as marking', () 
   assert.match(projectFields, /Märkning \(frivilligt\)/);
   assert.doesNotMatch(projectFields, /Projektnummer/);
 });
+
+
+test('planned project start date save button uses the edited value and confirms database updates', () => {
+  const workspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('./projectStore.js', import.meta.url), 'utf8');
+  assert.match(workspace, /type="submit" className="primary-btn"/);
+  assert.match(workspace, /!startDateDraft\|\|startDateDraft===/);
+  assert.match(store, /\.select\('id,start_date,status'\)\.maybeSingle\(\)/);
+  assert.match(store, /if \(!data\) throw new Error\('Startdatumet sparades inte/);
+});
