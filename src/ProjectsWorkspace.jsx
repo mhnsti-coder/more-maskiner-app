@@ -159,7 +159,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     companyId:company.id,
     companyName:company.name,
     companyLogoPath:company.logo_path||'',
-    title:'Inköpslista – '+projectLabel(project),
+    title:'Inköpslista – '+(project.project_number?project.project_number+' – '+(project.name||'Projekt'):(project.name||'Projekt')),
     subtitle:'Inköpsmängder och valda beräkningsresultat, redovisade separat per beräkning.',
     purchaseRows,
     sections,
