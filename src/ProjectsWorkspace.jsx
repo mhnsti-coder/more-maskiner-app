@@ -178,7 +178,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      const surfaces=Array.isArray(input.surfaces)?input.surfaces:[];
      const selections=surfaces.map(s=>s.selection).filter(Boolean);
      const selection=selections.length?Array.from(new Set(selections)).join(', '):'';
-     const detail=(selection?'c/c '+selection+' mm · ':'')+'Dimension: kompletteras hos bygghandeln · '+fmt(stockLength)+' m inköpslängd';
+     const detail=(selection?'c/c '+selection+' mm · ':'')+'Dimension: kompletteras hos bygghandeln · '+displayNumber(stockLength)+' m inköpslängd';
      addRow('Reglar – '+title,result.recommendedPurchaseCount,detail);
      addRow('Stående reglar – '+title,result.totalStandingStuds,'Dimension: kompletteras hos bygghandeln');
      const structure=result.structureLpm||{};
