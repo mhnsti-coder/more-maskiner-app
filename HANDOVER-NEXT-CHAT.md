@@ -4808,3 +4808,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Den sammansatta stora titeln tas bort för just inköpslista-PDF:en. Den befintliga rubriken **INKÖPSLISTA**, materialrader, resultat, företagslogotyp och ByggKalk-footer behålls.
 - Stöd för valfritt tomt titel-fält och separat projektnamn har lagts till i `src/pdfExport.js`; inköpslista-anropet i `src/ProjectsWorkspace.jsx` skickar nu märkning och projektnamn separat.
 - Kodcommits: `23fd0fb` (PDF-export) och `106701c` (projekt-PDF-anrop). CI och ny Preview krävs innan PDF:en testas. Ingen ändring av beräkningsresultat eller indata, ingen Production-deploy och ingen merge till `main`.
+
+
+## 2026-12-15 – CI-tester uppdaterade för ny PDF-layout
+- De två CI-felen berodde på att testerna fortfarande krävde den gamla sammansatta PDF-titeln. De kontrollerar nu det överenskomna upplägget med tom stor titel och separata fält för `marking` och `projectName`.
+- Uppdaterade tester: `src/ProjectsWorkspace.test.mjs` och `src/appStructure.test.mjs`.
+- Testcommits: `098eae6` och `35fde6a`. CI ska verifiera aktuell branch-head innan Preview skapas.
+- Ingen produktionsdeploy eller merge till `main`.
