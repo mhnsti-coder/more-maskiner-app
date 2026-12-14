@@ -151,8 +151,10 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     companyId:company.id,
     companyName:company.name,
     companyLogoPath:company.logo_path||'',
-    title:'Inköpslista – '+(project.project_number?project.project_number+' – '+(project.name||'Projekt'):(project.name||'Projekt')),
+    title:'',
     subtitle:'Färdiga inköpsmängder och beräkningsresultat. Inga inmatningsvärden eller beräkningssteg visas.',
+    marking:project.project_number||'',
+    projectName:project.name||'',
     purchaseRows,
     sections,
     filename:'byggkalk-inkopslista-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
