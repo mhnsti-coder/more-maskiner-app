@@ -2,9 +2,9 @@
 
 # PÅGÅENDE MOMENT – Dagbok kopplas till projektets arbetsmoment och Projektarkivets arbetstid (14 december 2026)
 
-- **Kod-HEAD:** `6dd00d5eca1564d8048ee4c686268e9850cf27c5` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
-- **CI:** SUCCESS för kod-HEAD `6dd00d5` (GitHub Actions run 49287190413).
-- **Vercel Preview:** READY från exakt kod-HEAD: https://more-maskiner-1kmewkn0g-mhnsti-coder.vercel.app (deployment `dpl_8rJ4ZYdeyJzdp4js7azSjuHPFdkM`).
+- **Kod-HEAD:** `e6b1e9ff7d28b8d37e89b6bab55248802eeb305e` på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- **CI:** SUCCESS för kod-HEAD `e6b1e9f` (GitHub Actions run 49287536620; npm test, build och Deno check godkända).
+- **Vercel Preview:** READY från exakt kod-HEAD: https://more-maskiner-c21jsw5l5-mhnsti-coder.vercel.app (deployment `dpl_RwuQPJWWhj6aRjsoh1CmvWJSHYet`).
 - **Viktigt:** Preview är byggd, men den nya funktionen är inte färdig att användartesta förrän den nya Supabase-migrationen har godkänts och applicerats. Ingen live-databasändring har gjorts.
 
 ## Genomfört i kod
