@@ -5275,3 +5275,8 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Sparflödet för startdatum håller nu knappen i laddningsläge tills projektlistan har uppdaterats och uppdaterar datumet direkt från databasens svar, så användaren ser det nya datumet utan att behöva öppna om projektet.
 
 - Tillhörande test är uppdaterat för den nya medlemslayouten: verifierar att skaparen visas som redan inkluderad och inte går att lägga till en andra gång.
+
+## 2026-12-14 – CI och Preview-status för medlemslayout/startdatumskvittens
+- CI run #2485 för HEAD `7ac7cbf96edd2f706044137936cb6cf4a0112408` är **SUCCESS** (tester, build och Deno-kontroll).
+- Ny Vercel Preview blockerad av HTTP 402 `api-deployments-free-per-day`, väntetid cirka 24 timmar. Ingen ny deployment skapades; senaste READY Preview är äldre och verifierar inte dessa UI-ändringar.
+- Efter kvotåterställning: skapa en Preview från aktuell HEAD och testa startdatumssparning/kvittens samt medlemslayouten i Skapa Projekt. UPDATE-grant är installerad; RLS och befintlig företagsmedlemskontroll är fortsatt aktiv.
