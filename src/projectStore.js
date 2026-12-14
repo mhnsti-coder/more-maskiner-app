@@ -106,7 +106,7 @@ export async function updateProjectStatus({ projectId, companyId, status }) {
   fail(error, 'Kunde inte ändra projektstatus');
 }
 export async function updatePlannedProjectStartDate({ projectId, companyId, startDate }) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(startDate || ''))) throw new Error('Ange ett giltigt startdatum.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(startDate || ''))) throw new Error('Ange ett giltigt startdatum.');
   const today = localDateString(new Date());
   const status = startDate <= today ? 'active' : 'planned';
   const { error } = await requireSupabase().from('projects').update({ start_date: startDate, status, updated_at: new Date().toISOString() }).eq('id', projectId).eq('company_id', companyId).eq('status', 'planned');
