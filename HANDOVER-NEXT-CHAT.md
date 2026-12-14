@@ -4243,3 +4243,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Datakontroll för projektet Mickes Altan visar att ett av de två kontona har namnet Testing Testing i Auth-metadata, medan det andra kontot saknar full_name, first_name, last_name, given_name och firstName samt saknar company_members.full_name. Där finns endast e-postadress. RPC:n kan därför inte visa ett verkligt namn för det kontot förrän ett namn har registrerats på profilen/medlemsraden.
 - **Nästa steg:** be användaren bekräfta vilket fullständigt namn som ska kopplas till kontot som saknar profilnamn. Lägg inte in ett gissat namn. Därefter välj en minimal, säker uppdatering av profilnamnet och kontrollera att Projektarkivet och arbetstid-PDF visar det.
 - Vercel Preview för aktuell HEAD är ännu inte verifierad. Användaren ska inte testa äldre Preview.
+
+
+## Profilnamn bekräftat och registrerat (14 december 2026)
+
+- Användaren bekräftade att kontot mhnsti@gmail.com tillhör honom och att visningsnamnet ska vara **Mikael Stigsson**.
+- Uppdaterat `public.company_members.full_name` till **Mikael Stigsson** för rätt user_id och det företag där användaren har dagboksregistreringar i projektet Mickes Altan. Uppdateringen var avgränsad till den matchande medlemsraden; inga andra användare eller företag ändrades.
+- Databaskontroll efter uppdateringen bekräftar full_name = Mikael Stigsson.
+- Tillsammans med migrationen project_diary_summary_profile_names ska RPC:n nu returnera det bekräftade namnet i Projektarkivets arbetstidssammanställning och PDF.
+- Nästa steg: kontrollera aktuell Vercel Preview från utvecklingsgrenen och låt användaren testa arbetstidssammanställning och PDF där. Ingen Production-appdeployment.
