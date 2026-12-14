@@ -24,6 +24,7 @@ import { supabase } from './supabase.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
+import { buildDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 import {
   ArrowLeft, ArrowUpRight, Calculator, Check, ChevronRight, ClipboardList, MessageSquare,
   Download, Hammer, Layers, Menu, Plus, Printer, RefreshCw, Ruler, Save, Search,
@@ -607,7 +608,7 @@ function App({company,session,onSignOut,onChangePassword}){
               {active==='cubic'&&<ResultPanel title="Volymomvandling"><div className="metric-grid"><Metric label="Löpmeter per m³" value={`${fmt(result.lpmPerM3)} m`}/><Metric label="Antal stycken per m³" value={`${fmt(result.piecesPerM3)} st`}/><Metric label="Total löpmeter" value={`${fmt(result.totalLpm)} m`}/><Metric label="Totalt antal stycken" value={`${fmt(result.totalPieces)} st`}/></div></ResultPanel>}
               {active==='percent'&&<ResultPanel title="Pris / belopp"><div className="metric-grid"><Metric label="Ursprungligt" value={money(result.amount)}/><Metric label="Skillnad" value={money(result.difference)}/><Metric label="Slutresultat" value={money(result.finalAmount)}/></div></ResultPanel>}
               {active==='project'&&<ResultPanel title="Leverantörsjämförelse"><div className="supplier-results">{[...result].sort((a,b)=>a.total-b.total).map((s,i)=><div className={`supplier-result ${s.isLowest?'best':''}`} key={s.name+i}><div><b>{s.name}</b>{s.isLowest&&<span className="best-pill">Lägst totalpris</span>}</div><div className="supplier-total">{money(s.total)}</div><small>Material {money(s.materialTotal)} · Frakt {money(s.freight)}</small>{s.differenceFromLowest>0&&<small>{money(s.differenceFromLowest)} över billigaste</small>}</div>)}</div></ResultPanel>}
-              <ResultPanel title="Fullständigt beräkningsunderlag"><div className="calculation-complete-details">{buildCalculationPresentation(d,result).map(section=><section className="calculation-complete-section" key={section.title}><h3>{section.title}</h3>{section.rows.length?<div className="table-wrap"><table><tbody>{section.rows.map(([label,value],index)=><tr key={index}><th>{label}</th><td>{value}</td></tr>)}</tbody></table></div>:<p>Inga uppgifter sparade.</p>}</section>)}</div></ResultPanel>
+              {buildDimensionCards(d,result).length>0&&<ResultPanel title="Dimensioner och valda mått"><ResultMetricCards cards={buildDimensionCards(d,result)}/></ResultPanel>}
               {editingCalculationId&&<div className="editing-calculation-banner"><span>Du redigerar en sparad beräkning. Ändra måtten och spara för att uppdatera projektet.</span><button type="button" onClick={()=>{setEditingCalculationId("");setTitle("");}}>Avbryt redigering</button></div>}
               <SaveDestinationPanel
                 name={title} onNameChange={setTitle} marking={marking} onMarkingChange={setMarking} projects={savedProjects}
