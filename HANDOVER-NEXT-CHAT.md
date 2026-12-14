@@ -4456,3 +4456,6 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ytterligare commits: `34cf47b` (gemensamma kort i huvudberäkningar), `65f0bc1` (utökade typstyrda kort), `a03f243` (Staket/Fasad & panel-vy), `edc860f` (Staket/Fasad & panel-PDF).
 - Kvar före godkännande: kontrollera att korturvalet är komplett och korrekt för varje materialtyp och varje specialfall; kontrollera att ingen relevant resultatrad har tappats bort. Kör CI/build och skapa Preview när Vercels kvot tillåter. Manuellt test i alla beräkningar och PDF-flöden krävs.
 - Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; Production och ByggKalk.se orörda.
+
+
+- CI-uppföljning: första körningen för de nya PDF-/resultatändringarna fångade två föråldrade strukturassertioner (testerna förväntade den gamla `buildCalculationPresentation`-exporten och en generell Resultat-text i PDF-källan). Testerna är uppdaterade till den nya gemensamma resultatkortsfunktionen. Ny CI-körning inväntas; ändringen är inte godkänd förrän hela test/build-flödet passerar.
