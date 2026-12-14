@@ -4771,3 +4771,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - CI och ny Preview krävs; användartest återstår. Endast aktuell utvecklingsgren, ingen Production-deploy eller merge till `main`.
 
 - Förfining av sparflödet: startdatumets bekräftelse uppdaterar nu projektets datum lokalt från den returnerade databasp raden och behåller laddningsläget genom uppdatering av projektlistan. Detta undviker att knappen ser ut att bli färdig innan hela sparflödet är klart.
+
+- Testet för skaparen som projektmedlem har anpassats till den nya referenslayouten: verifierar att skaparen visas som inkluderad medlem och filtreras bort från dropdown-listan. Ingen funktionell ändring av medlemslogiken.
