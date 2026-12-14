@@ -511,3 +511,10 @@ test('planned project start date save button uses the edited value and confirms 
   assert.match(store, /\.select\('id,start_date,status'\)\.maybeSingle\(\)/);
   assert.match(store, /if \(!data\) throw new Error\('Startdatumet sparades inte/);
 });
+
+
+test('project list cards display the saved project start date', () => {
+  const workspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(workspace, /Startdatum \{startDate\}/);
+  assert.match(workspace, /p\.start_date\?new Date\(p\.start_date\+'T00:00:00'\)\.toLocaleDateString\('sv-SE'\)/);
+});
