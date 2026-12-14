@@ -452,3 +452,9 @@ test('Project purchase PDF uses concise selected results without dumping all inp
   assert.doesNotMatch(projectWorkspace, /presentation\[0\]\.rows/);
   assert.match(projectWorkspace, /title:'Inköpslista – '\+\(project\.project_number/);
 });
+
+test('Main calculator imports the shared result-card builder before rendering calculation results', () => {
+  assert.match(main, /import \\{[^}]*buildCalculationResultCards[^}]*\\} from ['"]\\.\\/CalculationResultCards\\.jsx['"]/);
+  assert.match(calculationResultCards, /export function buildCalculationResultCards\\(/);
+  assert.match(main, /buildCalculationResultCards\\(\\{calculation_type:/);
+});
