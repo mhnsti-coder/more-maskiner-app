@@ -5000,3 +5000,5 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Väntar på Preview-verifiering tillsammans med övriga ändringar.
 
 - `src/appStructure.test.mjs` uppdaterad för att kontrollera renodlad PDF utan projektuppgiftsblock (commit `383a2a08f5cf3e69719d3f0d78aae8a0364f8682`). CI körs på senaste ändringen.
+
+- Korrigerat radbrytningen i PDF-testets assertion (`src/appStructure.test.mjs`, commit `5aaa64335b9927962591e2616afd73a7d5611b5a`). Ny CI körs.
