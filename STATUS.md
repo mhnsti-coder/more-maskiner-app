@@ -5047,3 +5047,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Slutsats: den tidigare hypotesen om en saknad import var inte tillräcklig och felet är fortfarande olöst. Markera INTE kalkylboxarna som fungerande.
 - Vercel runtime logs för denna Preview gav inga loggrader. Det är väntat att Vercel inte fångar klientens React-/JavaScript-fel för en statisk Vite-SPA; lyckad Vercel-build bevisar inte att klientrenderingen fungerar.
 - Nästa steg: undersök gemensam klientrendering och fånga det faktiska browserfel som orsakar svart skärm. Lägg inte till fler gissningsfixar. Ingen Production-deploy, ingen merge till main. Gör kodändring först när felet har identifierats eller en riktad diagnostikplan finns. Efter nästa ändring uppdateras både denna fil och HANDOVER-NEXT-CHAT.md.
+
+
+## 2026-12-14 – Tillfällig klientfelsdiagnostik tillagd
+- Efter att användaren bekräftat fortsatt svart skärm i Smyg & foder, Materialåtgång, Trall och Reglar, konstaterades att importfixen inte löste felet.
+- Vercel Preview `dpl_Dvaw7nJHutCf8YxUkMVEfrVG16iX` byggdes korrekt från commit `4a387d7960dc6d8a4f1eb04b430fa30d46e2d2dc`; Vercel runtime logs innehöll inga klientfel. Detta är en statisk Vite-SPA och webbläsarens React-fel syns inte i Vercels runtime-loggar.
+- För att få fram verkligt fel har en begränsad, lokal diagnostik lagts till: `src/RuntimeErrorDiagnostics.jsx` fångar renderfel via React Error Boundary och globala `error`/`unhandledrejection`-händelser. Feltext och stack visas lokalt i appen; inget skickas till extern tjänst eller sparas i webbläsarlagring.
+- `src/main.jsx` omsluter nu appen med diagnostiken. `src/appStructure.test.mjs` har test som kontrollerar gränsen, eventlyssnarna och att ingen nätverks-/lagringsöverföring används.
+- Kodändringarna är gjorda i denna branch. GitHub Actions har ännu inte rapporterat någon körning för den senaste committen; Vercel Preview ska skapas först efter kontroll av branch HEAD och ska endast vara Preview. Användaren ska inte testa äldre Preview.
+- Nästa steg: kontrollera senaste branch HEAD, invänta/validera CI om den startar, skapa enbart Preview från aktuell kod, verifiera READY och rätt commit. Användaren öppnar därefter en berörd box och skickar felmeddelandet som visas. Ingen Production-deploy och ingen merge till main.
