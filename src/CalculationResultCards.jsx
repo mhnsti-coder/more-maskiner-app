@@ -3,17 +3,21 @@ import React from 'react';
 const LABELS={
  dimension:'Dimension',boardWidthMm:'Bräddimension',thicknessMm:'Tjocklek',widthMm:'Bredd',heightMm:'Höjd',
  widthDm:'Bredd',heightDm:'Höjd',trimWidthMm:'Foderbredd',ccMm:'C/C-avstånd',screwDimension:'Skruvdimension',
- stockLengthM:'Inköpslängd',boardLengthM:'Brädlängd',pieceLengthM:'Längd per del',lengthM:'Längd',
+ stockLengthM:'Inköpslängd',boardLengthM:'Brädlängd',selectedStockLengthM:'Vald standardlängd',pieceLengthM:'Längd per del',lengthM:'Längd',
  wallLengthM:'Vägglängd',wallHeightM:'Vägghöjd',wastePercent:'Spillpåslag',selection:'Vald dimension / c/c'
 };
 const DIMENSION_KEYS=new Set(Object.keys(LABELS));
 const fmt=value=>typeof value==='number'?new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(value):String(value);
-function collect(value,rows=[],prefix=''){
+function collect(value,rows=[],skipArrays=false){
  if(!value||typeof value!=='object')return rows;
- if(Array.isArray(value)){value.forEach(item=>collect(item,rows,prefix));return rows;}
+ if(Array.isArray(value)){
+  if(skipArrays)return rows;
+  value.forEach(item=>collect(item,rows,skipArrays));
+  return rows;
+ }
  Object.entries(value).forEach(([key,item])=>{
   if(item===null||item===undefined||item===''||['id','created_at','updated_at','photo','image','blob'].includes(key))return;
-  if(item&&typeof item==='object'){collect(item,rows,prefix);return;}
+  if(item&&typeof item==='object'){collect(item,rows,skipArrays);return;}
   if(DIMENSION_KEYS.has(key)){
    const label=LABELS[key],unit=key.endsWith('Mm')||key==='ccMm'?' mm':key.endsWith('Dm')?' dm':key.endsWith('M')||key.endsWith('LengthM')?' m':key==='wastePercent'?' %':'';
    const valueText=typeof item==='boolean'?(item?'Ja':'Nej'):fmt(item)+unit;
@@ -23,8 +27,24 @@ function collect(value,rows=[],prefix=''){
  });
  return rows;
 }
-export function buildDimensionCards(input={},result={}){
- return collect(input,collect(result));
+export function buildDimensionCards(input={},result={},calculationType=''){
+ const rows=collect(input);
+ // Result arrays often contain comparison alternatives, not selected dimensions.
+ collect(result,rows,true);
+ if(calculationType==='trall'){
+  return rows.filter(([label])=>label!=='Brädlängd'&&label!=='Inköpslängd');
+ }
+ return rows;
+}
+const dimensionGroups={
+ 'Inköpslängd':'stockLength','Brädlängd':'stockLength','Vald standardlängd':'stockLength','Längd per bräda':'stockLength',
+ 'Spillpåslag':'waste','Spill':'waste',
+ 'C/C-avstånd':'cc','Centrumavstånd':'cc','Vald dimension / c/c':'cc'
+};
+export function removeDuplicateDimensionCards(dimensions=[],resultCards=[]){
+ return dimensions.filter(([label,value])=>!resultCards.some(card=>
+  dimensionGroups[label]&&dimensionGroups[label]===dimensionGroups[card.label]&&String(value)===String(card.value)
+ ));
 }
 
 const RESULT_LABELS={
