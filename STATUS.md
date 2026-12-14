@@ -4868,3 +4868,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändra inte kod förrän aktuell branch/HEAD och Preview-commit har verifierats.
 
 **Starttext för nästa chatt:** ”Vi fortsätter ByggKalk. Läs denna överlämning och börja med att verifiera aktuell branch HEAD, de två statusfilerna och exakt vilken commit Vercel Preview kör. Gör inga kodändringar innan du bekräftat nuläget. Vårt krav är samma resultatboxar i beräkningsvyn och Projektarkivet, och att inköps-PDF:en använder exakt samma resultatdata.”
+
+
+## 2026-12-14 – Gemensam källa för resultatboxar och PDF (pågående)
+- Kodcommit: f228baa48ca164e805055949cce5cebe700c9870. I `src/CalculationResultCards.jsx` har urvalet/formateringen av Projektarkivets befintliga resultatkort flyttats till den gemensamma funktionen `buildCalculationResultCards(item)`.
+- Avsikten är att samma kortdata ska kunna användas både i Projektarkivet och i Inköpslista-PDF, utan att PDF skapar en egen tolkning av resultatvärdena.
+- Detta är endast första integrationssteget. ProjektWorkspace och PDF använder ännu inte den nya funktionen. CI för den nya committen är inte verifierad och Preview har inte uppdaterats.
+- Nästa steg: koppla Projektarkivets visade resultatkort och PDF-sektionerna till samma funktion. Behåll befintliga inköpsrader som endast läser redan sparade resultatvärden; ingen ny beräkning eller ändring av formler.
+- Endast aktiv utvecklingsbranch. Uppdatera båda överlämningsfilerna efter nästa kodändring också.
