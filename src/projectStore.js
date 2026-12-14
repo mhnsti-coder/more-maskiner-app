@@ -41,11 +41,11 @@ const localDateString = date => {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 };
-const normalizeProjectValue = value => String(value || '').trim().replace(/\\s+/g, ' ').toLocaleLowerCase('sv-SE');
+const normalizeProjectValue = value => String(value || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('sv-SE');
 
 export async function saveProject(project) {
   if (!project?.name?.trim()) throw new Error('Ange projektnamn.');
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(project.start_date || ''))) throw new Error('Ange projektets startdatum.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(project.start_date || ''))) throw new Error('Ange projektets startdatum.');
   const client = requireSupabase();
   const name = project.name.trim();
   const projectNumber = String(project.project_number || '').trim();

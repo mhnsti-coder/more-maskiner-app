@@ -1,3 +1,4 @@
+import React from 'react';
 export const emptyProjectDraft = () => ({ name: '', project_number: '', start_date: '', customer: '' });
 export const projectLabel = project => project?.project_number
   ? `${project.project_number} – ${project.name}`
