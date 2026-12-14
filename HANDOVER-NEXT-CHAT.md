@@ -1,5 +1,12 @@
 
 
+## 2026-12-14 – Verifiering efter märkning-/medlemskorrigering
+- Senaste kodcommit före denna dokumentationsuppdatering: `35f06b4b4b792675c7b3a7be1110ce6b3ba4339a`.
+- GitHub Actions för den committen är **SUCCESS**: npm test, Vite build och Deno-kontroll passerade.
+- Vercel Preview för exakt den senaste committen kunde inte skapas via Vercel API eftersom teamets dagskvot för API-deployments är nådd (HTTP 402; Vercel anger försök igen om 24 timmar). Den senast verifierade READY-previewen är för commit `5b01c97dc21d6e039fc04bbcd2b7b7315c16e4bf` och innehåller inte de efterföljande småjusteringarna i commit `9033838` och `35f06b4`. Testa därför inte den äldre Preview som om den innehöll senaste märkning-/medlemskorrigeringarna.
+- Ingen Production-deploy, ingen merge till `main`, ingen databas- eller schemamigrering.
+
+
 ## 2026-12-14 – PDF-märkning hämtas från valt projekt
 - När en beräkning exporteras med ett valt befintligt projekt hämtas PDF:ens **Märkning** från projektets befintliga `project_number`-värde. Tidsuppskattning och Fönster & dörrar följer samma princip.
 - Beräkningsboxarna har ingen egen märkning längre. PDF:ens beräkningsnamn hålls separat.
