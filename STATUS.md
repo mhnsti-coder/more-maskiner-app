@@ -5299,3 +5299,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Namnuppslagningen prioriterar nu företagets sparade `company_members.full_name` / medlemsfunktionens `full_name` framför e-postadress. Profilens namnmetadata används som reserv, och e-post visas endast om inget namn finns. Samma princip används även i reservvägen om medlemsfunktionen inte kan hämtas.
 - Ingen ändring av medlemskap, projektkopplingar, behörigheter, databas eller befintliga projekt. Endast rubrik och visat namn.
 - Commit: `832977c`. CI och ny Preview från aktuell branch krävs innan användartest. Ingen merge till `main` och ingen Production-deploy.
+
+
+## 2026-12-15 – Tydligare projektuppgifter i inköpslista-PDF
+- Användartest visade att PDF:ens stora titel blandade märkning och projektnamn: exempelvis **Inköpslista – Abc-123 – Pelles staket**. Användaren vill inte att märkning/projektnamn presenteras som en rubrik.
+- Ändrat inköpslista-PDF så att uppgifterna visas som separata märkta fält: **Märkning: Abc-123** och **Projekt: Pelles staket**.
+- Den sammansatta stora titeln tas bort för just inköpslista-PDF:en. Den befintliga rubriken **INKÖPSLISTA**, materialrader, resultat, företagslogotyp och ByggKalk-footer behålls.
+- Stöd för valfritt tomt titel-fält och separat projektnamn har lagts till i `src/pdfExport.js`; inköpslista-anropet i `src/ProjectsWorkspace.jsx` skickar nu märkning och projektnamn separat.
+- Kodcommits: `23fd0fb` (PDF-export) och `106701c` (projekt-PDF-anrop). CI och ny Preview krävs innan PDF:en testas. Ingen ändring av beräkningsresultat eller indata, ingen Production-deploy och ingen merge till `main`.
