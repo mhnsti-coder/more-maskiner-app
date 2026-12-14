@@ -4364,3 +4364,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Detta är endast första integrationssteget. ProjektWorkspace och PDF använder ännu inte den nya funktionen. CI för den nya committen är inte verifierad och Preview har inte uppdaterats.
 - Nästa steg: koppla Projektarkivets visade resultatkort och PDF-sektionerna till samma funktion. Behåll befintliga inköpsrader som endast läser redan sparade resultatvärden; ingen ny beräkning eller ändring av formler.
 - Endast aktiv utvecklingsbranch. Uppdatera båda överlämningsfilerna efter nästa kodändring också.
+
+
+## 2026-12-14 – Resultatkort återanvänds i Projektarkivet och Inköpslista-PDF
+- Kodcommit: 392c189e36efdb3d1c800d75659ae0c027a90e12. `src/ProjectsWorkspace.jsx` använder nu `buildCalculationResultCards(item)` för resultatboxarna i den öppnade projektberäkningen.
+- Samma funktion och `buildDimensionCards(input,result)` används nu för PDF:ens resultatsektion per sparad beräkning. PDF-underlaget visar därmed samma resultatkortsvärden och dimensionskort som Projektarkivet, med varje sparad beräkning separat.
+- Förutsättningssektionen behålls. Befintliga inköpsrader läser fortfarande sparade resultatvärden; ingen beräkningslogik eller formel har ändrats. Tidsuppskattning filtreras fortsatt bort från inköps-PDF.
+- CI för denna kodcommit och samlad Vercel Preview är ännu inte verifierade. Manuellt test av resultatvy, Projektarkiv och PDF återstår.
+- Båda överlämningsfilerna uppdateras efter nästa kodändring också.
