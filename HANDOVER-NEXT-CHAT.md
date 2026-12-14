@@ -4761,3 +4761,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Rättning applicerad i Supabase via migration `20261214200000_grant_projects_update_access`: `GRANT UPDATE ON TABLE public.projects TO authenticated;`. Migrationen är versionshanterad i `supabase/migrations/20261214200000_grant_projects_update_access.sql`.
 - Efterkontroll bekräftar: UPDATE-grant finns, RLS är fortsatt aktiverat och befintlig företagsmedlemsbaserad UPDATE-policy är oförändrad. Ingen öppen policy eller RLS-avstängning har införts.
 - Nästa steg: CI, ny Preview från aktuell branch HEAD och användartest av att ändra/spara startdatum. Ingen Production-deploy och ingen merge till `main`.
+
+
+## 2026-12-14 – Startdatumskvittens och medlemslayout i Skapa Projekt
+- Användaren önskar tydlig återkoppling efter att startdatum sparats: knappen ska visa **Sparar…** under pågående uppdatering och därefter **Startdatum sparat**, samt en synlig bekräftelse i projektstatusrutan. Datumet i projektets sammanfattning ska uppdateras efter lyckad sparning.
+- Databasen har nu migration `20261214224806_grant_projects_update_access` registrerad. SQL-kontroll bekräftar UPDATE-grant för `authenticated` på `public.projects`, samtidigt som RLS fortsatt är aktiverat. Den befintliga företagsmedlemsbaserade policyn ska fortsatt styra vilka rader som får ändras. Den tidigare Preview (commit `7f46b83`) skapades före denna migration och före dokumenterad behörighetsfix; efterföljande test krävs.
+- Användaren önskar att medarbetardelen i **Skapa Projekt** följer utseendet i bifogad referensbild för Projektmedlemmar: befintliga medlemmar i tydliga rader, välj person i dropdown och **Lägg till**-knapp. Skaparen visas redan som medlem och ska inte behöva väljas. Övriga valda medlemmar kan tas bort innan projektet skapas.
+- Riktad UI-ändring genomförd i `CreateProjectWorkspace.jsx`, `ProjectsWorkspace.jsx` och `projects.css`. Endast medlemsväljaren och startdatumets återkoppling/presentation berörs. Ingen annan projektlogik, befintliga projektdata, beräkningar, PDF eller Dagbok ändras.
+- CI och ny Preview krävs; användartest återstår. Endast aktuell utvecklingsgren, ingen Production-deploy eller merge till `main`.
