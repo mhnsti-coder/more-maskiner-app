@@ -4481,3 +4481,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Styling tillagd i `src/projects.css` för klickbar sammanfattningsrad och indikator.
 - Kodcommits: `6a01daccbce4dfeb555a832c0d317f70597e6418` och `ef7f84edb6accb6d4a3bc5668bfe3c6f31c61507`.
 - Ej verifierat i Preview ännu. Ska ingå i nästa Preview tillsammans med fixen för svart skärm i höjdfältet.
+
+
+## 2026-12-14 – PDF: renodla projektets resultatrapport
+- Önskemål: PDF ska visa färdiga resultat från beräkningarna, inte inmatningsuppgifter/projektmetadata eller beräkningssteg.
+- Ändrat `src/ProjectsWorkspace.jsx`: projektets Inköpslista-PDF innehåller fortsatt inköpsmängder och sparade beräkningsresultat per beräkning, men den separata sektionen ”Projektuppgifter” med startdatum/status/kund är borttagen. Undertiteln förtydligar att PDF visar färdiga resultat, inte inmatningsvärden eller beräkningssteg.
+- Inköpsraderna behålls eftersom de är själva resultatet av inköpsberäkningen. Resultatkort/dimensioner behålls.
+- Kodcommit: `1d0dfdcfe8fe56f13283df41e137b8b82d02d92e`.
+- Ej verifierat i Preview. Ska ingå i samma nästa Preview som väggfixen och den klickbara arbetstidsraden.
