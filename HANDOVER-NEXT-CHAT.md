@@ -4792,3 +4792,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Nästa steg: när Vercel-kvoten återställts, skapa **en enda Preview från aktuell branch HEAD** `b913a3c` (eller senare HEAD om dokumentationen ändrats). Kontrollera deploymentens commit-SHA innan användartest. Testa (1) medlemsväljaren mot referensbilden, (2) skapa projekt med flera medlemmar, (3) ändra startdatum och se tydlig sparbekräftelse.
 - Arbeta endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till `main`, ingen Production-deploy och inga ändringar i ByggKalk.se.
 - Ändra inte beräkningsboxar, beräkningslogik, resultat, PDF eller Dagbokens nuvarande tidsregistrering. Kalender & planering byggs senare ovanpå projektgrunden.
+
+
+## 2026-12-15 – Rubrik och namnvisning i Skapa Projekt
+- Efter användartest i senaste Preview noterades två rena presentationsfel: rubriken i medlemsdelen var **Medarbetare** i stället för **Projektmedlemmar**, och den inloggade skaparen visades med e-postadress trots att personnamn finns registrerat.
+- Rättat i `src/CreateProjectWorkspace.jsx`: rubriken är nu **Projektmedlemmar**.
+- Namnuppslagningen prioriterar nu företagets sparade `company_members.full_name` / medlemsfunktionens `full_name` framför e-postadress. Profilens namnmetadata används som reserv, och e-post visas endast om inget namn finns. Samma princip används även i reservvägen om medlemsfunktionen inte kan hämtas.
+- Ingen ändring av medlemskap, projektkopplingar, behörigheter, databas eller befintliga projekt. Endast rubrik och visat namn.
+- Commit: `832977c`. CI och ny Preview från aktuell branch krävs innan användartest. Ingen merge till `main` och ingen Production-deploy.
