@@ -5280,3 +5280,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - CI run #2485 för HEAD `7ac7cbf96edd2f706044137936cb6cf4a0112408` är **SUCCESS** (tester, build och Deno-kontroll).
 - Ny Vercel Preview blockerad av HTTP 402 `api-deployments-free-per-day`, väntetid cirka 24 timmar. Ingen ny deployment skapades; senaste READY Preview är äldre och verifierar inte dessa UI-ändringar.
 - Efter kvotåterställning: skapa en Preview från aktuell HEAD och testa startdatumssparning/kvittens samt medlemslayouten i Skapa Projekt. UPDATE-grant är installerad; RLS och befintlig företagsmedlemskontroll är fortsatt aktiv.
+
+## Senaste status inför chattbyte – 15 december 2026
+- Aktuell utvecklingsgren HEAD: `b913a3c9fe532a2e6fb81776956fcd1a6a4269fc`; CI run #2487 **SUCCESS**.
+- Vercel kunde inte skapa Preview på grund av HTTP 402 `api-deployments-free-per-day` (cirka 24 timmars spärr). Ingen ny Preview finns för de senaste UI-ändringarna; senaste testade Preview är äldre `7f46b83`.
+- Klart och bekräftat av användaren: startdatum visas på projektkort i Planerade, Aktiva och Avslutade.
+- Ändring av startdatum fungerar tekniskt efter Supabase UPDATE-grant. Kvar för användarvänlighet: synlig status **Sparar…**, **Startdatum sparat**, bekräftelsemeddelande och uppdaterad datumvisning. Kod finns, väntar på Preview-test.
+- Medarbetarhanteringen i Skapa Projekt är ombyggd enligt referensbilden med medlemsrader, dropdown **Välj person**, **Lägg till**, ta bort och tydlig markering **Du är redan med i projektet**. Väntar på Preview-test.
+- Supabase UPDATE-grant finns för authenticated. RLS är fortsatt aktiv och företagsmedlemsbaserad policy oförändrad.
+- HANDOVER-NEXT-CHAT.md och STATUS.md är uppdaterade. Uppdatera båda efter varje ändring.
+- Nästa steg: vänta in Vercel-kvot, skapa en enda Preview från aktuell HEAD och verifiera SHA. Testa medlemslayouten och startdatumskvittensen.
+- Endast aktuell utvecklingsgren. Ingen Production, ingen main-merge. Beräkningar, PDF och Dagboken lämnas orörda. Kalendern kommer senare ovanpå projektgrunden.
