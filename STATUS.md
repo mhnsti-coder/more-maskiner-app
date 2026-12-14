@@ -1,3 +1,19 @@
+## SENASTE BESLUT – enda platsen för att skapa projekt (14 december 2026)
+
+Detta är den gällande och styrande instruktionen för nästa utvecklingsmoment. Den ersätter äldre formuleringar i dokumentationen som säger att Kalender & planering ska byggas före projektboxen.
+
+- Börja med den nya startsidesboxen **Skapa Projekt**. Den ska vara den enda platsen i appen där nya projekt kan skapas.
+- **Våra Projekt** är det befintliga projektarkivet med nytt visningsnamn. Ta bort möjligheten att skapa projekt där; behåll arkivets befintliga hantering, innehåll och funktioner.
+- Ta bort alla möjligheter att skapa nya projekt från beräkningsboxarna och deras specialflöden, inklusive vanliga beräkningar, Staket/Fasad & panel, Tidsuppskattning och Fönster & dörrar. Dessa flöden ska fortfarande kunna välja och spara till redan befintliga projekt.
+- En beräkning som sparas utan projekt ska hamna under **Sparade beräkningar**. Den befintliga funktionen att senare koppla en sådan sparad beräkning till ett befintligt projekt ska bevaras oförändrad.
+- Projektboxen ska använda befintlig projektmodell och projektlagring, inte skapa ett parallellt register. Den ska stödja tilldelning av flera anställda till samma projekt.
+- Befintliga projekt, projektmedlemmar, beräkningar, projektkopplingar och Dagboksregistreringar ska bevaras. Ändra inte beräkningslogik, resultat, PDF-funktioner eller Dagbokens tidsregistrering.
+- Kalender & planering byggs senare ovanpå projektgrunden och ska då återanvända projektuppgifter och bemanning. Dagboken förblir källan för faktisk registrerad arbetstid.
+- Arbeta endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra aldrig main, Production eller ByggKalk.se.
+- Uppdatera både överlämningsfilerna efter varje utvecklingssteg.
+
+---
+
 
 
 ## FÖRTYDLIGANDE – efterhandskoppling av sparade beräkningar finns redan (14 december 2026)
@@ -6,12 +22,12 @@
 - Detta är alltså inte en ny funktion eller ett utvecklingskrav. Den ska bevaras oförändrad.
 - Den framtida förenklingen ska endast flytta själva skapandet av projekt till boxen **Skapa Projekt**, ta bort projektskapandet ur beräkningsboxarna och byta namn på Projektarkivet till **Våra Projekt**.
 - Beräkningar utan projekt ska fortsatt kunna sparas under **Sparade beräkningar** och befintlig efterhandskoppling till ett projekt ska fortsätta fungera.
-- Arbetsordningen ändras inte: **Kalender & planering är fortsatt prio 1**. Projektbox-förändringen görs först efter kalenderarbetet.
+- **ERSATT AV SENASTE BESLUTET OVAN:** projektboxen byggs före Kalender & planering.
 
 
 ## BESLUTAD KOMMANDE FÖRENKLING – separat box för att skapa projekt (14 december 2026)
 
-- **Prioritet 1 är Kalender & planering.** Den ska genomföras först enligt befintlig kravspecifikation. Projektbox-förändringen nedan är ett senare, separat moment och får inte tränga undan eller blandas in i kalenderarbetet.
+- **HISTORISK PLANERING – ERSATT:** Kalender & planering skulle tidigare byggas först. Gällande ordning finns i avsnittet SENASTE BESLUT överst i filen.
 - Efter Kalender & planering ska en ny box med exakt namnet **Skapa Projekt** läggas på startsidan, ovanför Dagboken.
 - Funktionen att skapa nya projekt ska tas bort ur de enskilda beräkningsboxarna. Beräkningsboxarna ska fortsatt kunna spara beräkningar utan att ett projekt finns eller väljs.
 - Beräkningar som sparas utan projekt ska även fortsättningsvis hamna under **Sparade beräkningar**. När ett projekt senare har skapats ska användaren kunna koppla en eller flera sådana sparade beräkningar till projektet.
