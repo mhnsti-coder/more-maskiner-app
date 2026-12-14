@@ -1,3 +1,15 @@
+## Senaste ändring – Inköpslista PDF i Projektarkivet (14 december 2026)
+
+- Endast `src/ProjectsWorkspace.jsx` ändrad. Projektarkivets PDF-knapp heter **Inköpslista PDF**.
+- PDF:en hämtar materialrader från sparade projektberäkningar. Trall, staket och vägg har typanpassad sammanställning. Saknade dimensioner markeras för manuell komplettering hos bygghandeln.
+- Beräkningar hålls separata; inga totalsummor mellan olika beräkningar. Inga mängder eller dimensioner gissas.
+- Tidsuppskattning ingår inte. Dagboken och dess arbetstider berörs inte.
+- Kodcommits: `921c17f`, `2cc0b01`, `15ef075`, `0744a8c` (senaste kodcommit).
+- Build, Preview och manuellt test är ännu inte verifierade. Användaren ska testa först när Preview är READY från aktuell HEAD.
+- Endast utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`; main, Production och ByggKalk.se orörda.
+
+---
+
 ## Senaste ändring – gemensam projektväljare med status (14 december 2026)
 
 - Kod-HEAD: `f32dc0b8860cd414bba5e53a6132fdb7669ce824`.
