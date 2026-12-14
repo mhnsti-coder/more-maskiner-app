@@ -4939,3 +4939,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - UI-justering efter användartest 14 december: vald dimension ska ligga som ytterligare `Metric` i samma befintliga `metric-grid` som beräkningsresultaten – aldrig i en egen `ResultPanel`. Genomfört för Materialåtgång, Virkesåtgång, Trall, Smyg och foder samt Fönster & dörrar. Den separata dimensionspanelen är borttagen. PDF-/Projektarkivets resultatkort är fortsatt samlade i en gemensam resultatdel.
 
 - CI-felsökning 14 december: en kvarvarande regex-baserad kontroll i `src/appStructure.test.mjs` gav fel trots att applikationsändringen var separat. Kontrollen är nu omskriven till explicita strängkontroller. Ny CI-körning ska inväntas; tidigare körningar är röda och får inte räknas som godkända.
+
+
+## Akutkorrigering – svart skärm när projekt öppnas (14 december 2026)
+- Grundorsaken är identifierad i `src/ProjectsWorkspace.jsx`: projektets beräkningslista anropade `buildCalculationPresentation(...)`, men funktionen varken importerades eller definierades i filen. Så snart ett projekt innehöll minst en sparad beräkning gav det ett `ReferenceError` under React-renderingen och projektvyn blev svart.
+- Anropet skapade dessutom ett oanvänt värde (`presentation`). Det är borttaget; projektets befintliga resultatkort och dimensioner renderas fortsatt via `buildCalculationResultCards`, `buildDimensionCards` och `ResultMetricCards`.
+- Ändringen är avgränsad till att ta bort det felaktiga, oanvända anropet. Ingen beräkningslogik, sparad data, PDF, Dagbok eller Tidsuppskattning ändras.
+- Efterföljande verifiering krävs: CI/build, ny Vercel Preview från aktuell branch-HEAD och användarens test att öppna ett projekt med sparade beräkningar.
+- Endast `byggkalk-boxar-och-fristaende-fonster-dorrar`; `main`, Production och ByggKalk.se är orörda.
