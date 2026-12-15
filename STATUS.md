@@ -5404,3 +5404,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Projektets namnrad och tidslinje är klickbara och öppnar samma projekt-ID i den befintliga detaljvyn under Våra Projekt.
 - PDF-exporten inkluderar också projekt utan slutdatum och märker dem som sådana.
 - Båda överlämningsfilerna uppdateras i samma ändringssteg. CI krävs före Preview.
+
+
+## SENASTE ÄNDRING – Projektöverblick, mobilreglage och PDF-knapp (15 december 2026)
+
+- Användarens Preview-test visade att raden med startmånad, antal månader och PDF-knapp blev för trång på mobil. Kontrollerna läggs därför i ett tydligt tvåkolumnsupplägg på mobil: startmånad och antal månader överst, **Visa PDF** på en egen fullbreddsrad. Desktoplayouten behålls.
+- Antalsfältet tillåter nu att värdet tillfälligt rensas medan användaren skriver. Värdet begränsas till 1–60 månader när fältet lämnas; detta undviker att fältet omedelbart hoppar tillbaka till 1 vid redigering.
+- PDF-knappens benämning ändras från **Exportera PDF** till **Visa PDF** i Projektöverblick.
+- Avgränsade filer: `src/ProjectOverviewWorkspace.jsx` och `src/projects.css`. Ingen projektdata, tidslinjelogik, PDF-innehåll, annan vy eller annan funktion ändras.
+- Commit: inväntar CI. Preview skapas automatiskt av Vercel efter push till aktiv utvecklingsbranch; kontrollera Preview för den nya HEAD innan användaren testar.
+- Manuellt Preview-test återstår för den här justeringen. Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` uppdateras i samma commit.
