@@ -226,8 +226,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     }else{
      ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
     }
-    const items=bundle.openings.filter(o=>o.facadeId===facade.id);
-    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text((openingLabels[o.id]||('#'+o.number))+' · '+(o.type==='door'?'Dörr':'Fönster')+' · Bredd: '+displayNumber(Number(o.widthMm)/100)+' · Höjd: '+displayNumber(Number(o.heightMm)/100)+(o.notes?' · '+o.notes:''),left,y);y+=5;}
+    // Öppningsmått och anteckningar visas enhetligt i beställningstabellen nedan.
     y+=4;
    }
    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
