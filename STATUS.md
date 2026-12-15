@@ -32,3 +32,13 @@
 - Raden är röd när faktisk tid är lika med eller högre än uppskattningen.
 - Ändring i `src/ProjectsWorkspace.jsx` och `src/projects.css`; ingen ändring av beräknings- eller registreringslogik.
 - Senaste CSS-commit: `ecfb92fe860514c058ffb55669727011bdfe017d` på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview/CI återstår att verifiera.
+
+
+## 2026-12-15 – Tidsuppskattning: en sammanlagd vald tid
+- Referenstid och egen uppskattad tid visas fortsatt separat för varje arbetsmoment.
+- Totalen räknas nu per arbetsmoment: använd egen uppskattad tid när den är angiven, annars referenstiden. Ett arbetsmoment bidrar därmed bara med en tid till totalen.
+- Kalkylvyn, sparad tidsuppskattning och PDF visar en enda **Total tidsuppskattning**, formaterad i timmar och minuter.
+- Tidsuppföljningen i projekt jämför Dagbokens registrerade tid mot denna sammanlagda tidsuppskattning. Jämförelsen visar en enda differens; grön när faktisk tid är kortare och röd när den är lika lång eller längre.
+- Befintliga sparade arbetsmoment, referensvärden, egna tider och Dagboksregistreringar ändras inte. Ingen databasändring.
+- Ändrade filer: `timeEstimateEngine.js`, `TimeEstimateCalculator.jsx`, `companyInsightTimeEstimate.js`, `TimeEstimateReadonlyDetails.jsx`, `projectTimeComparison.js`, `ProjectsWorkspace.jsx`, `pdfExport.js`, `time-estimate.css` samt tester.
+- Arbetet är gjort endast på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview återstår att verifiera. Ingen Production-deploy eller ändring av main.
