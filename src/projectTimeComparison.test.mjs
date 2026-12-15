@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProjectTimeComparison } from './projectTimeComparison.js';
+import { buildProjectTimeComparison, formatHoursAndMinutes } from './projectTimeComparison.js';
 
 test('compares saved project estimates with diary hours without changing either source',()=>{
   const result=buildProjectTimeComparison([
@@ -19,4 +19,12 @@ test('does not report a comparison when no saved estimate total exists',()=>{
   assert.equal(result.actualHours,4);
   assert.equal(result.differenceFromOwnHours,null);
   assert.equal(result.differenceFromReferenceHours,null);
+});
+
+
+test('formats decimal hours as readable hours and minutes',()=>{
+  assert.equal(formatHoursAndMinutes(4.04),'4 tim 2 min');
+  assert.equal(formatHoursAndMinutes(4),'4 tim 0 min');
+  assert.equal(formatHoursAndMinutes(0.5),'0 tim 30 min');
+  assert.equal(formatHoursAndMinutes(-1.25),'1 tim 15 min');
 });
