@@ -204,35 +204,81 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   if(!bundle)return;setBusy(true);setError('');
   try{
    const displayNumber=value=>value===null||value===undefined||value===''?'–':new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value));
-    const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
+   const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-   const left=15,right=195,bottom=278;let y=18;
+   const left=15,right=195;
    const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),companyLogoDataUrl?right-29:right,10,{align:'right'});if(companyLogoDataUrl){try{pdf.addImage(companyLogoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
-   const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
-   header();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,y);y+=9;
-   pdf.setFontSize(14);pdf.text('Märkning:',left,y);pdf.setFont('helvetica','normal');pdf.text(projectLabel(bundle.project),left+25,y);y+=7;
-   pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(65,65,65);
-   [bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean).forEach(line=>{const lines=pdf.splitTextToSize(String(line),right-left);ensure(lines.length*4+2);pdf.text(lines,left,y);y+=lines.length*4+2;});
-   y+=3;
-   for(const facade of bundle.facades){
-    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(30,30,30);pdf.text(facadeLabel(facade.name),left,y);y+=5;
+   const projectTitle=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(16);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,23);pdf.setFontSize(11);pdf.text('Märkning:',left,31);pdf.setFont('helvetica','normal');pdf.text(projectLabel(bundle.project),left+25,31);};
+   header();projectTitle();
+   pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(65,65,65);
+   const projectLines=[bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean);
+   let infoY=37;
+   for(const line of projectLines){const lines=pdf.splitTextToSize(String(line),right-left);pdf.text(lines,left,infoY);infoY+=lines.length*3.5+1;}
+   const facades=bundle.facades||[];
+   const prepared=[];
+   for(const facade of facades){
+    let imageData=null,image=null;
     if(facade.imageUrl){
-     const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
-     const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
-     pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
-     bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(openingLabels[o.id]||o.number),px,py+1,{align:'center'});});
-     y=top+h+9;
-
-    }else{
-     ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
+     imageData=await imageAsJpeg(facade.imageUrl);
+     image=new Image();image.src=imageData;
+     await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
     }
-    // Öppningsmått och anteckningar visas enhetligt i beställningstabellen nedan.
-    y+=4;
+    prepared.push({facade,imageData,image});
    }
-   ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
-   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+13,y);pdf.text('Typ',left+55,y);pdf.text('Bredd',left+83,y);pdf.text('Höjd',left+108,y);pdf.text('Anteckning',left+135,y);y+=5;
-   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(openingLabels[o.id]||o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,20),left+13,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+55,y);pdf.text(displayNumber(Number(o.widthMm)/100),left+83,y);pdf.text(displayNumber(Number(o.heightMm)/100),left+108,y);pdf.text(String(o.notes||'–').slice(0,28),left+135,y);y+=6;}
-    addByggKalkPdfFooter(pdf);
+   for(let index=0;index<prepared.length;index+=4){
+    if(index>0)pdf.addPage();
+    header();
+    pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(25,25,25);
+    pdf.text('Fasadbilder',left,23);
+    const pageItems=prepared.slice(index,index+4);
+    const cellW=86,cellH=112,gapX=8,gapY=8,startY=31;
+    for(let k=0;k<pageItems.length;k++){
+     const {facade,imageData,image}=pageItems[k];
+     const col=k%2,row=Math.floor(k/2);
+     const cellX=left+col*(cellW+gapX),cellY=startY+row*(cellH+gapY);
+     pdf.setFont('helvetica','bold');pdf.setFontSize(10);pdf.setTextColor(30,30,30);
+     pdf.text(facadeLabel(facade.name),cellX,cellY+5);
+     if(imageData&&image){
+      const maxW=cellW-2,maxH=cellH-14;
+      const scale=Math.min(maxW/image.naturalWidth,maxH/image.naturalHeight);
+      const w=image.naturalWidth*scale,h=image.naturalHeight*scale;
+      const x=cellX+(cellW-w)/2,top=cellY+9+(maxH-h)/2;
+      pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
+      bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{
+       const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;
+       pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,3.2,'FD');
+       pdf.setFont('helvetica','bold');pdf.setFontSize(6);pdf.setTextColor(255,255,255);
+       pdf.text(String(openingLabels[o.id]||o.number),px,py+0.9,{align:'center'});
+      });
+     }else{
+      pdf.setFont('helvetica','italic');pdf.setFontSize(8);pdf.setTextColor(170,70,70);
+      pdf.text('Fasadbild saknas',cellX,cellY+22);
+     }
+    }
+   }
+   pdf.addPage();header();
+   pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);
+   pdf.text('Sammanställning för beställning',left,23);
+   const openings=bundle.openings||[];
+   const tableTop=34,availableH=238,headerH=8;
+   const rowH=openings.length?Math.min(7,Math.max(4.5,(availableH-headerH)/openings.length)):7;
+   const fontSize=Math.min(8,Math.max(5.5,rowH*1.12));
+   const cols={nr:left,facade:left+13,type:left+55,width:left+83,height:left+108,notes:left+135};
+   pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(35,35,35);
+   pdf.text('Nr',cols.nr,tableTop);pdf.text('Fasad',cols.facade,tableTop);pdf.text('Typ',cols.type,tableTop);pdf.text('Bredd',cols.width,tableTop);pdf.text('Höjd',cols.height,tableTop);pdf.text('Anteckning',cols.notes,tableTop);
+   pdf.setDrawColor(190,190,190);pdf.line(left,tableTop+2,right,tableTop+2);
+   let rowY=tableTop+headerH;
+   for(const o of openings){
+    pdf.setFont('helvetica','normal');pdf.setFontSize(fontSize);pdf.setTextColor(35,35,35);
+    pdf.text(String(openingLabels[o.id]||o.number),cols.nr,rowY);
+    pdf.text(facadeLabel(facades.find(f=>f.id===o.facadeId)?.name).slice(0,20),cols.facade,rowY);
+    pdf.text(o.type==='door'?'Dörr':'Fönster',cols.type,rowY);
+    pdf.text(displayNumber(Number(o.widthMm)/100),cols.width,rowY);
+    pdf.text(displayNumber(Number(o.heightMm)/100),cols.height,rowY);
+    pdf.text(String(o.notes||'–').slice(0,Math.max(12,Math.floor(34*fontSize/8))),cols.notes,rowY);
+    rowY+=rowH;
+   }
+   for(let page=1;page<=pdf.getNumberOfPages();page++){pdf.setPage(page);addByggKalkPdfFooter(pdf);}
    pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
   finally{setBusy(false);}
