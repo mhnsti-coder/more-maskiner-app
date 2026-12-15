@@ -5515,3 +5515,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Tidslinjens radhöjd använder nu samma beräkning som projektlistan så raderna hålls synkroniserade.
 - Ändringen är begränsad till `src/ProjectOverviewWorkspace.jsx` och regressionstest i `src/appStructure.test.mjs`. Ingen projektdata eller medlemskap ändras. Production är orörd.
 - Commits: `1b7f924`, `fd702cf`, `e123764`. CI och ny Preview återstår.
+
+## 2026-12-15 – Aktuell status och nästa steg
+- **Kalender & planering är ersatt av Projektöverblick.** Projektöverblick är den gällande lösningen; ingen separat kalender-/planeringsfunktion ska byggas. Äldre formuleringar om en framtida kalender är historik och gäller inte längre.
+- Senaste korrigeringen av Projektöverblick är i Vercel Preview **READY**: https://more-maskiner-3v728vl2l-mhnsti-coder.vercel.app (deployment `dpl_GKgJtveqi5KfvTQgQGJVNadtoDLn`, commit `9b7ac7f5342c76a903a3d784c6891cd02832d78a`). CI run `49523402355`: **SUCCESS**.
+- Den äldre Previewn från `d97c66f` är inte rätt version för test. Använd den nya länken ovan. Manuellt användartest av rättningen återstår.
+- Nästa tänkta steg efter godkänt test: tidsuppföljning i **Våra Projekt** genom att återanvända Tidsuppskattningens befintliga data och jämföra vald uppskattning (referenstid/egen uppskattning/kombination) med faktisk tid från Dagbok. Visa förbrukning, återstående/överskridna timmar och tydlig progress/status.
+- Detta är en godkänd målbild men **inte påbörjad implementation**. Tidsuppskattning-boxen ska lämnas som den är; Dagbok är källa för faktisk tid och ingen dubbelregistrering ska införas.
+- Fortsätt endast på aktiv utvecklingsbranch. Ingen ändring i `main`, Production eller ByggKalk.se.
