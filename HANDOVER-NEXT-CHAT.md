@@ -164,3 +164,11 @@
 - Endast testförväntningarna har uppdaterats i `src/ProjectsWorkspace.test.mjs`, `src/appStructure.test.mjs` och `src/companyInsightTimeEstimate.test.mjs`. Ingen produktionskod, affärslogik, databas eller sparad data har ändrats i denna rättning.
 - Commits: `1af937c4e7c4a6b68479cbfa6a29e75ac5c9c17a`, `7dba032d98df872534456a2c38ea2f75dc31f997`, `910f9e49f960e631c04254479ba187980161c496`.
 - CI-run `49663220058` startad för senaste commit; resultat inväntas. Vercel Preview är fortfarande begränsad av byggkvoten. Endast aktiv utvecklingsgren; main, Production och ByggKalk.se är orörda.
+
+
+## 2026-12-15 – Återställda projektgemensamma beteckningar för fönster och dörrar
+- Öppningar märks nu med separata löpande beteckningar för hela projektet: F1, F2, F3 … för fönster och D1, D2, D3 … för dörrar. Numreringen fortsätter mellan fasaderna.
+- Samma beteckning visas på fasadbildens markering, i raden under bilden, i redigeringsdialogens rubrik och i PDF-underlaget.
+- Beteckningen beräknas utifrån fasadernas ordning och markeringarnas befintliga nummer. Befintliga databasvärden, mått, positioner och sparade markeringar ändras inte; ingen databasmigration behövs.
+- Ändrat: `src/ProjectsWorkspace.jsx` och test i `src/ProjectsWorkspace.test.mjs`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; main, Production och ByggKalk.se är orörda.
+- CI och Preview ska verifieras innan användartest. Kontrollera särskilt att F-numreringen fortsätter mellan fasader, att dörrar har egen D-serie och att redigering visar samma beteckning som markeringen.
