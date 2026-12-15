@@ -5035,3 +5035,11 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Projektkortets höjd och motsvarande tidslinjerad följs åt när flera namn behöver radbrytas, så tidslinjen fortsätter ligga i linje med rätt projekt.
 - Ändringen är begränsad till `src/ProjectOverviewWorkspace.jsx`, `src/projects.css` och test i `src/appStructure.test.mjs`. Projektdata, medlemskap, datum, status, PDF och övriga vyer ändras inte.
 - Commits: `4f34033`, `affc5c4`, `7568e3d`, `10b3793`. CI och ny Preview från aktuell branch HEAD återstår. Ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-15 – Korrigering av Projektöverblick
+- Efter test i Preview upptäcktes att vänsterspalten med projektnamn/ansvariga blev tom. Orsaken var att JSX-renderingen av projektknapparna körde en inre funktion utan att returnera dess resultat.
+- Åtgärdat genom att returnera projektknappen direkt från `visible.map`. Ansvariga visas fortsatt som separata namnbrickor.
+- Tidslinjens radhöjd använder nu samma beräkning som projektlistan så raderna hålls synkroniserade.
+- Ändringen är begränsad till `src/ProjectOverviewWorkspace.jsx` och regressionstest i `src/appStructure.test.mjs`. Ingen projektdata eller medlemskap ändras. Production är orörd.
+- Commits: `1b7f924`, `fd702cf`, `e123764`. CI och ny Preview återstår.
