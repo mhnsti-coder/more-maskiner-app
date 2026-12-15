@@ -12,7 +12,7 @@ const cards = [
   ['trim','Smyg & foder','Beräkna smyg och foder',ClipboardList],
 ];
 
-export default function HomeScreen({companyName,savedCount,onOpen,onCreateProject,onProjects,onSaved,onDiary}) {
+export default function HomeScreen({companyName,savedCount,onOpen,onCreateProject,onProjects,onSaved,onDiary,onProjectOverview}) {
   return <div className="home-screen">
     <header className="home-heading">
       <div><span className="eyebrow">BYGGKALK</span><h1>Vad vill du göra?</h1><p>{companyName} · Välj en funktion för att komma igång.</p></div>
@@ -31,6 +31,11 @@ export default function HomeScreen({companyName,savedCount,onOpen,onCreateProjec
       <button className="home-card home-card-quiet home-card-projects" onClick={onProjects}>
         <span className="home-card-icon"><FolderOpen/></span>
         <span className="home-card-projects-copy"><b className="home-card-title">Våra Projekt</b><span className="home-card-desc">Samla projekt, bilder och dokumentation.</span></span>
+        <span className="home-card-arrow">Öppna →</span>
+      </button>
+      <button className="home-card home-card-quiet home-card-projects" onClick={onProjectOverview}>
+        <span className="home-card-icon"><FolderOpen/></span>
+        <span className="home-card-projects-copy"><b className="home-card-title">Projektöverblick</b><span className="home-card-desc">Se projektens planerade perioder och ansvariga medarbetare.</span></span>
         <span className="home-card-arrow">Öppna →</span>
       </button>
       {cards.map(([id,title,desc,Icon,mode])=><button className="home-card" key={title} onClick={()=>onOpen(id,mode)}>

@@ -5360,3 +5360,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Uppdaterade tester: `src/ProjectsWorkspace.test.mjs` och `src/appStructure.test.mjs`.
 - Testcommits: `098eae6` och `35fde6a`. CI ska verifiera aktuell branch-head innan Preview skapas.
 - Ingen produktionsdeploy eller merge till `main`.
+
+## 2026-12-15 – Projektöverblick, första implementationen
+- Ny box **Projektöverblick** införd direkt under **Våra Projekt** på startsidan. Den använder samma långsmala funktionsbox-layout som Dagbok, Skapa Projekt och Våra Projekt.
+- Ny vy läser befintliga projekt via `listProjects`, ansvariga från befintlig `project_members`-relation och namn från företagets medlemsfunktion. Ingen ny projekttabell eller parallell projektregistrering.
+- Vyn visar projekt med startdatum och planerat slutdatum, tidslinje med statusfärgerna Planerat (blå), Aktivt (grön) och Avslutat (grå), samt periodval 3/6/12 månader.
+- Klick på projekt leder till befintlig Våra Projekt-vy. PDF-export är A4 liggande och följer vald period, med flera sidor vid behov.
+- Nästa tekniska steg: verifiera rendering/build/tester och kontrollera att PDF och mobil layout fungerar. Därefter komplettera öppning av exakt valt projekt i befintlig projektvy om test visar att arkivets standardvy inte räcker.
+- Ingen kalender, inga överlappningsvarningar, ingen ny projektmodell och inga ändringar i beräkningsboxar, Dagbok eller befintliga PDF-flöden.
+- Ändringen hålls på utvecklingsgrenen. Ingen Vercel Preview/Production-deploy har skapats.

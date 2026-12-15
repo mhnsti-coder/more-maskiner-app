@@ -556,3 +556,14 @@ test('project creation includes an optional planned end date and persists it thr
   assert.match(projectStore, /planned_end_date: plannedEndDate/);
   assert.match(projectStore, /Planerat slutdatum kan inte vara före startdatum/);
 });
+
+test('Project Overview is placed directly below Our Projects and reads existing project data',()=>{
+ assert.ok(home.indexOf('Våra Projekt')<home.indexOf('Projektöverblick'));
+ assert.match(home,/onProjectOverview/);
+ assert.match(main,/ProjectOverviewWorkspace/);
+ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8');
+ assert.match(overview,/listProjects\(company\.id\)/);
+ assert.match(overview,/project_members/);
+ assert.match(overview,/planned_end_date/);
+ assert.match(overview,/landscape/);
+});
