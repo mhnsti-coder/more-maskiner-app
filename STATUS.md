@@ -123,3 +123,11 @@
 - Växlingen mellan 14 dagar och Månadsöverblick behåller neutral/markerad väljardesign. Projektkort och tidslinjens statusfärgade projektfält är fortsatt neutrala/statusstyrda, inte röda.
 - Endast presentationen är ändrad; navigering, vyval och projektöppning använder samma befintliga funktioner.
 - Ändrat: `src/projects.css` på aktiv gren. Preview/visuell testning återstår. Ingen ändring av `main`, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Knappstandard i Interninfo och administration
+- Interninfo: PDF-export och övriga sekundära åtgärder i sidhuvudet har tydlig röd knappform. Publicera/Skicka-knappar är fortsatt röda. Mottagarval, bilagor, markera-läst och informationskort behåller sina egna neutrala/interaktiva uttryck.
+- Adminmeny: Hantera medlemmar visas som en tydlig röd åtgärdsknapp. Versionshistorikens uppdateringsikon är fortsatt en separat ikonåtgärd.
+- Superuser-panel: sekundära åtgärdsknappar har röd standard. Filterval, expanderbara användarrader och företags-/informationskort behåller sina separata neutrala val- och kortstilar. Destruktiva åtgärder behåller sin befintliga röda/danger-stil.
+- Stängknappar i berörda modalhuvuden får minst 40×40 px klickyta.
+- Endast CSS ändrad i denna etapp (`src/style.css`). Ingen ändring av funktioner, data eller behörigheter. Endast aktiv utvecklingsgren; Preview/visuell testning återstår.
