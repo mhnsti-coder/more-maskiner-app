@@ -1,3 +1,9 @@
+## 2026-12-16 – Enhetlig presentation i Fönster & dörrar-PDF
+- Användartest visade att öppningsuppgifterna visades som löpande text under varje fasadbild samtidigt som samma uppgifter fanns i den nedre beställningstabellen.
+- Den separata löptexten under bilderna är borttagen. Fasadbilderna behåller sina F/D-markeringar och öppningsmått/typ/anteckningar presenteras samlat i beställningstabellen med kolumnerna Nr, Fasad, Typ, Bredd, Höjd och Anteckning.
+- Syftet är en enda konsekvent och professionell presentation utan dubblerade uppgifter.
+- Ändrat: `src/ProjectsWorkspace.jsx`. Commit `15fa08c7124e1330446e8575c0c891d11c9af92f` på aktiv gren. Ny Preview krävs för användartest. Ingen ändring av main, Production eller ByggKalk.se.
+
 ## 2026-12-16 – Rättning: PDF för Fönster & dörrar
 - Användartest av Preview visade felmeddelandet `Can't find variable: displayNumber` när PDF-underlaget skapades.
 - Orsak: formateringsfunktionen `displayNumber` låg lokalt i en annan PDF-funktion och var därför inte tillgänglig i `createFacadePdf`.
