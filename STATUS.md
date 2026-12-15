@@ -57,3 +57,12 @@
 - Äldre sparade decimaltimmar fortsätter att fungera.
 - Omvandlingen sker endast vid beräkning; sparade värden och projekt-/dagboksflöden ändras inte.
 - Ny ändring behöver verifieras i Vercel Preview.
+
+## Återgång till projekt efter redigering – 15 december 2026
+- När en befintlig beräkning öppnas för redigering från ett projektarkiv markeras ursprungsprojektet.
+- Efter lyckad sparning återgår appen till samma projektvy i Projektarkivet.
+- Gäller vanliga beräkningar, Staket & panel, Tidsuppskattning samt Fönster & dörrar.
+- Om sparningen misslyckas stannar användaren kvar i redigeringsvyn och får befintligt felmeddelande.
+- Nya beräkningar och redigeringar som öppnas från Sparade beräkningar får inte detta återgångsbeteende.
+- Vid redigering av en projektkopplad vanlig beräkning bevaras projektkopplingen vid sparning.
+- Ändringen är gjord på den aktiva grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview-verifiering återstår. Ingen ändring av main eller produktion.
