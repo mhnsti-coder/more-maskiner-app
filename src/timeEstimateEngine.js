@@ -162,6 +162,10 @@ export function calculateTimeEstimate(lines = []) {
 
   const totalReferenceHours = round(calculatedRows.reduce((sum, row) => sum + (Number.isFinite(row.referenceHours) ? row.referenceHours : 0), 0));
   const totalOwnHours = round(calculatedRows.reduce((sum, row) => sum + (Number.isFinite(row.ownHours) ? row.ownHours : 0), 0));
+  const totalEstimatedHours = round(calculatedRows.reduce((sum, row) => {
+    const selectedHours = Number.isFinite(row.ownHours) ? row.ownHours : row.referenceHours;
+    return sum + (Number.isFinite(selectedHours) ? selectedHours : 0);
+  }, 0));
   const notices = [];
   if (calculatedRows.some(row => row.item?.workArt === 30)) {
     notices.push('Reduktionen för fler än 50/100 badrum eller toaletter är inte automatiserad eftersom källans nivåtolkning inte är fastställd. Ingen reduktion har lagts på.');
@@ -170,6 +174,7 @@ export function calculateTimeEstimate(lines = []) {
     lines: calculatedRows,
     totalReferenceHours,
     totalOwnHours,
+    totalEstimatedHours,
     missingReferenceCount: calculatedRows.filter(row => row.referenceHours === null).length,
     notices,
   };
