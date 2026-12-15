@@ -4921,3 +4921,7 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Klick på projekt i överblicken skickar projektets ID vidare och öppnar exakt den posten i befintliga Våra Projekt-detaljvyn. Ingen ny projektvy eller datamodell.
 - Projektens befintliga namn, ansvariga, statusfärger och start-/slutdatum behålls. Endast projekt med både startdatum och planerat slutdatum kan ritas som tidsperiod.
 - Ändringen är på aktiv utvecklingsgren. CI ska köras och kontrolleras innan någon Preview skapas. Båda överlämningsfilerna uppdateras i samma commit.
+
+## 2026-12-15 – Korrigering av projektöverblickens navigeringsstate
+- En formateringsrättning gjordes i `src/main.jsx` efter genomgång av den nya valda-projekt-kopplingen. Ingen ändring av funktionens omfattning eller projektdata.
+- Slutlig branch HEAD efter rättningen: `78b031a6586182c36c8a8b3faa74ab1173bcce33`; CI körs på denna version.
