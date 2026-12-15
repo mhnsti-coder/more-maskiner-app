@@ -11,6 +11,15 @@
 - Ingen Projektöverblick-UI, PDF eller övrig projektlogik är implementerad i detta steg. Ingen kalender byggs.
 - Båda överlämningsfilerna uppdateras i samma commit som kodsteget. Ingen Production-deploy, ingen main-merge och ingen Vercel Preview.
  
+## 2026-12-15 – Databasmigration genomförd och verifierad
+- Användaren godkände uttryckligen att lägga till `planned_end_date` i Supabase-projektet More-maskiner.
+- Migrationen `add_project_planned_end_date` applicerades framgångsrikt på Supabase-projekt `gjjtavsxpznxcuzfoqfq` (version `20261215072046`).
+- Verifikation via `information_schema.columns`: `public.projects.planned_end_date` finns som nullable `date`.
+- Kolumnen är additiv; befintliga projekt får NULL och inga befintliga projektvärden skrevs om.
+- GitHub CI för kodcommit `c61e1284289d3d293ae0139295af25410c360119` är **success** (run 49486970044).
+- **Ingen Vercel Preview/deployment har skapats.** Databasmigrationen är en Supabase-åtgärd och förbrukar ingen Vercel Preview-kvot.
+- Nästa steg: fortsätt granska och bygg Projektöverblickens UI mot befintlig projekt- och medlemsdata. Samla ihop ändringar och skapa först en Preview när ett sammanhängande testbart steg är klart.
+ 
 ## Fastställd kravspecifikation
 
 ### A. Skapa Projekt

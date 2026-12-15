@@ -10,6 +10,13 @@
 - Projektöverblickens startsidesfunktion, tidslinje och PDF återstår. Ingen kalender.
 - Ingen Production-deploy eller merge till main.
 
+## 2026-12-15 – Supabase-kolumn verifierad, CI godkänd
+- Supabase-migration `add_project_planned_end_date` applicerad med användarens godkännande.
+- `public.projects.planned_end_date` verifierad som nullable date. Inga befintliga projektuppgifter har ändrats.
+- GitHub CI för `c61e128` är **success**.
+- Ingen Vercel Preview eller deployment skapad; Vercel-kvoten har inte använts för detta steg.
+- Nästa steg: Projektöverblickens startsidesfunktion/tidslinje. Håll ändringarna samlade och invänta med Preview tills sammanhängande funktion är testbar.
+
 ## Fastställd omfattning
 - **Skapa Projekt:** lägg till fältet **Planerat slutdatum**. Behåll befintlig projektmodell, startdatum, projektmedlemmar och befintliga arbetsflöden.
 - **Ny startsidesfunktion: Projektöverblick.** Vänsterdel visar status, projektnamn och ansvariga snickare. Högerdel visar en färgad tidslinje från startdatum till planerat slutdatum.
