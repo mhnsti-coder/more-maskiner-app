@@ -152,7 +152,8 @@ function App({company,session,onSignOut,onChangePassword}){
   const [fenceRecordId,setFenceRecordId]=useState('');
   const [fenceTitle,setFenceTitle]=useState('');
   const [projectView,setProjectView]=useState(false);
-  const [projectOverviewView,setProjectOverviewView]=useState(false);\n   const [projectOverviewSelectedId,setProjectOverviewSelectedId]=useState('');
+  const [projectOverviewView,setProjectOverviewView]=useState(false);
+   const [projectOverviewSelectedId,setProjectOverviewSelectedId]=useState('');
   const [openingProjectId,setOpeningProjectId]=useState('');
   const [openingDraft,setOpeningDraft]=useState(null);
   const [openingRecordId,setOpeningRecordId]=useState('');
