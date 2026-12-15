@@ -345,9 +345,14 @@ Deno.serve(async (req) => {
     if (!Object.keys(attributes).length) return reply({ error: "Inga kontouppgifter att ändra." }, 400, origin);
     const auditError = await audit("update_user_requested", userId as string, { email_changed: email !== undefined, name_changed: fullName !== undefined, phone_changed: phone !== undefined });
     if (auditError) return reply({ error: "Ändringen stoppades eftersom revisionsloggen inte kunde sparas." }, 500, origin);
+    if (fullName !== undefined) {
+      const { error: membershipNameError } = await admin.from("company_members")
+        .update({ full_name: fullName || null }).eq("user_id", userId as string);
+      if (membershipNameError) return reply({ error: "Kontonamnet kunde inte uppdateras i företagets medlemslistor: " + membershipNameError.message }, 400, origin);
+    }
     const { data, error } = await admin.auth.admin.updateUserById(userId as string, attributes);
     if (error) return reply({ error: error.message }, 400, origin);
-    return reply({ success: true, user: { id: data.user.id, email: data.user.email } }, 200, origin);
+    return reply({ success: true, user: { id: data.user.id, email: data.user.email, full_name: fullName } }, 200, origin);
   }
 
   if (body.action === "set_ban") {
