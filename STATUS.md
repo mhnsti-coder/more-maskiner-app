@@ -1,3 +1,9 @@
+## 2026-12-16 – Rättning: PDF för Fönster & dörrar
+- Användartest av Preview visade felmeddelandet `Can't find variable: displayNumber` när PDF-underlaget skapades.
+- Orsak: formateringsfunktionen `displayNumber` låg lokalt i en annan PDF-funktion och var därför inte tillgänglig i `createFacadePdf`.
+- Funktionen är nu definierad i rätt omfattning i `createFacadePdf`. Modulmått och separata rubriker **Bredd** och **Höjd** behålls.
+- Ändrat: `src/ProjectsWorkspace.jsx`. Commit `c443697ac9fbccf1f71400412f326e07f5a9f05e` på aktiv gren. CI och ny Preview ska verifieras. Ingen ändring av main, Production eller ByggKalk.se.
+
 ## 2026-12-16 – Fönster & dörrar: modulmått i PDF
 - Projektets fasad-PDF visar nu öppningarnas mått som modulmått i stället för millimeter. Bredd och höjd redovisas separat med rubrikerna **Bredd** och **Höjd**.
 - Exempel: lagrade värden 1000 × 1200 mm visas som Bredd 10 och Höjd 12. Omräkningen görs endast vid PDF-presentation; databasens millimeterlagring, redigeringsfält, markeringar och övriga beräkningar är oförändrade.
