@@ -7,6 +7,7 @@ import './projects.css';
 import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
 import { projectLabel } from './ProjectCreationFields.jsx';
 import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
+import { buildProjectTimeComparison } from './projectTimeComparison.js';
 import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 
 const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
@@ -262,6 +263,16 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   {isProjectMember&&bundle.project.status==='active'&&<button type="button" className="primary-btn project-status-action" disabled={busy} onClick={()=>{setClosureNote('');setShowCloseDialog(true)}}>Markera som avslutat</button>}
   {isProjectMember&&['completed','archived'].includes(bundle.project.status)&&<button type="button" className="secondary-btn project-status-action" disabled={busy} onClick={()=>changeProjectStatus('active')}>Återöppna projekt</button>}
  </section>
+ {calculations.some(item=>item.calculation_type==='time_estimate')&&<section className="project-summary project-time-comparison" aria-label="Jämförelse av uppskattad och registrerad tid">
+  <h3>Tidsuppföljning</h3>
+  {workTimeError?<p>Jämförelsen kan inte visas eftersom registrerad arbetstid inte kunde hämtas.</p>:(()=>{const comparison=buildProjectTimeComparison(calculations,workTimeSummary);return <><div className="project-worktime-totals">
+   <div><span>Referenstid</span><b>{formatWorkHours(comparison.referenceHours)}</b></div>
+   <div><span>Egen uppskattad tid</span><b>{formatWorkHours(comparison.ownHours)}</b></div>
+   <div><span>Registrerad arbetstid</span><b>{formatWorkHours(comparison.actualHours)}</b></div>
+   <div className="project-worktime-grand-total"><strong>Skillnad mot egen uppskattning</strong><strong>{comparison.differenceFromOwnHours===null?'–':(comparison.differenceFromOwnHours>0?'+':'')+formatWorkHours(comparison.differenceFromOwnHours)}</strong></div>
+   <div><span>Skillnad mot referenstid</span><b>{comparison.differenceFromReferenceHours===null?'–':(comparison.differenceFromReferenceHours>0?'+':'')+formatWorkHours(comparison.differenceFromReferenceHours)}</b></div>
+  </div><p>Positiv skillnad betyder att mer tid har registrerats än uppskattat.</p></>})()}
+ </section>}
  <details className="project-summary project-worktime-summary"><summary className="project-worktime-toggle"><h3>Arbetstid i projektet</h3><strong>{formatWorkHours(buildProjectWorkTimeSummary(workTimeSummary).totalHours)}</strong></summary>{workTimeError?<p>Arbetstidssammanställningen kunde inte hämtas. Kontrollera att databasmigreringen för arbetstid är installerad.</p>:workTimeSummary.length?<><div className="project-worktime-people">{buildProjectWorkTimeSummary(workTimeSummary).people.map(person=><div className="project-worktime-person" key={person.userId}><div className="project-worktime-person-total"><b>{person.name}</b><strong>{formatWorkHours(person.totalHours)}</strong></div>{person.moments.map(moment=><div className="project-worktime-moment" key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}</div>)}</div><div className="project-worktime-totals"><b>Total per arbetsmoment</b>{buildProjectWorkTimeSummary(workTimeSummary).moments.map(moment=><div key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}<div className="project-worktime-grand-total"><strong>Total arbetstid i projektet</strong><strong>{formatWorkHours(buildProjectWorkTimeSummary(workTimeSummary).totalHours)}</strong></div></div></>:<p>Ingen arbetstid är registrerad i projektet ännu.</p>}</details>
  {statusHistory.length>0&&<section className="project-summary project-status-history"><b>Projektets historik</b>{statusHistory.map(event=><div className="project-status-history-item" key={event.id}><span><strong>{event.status==='completed'?'Projekt avslutat':'Projekt återöppnat'}</strong><small>{new Date(event.created_at).toLocaleString('sv-SE')} · {memberName(event.changed_by)}</small></span>{event.note&&<p>{event.note}</p>}</div>)}</section>}
  <section className="project-summary"><b>Projektmedlemmar</b>
