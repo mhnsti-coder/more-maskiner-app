@@ -5432,3 +5432,8 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - `ANVANDARMANUAL.md` har fått ett nytt avsnitt om Projektöverblick baserat på implementerad funktion och användarens praktiska godkännande.
 - Dokumenterar månadsöverblick, startmånad, 1–60 månaders period, Föregående/Nästa/Idag, 14-dagarsvy, Månadsöverblick, projekt utan slutdatum, statusfärger, ansvariga, klick till Våra Projekt, ändring av planerat slutdatum samt PDF i liggande A4 med båda logotyperna.
 - Projektöverblick är färdig och godkänd. Kalenderbygget påbörjas inte genom denna manualuppdatering.
+
+## 2026-12-15 – Hjälp & användarmanual i appen uppdaterad
+- `src/HelpPanel.jsx` innehåller nu ett eget avsnitt **Projektöverblick** med instruktioner för månadsöverblick, 14 dagar, Idag, navigering, projekt utan slutdatum, statusfärger, öppna projekt, slutdatum och PDF med båda logotyperna.
+- `ANVANDARMANUAL.md` uppdaterades i föregående commit med samma funktionella innehåll.
+- Projektöverblick är praktiskt testad och godkänd av användaren. Kalenderbygget ingår inte i denna ändring.
