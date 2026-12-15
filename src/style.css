@@ -785,3 +785,45 @@
 .member-row-actions .icon-button.danger:hover,.interninfo-delete:hover{background:#bd2929;border-color:#bd2929;color:#fff}
 .interninfo-actions>.secondary-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #d93434;border-radius:8px;background:#d93434;color:#fff;font-weight:700}
 .interninfo-actions>.secondary-btn:hover{background:#bd2929;border-color:#bd2929;color:#fff}
+
+
+/* Tydliga åtgärdsknappar i Interninfo och administrationspaneler. */
+.interninfo-actions > .secondary-btn,
+.interninfo-compose-actions > .secondary-btn,
+.admin-modal .admin-status > .secondary-btn,
+.superuser-modal .secondary-btn{
+  min-height:44px;
+  background:#d93434;
+  border:1px solid #d93434;
+  color:#fff;
+}
+.interninfo-actions > .secondary-btn:hover:not(:disabled),
+.interninfo-compose-actions > .secondary-btn:hover:not(:disabled),
+.admin-modal .admin-status > .secondary-btn:hover:not(:disabled),
+.superuser-modal .secondary-btn:hover:not(:disabled){
+  background:#bd2929;
+  border-color:#bd2929;
+}
+.interninfo-actions > .secondary-btn:focus-visible,
+.interninfo-compose-actions > .secondary-btn:focus-visible,
+.admin-modal .admin-status > .secondary-btn:focus-visible,
+.superuser-modal .secondary-btn:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+.interninfo-actions > button:disabled,
+.interninfo-compose-actions > button:disabled,
+.superuser-modal .secondary-btn:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.admin-modal .modal-head .icon-button,
+.superuser-modal .modal-head .icon-button,
+.help-modal .icon-button,
+.saved-modal .modal-head .icon-button{
+  min-width:40px;
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
