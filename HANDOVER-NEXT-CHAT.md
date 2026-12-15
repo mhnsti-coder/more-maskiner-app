@@ -1,3 +1,58 @@
+# GÄLLANDE ARBETSLINJE – PROJEKTÖVERBLICK (15 december 2026)
+
+> **VIKTIGT: Detta beslut ersätter den tidigare kravspecifikationen och alla äldre planeringsavsnitt om Kalender & planering.** Den gamla kalenderlösningen ska inte byggas. Den nya och enda gällande funktionen är **Projektöverblick**, enligt punkterna nedan. Äldre historik längre ned i filen är historik och får inte tolkas som aktuella krav om den strider mot detta avsnitt.
+
+## Fastställd kravspecifikation
+
+### A. Skapa Projekt
+- Lägg till fältet **Planerat slutdatum** i befintliga flödet Skapa Projekt.
+- Behåll befintliga fält, projektmodell, projektmedlemmar och arbetsflöden.
+- Återanvänd projektets befintliga startdatum och övriga projektuppgifter.
+- Ändringen får inte påverka befintliga projekt eller skapa ett parallellt projektregister.
+
+### B. Projektöverblick på startsidan
+- Skapa en ny startsidesbox/funktion med namnet **Projektöverblick**.
+- Visa projektets status, projektnamn och ansvariga snickare samlat i vänsterdelen.
+- Visa projektets planerade period som en färgad tidslinje i högerdelen, från startdatum till planerat slutdatum.
+- Visa en datumskala ovanför tidslinjerna.
+- Använd samma statusfärger som i **Våra Projekt**: Planerat (blått), Aktiv (grönt enligt befintlig statusvisning) och Avslutat (grått).
+- Ge användaren möjlighet att växla tidsperiod i överblicken.
+- Anpassa presentationen för både dator och mobil.
+- Klick på ett projekt ska öppna projektets befintliga projektinformation/projektvy. Skapa inte en separat projektvy eller ett separat projektregister.
+
+### C. PDF
+- Erbjud PDF-export av Projektöverblicken.
+- PDF-format: **A4 liggande**.
+- PDF:en ska återge Projektöverblickens layout och valda tidsperiod.
+- Visa tydliga datum, tidslinjer och statusfärger.
+- Anpassa innehållet läsbart och använd flera liggande sidor när det behövs.
+- Bevara ByggKalks befintliga grafiska profil/logotyp enligt appens befintliga PDF-principer.
+
+## Avgränsningar – får inte byggas in
+- **Ingen kalender** och ingen Kalender & planering-funktion.
+- Ingen dubbelregistrering eller parallell projekt-/datamodell.
+- Ingen överlappningsvarning.
+- Inga egna tillägg, förbättringar eller andra funktioner utanför punkterna ovan utan uttryckligt godkännande.
+- Ändra inte fungerande beräkningsboxar, beräkningslogik, resultat, befintliga PDF-flöden eller Dagbokens tidsregistrering.
+- Bevara befintliga projekt, projektmedlemmar, projektkopplingar och data. Ingen datamigrering eller omskrivning utan uttryckligt behov och godkännande.
+
+## Genomföranderegler
+- Arbeta endast på grenen `byggkalk-boxar-och-fristaende-fonster-dorrar` i repo `mhnsti-coder/more-maskiner-app`.
+- Rör inte `main`, Production eller den separata webbplatsen ByggKalk.se.
+- Arbeta stegvis, kontrollera befintlig kod och återanvänd befintliga projektdata.
+- Uppdatera både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` efter varje utvecklingssteg.
+- Kör tester/CI före Preview. Håll ihop ändringarna och skapa så få Vercel Preview-deployments som möjligt för att spara kvoten.
+- Påstå inte att något är klart eller fungerar förrän det är verifierat i rätt commit/Preview och användartestat där det behövs.
+
+## Nästa arbetsordning
+1. Kontrollera aktuell branch, HEAD, CI och senaste Preview-status.
+2. Granska befintlig projektmodell, datumfält, projektkort och startsidans struktur.
+3. Föreslå/implementera endast det minsta nödvändiga för **Planerat slutdatum** och därefter Projektöverblick enligt kravbilden.
+4. Implementera PDF-exporten enligt avsnitt C.
+5. Testa responsivitet, tidsperiodsväxling, projektöppning och PDF. Dokumentera exakt vad som är verifierat och vad som återstår.
+
+---
+
 
 
 ## 2026-12-14 – Verifiering efter märkning-/medlemskorrigering
