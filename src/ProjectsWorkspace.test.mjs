@@ -71,3 +71,14 @@ test('existing projects allow managers to add, change, or clear planned end date
  assert.match(store, /planned_end_date: value/);
  assert.match(store, /Planerat slutdatum kan inte vara före startdatum/);
 });
+
+
+test('project-wide window and door labels are consistent on photos, rows, editor and PDF', async () => {
+  const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  assert.match(source, /const buildOpeningLabels=\(facades,openings\)/);
+  assert.match(source, /type==='door'\?'D':'F'/);
+  assert.match(source, /openingLabels\[o\.id\]/);
+  assert.match(source, /nextOpeningLabel\(opening\.type\)/);
+  assert.match(source, /openingLabels\[editingOpeningId\]/);
+  assert.match(source, /pdf\.text\(String\(openingLabels\[o\.id\]\|\|o\.number\)/);
+});
