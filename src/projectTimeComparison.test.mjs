@@ -4,8 +4,8 @@ import { buildProjectTimeComparison, formatHoursAndMinutes } from './projectTime
 
 test('compares saved project estimates with diary hours without changing either source',()=>{
   const result=buildProjectTimeComparison([
-    {calculation_type:'time_estimate',result_values:{totalReferenceHours:120,totalOwnHours:145}},
-    {calculation_type:'time_estimate',result_values:{totalReferenceHours:10,totalOwnHours:15}},
+    {calculation_type:'time_estimate',result_values:{lines:[{referenceHours:120,ownHours:145}]}},
+    {calculation_type:'time_estimate',result_values:{lines:[{referenceHours:10,ownHours:15}]}},
     {calculation_type:'wall',result_values:{totalReferenceHours:999,totalOwnHours:999}},
   ],[
     {total_hours:80},
