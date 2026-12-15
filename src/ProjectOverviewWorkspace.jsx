@@ -25,8 +25,8 @@ export default function ProjectOverviewWorkspace({company,session,onOpenProject}
   const [rows,membersResult,namesResult,historyResult]=await Promise.all([listProjects(company.id),supabase.from('project_members').select('project_id,user_id').eq('company_id',company.id),supabase.functions.invoke('company-list-members',{body:{companyId:company.id}}),supabase.from('project_status_history').select('project_id,status,created_at').eq('company_id',company.id).eq('status','completed').order('created_at',{ascending:false})]);
   if(membersResult.error)throw membersResult.error;if(historyResult.error)throw historyResult.error;if(!active)return;
   const closedAtByProject={};for(const item of historyResult.data||[]){if(!closedAtByProject[item.project_id])closedAtByProject[item.project_id]=new Date(item.created_at).toLocaleDateString('sv-SE');}
-  setProjects((rows||[]).map(project=>({...project,closed_at:project.status==='completed'?closedAtByProject[project.id]||null:null})));setMembers(membersResult.data||[]);
-  setProjects(rows||[]);setMembers(membersResult.data||[]);
+  setProjects((rows||[]).map(project=>({...project,closed_at:project.status==='completed'?closedAtByProject[project.id]||null:null})));
+  setMembers(membersResult.data||[]);
   const mapped={};for(const p of namesResult.data?.members||[])mapped[p.user_id]=safeName(p.display_name||p.full_name||p.email);setNames(mapped);
  }catch(e){if(active)setError('Projektöverblicken kunde inte hämtas: '+e.message);}finally{if(active)setBusy(false);}})();return()=>{active=false;};},[company.id]);
  const projectEndDate=p=>p.status==='completed'?(p.closed_at||p.planned_end_date):p.planned_end_date;
