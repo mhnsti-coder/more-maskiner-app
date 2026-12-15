@@ -4972,3 +4972,10 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Både `ANVANDARMANUAL.md` och in-app-manualen `src/HelpPanel.jsx` har nu ett eget avsnitt **Skapa Projekt** med korrekt placering och fält: Projektnamn och Startdatum obligatoriska; Märkning, Planerat slutdatum och Kund/arbetsplats frivilliga; projektmedlemmar väljs separat.
 - Felaktiga hänvisningar i Fönster & dörrar, Tidsuppskattning, Spara beräkningar och Projektarkiv är rättade: beräkningar kan sparas fristående eller kopplas till befintligt projekt; nya projekt skapas via startsidans box **Skapa Projekt**.
 - Endast dokumentation ändrad. Ingen appfunktion, projektdata eller databas ändrad. CI inväntas.
+
+
+## 2026-12-15 – Korrigering av navigering till Våra Projekt
+- Orsak: `projectOverviewSelectedId` används av `ProjectsWorkspace` som `initialProjectId` när Projektöverblick öppnar ett projekt. När användaren därefter gick till startsidan låg projekt-ID:t kvar, så nästa öppning av Våra Projekt öppnade samma projekt direkt.
+- Startsideskortet Våra Projekt och sidomenyns Projektarkiv rensar nu det gamla `projectOverviewSelectedId` när arkivöversikten öppnas. Projektöverblicks avsiktliga öppning av valt projekt bevaras.
+- Ändringen är begränsad till navigeringsstate i `src/main.jsx`. Ingen projektdata, projektmodell, projektöverblick, beräkningslogik eller annan projektfunktion ändras.
+- CI och aktuell Preview ska verifieras innan användartest. Ingen Production-deploy eller merge till `main`.
