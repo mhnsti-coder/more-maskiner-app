@@ -25,3 +25,10 @@
 - Formatteringen och jämförelselogiken har tester i `src/projectTimeComparison.test.mjs`.
 - Senaste ändring: `4d443d46fa249a7dc29266c94a033c4fe0e7e09c` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
 - CI och Preview är ännu inte verifierade för denna ändring. Ingen Production-deploy eller ändring av main.
+
+
+## 2026-12-15 – Färg på tidsdifferens
+- Raden ”Skillnad mot egen uppskattning” är grön när faktisk registrerad tid är lägre än egen uppskattning (arbetet blev klart snabbare).
+- Raden är röd när faktisk tid är lika med eller högre än uppskattningen.
+- Ändring i `src/ProjectsWorkspace.jsx` och `src/projects.css`; ingen ändring av beräknings- eller registreringslogik.
+- Senaste CSS-commit: `ecfb92fe860514c058ffb55669727011bdfe017d` på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview/CI återstår att verifiera.
