@@ -1,24 +1,20 @@
+import { buildCompanyInsightTimeEstimate } from './companyInsightTimeEstimate.js';
+
 const sum=(values)=>values.reduce((total,value)=>total+(Number.isFinite(value)?value:0),0);
-const readNumber=value=>value===''||value===null||value===undefined?null:Number(String(value).replace(',','.'));
 
 export function buildProjectTimeComparison(calculations=[], diaryRows=[]) {
   const estimates=calculations.filter(item=>item?.calculation_type==='time_estimate');
-  const referenceHours=sum(estimates.map(item=>{
-    const value=readNumber(item?.result_values?.totalReferenceHours);
-    return value===null?0:value;
-  }));
-  const ownHours=sum(estimates.map(item=>{
-    const value=readNumber(item?.result_values?.totalOwnHours);
-    return value===null?0:value;
-  }));
+  const summaries=estimates.map(item=>buildCompanyInsightTimeEstimate(item.input_values||{},item.result_values||{}));
+  const referenceValues=summaries.map(item=>item.referenceTotal).filter(Number.isFinite);
+  const ownValues=summaries.map(item=>item.ownTotal).filter(Number.isFinite);
+  const referenceHours=sum(referenceValues);
+  const ownHours=sum(ownValues);
   const actualHours=sum(diaryRows.map(row=>Number(row?.total_hours)||0));
-  const hasReference=estimates.some(item=>readNumber(item?.result_values?.totalReferenceHours)!==null);
-  const hasOwn=estimates.some(item=>readNumber(item?.result_values?.totalOwnHours)!==null);
   return {
     referenceHours,
     ownHours,
     actualHours,
-    differenceFromOwnHours:hasOwn?actualHours-ownHours:null,
-    differenceFromReferenceHours:hasReference?actualHours-referenceHours:null,
+    differenceFromOwnHours:ownValues.length?actualHours-ownHours:null,
+    differenceFromReferenceHours:referenceValues.length?actualHours-referenceHours:null,
   };
 }
