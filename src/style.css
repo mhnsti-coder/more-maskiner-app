@@ -827,3 +827,28 @@
   align-items:center;
   justify-content:center;
 }
+
+
+/* Medlemsadministration: spara/ändra är åtgärder; medlemsrader förblir neutrala. */
+.members-modal .member-row-actions > .secondary-btn{
+  min-height:40px;
+  background:#d93434;
+  border:1px solid #d93434;
+  color:#fff;
+}
+.members-modal .member-row-actions > .secondary-btn:hover:not(:disabled){
+  background:#bd2929;
+  border-color:#bd2929;
+}
+.members-modal .member-row-actions > .secondary-btn:focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+.members-modal .modal-head .icon-button,
+.admin-modal .admin-section-title .icon-button{
+  min-width:40px;
+  min-height:40px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
