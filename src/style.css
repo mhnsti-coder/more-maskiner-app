@@ -779,3 +779,9 @@
 .diary-entry-actions .icon-button.danger{min-width:40px}
 .diary-entry-actions .diary-edit-button:hover,.diary-entry-actions .icon-button.danger:hover,.diary-entry-actions-top>.secondary-btn:hover,.diary-period>.icon-button:hover,.diary-toolbar>.secondary-btn:hover{background:#bd2929;border-color:#bd2929;color:#fff}
 .diary-entry-actions .diary-edit-button:focus-visible,.diary-entry-actions .icon-button.danger:focus-visible,.diary-entry-actions-top>.secondary-btn:focus-visible,.diary-period>.icon-button:focus-visible,.diary-toolbar>.secondary-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* Övriga tydliga åtgärder i företags- och informationsvyer. */
+.member-row-actions .icon-button.danger,.interninfo-delete{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:8px;border:1px solid #d93434;border-radius:8px;background:#d93434;color:#fff}
+.member-row-actions .icon-button.danger:hover,.interninfo-delete:hover{background:#bd2929;border-color:#bd2929;color:#fff}
+.interninfo-actions>.secondary-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #d93434;border-radius:8px;background:#d93434;color:#fff;font-weight:700}
+.interninfo-actions>.secondary-btn:hover{background:#bd2929;border-color:#bd2929;color:#fff}
