@@ -5014,3 +5014,5 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Ändrade filer: `src/CreateProjectWorkspace.jsx`, `src/createProjectWorkspace.test.mjs`.
 - Ingen befintlig projektpost eller medlemsrad ändras. Ingen Production-deploy eller merge till `main`.
 - Commits: `29e0a81dd127bdc4932b64063676dba5d595646b`, `35d23abbc24cfb0fea86f822153f9fffe4c1bb3b`, `660b8d07f59c7041a888c70cbfe24b41aeb74842`.
+
+- Testuppdatering: äldre strukturtester förutsatte att skaparen automatiskt lades till som projektmedlem. De är uppdaterade till nuvarande överenskommelse: skaparen är valbar på samma sätt som övriga medarbetare. GitHub Actions run `49508698848`: npm test, npm run build och Deno-kontrollen passerade.
