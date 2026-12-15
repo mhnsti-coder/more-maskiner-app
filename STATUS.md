@@ -5527,3 +5527,13 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 ## 2026-12-15 – Direktöppning från Projektöverblick
 - När ett projekt öppnas från Projektöverblick ska Våra Projekts projektlista inte blinka till under inläsningen. `ProjectsWorkspace` visar nu ett neutralt "Öppnar projekt…"-läge medan projektets detaljdata hämtas; projektlistan visas inte som mellanlandning.
 - Ändringen är begränsad till rendering/övergång i `src/ProjectsWorkspace.jsx`. Ingen projektdata, medlemskap eller annan projektfunktion ändras. Ska verifieras i Vercel Preview innan den betraktas som användartestad.
+
+
+## 2026-12-15 – Projektfiler: enklare öppning, bildminiatyrer och namnbyte
+- I projektets befintliga avsnitt **Ritningar och dokument** öppnas nu filer genom att trycka på själva raden.
+- Bildfiler får en liten miniatyr. Tryck på bildraden för att visa bilden i en större mobilanpassad förhandsvisning.
+- Övriga dokument öppnas via signerad fillänk i ny flik. En separat nedladdningsåtgärd finns kvar.
+- Filnamn kan ändras direkt från projektets fillista. Endast metadatafältet `project_documents.file_name` ändras; lagringsväg och filinnehåll lämnas orörda.
+- Befintliga funktioner för uppladdning och borttagning behålls. Ingen ny lagringsmodell, tabell eller bucket införs.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/projectStore.js`, `src/projects.css`.
+- Ändringen är gjord på aktiv utvecklingsgren. CI, Preview och praktiskt mobiltest återstår. Ingen merge till `main`, Production-deploy eller ändring av ByggKalk.se.
