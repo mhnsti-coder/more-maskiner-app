@@ -9,6 +9,14 @@ const number = value => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 const round = value => Math.round((value + Number.EPSILON) * 1000) / 1000;
+
+export function formatTimeHoursAndMinutes(value) {
+  if (!Number.isFinite(Number(value))) return '–';
+  const totalMinutes = Math.round(Math.abs(Number(value)) * 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return hours + ' tim ' + minutes + ' min';
+}
 const pointKey = item => `${item.workArt}-${String(item.point).replace(/^0+(?=\d)/, '')}`;
 
 function concreteFactor(item, method) {
