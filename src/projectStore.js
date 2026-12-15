@@ -266,6 +266,13 @@ export async function getProjectDocumentUrl(document) {
   return data.signedUrl;
 }
 
+export async function getProjectDocumentDownloadUrl(document) {
+  const { data, error } = await requireSupabase().storage.from(DOCUMENT_BUCKET)
+    .createSignedUrl(document.storage_path, 300, { download: document.file_name });
+  fail(error, 'Kunde inte ladda ned filen');
+  return data.signedUrl;
+}
+
 export async function renameProjectDocument(document, companyId, fileName) {
   const nextName = String(fileName || '').trim();
   if (!nextName) throw new Error('Ange ett filnamn.');
