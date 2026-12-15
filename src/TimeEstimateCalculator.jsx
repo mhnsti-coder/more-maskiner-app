@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Plus, Trash2, Save, Printer, Info, Clock3, Search } from 'lucide-react';
 import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
-import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
+import { calculateTimeEstimate, findTimeEstimateItem, getTimeEstimateSpecialType, formatTimeHoursAndMinutes } from './timeEstimateEngine.js';
 import { downloadTimeEstimatePdf } from './pdfExport.js';
 import SaveDestinationPanel from './SaveDestinationPanel.jsx';
 import { projectLabel } from './ProjectCreationFields.jsx';
@@ -186,7 +186,7 @@ export default function TimeEstimateCalculator({
         companyId: company.id, companyName: company.name, companyLogoPath: company.logo_path || '',
         title: estimateTitle, marking: selectedProject?.project_number || '', project: selectedProject || null,
         lines: calculation.lines, totalReferenceHours: calculation.totalReferenceHours,
-        totalOwnHours: calculation.totalOwnHours, notices: calculation.notices,
+        totalOwnHours: calculation.totalOwnHours, totalEstimatedHours: calculation.totalEstimatedHours, notices: calculation.notices,
       });
     } catch (pdfError) { setError(pdfError?.message || 'PDF kunde inte skapas.'); }
   };
@@ -303,16 +303,15 @@ export default function TimeEstimateCalculator({
             {renovationEligible && <label className="te-check"><input type="checkbox" checked={Boolean(line.isRenovation)} onChange={event => updateLine(line.id, 'isRenovation', event.target.checked)}/> Detta arbetsmoment berörs av ombyggnad (+9 %)</label>}
             {item?.workArt === 30 && <div className="te-warning"><Info size={16}/> Källan anger reduktion vid fler än 50 respektive 100 badrum/toaletter. Denna reduktion är inte automatiserad eftersom tolkningen av nivåerna behöver verifieras.</div>}
             <div className="te-time-pair">
-              <div className="te-time-box"><span>Referenstid</span><strong>{line.referenceHours === null ? (isUnscheduled || line.custom ? 'Saknas' : '–') : formatHours(line.referenceHours)}</strong><small>{line.referenceStatus || (line.sourcePage ? `Källa: PDF s. ${line.sourcePage}` : 'Enligt underlaget')}</small></div>
-              <div className="te-time-box te-own-box"><span>Egen uppskattad tid</span><strong>{line.ownHours === null ? 'Ej angiven' : formatHours(line.ownHours)}</strong><small>Din egen bedömning · separat från referenstiden</small></div>
+              <div className="te-time-box"><span>Referenstid</span><strong>{line.referenceHours === null ? (isUnscheduled || line.custom ? 'Saknas' : '–') : formatTimeHoursAndMinutes(line.referenceHours)}</strong><small>{line.referenceStatus || (line.sourcePage ? `Källa: PDF s. ${line.sourcePage}` : 'Enligt underlaget')}</small></div>
+              <div className="te-time-box te-own-box"><span>Egen uppskattad tid</span><strong>{line.ownHours === null ? 'Ej angiven' : formatTimeHoursAndMinutes(line.ownHours)}</strong><small>Din egen bedömning · separat från referenstiden</small></div>
             </div>
           </article>;
         })}
       </div>}
       {calculation.notices.map((notice, index) => <div className="te-warning" key={index}><Info size={16}/>{notice}</div>)}
       <div className="te-totals">
-        <div><span>Total referenstid</span><strong>{formatHours(calculation.totalReferenceHours)}</strong></div>
-        <div><span>Total egen uppskattad tid</span><strong>{formatHours(calculation.totalOwnHours)}</strong></div>
+        <div><span>Total tidsuppskattning</span><strong>{formatTimeHoursAndMinutes(calculation.totalEstimatedHours)}</strong></div>
       </div>
       </div>
     </section>
