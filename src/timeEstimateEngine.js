@@ -13,7 +13,7 @@ const round = value => Math.round((value + Number.EPSILON) * 1000) / 1000;
 export function parseOwnTime(value) {
   if (value === '' || value === null || value === undefined) return null;
   const text = String(value).trim();
-  const match = text.match(/^(\\d+):([0-5]\\d)$/);
+  const match = text.match(/^(\d+):([0-5]\d)$/);
   if (match) return Number(match[1]) + Number(match[2]) / 60;
   const parsed = number(text);
   return parsed !== null && parsed >= 0 ? parsed : null;
