@@ -5397,3 +5397,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 ## 2026-12-15 – Korrigering av projektöverblickens navigeringsstate
 - En formateringsrättning gjordes i `src/main.jsx` efter genomgång av den nya valda-projekt-kopplingen. Ingen ändring av funktionens omfattning eller projektdata.
 - Slutlig branch HEAD efter rättningen: `78b031a6586182c36c8a8b3faa74ab1173bcce33`; CI körs på denna version.
+
+## 2026-12-15 – Projektöverblick visar även projekt utan slutdatum
+- Projekt med startdatum visas även när `planned_end_date` är tomt. De visas från startdatum till slutet av den valda tidsperioden; inget slutdatum skapas eller antas.
+- Projektkort och tidslinje anger tydligt “Slutdatum saknas”. Befintlig statusfärg används fortsatt.
+- Projektets namnrad och tidslinje är klickbara och öppnar samma projekt-ID i den befintliga detaljvyn under Våra Projekt.
+- PDF-exporten inkluderar också projekt utan slutdatum och märker dem som sådana.
+- Båda överlämningsfilerna uppdateras i samma ändringssteg. CI krävs före Preview.

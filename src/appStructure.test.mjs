@@ -584,3 +584,11 @@ test('Project Overview opens the exact selected project in the existing project 
  assert.match(main,/projectOverviewSelectedId/);assert.match(main,/onOpenProject=\{id=>\{setProjectOverviewSelectedId\(id\)/);
  const workspace=readFileSync(new URL('./ProjectsWorkspace.jsx',import.meta.url),'utf8');assert.match(workspace,/initialProjectId/);assert.match(workspace,/open\(initialProjectId\)/);
 });
+
+
+test('Project Overview also displays projects without a planned end date and shows them through the selected period',()=>{
+ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8');
+ assert.match(overview,/!p\.planned_end_date\|\|dateValue\(p\.planned_end_date\)>=start/);
+ assert.match(overview,/p\.planned_end_date\?dateValue\(p\.planned_end_date\)\.getTime\(\)\+86400000:end\.getTime\(\)/);
+ assert.match(overview,/Slutdatum saknas/);
+});
