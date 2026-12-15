@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X,FileText,Upload,Download} from 'lucide-react';
-import {listProjects,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,getProjectDocumentUrl,renameProjectDocument,deleteProjectDocument,listProjectMembers,addProjectMember,removeProjectMember,updateProjectStatus,updatePlannedProjectStartDate,updatePlannedProjectEndDate,listProjectStatusHistory} from './projectStore.js';
+import {listProjects,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,getProjectDocumentUrl,getProjectDocumentDownloadUrl,renameProjectDocument,deleteProjectDocument,listProjectMembers,addProjectMember,removeProjectMember,updateProjectStatus,updatePlannedProjectStartDate,updatePlannedProjectEndDate,listProjectStatusHistory} from './projectStore.js';
 import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl, downloadReportPdf} from './pdfExport.js';
 import { supabase } from './supabase.js';
 import './projects.css';
@@ -309,7 +309,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     <span className="project-document-info"><b>{document.file_name}</b><small>{documentSize(document.file_size)} · {new Date(document.created_at).toLocaleDateString('sv-SE')} · Tryck för att öppna</small></span>
    </button>
    <button type="button" className="icon-button" title="Byt namn" aria-label="Byt namn" disabled={documentBusy} onClick={()=>renameDocument(document)}><Edit2 size={17}/></button>
-   <button type="button" className="icon-button" title="Ladda ned" aria-label="Ladda ned fil" disabled={documentBusy} onClick={async()=>{const popup=window.open('about:blank','_blank');try{const url=await getProjectDocumentUrl(document);if(popup)popup.location.href=url;else window.location.href=url;}catch(e){if(popup)popup.close();setError(e.message)}}}><Download size={17}/></button>
+   <button type="button" className="icon-button" title="Ladda ned" aria-label="Ladda ned fil" disabled={documentBusy} onClick={async()=>{const popup=window.open('about:blank','_blank');try{const url=await getProjectDocumentDownloadUrl(document);if(popup)popup.location.href=url;else window.location.href=url;}catch(e){if(popup)popup.close();setError(e.message)}}}><Download size={17}/></button>
    <button type="button" className="icon-button" title="Ta bort" aria-label="Ta bort fil" disabled={documentBusy} onClick={()=>removeDocument(document)}><Trash2 size={17}/></button>
   </div>)}</div>}
   {previewDocument&&previewUrl&&<div className="project-image-preview-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget){setPreviewDocument(null);setPreviewUrl('')}}}><section className="project-image-preview" role="dialog" aria-modal="true" aria-label={previewDocument.file_name}><div><b>{previewDocument.file_name}</b><button type="button" className="icon-button" aria-label="Stäng bildvisning" onClick={()=>{setPreviewDocument(null);setPreviewUrl('')}}><X size={20}/></button></div><img src={previewUrl} alt={previewDocument.file_name}/></section></div>}
