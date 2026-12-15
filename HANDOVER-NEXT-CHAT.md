@@ -148,3 +148,11 @@
 - Nya markeringar använder samma dialog och dm-enheter.
 - Ändrat: `src/ProjectsWorkspace.jsx` och `src/projects.css`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring av main, Production eller ByggKalk.se.
 - CI och Preview behöver köras och testas innan ändringen kan godkännas. Kontrollera särskilt befintliga öppningar, nya markeringar, decimalmått och sparning/återöppning.
+
+
+## 2026-12-15 – Samla Fönster & dörrar i projektvyn
+- Projektets fasadbilder och öppningsmarkeringar är den enda synliga platsen för Fönster & dörrar.
+- Äldre sparade beräkningsposter av typen `openings` visas inte längre som en separat rad under Beräkningar. De dolda posterna raderas inte; sparad data lämnas orörd.
+- Övriga beräkningstyper visas som tidigare.
+- Fönster & dörrar-redigeraren i projektvyn öppnas nu som en dialog med fasadnamn och markeringsnummer. Mått anges i dm och omvandlas till mm först vid sparning, utan databasändring.
+- Ändrat: `src/ProjectsWorkspace.jsx`, `src/projects.css`. Endast aktiv utvecklingsgren. CI pågår; Preview och användartest återstår. Ingen ändring av main, Production eller ByggKalk.se.
