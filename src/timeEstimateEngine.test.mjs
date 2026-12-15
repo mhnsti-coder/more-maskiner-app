@@ -12,6 +12,17 @@ test('imports all 979 catalog items, 10 untimed cases and 256 verified condition
   assert.equal(TIME_ESTIMATE_DATA.conditions.length, 256);
 });
 
+test('effective total uses own time when present and reference time otherwise', () => {
+  const result = calculateTimeEstimate([
+    row(24,'001',{quantity:'10',ownTime:'1.5'}),
+    row(24,'002',{quantity:'10'}),
+  ]);
+  assert.equal(result.lines[0].referenceHours, 1.1);
+  assert.equal(result.lines[0].ownHours, 1.5);
+  assert.equal(result.lines[1].ownHours, null);
+  assert.equal(result.totalEstimatedHours, 1.5 + result.lines[1].referenceHours);
+});
+
 test('reference and own time remain independent and own time is never copied', () => {
   const result = calculateTimeEstimate([row(24,'001',{quantity:'10',ownTime:'14'})]);
   assert.equal(result.lines[0].referenceHours, 1.1);
