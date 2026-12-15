@@ -4897,3 +4897,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Nästa tekniska steg: verifiera rendering/build/tester och kontrollera att PDF och mobil layout fungerar. Därefter komplettera öppning av exakt valt projekt i befintlig projektvy om test visar att arkivets standardvy inte räcker.
 - Ingen kalender, inga överlappningsvarningar, ingen ny projektmodell och inga ändringar i beräkningsboxar, Dagbok eller befintliga PDF-flöden.
 - Ändringen hålls på utvecklingsgrenen. Ingen Vercel Preview/Production-deploy har skapats.
+
+
+## 2026-12-15 – Redigera planerat slutdatum i Våra Projekt
+- I detaljvyn för ett befintligt projekt kan behörig projektansvarig/företagsadmin nu lägga till, ändra eller ta bort Planerat slutdatum.
+- Ändringen sparas på samma befintliga rad i projects.planned_end_date; ingen ny projektpost, tabell eller parallell registrering används.
+- Datumet valideras mot projektets startdatum. Slutdatum före startdatum avvisas. Fältet är valfritt och kan tömmas.
+- Efter sparning uppdateras projektvyn och projektlistan så att Projektöverblick kan läsa det nya datumet. Endast den nya datumkolumnen ändras.
+- Befintliga projekt, projektmedlemmar, beräkningar, PDF-flöden och Dagboken lämnas orörda. Endast utvecklingsgrenen; ingen main-merge, Production- eller ByggKalk.se-deploy.
+- CI och Preview från aktuell branch HEAD återstår. Vercel Preview skapas först när ändringen och den samlade Projektöverblick-funktionen är redo för test.

@@ -567,3 +567,10 @@ test('Project Overview is placed directly below Our Projects and reads existing 
  assert.match(overview,/planned_end_date/);
  assert.match(overview,/landscape/);
 });
+
+
+test('planned project end date can be edited in the existing project detail view', () => {
+ assert.match(projectWorkspace, /Planerat slutdatum/);
+ assert.match(projectWorkspace, /updatePlannedProjectEndDate/);
+ assert.match(projectStore, /export async function updatePlannedProjectEndDate/);
+});

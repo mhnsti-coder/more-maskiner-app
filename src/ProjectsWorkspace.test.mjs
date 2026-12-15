@@ -59,3 +59,15 @@ test('project purchase list excludes time estimates and leaves missing dimension
   assert.ok(source.includes("Dimension: kompletteras hos bygghandeln"));
   assert.ok(source.includes("Inköpslista PDF"));
 });
+
+
+test('existing projects allow managers to add, change, or clear planned end date', async () => {
+ const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+ const store = await readFile(new URL('./projectStore.js', import.meta.url), 'utf8');
+ assert.match(source, /updatePlannedProjectEndDate/);
+ assert.match(source, /Planerat slutdatum/);
+ assert.match(source, /savePlannedEndDate/);
+ assert.match(store, /export async function updatePlannedProjectEndDate/);
+ assert.match(store, /planned_end_date: value/);
+ assert.match(store, /Planerat slutdatum kan inte vara före startdatum/);
+});

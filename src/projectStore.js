@@ -132,6 +132,18 @@ export async function updatePlannedProjectStartDate({ projectId, companyId, star
   return data;
 }
 
+export async function updatePlannedProjectEndDate({ projectId, companyId, startDate, plannedEndDate }) {
+  const value = String(plannedEndDate || '').trim() || null;
+  if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error('Ange ett giltigt planerat slutdatum.');
+  if (value && startDate && value < startDate) throw new Error('Planerat slutdatum kan inte vara före startdatum.');
+  const { data, error } = await requireSupabase().from('projects')
+    .update({ planned_end_date: value, updated_at: new Date().toISOString() })
+    .eq('id', projectId).eq('company_id', companyId)
+    .select('id,planned_end_date').maybeSingle();
+  fail(error, 'Kunde inte ändra planerat slutdatum');
+  if (!data) throw new Error('Slutdatumet sparades inte. Kontrollera projektbehörigheten.');
+  return data;
+}
 export async function getProjectBundle(projectId, companyId) {
   const client = requireSupabase();
   const { data: project, error: projectError } = await client.from('projects').select('*')
