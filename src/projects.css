@@ -244,3 +244,14 @@
 .project-time-difference.faster{color:#8fe0a2;background:rgba(46,160,67,.14);border-top:1px solid rgba(46,160,67,.35)}
 .project-time-difference.slower{color:#ff9292;background:rgba(220,53,69,.13);border-top:1px solid rgba(220,53,69,.35)}
 .project-time-difference strong{color:inherit}
+
+
+/* Project calculation actions and readable opening dimensions. */
+.project-calculation-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.project-calculation-actions .project-edit-calculation{margin:0}
+.project-delete-calculation{color:#ffaaaa;border-color:#824747}
+.project-opening-measurements{display:grid;gap:0;margin-top:12px;border-top:1px solid #3c3f42}
+.project-opening-measurements>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #34373a}
+.project-opening-measurements span{color:#bfc2c6;font-size:14px}
+.project-opening-measurements strong{color:#fff;font-size:15px;text-align:right}
+@media(max-width:480px){.project-calculation-actions{display:grid;grid-template-columns:1fr}.project-calculation-actions .project-edit-calculation{width:100%;justify-content:center}.project-opening-measurements>div{align-items:flex-start;flex-direction:column;gap:4px}.project-opening-measurements strong{text-align:left}}
