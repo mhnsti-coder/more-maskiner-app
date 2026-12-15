@@ -617,6 +617,6 @@ test('Project Overview shows assigned teammates as clear name chips and keeps ti
  assert.match(overview,/project-card-member-avatar/);
  assert.match(overview,/Ansvariga:/);
  assert.match(overview,/Inga medarbetare tilldelade/);
- assert.match(overview,/height:Math\.max\(108,78\+Math\.ceil\(Math\.max\(1,memberNames\(p\)\.length\)\/2\)\*28\)\+'px'/);
+ assert.match(overview,/height:Math\.max\(108,80\+Math\.ceil\(Math\.max\(1,memberNames\(p\)\.length\)\/2\)\*32\)\+'px'/);
  assert.match(styles,/\.project-overview-members \.project-card-member/);
 });
