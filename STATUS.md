@@ -5488,3 +5488,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Commits: `29e0a81dd127bdc4932b64063676dba5d595646b`, `35d23abbc24cfb0fea86f822153f9fffe4c1bb3b`, `660b8d07f59c7041a888c70cbfe24b41aeb74842`.
 
 - Testuppdatering: äldre strukturtester förutsatte att skaparen automatiskt lades till som projektmedlem. De är uppdaterade till nuvarande överenskommelse: skaparen är valbar på samma sätt som övriga medarbetare. GitHub Actions run `49508698848`: npm test, npm run build och Deno-kontrollen passerade.
+
+
+## 2026-12-15 – Visa tilldelade medarbetare i Våra Projekt
+- Projektkorten i Våra Projekt visar nu vilka medarbetare som är kopplade till respektive projekt, med namn och diskreta initial-avatarer.
+- Visningen använder befintliga projektmedlemskopplingar (`project_members`) och företagets namnlista. Samma kortvisning gäller Mina projekt, Hela företaget och filtrering på enskild medarbetare.
+- Projekt utan tilldelade medarbetare visar texten ”Inga medarbetare tilldelade”.
+- Mobilanpassad rad med radbrytning så att namn inte trycks ihop på smala skärmar. Klickytan för projektkortet är oförändrad.
+- Test tillagt i `src/appStructure.test.mjs`.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/projects.css`, `src/appStructure.test.mjs`.
+- Commits: `261ca62d87a961d6571e3d25285971b96d10a4d2`, `0c0eb04ad411ff9505359bb9fa38db896d44bdd6`, `98628d36a2ab0b2c7d59bb1d625beaa277e0b499`.
+- Ingen Production-ändring eller ändring av befintliga projektmedlemskap.
