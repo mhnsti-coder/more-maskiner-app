@@ -1,9 +1,11 @@
 import { calculateTimeEstimate } from './timeEstimateEngine.js';
 
 const numeric = value => value === '' || value === null || value === undefined ? null : Number(String(value).replace(',', '.'));
-const hours = value => Number.isFinite(value)
-  ? new Intl.NumberFormat('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + ' timmar'
-  : 'Ej beräknad';
+const hours = value => {
+  if (!Number.isFinite(value)) return 'Ej beräknad';
+  const totalMinutes = Math.round(Math.abs(value) * 60);
+  return Math.floor(totalMinutes / 60) + ' tim ' + (totalMinutes % 60) + ' min';
+};
 const quantity = (value, unit) => {
   const parsed = numeric(value);
   if (parsed === null || !Number.isFinite(parsed)) return 'Mängd saknas';
