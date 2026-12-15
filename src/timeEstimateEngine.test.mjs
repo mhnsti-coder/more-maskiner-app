@@ -23,7 +23,15 @@ test('effective total uses own time when present and reference time otherwise', 
   assert.equal(result.totalEstimatedHours, 1.5 + result.lines[1].referenceHours);
 });
 
-test('accepts hours:minutes for own time and preserves decimal legacy values', () => {\n  assert.equal(parseOwnTime('0:30'), 0.5);\n  assert.equal(parseOwnTime('1:15'), 1.25);\n  assert.equal(parseOwnTime('2:05'), 2 + 5 / 60);\n  assert.equal(parseOwnTime('1,5'), 1.5);\n  assert.equal(calculateTimeEstimate([row(24,'001',{quantity:'10',ownTime:'0:30'})]).totalEstimatedHours, 0.5);\n});\n\ntest('formats estimated time in hours and minutes', () => {
+test('accepts hours:minutes for own time and preserves decimal legacy values', () => {
+  assert.equal(parseOwnTime('0:30'), 0.5);
+  assert.equal(parseOwnTime('1:15'), 1.25);
+  assert.equal(parseOwnTime('2:05'), 2 + 5 / 60);
+  assert.equal(parseOwnTime('1,5'), 1.5);
+  assert.equal(calculateTimeEstimate([row(24,'001',{quantity:'10',ownTime:'0:30'})]).totalEstimatedHours, 0.5);
+});
+
+test('formats estimated time in hours and minutes', () => {
   assert.equal(formatTimeHoursAndMinutes(4.04), '4 tim 2 min');
   assert.equal(formatTimeHoursAndMinutes(1.5), '1 tim 30 min');
 });
