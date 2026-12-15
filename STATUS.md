@@ -5523,3 +5523,7 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Nästa tänkta steg efter godkänt test: tidsuppföljning i **Våra Projekt** genom att återanvända Tidsuppskattningens befintliga data och jämföra vald uppskattning (referenstid/egen uppskattning/kombination) med faktisk tid från Dagbok. Visa förbrukning, återstående/överskridna timmar och tydlig progress/status.
 - Detta är en godkänd målbild men **inte påbörjad implementation**. Tidsuppskattning-boxen ska lämnas som den är; Dagbok är källa för faktisk tid och ingen dubbelregistrering ska införas.
 - Fortsätt endast på aktiv utvecklingsbranch. Ingen ändring i `main`, Production eller ByggKalk.se.
+
+## 2026-12-15 – Direktöppning från Projektöverblick
+- När ett projekt öppnas från Projektöverblick ska Våra Projekts projektlista inte blinka till under inläsningen. `ProjectsWorkspace` visar nu ett neutralt "Öppnar projekt…"-läge medan projektets detaljdata hämtas; projektlistan visas inte som mellanlandning.
+- Ändringen är begränsad till rendering/övergång i `src/ProjectsWorkspace.jsx`. Ingen projektdata, medlemskap eller annan projektfunktion ändras. Ska verifieras i Vercel Preview innan den betraktas som användartestad.
