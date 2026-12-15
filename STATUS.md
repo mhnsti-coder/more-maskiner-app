@@ -66,3 +66,12 @@
 - Nya beräkningar och redigeringar som öppnas från Sparade beräkningar får inte detta återgångsbeteende.
 - Vid redigering av en projektkopplad vanlig beräkning bevaras projektkopplingen vid sparning.
 - Ändringen är gjord på den aktiva grenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview-verifiering återstår. Ingen ändring av main eller produktion.
+
+
+## 2026-12-15 – Tydligare markeringar i Fönster & dörrar
+- Endast presentationen i `OpeningsSurvey.jsx` och `openings-survey.css` är ändrad.
+- Instruktionen under fasadbilden har större text, bättre kontrast, tydligare bakgrund och ikon.
+- Varje fönster-/dörrmarkering visas som en tydlig redigeringsknapp med beteckning, aktuella modulmått och texten **Ändra modulmått** samt pennikon.
+- Knappen använder samma befintliga klickhantering (`setSelected`) som tidigare. Modal, måttfält, sparning, placering, beräkningar och datamodell är orörda.
+- Gäller alla fasader eftersom samma komponent används för varje fasad.
+- Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview och test återstår. Ingen ändring av main, Production eller ByggKalk.se.
