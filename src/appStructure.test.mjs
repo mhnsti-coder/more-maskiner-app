@@ -365,7 +365,10 @@ test('Project workspace supports private project documents and drawing files', (
   assert.match(projectWorkspace, /saveProjectDocument/);
   assert.match(projectWorkspace, /accept="[^"]*\.pdf/);
   assert.match(projectWorkspace, /Ritningar och dokument/);
-  assert.match(projectWorkspace, /Öppna dokument/);
+  assert.match(projectWorkspace, /aria-label=\{'Öppna '\+document\.file_name\}/);
+  assert.match(projectWorkspace, /Tryck för att öppna/);
+  assert.match(projectWorkspace, /Byt namn/);
+  assert.match(projectWorkspace, /getProjectDocumentDownloadUrl/);
   assert.match(projectWorkspace, /Ta bort dokument/);
   assert.match(projectStore, /project-documents/);
   assert.match(projectStore, /createSignedUrl/);
