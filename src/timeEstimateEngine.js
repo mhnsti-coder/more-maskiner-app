@@ -10,6 +10,15 @@ const number = value => {
 };
 const round = value => Math.round((value + Number.EPSILON) * 1000) / 1000;
 
+export function parseOwnTime(value) {
+  if (value === '' || value === null || value === undefined) return null;
+  const text = String(value).trim();
+  const match = text.match(/^(\\d+):([0-5]\\d)$/);
+  if (match) return Number(match[1]) + Number(match[2]) / 60;
+  const parsed = number(text);
+  return parsed !== null && parsed >= 0 ? parsed : null;
+}
+
 export function formatTimeHoursAndMinutes(value) {
   if (!Number.isFinite(Number(value))) return '–';
   const totalMinutes = Math.round(Math.abs(Number(value)) * 60);
@@ -145,7 +154,7 @@ export function calculateTimeEstimate(lines = []) {
       ...line,
       item,
       referenceHours: hours,
-      ownHours: number(line.ownTime) !== null && number(line.ownTime) >= 0 ? number(line.ownTime) : null,
+      ownHours: parseOwnTime(line.ownTime),
       referenceStatus: calculated.status || '',
       sourcePage: item?.pdfPage || null,
       referenceRate: item ? (number(line.referenceRateOverride) ?? item.referenceRate ?? null) : null,
