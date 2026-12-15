@@ -116,3 +116,10 @@
 - Projekt med status Avslutat behåller nu `closed_at` från statusloggen i den visade projektlistan; projektöverblickens filtrering och tidslinje kan därmed använda det faktiska avslutsdatumet.
 - Statusloggen används redan av projektarkivets befintliga `listProjectStatusHistory`-funktion. Ingen ny tabell, migrering eller ändring av sparade projektdata.
 - Ändringen är gjord på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview och visuell verifiering återstår; Vercels tidigare build-kvot kan fortfarande blockera deployment. Ingen ändring av `main`, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Projektöverblickens knappstandard
+- Föregående, Nästa och Idag är nu tydliga röda åtgärdsknappar med minst 44 px höjd, hover- och fokusmarkering samt inaktiverat läge.
+- Växlingen mellan 14 dagar och Månadsöverblick behåller neutral/markerad väljardesign. Projektkort och tidslinjens statusfärgade projektfält är fortsatt neutrala/statusstyrda, inte röda.
+- Endast presentationen är ändrad; navigering, vyval och projektöppning använder samma befintliga funktioner.
+- Ändrat: `src/projects.css` på aktiv gren. Preview/visuell testning återstår. Ingen ändring av `main`, Production eller ByggKalk.se.
