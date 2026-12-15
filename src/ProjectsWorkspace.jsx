@@ -240,8 +240,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  {selectedStatus&&<section className="project-status-results">
   <h3>{selectedStatus==='planned'?'Planerade':selectedStatus==='active'?'Aktiva':'Avslutade'} projekt</h3>
   {selectedStatus==='planned'?(plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>):selectedStatus==='active'?(activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>):(completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>)}
- </section>}</>
- :<>
+ </section>}</>) :<>
  <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
  <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
  <section className="project-detail-meta" aria-label="Projektinformation">
