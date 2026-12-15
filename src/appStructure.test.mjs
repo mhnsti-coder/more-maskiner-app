@@ -592,3 +592,7 @@ test('Project Overview also displays projects without a planned end date and sho
  assert.match(overview,/p\.planned_end_date\?dateValue\(p\.planned_end_date\)\.getTime\(\)\+86400000:end\.getTime\(\)/);
  assert.match(overview,/Slutdatum saknas/);
 });
+
+
+test('Project Overview provides a 14-day view while preserving the month overview and Today navigation',()=>{ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8'); assert.match(overview,/showFortnight/);assert.match(overview,/14 dagar/);assert.match(overview,/Månadsöverblick/);assert.match(overview,/length:14/);assert.match(overview,/addDays\(start,n\*14\)/);assert.match(overview,/const goToday=/); });
+test('Project Overview PDF uses the company logo in the landscape header and the ByggKalk mark in the footer',()=>{ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8'); assert.match(overview,/getCompanyLogoDataUrl\(company\.id/);assert.match(overview,/pdf\.addImage\(companyLogo/);assert.match(overview,/BYGGKALK_PDF_MARK/);assert.match(overview,/orientation:'landscape'/); });

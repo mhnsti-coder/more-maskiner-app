@@ -5414,3 +5414,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Avgränsade filer: `src/ProjectOverviewWorkspace.jsx` och `src/projects.css`. Ingen projektdata, tidslinjelogik, PDF-innehåll, annan vy eller annan funktion ändras.
 - Commit: inväntar CI. Preview skapas automatiskt av Vercel efter push till aktiv utvecklingsbranch; kontrollera Preview för den nya HEAD innan användaren testar.
 - Manuellt Preview-test återstår för den här justeringen. Både `HANDOVER-NEXT-CHAT.md` och `STATUS.md` uppdateras i samma commit.
+
+## 2026-12-15 – Projektöverblick: 14-dagarsvy och fastställd PDF-logotyp
+- En separat knapp **14 dagar** visar en rullande tvåveckorsperiod från dagens datum. Föregående/Nästa flyttar perioden 14 dagar. **Idag** återgår till dagens datum i vald vy.
+- **Månadsöverblick** återgår till den befintliga månadsvisningen. Startmånad och antal månader finns kvar där; den befintliga tidslinjen och projektfiltreringen behålls.
+- PDF-exporten följer vald vy (månad eller 14 dagar), i liggande A4. Företagets aktuella logotyp hämtas via den gemensamma getCompanyLogoDataUrl-funktionen och placeras uppe till höger. ByggKalk-logotypen ligger kvar nere till höger.
+- Inga gemensamma PDF-funktioner eller andra PDF-flöden ändras. Ingen projektdata, projektbehörighet, projektmodell eller övrig fungerande funktionalitet ändras.
+- Båda överlämningsfilerna uppdateras i samma commit. CI körs före Preview-test. Vercel Preview skapas automatiskt efter push till aktiv utvecklingsgren.
