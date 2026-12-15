@@ -49,3 +49,11 @@
 - Vercel accepterade inte deployment-anropet: HTTP 402 `payment_required`, resurs `api-deployments-free-per-day`, gränsen för fler än 100 deployment-anrop per dygn. Vercel svarade med `retryAfter: 86400`.
 - Ingen deployment startade för denna ändring. Ingen Production-deploy.
 - CI-resultat har ännu inte kunnat hämtas för committen. Kodändringen behöver verifieras och få en Preview när kvoten tillåter.
+
+
+### Egen uppskattad tid – inmatning
+- Egen uppskattad tid kan anges som timmar:minuter, exempelvis `0:30`, `1:00`, `1:15`.
+- Hjälptext visas direkt under fältet med exempel.
+- Äldre sparade decimaltimmar fortsätter att fungera.
+- Omvandlingen sker endast vid beräkning; sparade värden och projekt-/dagboksflöden ändras inte.
+- Ny ändring behöver verifieras i Vercel Preview.
