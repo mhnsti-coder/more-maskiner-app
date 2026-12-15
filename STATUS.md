@@ -1,3 +1,9 @@
+## 2026-12-16 – Fönster & dörrar: modulmått i PDF
+- Projektets fasad-PDF visar nu öppningarnas mått som modulmått i stället för millimeter. Bredd och höjd redovisas separat med rubrikerna **Bredd** och **Höjd**.
+- Exempel: lagrade värden 1000 × 1200 mm visas som Bredd 10 och Höjd 12. Omräkningen görs endast vid PDF-presentation; databasens millimeterlagring, redigeringsfält, markeringar och övriga beräkningar är oförändrade.
+- Ändrat: `src/ProjectsWorkspace.jsx`. Commit `0f29a3d68db7cce977ac89c617cd8f6fc344c756` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- CI och Vercel Preview ska verifieras före användartest. Ingen ändring av `main`, Production eller ByggKalk.se.
+
 [object Object]
 
 ## 2026-12-15 – Redigera namn på användarkonto i Superuser
