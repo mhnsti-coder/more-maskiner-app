@@ -1,103 +1,314 @@
 import React,{useEffect,useState} from 'react';
-import {ArrowLeft,FolderPlus,Users,Trash2} from 'lucide-react';
-import ProjectCreationFields,{emptyProjectDraft} from './ProjectCreationFields.jsx';
-import {saveProject,addProjectMember} from './projectStore.js';
-import {supabase} from './supabase.js';
+import {Camera,FolderOpen,Plus,Trash2,Printer,ArrowLeft,Edit2,Check,X,FileText,Upload,Download} from 'lucide-react';
+import {listProjects,getProjectBundle,saveFacade,saveOpening,deleteProject,deleteFacade,deleteOpening,listProjectDocuments,saveProjectDocument,openProjectDocument,deleteProjectDocument,listProjectMembers,addProjectMember,removeProjectMember,updateProjectStatus,updatePlannedProjectStartDate,updatePlannedProjectEndDate,listProjectStatusHistory} from './projectStore.js';
+import {jsPDF, addByggKalkPdfFooter, getCompanyLogoDataUrl, downloadReportPdf} from './pdfExport.js';
+import { supabase } from './supabase.js';
 import './projects.css';
+import TimeEstimateReadonlyDetails from './TimeEstimateReadonlyDetails.jsx';
+import { projectLabel } from './ProjectCreationFields.jsx';
+import { buildProjectWorkTimeSummary } from './projectDiaryWorkMoments.js';
+import { buildCalculationResultCards, buildDimensionCards, removeDuplicateDimensionCards, ResultMetricCards } from './CalculationResultCards.jsx';
 
-export default function CreateProjectWorkspace({company,session,onBack,onCreated}){
-  const [draft,setDraft]=useState(emptyProjectDraft());
-  const [members,setMembers]=useState([]);
-  const [membersLoading,setMembersLoading]=useState(true);
-  const [selectedMembers,setSelectedMembers]=useState([]);
-  const [memberToAdd,setMemberToAdd]=useState('');
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-  useEffect(()=>{
-    let active=true;
-    const loadMembers=async()=>{
-      setMembersLoading(true);setError('');
-      const {data:authData}=await supabase.auth.getUser();
-      const currentUser=authData?.user||session?.user;
-      const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
-      if(!active)return;
-      if(!error&&!data?.error&&Array.isArray(data?.members)){
-        const rows=data.members.map(member=>{
-          const ownAccount=member.user_id===currentUser?.id;
-          const metadata=currentUser?.user_metadata||{};
-          const metadataName=typeof metadata.full_name==='string'?metadata.full_name.trim():
-            [metadata.first_name,metadata.last_name].filter(value=>typeof value==='string'&&value.trim()).join(' ').trim();
-          const storedMemberName=member.full_name?.trim()||'';
-          const displayName=member.display_name?.trim()||'';
-          const ownName=storedMemberName||(displayName&&displayName!==currentUser?.email?displayName:'')||metadataName;
-          const name=ownAccount?(ownName||currentUser?.email||'Inloggad användare'):
-            (storedMemberName||displayName||member.email?.trim()||'Användare');
-          return {user_id:member.user_id,full_name:name};
-        });
-        setMembers(rows.filter((member,index)=>member.user_id&&rows.findIndex(row=>row.user_id===member.user_id)===index));
-        setMembersLoading(false);
-        return;
-      }
-      const {data:rows,error:rowsError}=await supabase.from('company_members')
-        .select('user_id,full_name,created_at').eq('company_id',company.id).order('created_at',{ascending:true});
-      if(!active)return;
-      if(rowsError){
-        setMembers([]);
-        setError('Företagets medarbetare kunde inte hämtas: '+rowsError.message);
-      }else{
-        const metadata=currentUser?.user_metadata||{};
-        const metadataName=typeof metadata.full_name==='string'?metadata.full_name.trim():
-          [metadata.first_name,metadata.last_name].filter(value=>typeof value==='string'&&value.trim()).join(' ').trim();
-        setMembers((rows||[]).map(member=>({
-          user_id:member.user_id,
-          full_name:member.user_id===currentUser?.id?(member.full_name?.trim()||metadataName||currentUser?.email||'Inloggad användare'):(member.full_name?.trim()||'Medarbetare')
-        })).filter((member,index,list)=>member.user_id&&list.findIndex(row=>row.user_id===member.user_id)===index));
-      }
-      setMembersLoading(false);
-    };
-    loadMembers();
-    return()=>{active=false;};
-  },[company.id,session?.user?.id]);
-  const addSelectedMember=()=>{if(!memberToAdd)return;setSelectedMembers(current=>current.includes(memberToAdd)?current:[...current,memberToAdd]);setMemberToAdd('');};
-  const removeSelectedMember=userId=>setSelectedMembers(current=>current.filter(id=>id!==userId));
-  const create=async event=>{
-    event.preventDefault();
-    if(!draft.name.trim()||!draft.start_date){setError('Ange projektnamn och startdatum.');return;}
-    setBusy(true);setError('');
-    try{
-      const projectId=await saveProject({...draft,name:draft.name.trim(),companyId:company.id,createdBy:session.user.id});
-      for(const userId of selectedMembers.filter(id=>id!==loggedInUserId)){
-        await addProjectMember({projectId,companyId:company.id,userId,addedBy:session.user.id});
-      }
-      await onCreated?.(projectId);
-    }catch(saveError){setError(saveError?.message||'Projektet kunde inte skapas.');}
-    finally{setBusy(false);}
+const emptyOpening={type:'window',widthMm:'',heightMm:'',notes:''};
+const formatWorkHours=value=>new Intl.NumberFormat('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(value)||0)+' tim';
+const calculationLabel=type=>({material:'Materialåtgång',wall:'Reglar, stomme & panel',roof:'Takberäkning',trall:'Trall',trim:'Smyg & foder',openings:'Fönster & dörrar',fence:'Staket & panel',time_estimate:'Tidsuppskattning'}[type]||type||'Beräkning');
+const facadeLabel=name=>{const value=String(name||'Fasad');if(value.includes('BK-LEGACY:')){const close=value.indexOf(']');return (close>=0?value.slice(close+1):value.replace('BK-LEGACY:','')).trim()||'Fasad';}const match=value.match(/(front|back|gable1|gable2)$/i);return match?({front:'Framsida',back:'Baksida',gable1:'Gavel 1',gable2:'Gavel 2'}[match[1].toLowerCase()]||value):value;};
+const imageAsJpeg=url=>new Promise((resolve,reject)=>{const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;canvas.getContext('2d').drawImage(image,0,0);resolve(canvas.toDataURL('image/jpeg',0.9));}catch(e){reject(e)}};image.onerror=()=>reject(new Error('En fasadbild kunde inte läsas in till PDF.'));image.src=url;});
+export default function ProjectsWorkspace({company,session,onEditCalculation,onEditOpenings,onProjectsChanged,initialProjectId}){
+ const [projects,setProjects]=useState([]),[projectMemberships,setProjectMemberships]=useState([]),[projectStats,setProjectStats]=useState({}),[selectedStatus,setSelectedStatus]=useState(null),[bundle,setBundle]=useState(null),[calculations,setCalculations]=useState([]),[workTimeSummary,setWorkTimeSummary]=useState([]),[workTimeError,setWorkTimeError]=useState(''),[companyMembers,setCompanyMembers]=useState([]),[projectMembers,setProjectMembers]=useState([]),[memberToAdd,setMemberToAdd]=useState(''),[startDateDraft,setStartDateDraft]=useState(''),[startDateFeedback,setStartDateFeedback]=useState(''),[plannedEndDateDraft,setPlannedEndDateDraft]=useState(''),[plannedEndDateFeedback,setPlannedEndDateFeedback]=useState(''),[statusHistory,setStatusHistory]=useState([]),[showCloseDialog,setShowCloseDialog]=useState(false),[closureNote,setClosureNote]=useState(''),[projectOwnerFilter,setProjectOwnerFilter]=useState('mine'),[documents,setDocuments]=useState([]),[documentBusy,setDocumentBusy]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[pending,setPending]=useState(null),[opening,setOpening]=useState(emptyOpening),[editingOpeningId,setEditingOpeningId]=useState(null);
+ const refresh=async()=>{
+  const rows=await listProjects(company.id);
+  setProjects(rows);
+  const {data:memberRows,error:memberError}=await supabase.from('project_members').select('project_id,user_id').eq('company_id',company.id);
+  if(memberError)throw memberError;
+  setProjectMemberships(memberRows||[]);
+  if(!rows.length){setProjectStats({});return;}
+  const [calcResponse,photoResponse]=await Promise.all([
+   supabase.from('build_saved_calculations').select('project_id,calculation_type,created_at').eq('company_id',company.id).in('project_id',rows.map(project=>project.id)),
+   supabase.from('project_photos').select('project_id').eq('company_id',company.id).in('project_id',rows.map(project=>project.id))
+  ]);
+  if(calcResponse.error)throw calcResponse.error;
+  if(photoResponse.error)throw photoResponse.error;
+  const stats={};
+  for(const calc of calcResponse.data||[]){
+   const current=stats[calc.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false};
+   current.count+=1;
+   if(!current.types.includes(calc.calculation_type))current.types.push(calc.calculation_type);
+   if(!current.latestAt||new Date(calc.created_at)>new Date(current.latestAt))current.latestAt=calc.created_at;
+   stats[calc.project_id]=current;
+  }
+  for(const photo of photoResponse.data||[]){const current=stats[photo.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false};current.hasOpenings=true;stats[photo.project_id]=current;}
+  setProjectStats(stats);
+ };
+ const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
+ const visibleProjects=projects.filter(project=>projectOwnerFilter==='mine'?projectMemberships.some(member=>member.project_id===project.id&&member.user_id===session.user.id):projectOwnerFilter==='all'?true:projectMemberships.some(member=>member.project_id===project.id&&member.user_id===projectOwnerFilter));
+ const renderProjectCard=p=>{const stats=projectStats[p.id]||{count:0,types:[],latestAt:''};const latest=[p.updatedAt,stats.latestAt].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];const typeNames=stats.types.map(type=>calculationLabel(type));const category=typeNames.length?Array.from(new Set(typeNames)).join(', '):stats.hasOpenings?'Fönster & dörrar':'Projekt';const startDate=p.start_date?new Date(p.start_date+'T00:00:00').toLocaleDateString('sv-SE'):'Ej angivet';return <button className="project-list-row" key={p.id} onClick={()=>open(p.id)}><span className="project-list-main"><b>{projectLabel(p)}</b><small>Startdatum {startDate}</small><small>{category} · {stats.count} {stats.count===1?'beräkning':'beräkningar'} · Senast ändrat {latest?new Date(latest).toLocaleDateString('sv-SE'):'–'}</small><small>Skapat av {memberName(p.created_by)}</small></span><span>{p.customer||'Öppna'} →</span></button>};
+ const plannedProjects=visibleProjects.filter(project=>project.status==='planned');
+ const activeProjects=visibleProjects.filter(project=>project.status==='active');
+ const completedProjects=visibleProjects.filter(project=>['completed','archived'].includes(project.status));
+ useEffect(()=>{
+  refresh().catch(e=>setError(e.message));
+  let active=true;
+  const loadCompanyMembers=async()=>{
+   const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
+   if(!active)return;
+   if(!error&&!data?.error){
+    setCompanyMembers((data?.members||[]).map(member=>({
+     user_id:member.user_id,
+     full_name:member.display_name?.trim()||member.full_name?.trim()||member.email?.trim()||'Användare'
+    })));
+    return;
+   }
+   const {data:rows,error:rowsError}=await supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id);
+   if(active&&!rowsError)setCompanyMembers(rows||[]);
   };
-  return <div className="create-project-workspace">
-    <button type="button" className="home-back" onClick={onBack}><ArrowLeft size={16}/> Till startsidan</button>
-    <header className="page-heading"><div><div className="eyebrow">BYGGKALK / PROJEKT</div><h1>Skapa Projekt</h1><p>Registrera projektets grunduppgifter och välj vilka medarbetare som ska arbeta i projektet.</p></div></header>
-    <form className="create-project-panel" onSubmit={create}>
-      <ProjectCreationFields value={draft} onChange={setDraft} disabled={busy}/>
-      <section className="create-project-members">
-        <h3><Users size={17}/> Projektmedlemmar</h3>
-        <div className="create-project-member-manager">
-          {membersLoading?<p>Hämtar företagets medarbetare…</p>:<>
-            <div className="create-project-member-rows">
-              {selectedMembers.map(userId=>{const member=members.find(item=>item.user_id===userId);return member?<div className="create-project-member-row" key={userId}><span>{member.full_name||'Medarbetare'}</span><button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+member.full_name} onClick={()=>removeSelectedMember(userId)}><Trash2 size={16}/></button></div>:null;})}
-            </div>
-            <div className="create-project-member-add">
-              <select value={memberToAdd} onChange={event=>setMemberToAdd(event.target.value)} disabled={busy}>
-                <option value="">Välj person</option>
-                {members.filter(member=>!selectedMembers.includes(member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}
-              </select>
-              <button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addSelectedMember}>Lägg till</button>
-            </div>
-            {!members.some(member=>!selectedMembers.includes(member.user_id))&&<p>Alla företagets medarbetare är redan tillagda.</p>}
-          </>}
-        </div>
-      </section>
-      {error&&<p className="create-project-error" role="alert">{error}</p>}
-      <div className="create-project-actions"><button type="button" className="secondary-btn" onClick={onBack} disabled={busy}>Avbryt</button><button type="submit" className="primary-btn" disabled={busy||!draft.name.trim()||!draft.start_date}><FolderPlus size={16}/>{busy?'Skapar projekt…':'Skapa projekt'}</button></div>
-    </form>
-  </div>;
+  loadCompanyMembers();
+  return ()=>{active=false;};
+ },[company.id]);
+ const open=async id=>{setBusy(true);setError('');setWorkTimeSummary([]);setWorkTimeError('');try{
+  const [nextBundle,calcResponse,nextDocuments,workTimeResponse]=await Promise.all([
+    getProjectBundle(id,company.id),
+    supabase.from('build_saved_calculations').select('id,title,calculation_type,input_values,result_values,created_at,user_id').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false}),
+    listProjectDocuments(id,company.id),
+    supabase.rpc('get_project_diary_summary',{p_project_id:id,p_company_id:company.id})
+  ]);
+  if(calcResponse.error)throw calcResponse.error;
+  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setDocuments(nextDocuments);setWorkTimeSummary(workTimeResponse.data||[]);setWorkTimeError(workTimeResponse.error?.message||'');setProjectMembers(await listProjectMembers(id,company.id));setStatusHistory(await listProjectStatusHistory(id,company.id));setStartDateDraft(nextBundle.project.start_date||'');setStartDateFeedback('');setPlannedEndDateDraft(nextBundle.project.planned_end_date||'');setPlannedEndDateFeedback('');setShowCloseDialog(false);setClosureNote('');setPending(null);setEditingOpeningId(null);
+ }catch(e){setError('Projektet kunde inte öppnas: '+e.message)}finally{setBusy(false)}};
+ useEffect(()=>{if(initialProjectId)open(initialProjectId);},[initialProjectId]);
+ const upload=async e=>{const files=Array.from(e.target.files||[]);if(!files.length||!bundle)return;setBusy(true);setError('');try{const maxBytes=20*1024*1024;const tooLarge=files.find(file=>file.size>maxBytes);if(tooLarge)throw new Error('"'+tooLarge.name+'" är större än 20 MB. Välj mindre bilder.');for(let index=0;index<files.length;index+=1){const file=files[index];const baseName=file.name.replace(/\.[^.]+$/,'')||'Fasad';const name=files.length===1?baseName:baseName+' '+(index+1);await saveFacade({projectId:bundle.project.id,companyId:company.id,userId:session.user.id,name,imageBlob:file,mimeType:file.type});}await open(bundle.project.id);}catch(e){setError(e.message)}finally{setBusy(false);e.target.value=''}};
+ const uploadDocuments=async e=>{const files=Array.from(e.target.files||[]);if(!files.length||!bundle)return;setDocumentBusy(true);setError('');try{for(const file of files)await saveProjectDocument({projectId:bundle.project.id,companyId:company.id,userId:session.user.id,file});setDocuments(await listProjectDocuments(bundle.project.id,company.id));}catch(e){setError(e.message)}finally{setDocumentBusy(false);e.target.value=''}};
+ const removeDocument=async document=>{if(!window.confirm('Ta bort dokumentet "'+document.file_name+'"?'))return;setDocumentBusy(true);setError('');try{await deleteProjectDocument(document,company.id);setDocuments(await listProjectDocuments(bundle.project.id,company.id));}catch(e){setError(e.message)}finally{setDocumentBusy(false)}};
+ const documentSize=bytes=>bytes<1024*1024?Math.max(1,Math.round(bytes/1024))+' kB':(bytes/1024/1024).toLocaleString('sv-SE',{maximumFractionDigits:1})+' MB';
+ const place=(e,facade)=>{if(busy)return;const r=e.currentTarget.getBoundingClientRect(),rows=bundle.openings.filter(x=>x.facadeId===facade.id);setEditingOpeningId(null);setOpening(emptyOpening);setPending({facadeId:facade.id,x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100,number:Math.max(0,...rows.map(x=>x.number))+1})};
+ const editOpening=o=>{setPending({facadeId:o.facadeId,x:o.x,y:o.y,number:o.number});setOpening({type:o.type,widthMm:String(o.widthMm),heightMm:String(o.heightMm),notes:o.notes||''});setEditingOpeningId(o.id)};
+ const cancelOpening=()=>{setPending(null);setEditingOpeningId(null);setOpening(emptyOpening)};
+ const addOpening=async e=>{e.preventDefault();setBusy(true);setError('');try{await saveOpening({...pending,...opening,id:editingOpeningId||undefined,projectId:bundle.project.id,companyId:company.id,userId:session.user.id});cancelOpening();await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const removeProject=async()=>{if(!window.confirm('Ta bort projektet och dess bilder?'))return;setBusy(true);try{await deleteProject(bundle.project.id,company.id);setBundle(null);await refresh()}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const canManage=company.role==='admin'||bundle?.project.created_by===session.user.id;
+ const isProjectMember=projectMembers.some(member=>member.user_id===session.user.id);
+ const canEditOpening=o=>canManage||o.created_by===session.user.id;
+ const saveStartDate=async e=>{e.preventDefault();if(!bundle)return;setBusy(true);setError('');setStartDateFeedback('');try{const updated=await updatePlannedProjectStartDate({projectId:bundle.project.id,companyId:company.id,startDate:startDateDraft});setBundle(current=>current?{...current,project:{...current.project,start_date:updated.start_date,status:updated.status}}:current);setStartDateDraft(updated.start_date);await refresh();await onProjectsChanged?.();setStartDateFeedback('Startdatumet har uppdaterats och sparats.');}catch(e){setStartDateFeedback('Startdatumet kunde inte sparas: '+e.message);}finally{setBusy(false)}};
+ const savePlannedEndDate=async e=>{e.preventDefault();if(!bundle)return;setBusy(true);setError('');setPlannedEndDateFeedback('');try{
+  const updated=await updatePlannedProjectEndDate({projectId:bundle.project.id,companyId:company.id,startDate:bundle.project.start_date,plannedEndDate:plannedEndDateDraft});
+  setBundle(current=>current?{...current,project:{...current.project,planned_end_date:updated.planned_end_date}}:current);
+  setPlannedEndDateDraft(updated.planned_end_date||'');await refresh();await onProjectsChanged?.();
+  setPlannedEndDateFeedback('Planerat slutdatum har uppdaterats och sparats.');
+ }catch(e){setPlannedEndDateFeedback('Planerat slutdatum kunde inte sparas: '+e.message);}finally{setBusy(false)}};
+ const changeProjectStatus=async status=>{if(!bundle||!isProjectMember)return;const closing=status==='completed';if(!closing&&!window.confirm('Återöppna projektet?'))return;setBusy(true);setError('');try{await updateProjectStatus({projectId:bundle.project.id,companyId:company.id,status,note:closing?closureNote.trim():''});if(closing){const {data:admins,error:adminError}=await supabase.from('company_members').select('user_id').eq('company_id',company.id).in('role',['admin','owner']);if(adminError)throw adminError;const recipients=(admins||[]).map(row=>row.user_id);if(recipients.length){const message=projectLabel(bundle.project)+' har markerats som avslutat.'+(closureNote.trim()?'\\n\\nAvslutsnotering: '+closureNote.trim():'');const {data:post,error:postError}=await supabase.from('interninfo_posts').insert({company_id:company.id,author_id:session.user.id,title:'Projekt avslutat',body:message,recipient_scope:'selected',recipient_user_ids:recipients}).select('id').single();if(postError)throw postError;if(import.meta.env.VITE_VAPID_PUBLIC_KEY)await supabase.functions.invoke('interninfo-push',{body:{companyId:company.id,postId:post.id}});}}setShowCloseDialog(false);setClosureNote('');await open(bundle.project.id);await refresh();await onProjectsChanged?.();}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const addMember=async()=>{if(!memberToAdd||!bundle)return;setBusy(true);setError('');try{await addProjectMember({projectId:bundle.project.id,companyId:company.id,userId:memberToAdd,addedBy:session.user.id});setProjectMembers(await listProjectMembers(bundle.project.id,company.id));setMemberToAdd('');}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const removeMember=async userId=>{if(!bundle)return;setBusy(true);setError('');try{await removeProjectMember({projectId:bundle.project.id,companyId:company.id,userId});setProjectMembers(await listProjectMembers(bundle.project.id,company.id));}catch(e){setError(e.message)}finally{setBusy(false)}};
+ const createProjectPdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+   const project=bundle.project;
+   const displayNumber=value=>value===null||value===undefined||value===''?'–':new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value));
+   const statusLabel=({planned:'Planerat',active:'Aktivt',completed:'Avslutat',archived:'Avslutat'})[project.status]||project.status||'–';
+   const purchaseRows=[];
+   const addRow=(label,quantity,detail='')=>{
+    if(quantity===null||quantity===undefined||quantity===''||Number(quantity)===0)return;
+    const qty=typeof quantity==='number'?new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(quantity):String(quantity);
+    purchaseRows.push([label,qty+' · '+(detail||'Dimension: kompletteras hos bygghandeln')]);
+   };
+   calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
+    const input=item.input_values||{},result=item.result_values||{};
+    const title=item.title||calculationLabel(item.calculation_type);
+    if(item.calculation_type==='trall'){
+     const dimension=result.dimension||input.dimension||'';
+     const stockCounts=Array.isArray(result.recommendedStockCounts)?result.recommendedStockCounts:[];
+     if(stockCounts.length){
+      stockCounts.forEach(stock=>addRow('Trallbräda – '+title,stock.purchaseCount??stock.count,(dimension?dimension+' · ':'')+displayNumber(stock.boardLengthM)+' m inköpslängd'));
+     }else{
+      addRow('Trallbräda – '+title,result.totalPurchaseCount,dimension?'Dimension '+dimension+' · '+displayNumber(result.recommendedBoardLengthM||result.selectedStockLengthM)+' m inköpslängd':'Dimension: kompletteras hos bygghandeln');
+     }
+     addRow('Bjälkar – '+title,result.joists,'Dimension: kompletteras hos bygghandeln');
+     addRow('Trallskruv – '+title,result.recommendedScrews??result.excelScrews,result.screwDimension?'Dimension '+result.screwDimension:'Dimension: kompletteras hos bygghandeln');
+    }else if(item.calculation_type==='fence'){
+     const boards=result.boards||{};
+     const dimension=result.boardWidthMm||input.boardWidthMm;
+     const length=boards.pieceLengthM||result.heightM||input.heightM;
+     const purchaseLength=boards.stockLengthM||input.stockLengthM;
+     addRow('Staketbräda – '+title,boards.recommendedStockLengths||result.recommendedStockLengths,(dimension?dimension+' mm × ':'')+displayNumber(length)+' m kaplängd · '+displayNumber(purchaseLength)+' m inköpslängd');
+    }else if(item.calculation_type==='wall'){
+     const stockLength=result.stockLengthM||input.stock;
+     const surfaces=Array.isArray(input.surfaces)?input.surfaces:[];
+     const selections=surfaces.map(s=>s.selection).filter(Boolean);
+     const selection=selections.length?Array.from(new Set(selections)).join(', '):'';
+     const detail=(selection?'c/c '+selection+' mm · ':'')+'Dimension: kompletteras hos bygghandeln · '+displayNumber(stockLength)+' m inköpslängd';
+     addRow('Reglar – '+title,result.recommendedPurchaseCount,detail);
+     addRow('Stående reglar – '+title,result.totalStandingStuds,'Dimension: kompletteras hos bygghandeln');
+     const structure=result.structureLpm||{};
+     (structure.rows||[]).filter(row=>Number(row.purchaseCount)>0).forEach(row=>addRow(row.label+' – '+title,row.purchaseCount,'Dimension: kompletteras hos bygghandeln · '+displayNumber(structure.stockLengthM||stockLength)+' m inköpslängd'));
+    }
+   });
+   const sections=[];
+   calculations.filter(item=>item.calculation_type!=='time_estimate').forEach(item=>{
+    const input=item.input_values||{},result=item.result_values||{};
+    const title=item.title||calculationLabel(item.calculation_type);
+    const resultCards=buildCalculationResultCards(item);
+    const dimensionCards=removeDuplicateDimensionCards(
+     buildDimensionCards(input,result,item.calculation_type),
+     resultCards
+    ).map(([label,value])=>({label,value}));
+    const rows=[...resultCards,...dimensionCards].map(card=>[card.label,card.value]);
+    sections.push({title:title+' – Resultat',rows:rows.length?rows:[['Information','Inga resultatvärden finns sparade.']]});
+   });
+   if(!purchaseRows.length)sections.push({title:'Inköpslista',rows:[['Information','Inga materialberäkningar med inköpsmängder finns sparade i projektet.']]});
+   await downloadReportPdf({
+    companyId:company.id,
+    companyName:company.name,
+    companyLogoPath:company.logo_path||'',
+    title:'',
+    subtitle:'Färdiga inköpsmängder och beräkningsresultat. Inga inmatningsvärden eller beräkningssteg visas.',
+    marking:project.project_number||'',
+    projectName:project.name||'',
+    purchaseRows,
+    sections,
+    filename:'byggkalk-inkopslista-'+String(project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')
+   });
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
+  finally{setBusy(false);}
+ };
+ const createWorkTimePdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+   const summary=buildProjectWorkTimeSummary(workTimeSummary);
+   const personRows=summary.people.flatMap(person=>[
+    ...person.moments.map(moment=>[person.name+' – '+moment.name,formatWorkHours(moment.hours)]),
+    ['Summa '+person.name,formatWorkHours(person.totalHours)]
+   ]);
+   const momentRows=summary.moments.map(moment=>[moment.name,formatWorkHours(moment.hours)]);
+   await downloadReportPdf({
+    companyId:company.id,companyName:company.name,companyLogoPath:company.logo_path||'',
+    title:'Arbetstid – '+projectLabel(bundle.project),
+    subtitle:'Sammanställning av registrerad arbetstid för samtliga personer i det valda projektet.',
+    sections:[
+     {title:'Arbetstid per snickare och arbetsmoment',rows:personRows.length?personRows:[['Information','Ingen arbetstid är registrerad i projektet.']]},
+     {title:'Total arbetstid per arbetsmoment',rows:momentRows.length?momentRows:[['Information','Inga arbetsmoment har registrerad tid.']]},
+     {title:'Total arbetstid i projektet',rows:[['Totalt',formatWorkHours(summary.totalHours)]]}
+    ],
+    filename:'byggkalk-arbetstid-'+String(bundle.project.name||'projekt').replace(/[^a-z0-9åäö_-]+/gi,'_')
+   });
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Försök igen.'));}
+  finally{setBusy(false);}
+ };
+ const createFacadePdf=async()=>{
+  if(!bundle)return;setBusy(true);setError('');
+  try{
+    const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
+   const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+   const left=15,right=195,bottom=278;let y=18;
+   const header=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(8);pdf.setTextColor(170,35,43);pdf.text('BYGGKALK',left,10);pdf.setFont('helvetica','normal');pdf.setTextColor(75,75,75);pdf.text(String(company.name||''),companyLogoDataUrl?right-29:right,10,{align:'right'});if(companyLogoDataUrl){try{pdf.addImage(companyLogoDataUrl,undefined,right-25,2,25,11,undefined,'FAST');}catch{}}pdf.setDrawColor(210,210,210);pdf.line(left,13,right,13);};
+   const ensure=height=>{if(y+height>bottom){pdf.addPage();header();y=20;}};
+   header();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.setTextColor(25,25,25);pdf.text('Projektunderlag',left,y);y+=9;
+   pdf.setFontSize(14);pdf.text('Märkning:',left,y);pdf.setFont('helvetica','normal');pdf.text(projectLabel(bundle.project),left+25,y);y+=7;
+   pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.setTextColor(65,65,65);
+   [bundle.project.customer,bundle.project.address,bundle.project.notes].filter(Boolean).forEach(line=>{const lines=pdf.splitTextToSize(String(line),right-left);ensure(lines.length*4+2);pdf.text(lines,left,y);y+=lines.length*4+2;});
+   y+=3;
+   for(const facade of bundle.facades){
+    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.setTextColor(30,30,30);pdf.text(facadeLabel(facade.name),left,y);y+=5;
+    if(facade.imageUrl){
+     const imageData=await imageAsJpeg(facade.imageUrl);const image=new Image();image.src=imageData;await new Promise((ok,no)=>{image.onload=ok;image.onerror=no;});
+     const scale=Math.min((right-left)/image.naturalWidth,115/image.naturalHeight);const w=image.naturalWidth*scale,h=image.naturalHeight*scale;ensure(h+12);const x=left+(right-left-w)/2,top=y;
+     pdf.addImage(imageData,'JPEG',x,top,w,h,undefined,'FAST');
+     bundle.openings.filter(o=>o.facadeId===facade.id).forEach(o=>{const px=x+w*Number(o.x)/100,py=top+h*Number(o.y)/100;pdf.setFillColor(217,39,48);pdf.setDrawColor(255,255,255);pdf.circle(px,py,4,'FD');pdf.setFont('helvetica','bold');pdf.setFontSize(7);pdf.setTextColor(255,255,255);pdf.text(String(o.number),px,py+1,{align:'center'});});
+     y=top+h+9;
+
+    }else{
+     ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
+    }
+    const items=bundle.openings.filter(o=>o.facadeId===facade.id);
+    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text('#'+o.number+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
+    y+=4;
+   }
+   ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
+   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
+   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
+    addByggKalkPdfFooter(pdf);
+   pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
+  }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
+  finally{setBusy(false);}
+ };
+ return <div className="projects-workspace">
+ {!bundle?<><h2>Våra Projekt</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
+ <h3><FolderOpen size={18}/> Projektlista ({visibleProjects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>
+ <div className="project-status-grid" aria-label="Projektstatus">
+  <button type="button" className={`project-status-box planned${selectedStatus==='planned'?' selected':''}`} aria-pressed={selectedStatus==='planned'} onClick={()=>setSelectedStatus(current=>current==='planned'?null:'planned')}><span>Planerade</span><strong>{plannedProjects.length}</strong></button>
+  <button type="button" className={`project-status-box active${selectedStatus==='active'?' selected':''}`} aria-pressed={selectedStatus==='active'} onClick={()=>setSelectedStatus(current=>current==='active'?null:'active')}><span>Aktiva</span><strong>{activeProjects.length}</strong></button>
+  <button type="button" className={`project-status-box completed${selectedStatus==='completed'?' selected':''}`} aria-pressed={selectedStatus==='completed'} onClick={()=>setSelectedStatus(current=>current==='completed'?null:'completed')}><span>Avslutade</span><strong>{completedProjects.length}</strong></button>
+ </div>
+ {selectedStatus&&<section className="project-status-results">
+  <h3>{selectedStatus==='planned'?'Planerade':selectedStatus==='active'?'Aktiva':'Avslutade'} projekt</h3>
+  {selectedStatus==='planned'?(plannedProjects.length?plannedProjects.map(renderProjectCard):<p>Inga planerade projekt.</p>):selectedStatus==='active'?(activeProjects.length?activeProjects.map(renderProjectCard):<p>Inga aktiva projekt.</p>):(completedProjects.length?completedProjects.map(renderProjectCard):<p>Inga avslutade projekt.</p>)}
+ </section>}</>
+ :<>
+ <button className="secondary-btn" onClick={()=>setBundle(null)}><ArrowLeft size={16}/> Alla projekt</button>
+ <div className="section-title"><h2>{projectLabel(bundle.project)}</h2>{canManage&&<button className="icon-button" disabled={busy} onClick={removeProject}><Trash2/></button>}</div>
+ <section className="project-detail-meta" aria-label="Projektinformation">
+  <div><span>Startdatum</span><strong>{bundle.project.start_date?new Date(bundle.project.start_date+'T00:00:00').toLocaleDateString('sv-SE'):'Ej angivet'}</strong></div>
+  {bundle.project.customer&&<div><span>Kund</span><strong>{bundle.project.customer}</strong></div>}
+  {bundle.project.address&&<div><span>Adress</span><strong>{bundle.project.address}</strong></div>}
+ </section>
+ <div className="project-pdf-action"><button type="button" className="primary-btn" onClick={createProjectPdf} disabled={busy}><Printer size={16}/> Inköpslista PDF</button><button type="button" className="secondary-btn" onClick={createWorkTimePdf} disabled={busy||Boolean(workTimeError)}><Printer size={16}/> Visa arbetstid PDF</button></div>
+ <section className="project-summary">
+  <b>Projektstatus: {bundle.project.status==='planned'?'Planerat':bundle.project.status==='active'?'Aktivt':'Avslutat'}</b>
+  {bundle.project.status==='planned'&&<form className="project-start-date-form" onSubmit={saveStartDate}><label>Startdatum<input type="date" value={startDateDraft} onChange={e=>{setStartDateDraft(e.target.value);setStartDateFeedback('')}} required/></label><button type="submit" className="primary-btn" disabled={busy||!startDateDraft||startDateDraft===(bundle.project.start_date||'')}>{busy?'Sparar…':startDateFeedback.startsWith('Startdatumet har uppdaterats')?'Startdatum sparat':'Spara startdatum'}</button></form>}
+  {startDateFeedback&&<p className={startDateFeedback.startsWith('Startdatumet har uppdaterats')?'project-start-date-success':'project-start-date-error'} role="status">{startDateFeedback}</p>}
+  <form className="project-start-date-form" onSubmit={savePlannedEndDate}><label>Planerat slutdatum<input type="date" min={bundle.project.start_date||undefined} value={plannedEndDateDraft} onChange={e=>{setPlannedEndDateDraft(e.target.value);setPlannedEndDateFeedback('')}}/></label><button type="submit" className="primary-btn" disabled={busy||plannedEndDateDraft===(bundle.project.planned_end_date||'')}>{busy?'Sparar…':plannedEndDateFeedback.startsWith('Planerat slutdatum har uppdaterats')?'Slutdatum sparat':'Spara slutdatum'}</button></form>
+  <p className="project-detail-date-hint">Alla medarbetare som kan skapa projekt kan också lägga till, ändra eller ta bort planerat slutdatum. Projektöverblicken uppdateras när du sparar.</p>
+  {plannedEndDateFeedback&&<p className={plannedEndDateFeedback.startsWith('Planerat slutdatum har uppdaterats')?'project-start-date-success':'project-start-date-error'} role="status">{plannedEndDateFeedback}</p>}
+  {isProjectMember&&bundle.project.status==='active'&&<button type="button" className="primary-btn project-status-action" disabled={busy} onClick={()=>{setClosureNote('');setShowCloseDialog(true)}}>Markera som avslutat</button>}
+  {isProjectMember&&['completed','archived'].includes(bundle.project.status)&&<button type="button" className="secondary-btn project-status-action" disabled={busy} onClick={()=>changeProjectStatus('active')}>Återöppna projekt</button>}
+ </section>
+ <details className="project-summary project-worktime-summary"><summary className="project-worktime-toggle"><h3>Arbetstid i projektet</h3><strong>{formatWorkHours(buildProjectWorkTimeSummary(workTimeSummary).totalHours)}</strong></summary>{workTimeError?<p>Arbetstidssammanställningen kunde inte hämtas. Kontrollera att databasmigreringen för arbetstid är installerad.</p>:workTimeSummary.length?<><div className="project-worktime-people">{buildProjectWorkTimeSummary(workTimeSummary).people.map(person=><div className="project-worktime-person" key={person.userId}><div className="project-worktime-person-total"><b>{person.name}</b><strong>{formatWorkHours(person.totalHours)}</strong></div>{person.moments.map(moment=><div className="project-worktime-moment" key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}</div>)}</div><div className="project-worktime-totals"><b>Total per arbetsmoment</b>{buildProjectWorkTimeSummary(workTimeSummary).moments.map(moment=><div key={moment.id}><span>{moment.name}</span><b>{formatWorkHours(moment.hours)}</b></div>)}<div className="project-worktime-grand-total"><strong>Total arbetstid i projektet</strong><strong>{formatWorkHours(buildProjectWorkTimeSummary(workTimeSummary).totalHours)}</strong></div></div></>:<p>Ingen arbetstid är registrerad i projektet ännu.</p>}</details>
+ {statusHistory.length>0&&<section className="project-summary project-status-history"><b>Projektets historik</b>{statusHistory.map(event=><div className="project-status-history-item" key={event.id}><span><strong>{event.status==='completed'?'Projekt avslutat':'Projekt återöppnat'}</strong><small>{new Date(event.created_at).toLocaleString('sv-SE')} · {memberName(event.changed_by)}</small></span>{event.note&&<p>{event.note}</p>}</div>)}</section>}
+ <section className="project-summary"><b>Projektmedlemmar</b>
+  <div className="project-member-list">{projectMembers.map(member=><div key={member.user_id}><span>{memberName(member.user_id)}</span>{canManage&&<button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+memberName(member.user_id)} onClick={()=>removeMember(member.user_id)}><Trash2 size={14}/></button>}</div>)}</div>
+  {canManage&&<div className="project-member-add"><select value={memberToAdd} onChange={e=>setMemberToAdd(e.target.value)}><option value="">Välj person</option>{companyMembers.filter(member=>!projectMembers.some(projectMember=>projectMember.user_id===member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Användare'}</option>)}</select><button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addMember}>Lägg till</button></div>}
+ </section>
+ {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
+ {(bundle.facades.length>0||bundle.openings.length>0)&&<section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
+ <div className="facade-add"><label className="secondary-btn"><Camera size={16}/> Lägg till bilder<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple onChange={upload} hidden disabled={busy}/></label></div>
+ <details className="project-calculation-item project-facade-item">
+ <summary>
+  <span className="project-facade-preview">
+   {bundle.facades[0]?.imageUrl?<img src={bundle.facades[0].imageUrl} alt="Förhandsvisning av fasad"/>:<span className="project-facade-empty">{bundle.facades[0]?'Bild saknas':'Ingen fasadbild'}</span>}
+   <span><b>Fönster & dörrar</b><small>{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</small></span>
+  </span>
+  <span>Visa resultat</span>
+ </summary>
+ <div className="project-facade-content">
+ {bundle.facades.some(f=>!f.imageUrl)&&<p className="project-missing-image-warning">En eller flera fasadbilder saknas eller kan inte hämtas. Projektet och sparade mått är kvar; du kan fortfarande öppna och radera projektet.</p>}
+ <p>Tryck på bilden där ett fönster eller en dörr sitter för att sätta en numrerad markering.</p>
+ <div className="facade-grid">{bundle.facades.map(f=><section className="facade-card" key={f.id}>
+ <div className="section-title"><h3>{facadeLabel(f.name)}</h3>{canManage&&<button className="icon-button" disabled={busy} onClick={async()=>{if(!window.confirm('Ta bort fasadbilden och dess markeringar?'))return;setBusy(true);try{await deleteFacade(f.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={16}/></button>}</div>
+ {f.imageUrl?<div className="facade-photo-wrap" onClick={e=>place(e,f)}><img src={f.imageUrl} alt={f.name}/>{bundle.openings.filter(o=>o.facadeId===f.id).map(o=><span className="opening-pin" key={o.id} onClick={e=>e.stopPropagation()} style={{left:o.x+'%',top:o.y+'%'}}>{o.number}</span>)}</div>:<div className="facade-photo-missing"><b>Fasadbilden saknas</b><span>Projektets markeringar och mått är bevarade nedan.</span></div>}
+ {bundle.openings.filter(o=>o.facadeId===f.id).map(o=><div className="opening-row" key={o.id}><span>#{o.number} · {o.type==='door'?'Dörr':'Fönster'} · {o.widthMm} × {o.heightMm} mm{o.notes?' · '+o.notes:''}</span>{canEditOpening(o)&&<><button className="icon-button" disabled={busy} aria-label="Redigera markering" onClick={()=>editOpening(o)}><Edit2 size={14}/></button><button className="icon-button" disabled={busy} aria-label="Ta bort markering" onClick={async()=>{if(!window.confirm('Ta bort markeringen?'))return;setBusy(true);try{await deleteOpening(o.id,company.id);await open(bundle.project.id)}catch(e){setError(e.message)}finally{setBusy(false)}}}><Trash2 size={14}/></button></>}</div>)}
+ </section>)}</div>
+ {pending&&<form className="opening-editor" onSubmit={addOpening}><h3>{editingOpeningId?'Redigera markering':'Markering'} #{pending.number}</h3><label>Typ<select value={opening.type} onChange={e=>setOpening(x=>({...x,type:e.target.value}))}><option value="window">Fönster</option><option value="door">Dörr</option></select></label><label>Modulbredd (mm)<input type="number" min="1" required value={opening.widthMm} onChange={e=>setOpening(x=>({...x,widthMm:e.target.value}))}/></label><label>Modulhöjd (mm)<input type="number" min="1" required value={opening.heightMm} onChange={e=>setOpening(x=>({...x,heightMm:e.target.value}))}/></label><label>Anteckning<input value={opening.notes} onChange={e=>setOpening(x=>({...x,notes:e.target.value}))}/></label><button className="primary-btn" disabled={busy}><Check size={16}/>{editingOpeningId?'Spara ändringar':'Spara markering'}</button><button type="button" className="secondary-btn" onClick={cancelOpening}><X size={16}/> Avbryt</button></form>}
+ <div className="project-summary">{bundle.facades.length} fasadbilder · {bundle.openings.length} öppningar</div>
+ <button className="secondary-btn" onClick={createFacadePdf} disabled={busy}><Printer size={16}/> Skapa PDF-underlag för Fönster & dörrar</button>
+ <button type="button" className="secondary-btn project-edit-openings" onClick={()=>onEditOpenings?.(bundle.project.id)}><Edit2 size={16}/> Redigera Fönster & dörrar</button>
+ </div>
+ </details>
+ </section>}
+
+ <section className="project-calculations"><div className="section-title"><h3>Beräkningar ({calculations.length})</h3></div>
+ {calculations.length===0?<p>Inga beräkningar är kopplade till projektet ännu.</p>:calculations.map(item=><details className="project-calculation-item" key={item.id}><summary><span><b>{item.title||calculationLabel(item.calculation_type)}</b><small>{calculationLabel(item.calculation_type)} · {new Date(item.created_at).toLocaleDateString('sv-SE')} · Skapad av {memberName(item.user_id)}</small></span><span>Visa resultat</span></summary>{item.calculation_type==='time_estimate'?<TimeEstimateReadonlyDetails estimate={item}/>:<div className="project-calculation-full-details"><div className="metric-grid">{buildCalculationResultCards(item).map((card,index)=><div className="metric" key={card.label+index}><span>{card.label}</span><strong>{card.value}</strong></div>)}</div><ResultMetricCards cards={removeDuplicateDimensionCards(buildDimensionCards(item.input_values||{},item.result_values||{},item.calculation_type),buildCalculationResultCards(item))}/></div>}<button type="button" className="project-edit-calculation" onClick={()=>onEditCalculation?.(item)}><Edit2 size={15}/> {item.calculation_type==='time_estimate'?'Redigera tidsuppskattning':'Redigera mått'}</button></details>)}
+ </section>
+
+ <section className="project-documents">
+  <div className="section-title"><h3><FileText size={18}/> Ritningar och dokument ({documents.length})</h3></div>
+  <p>Samla PDF-ritningar, Word- och Excel-filer och andra projektunderlag här.</p>
+  <label className="secondary-btn project-document-upload"><Upload size={16}/> {documentBusy?'Laddar upp…':'Lägg till filer'}<input className="project-document-file-input" type="file" multiple disabled={documentBusy||busy} accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.heic,.heif,.dwg,.dxf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*" onChange={uploadDocuments}/></label>
+  {documents.length===0?<p className="project-documents-empty">Inga dokument uppladdade ännu.</p>:<div className="project-document-list">{documents.map(document=><div className="project-document-row" key={document.id}>
+   <FileText size={20}/><div className="project-document-info"><b>{document.file_name}</b><small>{documentSize(document.file_size)} · {new Date(document.created_at).toLocaleDateString('sv-SE')}</small></div>
+   <button type="button" className="icon-button" title="Öppna eller ladda ned" aria-label="Öppna dokument" disabled={documentBusy} onClick={()=>openProjectDocument(document)}><Download size={17}/></button>
+   <button type="button" className="icon-button" title="Ta bort" aria-label="Ta bort dokument" disabled={documentBusy} onClick={()=>removeDocument(document)}><Trash2 size={17}/></button>
+  </div>)}</div>}
+ </section>
+ </>}
+ {showCloseDialog&&bundle&&<div className="project-dialog-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setShowCloseDialog(false)}}><section className="project-close-dialog" role="dialog" aria-modal="true" aria-labelledby="project-close-title"><div className="project-close-dialog-heading"><h3 id="project-close-title">Avsluta projekt</h3><button type="button" className="icon-button" aria-label="Stäng" disabled={busy} onClick={()=>setShowCloseDialog(false)}><X size={18}/></button></div><p>Vill du lämna en kommentar om projektet? Kommentaren är frivillig.</p><label htmlFor="project-closure-note">Avslutsnotering</label><textarea id="project-closure-note" rows="4" maxLength="2000" value={closureNote} onChange={e=>setClosureNote(e.target.value)} placeholder="Exempel: Kunden nöjd med jobbet. Allt färdigställt enligt överenskommelse." disabled={busy}/><div className="project-close-dialog-actions"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setShowCloseDialog(false)}>Avbryt</button><button type="button" className="primary-btn" disabled={busy} onClick={()=>changeProjectStatus('completed')}>{busy?'Sparar…':'Avsluta projekt'}</button></div></section></div>}
+ {error&&<p className="status-message">{error}</p>}
+ </div>;
 }
