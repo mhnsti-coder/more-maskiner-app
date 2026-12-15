@@ -100,3 +100,12 @@
 - Ingen ny databasstruktur eller migrering. Befintlig statusändring och återöppning är oförändrade; avslutsdatumet hämtas ur redan befintlig statuslogg.
 - Ändrade filer hittills: `src/OpeningsSurvey.jsx`, `src/openings-survey.css`, `src/projects.css`, `src/ProjectOverviewWorkspace.jsx`.
 - Ändringarna är endast gjorda på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview återstår. Vercel-kvot kan stoppa Preview. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Fortsatt knappstandardisering
+- Tidsuppskattning: primära och sekundära åtgärdsknappar har nu samma tydliga röda knappstil. Ta bort arbetsmoment har fått en tydlig röd ikonknapp. Filterval och kryssrutor är fortsatt valkontroller och inte röda åtgärdsknappar.
+- Dagbok: Redigera, PDF, periodnavigering och Idag har tydliga röda knappytor. Dag/Vecka/Månad-väljaren och expanderbara dagsrader behåller sin neutrala/markerade väljardesign.
+- Företag/Interninfo: destruktiva medlems- och informationsåtgärder har tydligare röd knappform. Medlemsrader och informationsinlägg behåller sin kort-/radform.
+- Filer ändrade i denna etapp: `src/time-estimate.css`, `src/style.css`.
+- Fortsatt arbete görs stegvis på den aktiva grenen. Ingen ändring av funktionernas affärslogik, sparade data, `main`, Production eller ByggKalk.se.
+- Preview/visuell testning återstår tills Vercel-kvoten tillåter ny deployment.
