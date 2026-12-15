@@ -16,7 +16,7 @@ test('project PDF uses the shared ByggKalk footer while retaining the company lo
 
 test('project archive opens the existing window and door documentation in edit mode', async () => {
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(source, /Redigera Fönster & dörrar/);
+  assert.match(source, /Lägg till eller redigera fasadbilder/);
   assert.match(source, /onEditOpenings\?\.\(bundle\.project\.id\)/);
   assert.doesNotMatch(source, /initialProjectId=\{bundle\.project\.id\}/);
   assert.doesNotMatch(source, /<OpeningsSurvey/);
