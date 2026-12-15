@@ -352,7 +352,7 @@ export async function downloadSavedCalculationsPdf({companyId,companyName,compan
 
 export async function downloadTimeEstimatePdf({
   companyId, companyName, companyLogoPath = '', title = 'Tidsuppskattning',
-  project = null, marking = '', lines = [], totalReferenceHours = 0, totalOwnHours = 0, notices = [],
+  project = null, marking = '', lines = [], totalReferenceHours = 0, totalOwnHours = 0, totalEstimatedHours = 0, notices = [],
 }) {
   const logoDataUrl = await getCompanyLogoDataUrl(companyId, companyLogoPath);
   const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
@@ -383,6 +383,11 @@ export async function downloadTimeEstimatePdf({
   const ensureSpace = height => {
     if (y + height > bottom) { pdf.addPage(); pageHeader(); y = 22; return true; }
     return false;
+  };
+  const formatTime = value => {
+    if (!Number.isFinite(Number(value))) return '–';
+    const minutes = Math.round(Math.abs(Number(value)) * 60);
+    return Math.floor(minutes / 60) + ' tim ' + (minutes % 60) + ' min';
   };
   const textLines = (value, width, size = 8) => {
     pdf.setFontSize(size);
@@ -421,8 +426,8 @@ export async function downloadTimeEstimatePdf({
     let quantity = line.quantity !== '' && line.quantity !== null && line.quantity !== undefined ? String(line.quantity).replace('.', ',') + (line.unit || '') : '–';
     if (line.item?.workArt === 42 && ['301','302','303','304','305','306'].includes(line.item.point) && line.treatedPercent) quantity += ' (' + String(line.treatedPercent).replace('.', ',') + '%)';
     if (line.item?.workArt === 51 && line.item.point === '101') quantity = '6 % av bas';
-    const reference = Number.isFinite(line.referenceHours) ? new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(line.referenceHours) + ' h' : (line.custom || line.item?.unscheduled ? 'Saknas' : '–');
-    const own = Number.isFinite(line.ownHours) ? new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(line.ownHours) + ' h' : '–';
+    const reference = Number.isFinite(line.referenceHours) ? formatTime(line.referenceHours) : (line.custom || line.item?.unscheduled ? 'Saknas' : '–');
+    const own = Number.isFinite(line.ownHours) ? formatTime(line.ownHours) : '–';
     const source = line.sourcePage ? 's. ' + line.sourcePage : '–';
     const statusLines = line.referenceStatus ? textLines(line.referenceStatus, 90, 6.5) : [];
     const height = Math.max(activityLines.length * 4 + categoryLines.length * 3.5 + statusLines.length * 3.2 + 5, 10);
@@ -442,15 +447,12 @@ export async function downloadTimeEstimatePdf({
     y += height;
   });
   y += 7;
-  ensureSpace(32);
+  ensureSpace(24);
   pdf.setFillColor(247, 244, 237); pdf.roundedRect(left, y - 3, right - left, 25, 2, 2, 'F');
   pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9); pdf.setTextColor(55, 55, 55);
-  pdf.text('TOTAL REFERENSTID', left + 5, y + 5);
-  pdf.text('TOTAL EGEN UPPSKATTAD TID', left + 92, y + 5);
+  pdf.text('TOTAL TIDSUPPSKATTNING', left + 5, y + 5);
   pdf.setFontSize(15); pdf.setTextColor(145, 35, 42);
-  pdf.text(new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(totalReferenceHours) + ' h', left + 5, y + 16);
-  pdf.setTextColor(150, 112, 45);
-  pdf.text(new Intl.NumberFormat('sv-SE', { maximumFractionDigits: 2 }).format(totalOwnHours) + ' h', left + 92, y + 16);
+  pdf.text(formatTime(totalEstimatedHours), left + 5, y + 16);
   y += 32;
   if (notices.length) {
     ensureSpace(8 + notices.length * 9);
@@ -465,7 +467,7 @@ export async function downloadTimeEstimatePdf({
   }
   ensureSpace(12);
   pdf.setFont('helvetica', 'italic'); pdf.setFontSize(7); pdf.setTextColor(105, 105, 105);
-  pdf.text('Referenskälla: Ny- och Ombyggnadslistan 2023, Version 2. Referenstid och egen uppskattad tid redovisas separat.', left, y);
+  pdf.text('Referenskälla: Ny- och Ombyggnadslistan 2023, Version 2. Per arbetsmoment visas referenstid och egen tid separat; totalen väljer egen tid när den finns, annars referenstid.', left, y);
   pageFooter();
   const safe = String(title || 'tidsuppskattning').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 80) || 'tidsuppskattning';
   pdf.save('byggkalk-' + safe + '.pdf');
