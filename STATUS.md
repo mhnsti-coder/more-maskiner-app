@@ -5475,3 +5475,14 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändrade filer: `src/main.jsx` och `src/ProjectDiary.jsx`.
 - Commits: `abcb18060d23a2ce458ea0d0281204a43c9e09cf` och `ab7345757c3a7e16bfaa889b2feb782e85249438`.
 - Preview/CI ska verifieras innan användartest. Ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-15 – Återställd separat projektskapning och sparande av valda medarbetare
+- `CreateProjectWorkspace.jsx` var felaktigt en kopia av projektarkivets komponent. Startsidan importerade därför projektarkivet när användaren tryckte på Skapa Projekt. Filen är nu återställd som ett separat formulär för att skapa projekt.
+- Formuläret använder gemensamma projektfält, hämtar företagets medarbetare via `company-list-members` (med fallback till `company_members`) och låter användaren uttryckligen välja deltagare, inklusive sig själv.
+- När projektet skapas sparas varje markerad person i `project_members` via `addProjectMember`. Om projektet skapats men en medlemskoppling misslyckas kan samma formulär försöka spara medlemskopplingarna igen utan att skapa ett dubblettprojekt (upsert ignorerar redan befintliga kopplingar).
+- Projektöverblicken läser redan `project_members` och visar de kopplade personerna; projektarkivet hämtar medlemmarna när projektet öppnas. Dagbokens tidregistrering är per inloggad användare och projekt.
+- Tillagt test för separat projektskapning och uttryckligt sparande av valda projektmedlemmar: `src/createProjectWorkspace.test.mjs`.
+- Ändrade filer: `src/CreateProjectWorkspace.jsx`, `src/createProjectWorkspace.test.mjs`.
+- Ingen befintlig projektpost eller medlemsrad ändras. Ingen Production-deploy eller merge till `main`.
+- Commits: `29e0a81dd127bdc4932b64063676dba5d595646b`, `35d23abbc24cfb0fea86f822153f9fffe4c1bb3b`, `660b8d07f59c7041a888c70cbfe24b41aeb74842`.
