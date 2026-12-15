@@ -268,6 +268,7 @@ function App({company,session,onSignOut,onChangePassword}){
   const [editingCalculationId,setEditingCalculationId]=useState('');
   const [showSaved,setShowSaved]=useState(false);
   const [projectCreatedNotice,setProjectCreatedNotice]=useState(false);
+  useEffect(()=>{if(!projectCreatedNotice)return;const timeout=window.setTimeout(()=>setProjectCreatedNotice(false),4000);return()=>window.clearTimeout(timeout);},[projectCreatedNotice]);
   const [search,setSearch]=useState('');
   const [error,setError]=useState('');
   const [mobileMenu,setMobileMenu]=useState(false);
