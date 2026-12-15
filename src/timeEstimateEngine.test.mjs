@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
-import { calculateTimeEstimate, getTimeEstimateSpecialType, formatTimeHoursAndMinutes } from './timeEstimateEngine.js';
+import { calculateTimeEstimate, getTimeEstimateSpecialType, formatTimeHoursAndMinutes, parseOwnTime } from './timeEstimateEngine.js';
 
 const find = (art, point) => TIME_ESTIMATE_DATA.items.find(item => item.workArt === art && item.point === point);
 const row = (art, point, values = {}) => ({ itemId: find(art, point).id, quantity: '10', ownTime: '', ...values });
@@ -23,7 +23,7 @@ test('effective total uses own time when present and reference time otherwise', 
   assert.equal(result.totalEstimatedHours, 1.5 + result.lines[1].referenceHours);
 });
 
-test('formats estimated time in hours and minutes', () => {
+test('accepts hours:minutes for own time and preserves decimal legacy values', () => {\n  assert.equal(parseOwnTime('0:30'), 0.5);\n  assert.equal(parseOwnTime('1:15'), 1.25);\n  assert.equal(parseOwnTime('2:05'), 2 + 5 / 60);\n  assert.equal(parseOwnTime('1,5'), 1.5);\n  assert.equal(calculateTimeEstimate([row(24,'001',{quantity:'10',ownTime:'0:30'})]).totalEstimatedHours, 0.5);\n});\n\ntest('formats estimated time in hours and minutes', () => {
   assert.equal(formatTimeHoursAndMinutes(4.04), '4 tim 2 min');
   assert.equal(formatTimeHoursAndMinutes(1.5), '1 tim 30 min');
 });
