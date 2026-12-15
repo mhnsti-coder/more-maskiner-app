@@ -28,7 +28,7 @@ const touchIcon = readFileSync(new URL('../public/apple-touch-icon.png', import.
 
 test('project archive opens window and door documentation for the selected project', () => {
   assert.match(main, /const \[openingProjectId,setOpeningProjectId\]=useState\(''\)/);
-  assert.match(main, /onEditOpenings=\{projectId=>\{setOpeningProjectId\(projectId\);setOpeningDraft\(null\);setOpeningRecordId\(''\);setProjectView\(false\);setActive\('openings'\);\}\}/);
+  assert.match(main, /onEditOpenings=\{projectId=>\{setReturnToProjectAfterEdit\(true\);setProjectOverviewSelectedId\(projectId\);setOpeningProjectId\(projectId\);setOpeningDraft\(null\);setOpeningRecordId\(''\);setProjectView\(false\);setActive\('openings'\);\}\}/);
   assert.match(main, /<OpeningsSurvey company=\{company\} session=\{session\} initialProjectId=\{openingProjectId\|\|undefined\}/);
   assert.match(main, /setProjectView\(Boolean\(openingProjectId\)\)/);
 });
@@ -289,7 +289,7 @@ test('Staket and Fasad & panel open as separate fixed calculation modes', () => 
 
 
 test('Calculator changes clear the previous project selection', () => {
-  assert.match(main, /const changeActiveTool=id=>\{setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setEditingCalculationId\(''\);setTitle\(''\);setActive\(id\);\}/);
+  assert.match(main, /const changeActiveTool=id=>\{setReturnToProjectAfterEdit\(false\);setSelectedProjectId\(''\);setProjectSaveStatus\(''\);setSavedProjectSaveKey\(''\);setEditingCalculationId\(''\);setTitle\(''\);setActive\(id\);\}/);
   assert.match(main, /changeActiveTool\(t\[0\]\)/);
   assert.ok(main.includes('changeActiveTool(id)'));
 });
@@ -592,8 +592,8 @@ test('Project Overview opens the exact selected project in the existing project 
 
 test('Project Overview also displays projects without a planned end date and shows them through the selected period',()=>{
  const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8');
- assert.match(overview,/!p\.planned_end_date\|\|dateValue\(p\.planned_end_date\)>=start/);
- assert.match(overview,/p\.planned_end_date\?dateValue\(p\.planned_end_date\)\.getTime\(\)\+86400000:end\.getTime\(\)/);
+ assert.match(overview,/!projectEndDate\(p\)\|\|dateValue\(projectEndDate\(p\)\)>=start/);
+ assert.match(overview,/endDate\?dateValue\(endDate\)\.getTime\(\)\+86400000:end\.getTime\(\)/);
  assert.match(overview,/Slutdatum saknas/);
 });
 
