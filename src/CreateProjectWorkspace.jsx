@@ -62,7 +62,6 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
   },[company.id,session?.user?.id]);
   const addSelectedMember=()=>{if(!memberToAdd)return;setSelectedMembers(current=>current.includes(memberToAdd)?current:[...current,memberToAdd]);setMemberToAdd('');};
   const removeSelectedMember=userId=>setSelectedMembers(current=>current.filter(id=>id!==userId));
-  const currentMember=members.find(member=>member.user_id===loggedInUserId);
   const create=async event=>{
     event.preventDefault();
     if(!draft.name.trim()||!draft.start_date){setError('Ange projektnamn och startdatum.');return;}
@@ -86,17 +85,16 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
         <div className="create-project-member-manager">
           {membersLoading?<p>Hämtar företagets medarbetare…</p>:<>
             <div className="create-project-member-rows">
-              {currentMember&&<div className="create-project-member-row"><span>{currentMember.full_name||'Du'}</span><small>Du är redan med i projektet</small></div>}
               {selectedMembers.map(userId=>{const member=members.find(item=>item.user_id===userId);return member?<div className="create-project-member-row" key={userId}><span>{member.full_name||'Medarbetare'}</span><button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+member.full_name} onClick={()=>removeSelectedMember(userId)}><Trash2 size={16}/></button></div>:null;})}
             </div>
             <div className="create-project-member-add">
               <select value={memberToAdd} onChange={event=>setMemberToAdd(event.target.value)} disabled={busy}>
                 <option value="">Välj person</option>
-                {members.filter(member=>member.user_id!==loggedInUserId&&!selectedMembers.includes(member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}
+                {members.filter(member=>!selectedMembers.includes(member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}
               </select>
               <button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addSelectedMember}>Lägg till</button>
             </div>
-            {!members.some(member=>member.user_id!==loggedInUserId)&&<p>Inga ytterligare medarbetare finns tillgängliga.</p>}
+            {!members.some(member=>!selectedMembers.includes(member.user_id))&&<p>Alla företagets medarbetare är redan tillagda.</p>}
           </>}
         </div>
       </section>
