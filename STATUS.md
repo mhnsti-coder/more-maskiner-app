@@ -131,3 +131,11 @@
 - Superuser-panel: sekundära åtgärdsknappar har röd standard. Filterval, expanderbara användarrader och företags-/informationskort behåller sina separata neutrala val- och kortstilar. Destruktiva åtgärder behåller sin befintliga röda/danger-stil.
 - Stängknappar i berörda modalhuvuden får minst 40×40 px klickyta.
 - Endast CSS ändrad i denna etapp (`src/style.css`). Ingen ändring av funktioner, data eller behörigheter. Endast aktiv utvecklingsgren; Preview/visuell testning återstår.
+
+
+## 2026-12-15 – Medlemsadministration och slutkontroll av knappgrupper
+- Medlemsadministration: åtgärder för att spara/ändra medlemsuppgifter får tydlig röd knappstil och minst 40 px höjd. Medlemsrader, roll-/statusinformation och neutrala informationsblock behåller sitt befintliga uttryck.
+- Stäng- och uppdateringsikoner i medlems- och adminpaneler får minst 40×40 px klickyta.
+- Genomgången omfattar även Dagbok, Tidsuppskattning, Projektöverblick, Interninfo, Superuser, Adminmeny, Hjälp, Profil och Skapa projekt. Väljare/segment, statusfärger, expanderbara rader, projektkort, bilagor och informationsblock har lämnats med sina avsedda visuella uttryck.
+- Ändrat i denna etapp: `src/style.css`. Ingen affärslogik, databasstruktur, sparad data eller behörighet har ändrats.
+- Arbetet är fortsatt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Vercel Preview är fortfarande begränsad av build-kvoten; visuell kontroll i Preview återstår.
