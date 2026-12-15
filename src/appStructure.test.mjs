@@ -369,7 +369,8 @@ test('Project workspace supports private project documents and drawing files', (
   assert.match(projectWorkspace, /Tryck för att öppna/);
   assert.match(projectWorkspace, /Byt namn/);
   assert.match(projectWorkspace, /getProjectDocumentDownloadUrl/);
-  assert.match(projectWorkspace, /Ta bort dokument/);
+  assert.match(projectWorkspace, /title="Ta bort" aria-label="Ta bort fil"/);
+  assert.match(projectWorkspace, /title="Ladda ned" aria-label="Ladda ned fil"/);
   assert.match(projectStore, /project-documents/);
   assert.match(projectStore, /createSignedUrl/);
 });
