@@ -156,3 +156,11 @@
 - Övriga beräkningstyper visas som tidigare.
 - Fönster & dörrar-redigeraren i projektvyn öppnas nu som en dialog med fasadnamn och markeringsnummer. Mått anges i dm och omvandlas till mm först vid sparning, utan databasändring.
 - Ändrat: `src/ProjectsWorkspace.jsx`, `src/projects.css`. Endast aktiv utvecklingsgren. CI pågår; Preview och användartest återstår. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – CI-tester uppdaterade efter granskning av aktuell implementation
+- Fem testfel i CI granskades mot den faktiska koden. Fyra tester hade föråldrade förväntningar på Fönster & dörrar-knappens text, projektredigeringsflödet, återställning av projektval vid verktygsbyte samt filtrering/tidslinje för projekt utan slutdatum.
+- Det femte testet hade ett gammalt formatkrav för tid. Den befintliga funktionen visar timmar och minuter (exempelvis 2 tim 30 min), i linje med appens beslutade tidsvisning.
+- Endast testförväntningarna har uppdaterats i `src/ProjectsWorkspace.test.mjs`, `src/appStructure.test.mjs` och `src/companyInsightTimeEstimate.test.mjs`. Ingen produktionskod, affärslogik, databas eller sparad data har ändrats i denna rättning.
+- Commits: `1af937c4e7c4a6b68479cbfa6a29e75ac5c9c17a`, `7dba032d98df872534456a2c38ea2f75dc31f997`, `910f9e49f960e631c04254479ba187980161c496`.
+- CI-run `49663220058` startad för senaste commit; resultat inväntas. Vercel Preview är fortfarande begränsad av byggkvoten. Endast aktiv utvecklingsgren; main, Production och ByggKalk.se är orörda.
