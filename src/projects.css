@@ -239,3 +239,8 @@
 .project-image-preview>div>b{overflow-wrap:anywhere}
 .project-image-preview>img{display:block;max-width:100%;max-height:calc(92dvh - 82px);width:auto;height:auto;object-fit:contain;align-self:center;border-radius:6px}
 @media(max-width:480px){.project-document-thumbnail{width:48px;height:48px;flex-basis:48px}.project-document-row{gap:5px}.project-document-row .icon-button{flex-basis:31px}.project-image-preview-backdrop{padding:8px}.project-image-preview{padding:9px}}
+
+.project-time-difference{padding:10px 12px;border-radius:8px;margin-top:8px}
+.project-time-difference.faster{color:#8fe0a2;background:rgba(46,160,67,.14);border-top:1px solid rgba(46,160,67,.35)}
+.project-time-difference.slower{color:#ff9292;background:rgba(220,53,69,.13);border-top:1px solid rgba(220,53,69,.35)}
+.project-time-difference strong{color:inherit}
