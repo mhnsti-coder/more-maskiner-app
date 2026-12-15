@@ -1,3 +1,9 @@
+## 2026-12-16 – Ny sidlayout för Fönster & dörrar-PDF
+- Fasadbilderna visas nu i ett 2×2-rutnät med upp till fyra bilder per A4-sida. F/D-markeringarna följer med och skalas proportionellt med bilderna.
+- Beställningssammanställningen börjar på en egen sida. Tabellen hålls på en sida genom att radhöjd och textstorlek anpassas efter antalet öppningar.
+- Projektunderlagets rubrik och projektinformation ligger på en inledande sida. Företagslogotyp/header och ByggKalk-footer läggs på samtliga PDF-sidor.
+- Ändrat: `src/ProjectsWorkspace.jsx`. Commit `390a734de88318803d9fb76a033f071cb2bc56b9` på aktiv gren. Ändringen är inte ännu verifierad i en ny Preview; Vercels dygnskvot blockerar nya deployment-anrop. Ingen ändring av main, Production eller ByggKalk.se.
+
 ## 2026-12-16 – Enhetlig presentation i Fönster & dörrar-PDF
 - Användartest visade att öppningsuppgifterna visades som löpande text under varje fasadbild samtidigt som samma uppgifter fanns i den nedre beställningstabellen.
 - Den separata löptexten under bilderna är borttagen. Fasadbilderna behåller sina F/D-markeringar och öppningsmått/typ/anteckningar presenteras samlat i beställningstabellen med kolumnerna Nr, Fasad, Typ, Bredd, Höjd och Anteckning.
