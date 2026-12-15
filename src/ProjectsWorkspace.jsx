@@ -269,7 +269,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    <div><span>Referenstid</span><b>{formatHoursAndMinutes(comparison.referenceHours)}</b></div>
    <div><span>Egen uppskattad tid</span><b>{formatHoursAndMinutes(comparison.ownHours)}</b></div>
    <div><span>Registrerad arbetstid</span><b>{formatHoursAndMinutes(comparison.actualHours)}</b></div>
-   <div className="project-worktime-grand-total"><strong>Skillnad mot egen uppskattning</strong><strong>{comparison.differenceFromOwnHours===null?'–':(comparison.differenceFromOwnHours>0?'+':comparison.differenceFromOwnHours<0?'−':'')+formatHoursAndMinutes(comparison.differenceFromOwnHours)}</strong></div>
+   <div className={`project-worktime-grand-total project-time-difference ${comparison.differenceFromOwnHours!==null&&comparison.differenceFromOwnHours<0?'faster':'slower'}`}><strong>Skillnad mot egen uppskattning</strong><strong>{comparison.differenceFromOwnHours===null?'–':(comparison.differenceFromOwnHours>0?'+':comparison.differenceFromOwnHours<0?'−':'')+formatHoursAndMinutes(comparison.differenceFromOwnHours)}</strong></div>
    <div><span>Skillnad mot referenstid</span><b>{comparison.differenceFromReferenceHours===null?'–':(comparison.differenceFromReferenceHours>0?'+':comparison.differenceFromReferenceHours<0?'−':'')+formatHoursAndMinutes(comparison.differenceFromReferenceHours)}</b></div>
   </div><p>Positiv skillnad betyder att mer tid har registrerats än uppskattat.</p></>})()}
  </section>}
