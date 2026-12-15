@@ -19,6 +19,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  const [companyOverview,setCompanyOverview]=useState([]),[selectedOverviewCompanyId,setSelectedOverviewCompanyId]=useState(''),[companyOverviewLoading,setCompanyOverviewLoading]=useState(false),[companyOverviewLoaded,setCompanyOverviewLoaded]=useState(false),[companyOverviewError,setCompanyOverviewError]=useState('');
  const [email,setEmail]=useState(''),[fullName,setFullName]=useState(''),[phone,setPhone]=useState(''),[userFilter,setUserFilter]=useState('all'),[newCompanyName,setNewCompanyName]=useState('');
  const [editingPhoneUserId,setEditingPhoneUserId]=useState(''),[phoneDraft,setPhoneDraft]=useState('');
+ const [editingNameUserId,setEditingNameUserId]=useState(''),[nameDraft,setNameDraft]=useState('');
  const [newCompanyDetails,setNewCompanyDetails]=useState({organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [newCompanyLogo,setNewCompanyLogo]=useState(null),[editingCompanyLogo,setEditingCompanyLogo]=useState(null);
  const [editingCompanyId,setEditingCompanyId]=useState('');
@@ -131,6 +132,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  };
  const invite=async e=>{e.preventDefault();if(!inviteCompany)return;const selectedRole=inviteRole;await act('invite_user',{email:email.trim(),fullName:fullName.trim(),phone:phone.trim(),companyId:inviteCompany,role:selectedRole},'Inbjudan skickad och kopplad till företaget som '+roleLabel[selectedRole].toLowerCase()+'.');setEmail('');setFullName('');setPhone('');};
  const saveUserPhone=async user=>{const value=phoneDraft.trim();if(value.length>40||(value&&!/^[+0-9() .-]+$/.test(value)))return;const result=await act('update_user',{userId:user.id,phone:value},'Telefonnumret har uppdaterats.');if(result){setEditingPhoneUserId('');setPhoneDraft('');}};
+ const saveUserName=async user=>{const value=nameDraft.trim();if(!value||value.length>120){setError('Ange ett namn på högst 120 tecken.');return;}const result=await act('update_user',{userId:user.id,fullName:value},'Kontonamnet har uppdaterats.');if(result){setEditingNameUserId('');setNameDraft('');}};
  const uploadCompanyLogo=async(companyId,file)=>{
   if(!file)return '';
   if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Välj en logotyp i JPG, PNG eller WebP.');
@@ -304,7 +306,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
         <div className="superuser-account-identity">
          <span className="superuser-account-avatar" aria-hidden="true">{displayName.slice(0,1).toUpperCase()}</span>
          <div className="superuser-account-details">
-          <b>{displayName}</b>
+          {editingNameUserId===user.id?<div className="member-name-edit"><input type="text" aria-label="Kontonamn" value={nameDraft} maxLength="120" onChange={e=>setNameDraft(e.target.value)} placeholder="För- och efternamn"/><button type="button" className="secondary-btn" disabled={busy} onClick={()=>saveUserName(user)}>Spara namn</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setEditingNameUserId('')}>Avbryt</button></div>:<><b>{displayName}</b><button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setEditingNameUserId(user.id);setNameDraft(user.full_name||'');}}>Ändra namn</button></>}
           {user.is_superuser&&<span className="superuser-account-role">Global Superuser</span>}
           <span className="superuser-account-email">{user.email||'Ingen e-postadress registrerad'}</span>
           {editingPhoneUserId===user.id?<div className="member-name-edit"><input type="tel" aria-label="Telefonnummer" value={phoneDraft} maxLength="40" onChange={e=>setPhoneDraft(e.target.value)} placeholder="Telefonnummer"/><button type="button" className="secondary-btn" disabled={busy} onClick={()=>saveUserPhone(user)}>Spara</button><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setEditingPhoneUserId('')}>Avbryt</button></div>:<><span className="superuser-account-email">{user.phone?<a href={"tel:"+user.phone}>{user.phone}</a>:"Inget telefonnummer registrerat"}</span><button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setEditingPhoneUserId(user.id);setPhoneDraft(user.phone||'');}}>Ändra telefonnummer</button></>}
