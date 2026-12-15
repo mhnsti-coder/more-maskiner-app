@@ -5459,3 +5459,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Valfritt antal medarbetare kan läggas till; redan valda personer filtreras bort från listan och kan tas bort före skapandet.
 - Skaparens administrationsrätt är oförändrad eftersom den fortsatt baseras på `projects.created_by`. Om skaparen inte väljer sig själv blir projektet inte ett av personens **Mina projekt**, men det finns kvar under företagets projekt.
 - Ändrade filer: `src/CreateProjectWorkspace.jsx` och `src/projectStore.js`. Ingen databasmodell, befintliga projekt eller övriga projektflöden ändras. CI och Preview-test återstår.
+
+
+## 2026-12-15 – Bekräftelse efter att projekt skapats
+- Efter lyckad projektskapning visas en grön bekräftelse **Nytt projekt upplagt** i Projektarkivet. Den visas i fyra sekunder och försvinner sedan automatiskt.
+- Befintligt flöde till Våra Projekt behålls. Endast en bekräftelse har lagts till.
+- Samtidigt rättades medlemsvalet så att även den inloggade användaren faktiskt sparas som projektmedlem om hen uttryckligen väljer sig själv. Övriga valda medarbetare hanteras oförändrat.
+- Ändrade filer: `src/main.jsx`, `src/CreateProjectWorkspace.jsx`, `src/projects.css`. Ingen databasmodell eller befintliga projekt ändras. CI och Preview-test återstår.
