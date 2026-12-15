@@ -596,3 +596,15 @@ test('Project Overview also displays projects without a planned end date and sho
 
 test('Project Overview provides a 14-day view while preserving the month overview and Today navigation',()=>{ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8'); assert.match(overview,/showFortnight/);assert.match(overview,/14 dagar/);assert.match(overview,/Månadsöverblick/);assert.match(overview,/length:14/);assert.match(overview,/addDays\(start,n\*14\)/);assert.match(overview,/const goToday=/); });
 test('Project Overview PDF uses the company logo in the landscape header and the ByggKalk mark in the footer',()=>{ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8'); assert.match(overview,/getCompanyLogoDataUrl\(company\.id/);assert.match(overview,/pdf\.addImage\(companyLogo/);assert.match(overview,/BYGGKALK_PDF_MARK/);assert.match(overview,/orientation:'landscape'/); });
+
+
+test('project cards show the assigned teammates by name', () => {
+  const workspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('./projects.css', import.meta.url), 'utf8');
+  assert.match(workspace, /const assignedMembers=projectMemberships\.filter\(member=>member\.project_id===p\.id\)/);
+  assert.match(workspace, /assignedMembers\.map\(member=>/);
+  assert.match(workspace, /memberName\(member\.user_id\)/);
+  assert.match(workspace, /Tilldelade:/);
+  assert.match(styles, /\.project-card-members/);
+  assert.match(styles, /\.project-card-member-avatar/);
+});
