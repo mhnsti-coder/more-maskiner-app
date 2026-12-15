@@ -13,16 +13,12 @@ export function formatHoursAndMinutes(value) {
 export function buildProjectTimeComparison(calculations=[], diaryRows=[]) {
   const estimates=calculations.filter(item=>item?.calculation_type==='time_estimate');
   const summaries=estimates.map(item=>buildCompanyInsightTimeEstimate(item.input_values||{},item.result_values||{}));
-  const referenceValues=summaries.map(item=>item.referenceTotal).filter(Number.isFinite);
-  const ownValues=summaries.map(item=>item.ownTotal).filter(Number.isFinite);
-  const referenceHours=sum(referenceValues);
-  const ownHours=sum(ownValues);
+  const estimatedValues=summaries.map(item=>item.estimatedTotal).filter(Number.isFinite);
+  const estimatedHours=sum(estimatedValues);
   const actualHours=sum(diaryRows.map(row=>Number(row?.total_hours)||0));
   return {
-    referenceHours,
-    ownHours,
+    estimatedHours,
     actualHours,
-    differenceFromOwnHours:ownValues.length?actualHours-ownHours:null,
-    differenceFromReferenceHours:referenceValues.length?actualHours-referenceHours:null,
+    differenceFromEstimateHours:estimatedValues.length?actualHours-estimatedHours:null,
   };
 }
