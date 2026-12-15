@@ -5427,3 +5427,8 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Godkända delar: månadsöverblick med valbar startmånad och längd, 14-dagarsvy, Idag-navigering, projekt utan planerat slutdatum, klick vidare till rätt projekt i Våra Projekt, ändring av planerat slutdatum med samma behörighet som projektskapande samt PDF i liggande A4 med företagets logotyp uppe till höger och ByggKalk-logotyp nere till höger.
 - Projektöverblick betraktas som färdig och godkänd. Inga ytterligare ändringar ska göras i denna funktion utan uttryckligt önskemål.
 - Nästa utvecklingssteg ska planeras separat. Kalenderbygget påbörjas inte automatiskt genom denna godkännandemarkering.
+
+## 2026-12-15 – Användarmanual uppdaterad: Projektöverblick
+- `ANVANDARMANUAL.md` har fått ett nytt avsnitt om Projektöverblick baserat på implementerad funktion och användarens praktiska godkännande.
+- Dokumenterar månadsöverblick, startmånad, 1–60 månaders period, Föregående/Nästa/Idag, 14-dagarsvy, Månadsöverblick, projekt utan slutdatum, statusfärger, ansvariga, klick till Våra Projekt, ändring av planerat slutdatum samt PDF i liggande A4 med båda logotyperna.
+- Projektöverblick är färdig och godkänd. Kalenderbygget påbörjas inte genom denna manualuppdatering.

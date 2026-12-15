@@ -107,6 +107,31 @@ Administratörer kan dessutom följa läskvitton och hantera företagets inlägg
 5. Under **Beräkningar** hittar du kalkyler som sparats till projektet. Du kan öppna resultatet och redigera beräkningen eller tidsuppskattningen.
 6. Under **Ritningar och dokument** kan du lägga till projektfiler, bland annat PDF, Word, Excel, PowerPoint, text, CSV, bilder samt DWG/DXF. Du kan öppna eller ladda ned och ta bort uppladdade filer.
 
+
+## Projektöverblick – se planeringen samlat
+
+**Projektöverblick** ger en samlad visuell bild av projektens planerade perioder och ansvariga medarbetare. Den är ett komplement till **Våra Projekt** och ersätter inte projektarkivet.
+
+### Välj hur du vill se planeringen
+- **Månadsöverblick:** välj startmånad och år. Innevarande månad är förvald när vyn öppnas. Ange hur många månader du vill visa, från 1 månad och uppåt (högst 60 månader).
+- **Föregående** och **Nästa:** flyttar tidsperioden bakåt eller framåt. I månadsöverblicken flyttas startmånaden en månad.
+- **Idag:** återgår till dagens datum. I månadsöverblicken visas innevarande månad; i 14-dagarsvyn börjar perioden i dag.
+- **14 dagar:** visar en rullande tvåveckorsöverblick från dagens datum. Föregående och Nästa flyttar perioden 14 dagar.
+- **Månadsöverblick:** växlar tillbaka till månadsvisningen. Startmånad och antal månader kan då väljas igen.
+
+### Förstå projektraderna
+- Varje rad visar projektnamn, ansvariga medarbetare samt startdatum och planerat slutdatum när ett sådant finns.
+- Projekt med startdatum visas även om planerat slutdatum saknas. Tidslinjen fortsätter då till slutet av den valda visningsperioden. Raden och tidslinjen anger **Slutdatum saknas**; något slutdatum skapas inte automatiskt.
+- Färgerna visar projektstatus: **Planerat**, **Aktivt** och **Avslutat**.
+- Tidslinjen kan rullas i sidled på mindre skärmar. Projekt- och medarbetaruppgifterna ligger kvar i vänsterspalten.
+- Klicka på projektnamnet eller projektets färgade tidslinje för att öppna just det projektet i **Våra Projekt**.
+
+### Ändra planerat slutdatum
+Du kan ange ett planerat slutdatum när du skapar ett projekt. Startdatum är obligatoriskt, men slutdatum är frivilligt. Du kan också öppna projektet under **Våra Projekt** och lägga till, ändra eller ta bort slutdatum. Samma behörighet som gäller för att skapa projekt gäller för denna ändring. När datumet sparas uppdateras Projektöverblicken.
+
+### Visa PDF
+Tryck på **Visa PDF** för att skapa en utskriftsvänlig överblick i liggande A4. PDF:en följer den valda vyn och tidsperioden, visar projekt och ansvariga och använder företagets logotyp uppe till höger samt ByggKalk-logotypen nere till höger. Om överblicken omfattar flera sidor läggs innehållet upp på flera sidor.
+
 ## Installera ByggKalk på hemskärmen
 
 ### iPhone
