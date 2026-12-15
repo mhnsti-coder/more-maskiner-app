@@ -42,3 +42,10 @@
 - Ändringen återanvänder befintliga sparade värden och Dagboksdata. Inga nya tabeller/migreringar och ingen ändring av registreringsflödet.
 - Ändrade filer: `timeEstimateEngine.js`, `TimeEstimateCalculator.jsx`, `companyInsightTimeEstimate.js`, `TimeEstimateReadonlyDetails.jsx`, `projectTimeComparison.js`, `ProjectsWorkspace.jsx`, `pdfExport.js`, `time-estimate.css` samt tester.
 - Endast aktiv utvecklingsgren. CI och Preview återstår; Production/main/ByggKalk.se är orörda.
+
+
+## 2026-12-15 – Preview stoppad av Vercel-kvot
+- För den nya ändringen försöktes Preview skapas för commit `447688ffbd0667f389c7780f3cc79ecbf76f43a5`.
+- Vercel accepterade inte deployment-anropet: HTTP 402 `payment_required`, resurs `api-deployments-free-per-day`, gränsen för fler än 100 deployment-anrop per dygn. Vercel svarade med `retryAfter: 86400`.
+- Ingen deployment startade för denna ändring. Ingen Production-deploy.
+- CI-resultat har ännu inte kunnat hämtas för committen. Kodändringen behöver verifieras och få en Preview när kvoten tillåter.
