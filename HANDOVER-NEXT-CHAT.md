@@ -5043,3 +5043,15 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Tidslinjens radhöjd använder nu samma beräkning som projektlistan så raderna hålls synkroniserade.
 - Ändringen är begränsad till `src/ProjectOverviewWorkspace.jsx` och regressionstest i `src/appStructure.test.mjs`. Ingen projektdata eller medlemskap ändras. Production är orörd.
 - Commits: `1b7f924`, `fd702cf`, `e123764`. CI och ny Preview återstår.
+
+## 2026-12-15 – Aktuell överlämning: Projektöverblick och nästa målbild
+
+- **Viktig produktändring:** Funktionen **Kalender & planering är ersatt av Projektöverblick**. Projektöverblick är den gällande och färdiga funktionen. Det finns ingen separat kalender-/planeringsfunktion kvar på roadmapen. Äldre avsnitt längre ned som beskriver att Kalender & planering ska byggas senare är historik och är uttryckligen ersatta av detta beslut.
+- Projektöverblickens senaste renderingsrättning är publicerad i Vercel Preview från commit `9b7ac7f5342c76a903a3d784c6891cd02832d78a`. Preview: https://more-maskiner-3v728vl2l-mhnsti-coder.vercel.app. Deployment `dpl_GKgJtveqi5KfvTQgQGJVNadtoDLn` har status **READY**. GitHub Actions CI run `49523402355` är **SUCCESS**.
+- Den äldre Previewn från commit `d97c66f` hade den felaktiga tomma vänsterspalten. Den ska inte användas för test av rättningen. Använd länken ovan.
+- I Projektöverblick ska projektlistans vänstersida visa projektnamn och tilldelade personer; tidslinjens rader ska linjera med respektive projekt även när flera namn radbryts. Rättningen av map-renderingen och radhöjderna finns i den nya Previewn. Användartest av just denna nya Preview återstår.
+- **Nästa tänkta utvecklingssteg – inte påbörjat:** koppla befintlig Tidsuppskattning till projektkort/detalj i **Våra Projekt**. Visa en tydlig tidsbild med vald jämförelsegrund (referenstid, egen uppskattad tid eller kombination), faktiskt registrerade timmar från Dagbok, förbrukad andel, återstående timmar eller överskridande samt en lättbegriplig status/progressindikator.
+- Den godkända målbilden är den kompakta visuella tidsbild som diskuterats: uppskattad tid jämförs med Dagbokens faktiska timmar och återstående/överskriden tid visas direkt i projektet. Dagboken ska vara källan för faktisk tid; ingen dubbelregistrering.
+- **Tidsuppskattning ska behållas som den fungerar idag.** Återanvänd dess befintliga sparade uppgifter och beräkningsflöde; bygg inte om boxen. Våra Projekt är primär plats för tidsbilden. Eventuell sammanfattning i Projektöverblick kan övervägas senare, men är inte ett krav i första steget.
+- Börja inte med denna tidskoppling förrän användaren har testat och godkänt den nya Previewn för Projektöverblick. Ändra inte projektdata/medlemskap eller andra fungerande flöden utan uttryckligt godkännande.
+- Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av `main`, Production eller ByggKalk.se.
