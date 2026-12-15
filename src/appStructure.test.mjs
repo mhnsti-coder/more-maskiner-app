@@ -608,3 +608,15 @@ test('project cards show the assigned teammates by name', () => {
   assert.match(styles, /\.project-card-members/);
   assert.match(styles, /\.project-card-member-avatar/);
 });
+
+
+test('Project Overview shows assigned teammates as clear name chips and keeps timeline rows aligned',()=>{
+ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8');
+ const styles=readFileSync(new URL('./projects.css',import.meta.url),'utf8');
+ assert.match(overview,/project-card-members project-overview-members/);
+ assert.match(overview,/project-card-member-avatar/);
+ assert.match(overview,/Ansvariga:/);
+ assert.match(overview,/Inga medarbetare tilldelade/);
+ assert.match(overview,/height:Math\.max\(108,78\+Math\.ceil\(Math\.max\(1,memberNames\(p\)\.length\)\/2\)\*28\)\+'px'/);
+ assert.match(styles,/\.project-overview-members \.project-card-member/);
+});
