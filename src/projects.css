@@ -255,3 +255,24 @@
 .project-opening-measurements span{color:#bfc2c6;font-size:14px}
 .project-opening-measurements strong{color:#fff;font-size:15px;text-align:right}
 @media(max-width:480px){.project-calculation-actions{display:grid;grid-template-columns:1fr}.project-calculation-actions .project-edit-calculation{width:100%;justify-content:center}.project-opening-measurements>div{align-items:flex-start;flex-direction:column;gap:4px}.project-opening-measurements strong{text-align:left}}
+
+
+/* Projektöverblick: åtgärder är röda, vyval behåller sin neutrala valdesign. */
+.project-overview-navigation > button:not([aria-pressed]){
+  min-height:44px;
+  background:#d93434;
+  border:1px solid #d93434;
+  color:#fff;
+}
+.project-overview-navigation > button:not([aria-pressed]):hover:not(:disabled){
+  background:#bd2929;
+  border-color:#bd2929;
+}
+.project-overview-navigation > button:not([aria-pressed]):focus-visible{
+  outline:2px solid #fff;
+  outline-offset:2px;
+}
+.project-overview-navigation > button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
