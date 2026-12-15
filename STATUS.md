@@ -5499,3 +5499,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/projects.css`, `src/appStructure.test.mjs`.
 - Commits: `261ca62d87a961d6571e3d25285971b96d10a4d2`, `0c0eb04ad411ff9505359bb9fa38db896d44bdd6`, `98628d36a2ab0b2c7d59bb1d625beaa277e0b499`.
 - Ingen Production-ändring eller ändring av befintliga projektmedlemskap.
+
+
+## 2026-12-15 – Tydligare ansvariga i Projektöverblick
+- Projektöverblick visar nu tilldelade medarbetare som separata namnbrickor med initial-avatarer, på samma sätt som Våra Projekt.
+- Endast befintliga kopplingar i `project_members` visas. Om projektet saknar tilldelade personer visas **Inga medarbetare tilldelade**.
+- Projektkortets höjd och motsvarande tidslinjerad följs åt när flera namn behöver radbrytas, så tidslinjen fortsätter ligga i linje med rätt projekt.
+- Ändringen är begränsad till `src/ProjectOverviewWorkspace.jsx`, `src/projects.css` och test i `src/appStructure.test.mjs`. Projektdata, medlemskap, datum, status, PDF och övriga vyer ändras inte.
+- Commits: `4f34033`, `affc5c4`, `7568e3d`, `10b3793`. CI och ny Preview från aktuell branch HEAD återstår. Ingen Production-deploy eller merge till `main`.
