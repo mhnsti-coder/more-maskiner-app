@@ -53,7 +53,7 @@ export async function saveProject(project) {
   const address = String(project.address || '').trim();
   const startDate = project.start_date;
   const plannedEndDate = String(project.planned_end_date || '').trim() || null;
-  if (plannedEndDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(plannedEndDate)) throw new Error('Ange ett giltigt planerat slutdatum.');
+  if (plannedEndDate && !/^\d{4}-\d{2}-\d{2}$/.test(plannedEndDate)) throw new Error('Ange ett giltigt planerat slutdatum.');
   if (plannedEndDate && plannedEndDate < startDate) throw new Error('Planerat slutdatum kan inte vara före startdatum.');
   const status = startDate <= localDateString(new Date()) ? 'active' : 'planned';
 
