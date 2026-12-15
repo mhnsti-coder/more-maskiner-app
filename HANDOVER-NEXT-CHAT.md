@@ -5055,3 +5055,7 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - **Tidsuppskattning ska behållas som den fungerar idag.** Återanvänd dess befintliga sparade uppgifter och beräkningsflöde; bygg inte om boxen. Våra Projekt är primär plats för tidsbilden. Eventuell sammanfattning i Projektöverblick kan övervägas senare, men är inte ett krav i första steget.
 - Börja inte med denna tidskoppling förrän användaren har testat och godkänt den nya Previewn för Projektöverblick. Ändra inte projektdata/medlemskap eller andra fungerande flöden utan uttryckligt godkännande.
 - Fortsätt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av `main`, Production eller ByggKalk.se.
+
+## 2026-12-15 – Direktöppning från Projektöverblick
+- När ett projekt öppnas från Projektöverblick ska Våra Projekts projektlista inte blinka till under inläsningen. `ProjectsWorkspace` visar nu ett neutralt "Öppnar projekt…"-läge medan projektets detaljdata hämtas; projektlistan visas inte som mellanlandning.
+- Ändringen är begränsad till rendering/övergång i `src/ProjectsWorkspace.jsx`. Ingen projektdata, medlemskap eller annan projektfunktion ändras. Ska verifieras i Vercel Preview innan den betraktas som användartestad.
