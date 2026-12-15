@@ -75,3 +75,12 @@
 - Knappen använder samma befintliga klickhantering (`setSelected`) som tidigare. Modal, måttfält, sparning, placering, beräkningar och datamodell är orörda.
 - Gäller alla fasader eftersom samma komponent används för varje fasad.
 - Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview och test återstår. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Rättningar för redigering och projektberäkningar
+- Projektets beräkningsfråga hämtar nu även `project_id`. Det behövs för att öppna en befintlig beräkning med korrekt projektkoppling och uppdatera samma databaspost vid redigering.
+- Autosynk i Fönster & dörrar pausas medan en markering är öppen i redigeringsrutan. När rutan stängs/ändringen bekräftas sparas det färdiga värdet, så mellanliggande tangenttryckningar (exempelvis första siffran i 14) inte sparas separat.
+- Projektets resultat för Fönster & dörrar visar modulmått i dm, både i fasadens öppningslista och i beräkningens detaljvy. Databasens lagring i mm är oförändrad.
+- Varje projektberäkning har nu åtgärden **Ta bort beräkning** med bekräftelse. Endast den valda raden i `build_saved_calculations` tas bort, avgränsat med beräknings-ID, företag och aktuellt projekt. Projekt, foton, öppningsmarkeringar och Dagbok påverkas inte.
+- Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/OpeningsSurvey.jsx`, `src/projects.css`. Den tidigare ändringen i samma arbetsflöde lade till `project_id` i projektets beräkningshämtning.
+- Senaste ändringarna ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview måste verifieras innan användartest. Ingen ändring av main, Production eller ByggKalk.se.
