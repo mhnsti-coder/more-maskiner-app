@@ -5466,3 +5466,12 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Befintligt flöde till Våra Projekt behålls. Endast en bekräftelse har lagts till.
 - Samtidigt rättades medlemsvalet så att även den inloggade användaren faktiskt sparas som projektmedlem om hen uttryckligen väljer sig själv. Övriga valda medarbetare hanteras oförändrat.
 - Ändrade filer: `src/main.jsx`, `src/CreateProjectWorkspace.jsx`, `src/projects.css`. Ingen databasmodell eller befintliga projekt ändras. CI och Preview-test återstår.
+
+
+## 2026-12-15 – Gemensam och uppdaterad projektlista i beräkningsboxar och dagbok
+- Projektlistan i appens huvudskal hämtas nu om när projekt ändras i databasen via Supabase Realtime och när appen åter får fokus. Detta håller projektvalen uppdaterade i samtliga beräkningsboxar som använder den gemensamma listan, inklusive Takberäkning, Staket & panel, Fönster & dörrar och Tidsuppskattning.
+- Dagbokens projektval hämtar redan projektlistan vid öppning; registrering av ny tid filtrerar nu bort avslutade projekt. Planerade och aktiva projekt är valbara.
+- Projektöversiktens befintliga listning och historiska dagboksfilter ändras inte. Ingen befintlig projektpost, beräkning eller tidsregistrering ändras.
+- Ändrade filer: `src/main.jsx` och `src/ProjectDiary.jsx`.
+- Commits: `abcb18060d23a2ce458ea0d0281204a43c9e09cf` och `ab7345757c3a7e16bfaa889b2feb782e85249438`.
+- Preview/CI ska verifieras innan användartest. Ingen Production-deploy eller merge till `main`.
