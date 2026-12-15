@@ -52,6 +52,9 @@ export async function saveProject(project) {
   const customer = String(project.customer || '').trim();
   const address = String(project.address || '').trim();
   const startDate = project.start_date;
+  const plannedEndDate = String(project.planned_end_date || '').trim() || null;
+  if (plannedEndDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(plannedEndDate)) throw new Error('Ange ett giltigt planerat slutdatum.');
+  if (plannedEndDate && plannedEndDate < startDate) throw new Error('Planerat slutdatum kan inte vara före startdatum.');
   const status = startDate <= localDateString(new Date()) ? 'active' : 'planned';
 
   if (!project.id) {
@@ -71,6 +74,7 @@ export async function saveProject(project) {
 
   const editableValues = {
     name, project_number: projectNumber || null, start_date: startDate,
+    planned_end_date: plannedEndDate,
     customer, address, notes: project.notes || '', status,
     updated_at: new Date().toISOString(),
   };

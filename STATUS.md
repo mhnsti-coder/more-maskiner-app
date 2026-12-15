@@ -2,6 +2,14 @@
 
 **Ny styrande kravspecifikation:** Projektöverblick ersätter den tidigare planen/kravspecifikationen för Kalender & planering. Kalendern ska inte byggas. Detta avsnitt har företräde framför äldre historiska statusnoteringar längre ned i filen.
 
+## 2026-12-15 – Projektöverblick, steg 1: planerat slutdatum förberett i kod
+- Skapa Projekt har nu frivilligt fält **Planerat slutdatum**.
+- Projektutkastet och `saveProject` hanterar `planned_end_date`; ogiltigt datumformat och slutdatum före startdatum avvisas.
+- Migration `20261215080000_add_project_planned_end_date.sql` är tillagd men **inte applicerad** på delad Supabase-databas. Befintliga projekt lämnas orörda (NULL i nytt fält).
+- CI inväntas. Preview avvaktas tills databasmigrationen har godkänts och applicerats.
+- Projektöverblickens startsidesfunktion, tidslinje och PDF återstår. Ingen kalender.
+- Ingen Production-deploy eller merge till main.
+
 ## Fastställd omfattning
 - **Skapa Projekt:** lägg till fältet **Planerat slutdatum**. Behåll befintlig projektmodell, startdatum, projektmedlemmar och befintliga arbetsflöden.
 - **Ny startsidesfunktion: Projektöverblick.** Vänsterdel visar status, projektnamn och ansvariga snickare. Högerdel visar en färgad tidslinje från startdatum till planerat slutdatum.

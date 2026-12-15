@@ -2,6 +2,15 @@
 
 > **VIKTIGT: Detta beslut ersätter den tidigare kravspecifikationen och alla äldre planeringsavsnitt om Kalender & planering.** Den gamla kalenderlösningen ska inte byggas. Den nya och enda gällande funktionen är **Projektöverblick**, enligt punkterna nedan. Äldre historik längre ned i filen är historik och får inte tolkas som aktuella krav om den strider mot detta avsnitt.
 
+## 2026-12-15 – Projektöverblick, steg 1: planerat slutdatum förberett i kod
+- På aktiv branch `byggkalk-boxar-och-fristaende-fonster-dorrar` har Skapa Projekt fått det frivilliga fältet **Planerat slutdatum**.
+- `emptyProjectDraft` innehåller nu `planned_end_date`; `saveProject` validerar datumformat och att slutdatum inte ligger före startdatum samt skickar värdet till projektposten.
+- Ny additiv migration `20261215080000_add_project_planned_end_date.sql` lägger till nullable `projects.planned_end_date` med kontroll att slutdatum inte ligger före startdatum. Befintliga projekt får NULL och befintliga data skrivs inte om.
+- **VIKTIGT:** Supabase-projektet More-maskiner delas av Preview/Production. Migrationen är endast tillagd i repot och är **inte applicerad** på databasen. Därför kan fältet inte verifieras mot databasen och ingen Preview ska skapas ännu. Inhämta uttryckligt godkännande innan migrationen appliceras.
+- Riktat strukturtest tillagt. CI inväntas efter commit.
+- Ingen Projektöverblick-UI, PDF eller övrig projektlogik är implementerad i detta steg. Ingen kalender byggs.
+- Båda överlämningsfilerna uppdateras i samma commit som kodsteget. Ingen Production-deploy, ingen main-merge och ingen Vercel Preview.
+ 
 ## Fastställd kravspecifikation
 
 ### A. Skapa Projekt

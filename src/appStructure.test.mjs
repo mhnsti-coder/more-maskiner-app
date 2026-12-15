@@ -546,3 +546,13 @@ test('planned project start-date save provides visible saving and success feedba
   assert.match(workspace, /Startdatumet har uppdaterats och sparats/);
   assert.match(workspace, /project-start-date-success/);
 });
+
+
+test('project creation includes an optional planned end date and persists it through the shared project store', () => {
+  const projectFields = readFileSync(new URL('./ProjectCreationFields.jsx', import.meta.url), 'utf8');
+  assert.match(projectFields, /planned_end_date/);
+  assert.match(projectFields, /Planerat slutdatum/);
+  assert.match(projectFields, /min=\{value\?\.start_date/);
+  assert.match(projectStore, /planned_end_date: plannedEndDate/);
+  assert.match(projectStore, /Planerat slutdatum kan inte vara före startdatum/);
+});
