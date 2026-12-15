@@ -9,7 +9,6 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
   const [draft,setDraft]=useState(emptyProjectDraft());
   const [members,setMembers]=useState([]);
   const [membersLoading,setMembersLoading]=useState(true);
-  const [loggedInUserId,setLoggedInUserId]=useState(session?.user?.id||'');
   const [selectedMembers,setSelectedMembers]=useState([]);
   const [memberToAdd,setMemberToAdd]=useState('');
   const [busy,setBusy]=useState(false);
@@ -20,7 +19,6 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
       setMembersLoading(true);setError('');
       const {data:authData}=await supabase.auth.getUser();
       const currentUser=authData?.user||session?.user;
-      if(currentUser?.id)setLoggedInUserId(currentUser.id);
       const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
       if(!active)return;
       if(!error&&!data?.error&&Array.isArray(data?.members)){
