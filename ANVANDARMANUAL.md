@@ -43,7 +43,7 @@ Den här manualen är till för dig som redan är inne i ByggKalk. Välj avsnitt
 2. Tryck på en fasadbild där ett fönster eller en dörr sitter för att lägga till en numrerad markering.
 3. Välj **Fönster** eller **Dörr**, ange modulbredd och modulhöjd i mm och lägg vid behov till en anteckning.
 4. Spara markeringen. Du kan skapa PDF direkt.
-5. När dokumentationen sparas kan du välja mellan att spara den fristående under **Sparade beräkningar**, koppla den till ett befintligt projekt eller skapa ett nytt projekt.
+5. När dokumentationen sparas kan du välja att spara den fristående under **Sparade beräkningar** eller koppla den till ett befintligt projekt. Om ett nytt projekt behövs skapar du det separat via boxen **Skapa Projekt** på startsidan.
 
 Fristående dokumentation som sparas i **Sparade beräkningar** lagras tillsammans med beräkningen i företagets molnlagring. Bilder, markeringar och mått följer med när du öppnar beräkningen på en annan enhet med samma företagskonto. Du behöver alltså inte skapa ett projekt för att komma åt dokumentationen från flera enheter. Om du i stället kopplar dokumentationen till ett projekt synkas den till projektarkivet och öppnas där.
 
@@ -54,7 +54,7 @@ Fristående dokumentation som sparas i **Sparade beräkningar** lagras tillsamma
 
 ## Spara beräkningar och skapa PDF
 - När du sparar ett resultat kan du ange ett eget namn (valfritt) och välja **Spara beräkning** för att spara det fristående under **Sparade beräkningar**.
-- Du kan i stället välja ett befintligt projekt och trycka på **Spara till projekt**, eller skapa ett nytt projekt och spara beräkningen dit.
+- Du kan i stället välja ett befintligt projekt och trycka på **Spara till projekt**. Nya projekt skapas separat via boxen **Skapa Projekt** på startsidan.
 - Öppna **Sparade beräkningar** för att hitta fristående kalkyler. Projektkopplade beräkningar finns i respektive projekt i **Projektarkiv**.
 - Välj **Skapa PDF** när funktionen erbjuder det för att skapa ett underlag att spara eller skriva ut. PDF-filerna använder företagets logotyp i sidhuvudet och ByggKalks logotyp i sidfoten.
 
@@ -98,11 +98,20 @@ Alla medarbetare och administratörer kan skicka interninfo.
 
 Administratörer kan dessutom följa läskvitton och hantera företagets inlägg. En medarbetare kan inte ändra eller ta bort andra personers inlägg. Meddelanden som skickas till utvalda personer är privata; Global Superuser får inte automatiskt läsa dem.
 
+## Skapa Projekt
+
+På startsidan finns en egen box som heter **Skapa Projekt**. Använd den när du vill registrera ett nytt projekt. Projekt ska inte längre skapas från beräkningsboxarna.
+
+1. Öppna **Skapa Projekt** på startsidan.
+2. Ange **Projektnamn** och **Startdatum**. Båda fälten är obligatoriska.
+3. Fyll vid behov i **Märkning**, **Planerat slutdatum** och **Kund/arbetsplats**. Dessa fält är frivilliga.
+4. Under **Projektmedlemmar** är du själv redan med i projektet. Välj och lägg till de medarbetare som ska arbeta i projektet.
+5. Tryck på **Skapa projekt**. Projektet skapas och kan därefter öppnas under **Våra Projekt**.
+
 ## Projektarkiv
 
-1. Öppna **Projektarkiv** från startsidan eller menyn.
-2. När du skapar ett projekt anger du projektnamn och kan även fylla i kund, adress och anteckningar.
-3. Använd filtret **Visa projekt** för att välja **Mina projekt**, **Hela företaget** eller ett visst företagsmedlems projekt.
+1. Öppna **Projektarkiv** från startsidan eller menyn för att se och hantera befintliga projekt. För att skapa ett nytt projekt använder du boxen **Skapa Projekt** på startsidan.
+2. Använd filtret **Visa projekt** för att välja **Mina projekt**, **Hela företaget** eller ett visst företagsmedlems projekt.
 4. Öppna ett projekt för att se projektuppgifter, beräkningar och Fönster & dörrar. Här kan du lägga till fasadbilder, markera fönster och dörrar, redigera mått och anteckningar samt skapa PDF-underlag.
 5. Under **Beräkningar** hittar du kalkyler som sparats till projektet. Du kan öppna resultatet och redigera beräkningen eller tidsuppskattningen.
 6. Under **Ritningar och dokument** kan du lägga till projektfiler, bland annat PDF, Word, Excel, PowerPoint, text, CSV, bilder samt DWG/DXF. Du kan öppna eller ladda ned och ta bort uppladdade filer.
@@ -185,7 +194,7 @@ Tidsuppskattning samlar arbetsmoment från sökunderlaget och låter dig även l
 7. Referenstiden räknas fram från mängden, referenstiden per enhet och eventuella metodval. Du kan justera referenstiden för den aktuella raden utan att ändra källans ursprungliga referensvärde.
 8. Fyll vid behov i **Egen uppskattad tid**. Den redovisas separat och ändrar inte referenstiden.
 9. Kontrollera arbetsraderna och totalsummorna **Total referenstid** och **Total egen uppskattad tid**.
-10. Spara tidsuppskattningen i ett befintligt projekt eller skapa ett nytt projekt. Du kan även skapa PDF för att spara eller dela underlaget.
+10. Spara tidsuppskattningen fristående eller koppla den till ett befintligt projekt. Nya projekt skapas separat via boxen **Skapa Projekt** på startsidan. Du kan även skapa PDF för att spara eller dela underlaget.
 
 ## Att tänka på
 - Kontrollera att mått anges i rätt enhet enligt fältets märkning.

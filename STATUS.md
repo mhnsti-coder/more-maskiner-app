@@ -5437,3 +5437,10 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - `src/HelpPanel.jsx` innehåller nu ett eget avsnitt **Projektöverblick** med instruktioner för månadsöverblick, 14 dagar, Idag, navigering, projekt utan slutdatum, statusfärger, öppna projekt, slutdatum och PDF med båda logotyperna.
 - `ANVANDARMANUAL.md` uppdaterades i föregående commit med samma funktionella innehåll.
 - Projektöverblick är praktiskt testad och godkänd av användaren. Kalenderbygget ingår inte i denna ändring.
+
+
+## 2026-12-15 – Användarmanual rättad för separat Skapa Projekt-box
+- Användaren uppmärksammade att manualen saknade den egna startsidesboxen **Skapa Projekt** och fortfarande beskrev den borttagna möjligheten att skapa projekt från beräkningsboxar.
+- Både `ANVANDARMANUAL.md` och in-app-manualen `src/HelpPanel.jsx` har nu ett eget avsnitt **Skapa Projekt** med korrekt placering och fält: Projektnamn och Startdatum obligatoriska; Märkning, Planerat slutdatum och Kund/arbetsplats frivilliga; projektmedlemmar väljs separat.
+- Felaktiga hänvisningar i Fönster & dörrar, Tidsuppskattning, Spara beräkningar och Projektarkiv är rättade: beräkningar kan sparas fristående eller kopplas till befintligt projekt; nya projekt skapas via startsidans box **Skapa Projekt**.
+- Endast dokumentation ändrad. Ingen appfunktion, projektdata eller databas ändrad. CI inväntas.
