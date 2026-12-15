@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TIME_ESTIMATE_DATA } from './timeEstimateData.js';
-import { calculateTimeEstimate, getTimeEstimateSpecialType } from './timeEstimateEngine.js';
+import { calculateTimeEstimate, getTimeEstimateSpecialType, formatTimeHoursAndMinutes } from './timeEstimateEngine.js';
 
 const find = (art, point) => TIME_ESTIMATE_DATA.items.find(item => item.workArt === art && item.point === point);
 const row = (art, point, values = {}) => ({ itemId: find(art, point).id, quantity: '10', ownTime: '', ...values });
@@ -21,6 +21,11 @@ test('effective total uses own time when present and reference time otherwise', 
   assert.equal(result.lines[0].ownHours, 1.5);
   assert.equal(result.lines[1].ownHours, null);
   assert.equal(result.totalEstimatedHours, 1.5 + result.lines[1].referenceHours);
+});
+
+test('formats estimated time in hours and minutes', () => {
+  assert.equal(formatTimeHoursAndMinutes(4.04), '4 tim 2 min');
+  assert.equal(formatTimeHoursAndMinutes(1.5), '1 tim 30 min');
 });
 
 test('reference and own time remain independent and own time is never copied', () => {
