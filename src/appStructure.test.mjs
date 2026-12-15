@@ -522,21 +522,21 @@ test('project list cards display the saved project start date', () => {
 });
 
 
-test('create project clearly shows the creator as an included project member', () => {
+test('creator is optional and appears in the same project member selection as other company members', () => {
   const workspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(workspace, /currentMember\.full_name/);
-  assert.match(workspace, /Du är redan med i projektet/);
-  assert.match(workspace, /members\.filter\(member=>member\.user_id!==loggedInUserId/);
+  assert.match(workspace, /companyMembers\.map\(member/);
+  assert.match(workspace, /member\.user_id===session\.user\.id\?' \(du\)'/);
+  assert.match(workspace, /selectedMembers\.includes\(member\.user_id\)/);
+  assert.match(workspace, /toggleMember\(member\.user_id\)/);
+  assert.doesNotMatch(workspace, /Du är redan med i projektet/);
 });
 
 
-test('create project uses the project member manager layout with add and remove controls', () => {
+test('project creation saves selected company members after the project is created', () => {
   const workspace = readFileSync(new URL('./CreateProjectWorkspace.jsx', import.meta.url), 'utf8');
-  assert.match(workspace, /create-project-member-manager/);
-  assert.match(workspace, /Du är redan med i projektet/);
-  assert.match(workspace, /Välj person/);
-  assert.match(workspace, /Lägg till/);
-  assert.match(workspace, /removeSelectedMember/);
+  assert.match(workspace, /for\(const userId of selectedMembers\)/);
+  assert.match(workspace, /await addProjectMember/);
+  assert.match(workspace, /Försök spara medarbetare igen/);
 });
 
 test('planned project start-date save provides visible saving and success feedback', () => {
