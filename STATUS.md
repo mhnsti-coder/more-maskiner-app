@@ -42,3 +42,10 @@
 - Befintliga sparade arbetsmoment, referensvärden, egna tider och Dagboksregistreringar ändras inte. Ingen databasändring.
 - Ändrade filer: `timeEstimateEngine.js`, `TimeEstimateCalculator.jsx`, `companyInsightTimeEstimate.js`, `TimeEstimateReadonlyDetails.jsx`, `projectTimeComparison.js`, `ProjectsWorkspace.jsx`, `pdfExport.js`, `time-estimate.css` samt tester.
 - Arbetet är gjort endast på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview återstår att verifiera. Ingen Production-deploy eller ändring av main.
+
+
+## 2026-12-15 – Preview stoppad av Vercel-kvot
+- För den nya ändringen försöktes Preview skapas för commit `447688ffbd0667f389c7780f3cc79ecbf76f43a5`.
+- Vercel accepterade inte deployment-anropet: HTTP 402 `payment_required`, resurs `api-deployments-free-per-day`, gränsen för fler än 100 deployment-anrop per dygn. Vercel svarade med `retryAfter: 86400`.
+- Ingen deployment startade för denna ändring. Ingen Production-deploy.
+- CI-resultat har ännu inte kunnat hämtas för committen. Kodändringen behöver verifieras och få en Preview när kvoten tillåter.
