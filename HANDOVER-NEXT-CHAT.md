@@ -4949,3 +4949,9 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - PDF-exporten följer vald vy (månad eller 14 dagar), i liggande A4. Företagets aktuella logotyp hämtas via den gemensamma getCompanyLogoDataUrl-funktionen och placeras uppe till höger. ByggKalk-logotypen ligger kvar nere till höger.
 - Inga gemensamma PDF-funktioner eller andra PDF-flöden ändras. Ingen projektdata, projektbehörighet, projektmodell eller övrig fungerande funktionalitet ändras.
 - Båda överlämningsfilerna uppdateras i samma commit. CI körs före Preview-test. Vercel Preview skapas automatiskt efter push till aktiv utvecklingsgren.
+
+## 2026-12-15 – Projektöverblick godkänd efter praktiskt test
+- Användaren har bekräftat att samtliga delar är testade och fungerar.
+- Godkända delar: månadsöverblick med valbar startmånad och längd, 14-dagarsvy, Idag-navigering, projekt utan planerat slutdatum, klick vidare till rätt projekt i Våra Projekt, ändring av planerat slutdatum med samma behörighet som projektskapande samt PDF i liggande A4 med företagets logotyp uppe till höger och ByggKalk-logotyp nere till höger.
+- Projektöverblick betraktas som färdig och godkänd. Inga ytterligare ändringar ska göras i denna funktion utan uttryckligt önskemål.
+- Nästa utvecklingssteg ska planeras separat. Kalenderbygget påbörjas inte automatiskt genom denna godkännandemarkering.
