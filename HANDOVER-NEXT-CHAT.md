@@ -16,3 +16,12 @@
 - Den tidigare anteckningen om att CI, Edge Function och Preview återstod är inaktuell; dessa steg är nu klara.
 - Nästa steg: invänta användarens prioritering. Möjlig framtida funktion, ännu inte påbörjad eller beställd: tidsuppföljning per projekt i Våra Projekt, genom att jämföra befintlig Tidsuppskattning med registrerad tid i Dagbok. Ändra inte Tidsuppskattning eller Dagbok i detta arbete utan uttrycklig beställning.
 - Projektregler gäller fortsatt: arbeta endast på aktiv gren; ändra inte main/Production eller ByggKalk.se utan uttryckligt godkännande. Bevara befintliga projekt, medlemskap och fungerande beteenden.
+
+
+## 2026-12-15 – Tidsuppföljning i projekt: timmar och minuter
+- Projektvyn jämför befintlig referenstid och egen uppskattad tid från projektets sparade Tidsuppskattningar med faktisk registrerad tid från Dagboken.
+- Jämförelsen visas i timmar och minuter i stället för decimaltimmar. Exempel: 4,04 timmar visas som 4 tim 2 min.
+- Differenser behåller plus/minus så det framgår om registrerad tid ligger över eller under uppskattningen.
+- Formatteringen och jämförelselogiken har tester i `src/projectTimeComparison.test.mjs`.
+- Senaste ändring: `4d443d46fa249a7dc29266c94a033c4fe0e7e09c` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- CI och Preview är ännu inte verifierade för denna ändring. Ingen Production-deploy eller ändring av main.
