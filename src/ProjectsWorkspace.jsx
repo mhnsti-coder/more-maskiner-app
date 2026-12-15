@@ -203,6 +203,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  const createFacadePdf=async()=>{
   if(!bundle)return;setBusy(true);setError('');
   try{
+   const displayNumber=value=>value===null||value===undefined||value===''?'–':new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(value));
     const companyLogoDataUrl=await getCompanyLogoDataUrl(company.id,company.logo_path);
    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
    const left=15,right=195,bottom=278;let y=18;
