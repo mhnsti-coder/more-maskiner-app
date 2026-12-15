@@ -259,11 +259,22 @@ export async function saveProjectDocument({ projectId, companyId, userId, file }
   return data.id;
 }
 
-export async function openProjectDocument(document) {
+export async function getProjectDocumentUrl(document) {
   const { data, error } = await requireSupabase().storage.from(DOCUMENT_BUCKET)
-    .createSignedUrl(document.storage_path, 300, { download: document.file_name });
-  fail(error, 'Kunde inte öppna dokumentet');
-  window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+    .createSignedUrl(document.storage_path, 3600);
+  fail(error, 'Kunde inte öppna filen');
+  return data.signedUrl;
+}
+
+export async function renameProjectDocument(document, companyId, fileName) {
+  const nextName = String(fileName || '').trim();
+  if (!nextName) throw new Error('Ange ett filnamn.');
+  if (nextName.length > 180) throw new Error('Filnamnet får vara högst 180 tecken.');
+  if (/[\\/\\\\]/.test(nextName)) throw new Error('Filnamnet får inte innehålla snedstreck.');
+  const { error } = await requireSupabase().from('project_documents').update({ file_name: nextName })
+    .eq('id', document.id).eq('company_id', companyId);
+  fail(error, 'Kunde inte byta namn på filen');
+  return nextName;
 }
 
 export async function deleteProjectDocument(document, companyId) {
