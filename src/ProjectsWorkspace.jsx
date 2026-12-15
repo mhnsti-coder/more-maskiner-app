@@ -230,7 +230,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   finally{setBusy(false);}
  };
  return <div className="projects-workspace">
- {!bundle?<><h2>Våra Projekt</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
+ {!bundle?(initialProjectId&&busy?<div className="project-opening-state" role="status" aria-live="polite">Öppnar projekt…</div>:<><h2>Våra Projekt</h2><p>Samla projektuppgifter, fasadbilder, fönster och dörrar på ett ställe.</p>
  <h3><FolderOpen size={18}/> Projektlista ({visibleProjects.length})</h3><label className="project-owner-filter">Visa projekt<select value={projectOwnerFilter} onChange={e=>setProjectOwnerFilter(e.target.value)}><option value="mine">Mina projekt</option><option value="all">Hela företaget</option>{companyMembers.filter(member=>member.user_id!==session.user.id).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Medarbetare'}</option>)}</select></label>
  <div className="project-status-grid" aria-label="Projektstatus">
   <button type="button" className={`project-status-box planned${selectedStatus==='planned'?' selected':''}`} aria-pressed={selectedStatus==='planned'} onClick={()=>setSelectedStatus(current=>current==='planned'?null:'planned')}><span>Planerade</span><strong>{plannedProjects.length}</strong></button>
@@ -307,7 +307,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    <button type="button" className="icon-button" title="Ta bort" aria-label="Ta bort dokument" disabled={documentBusy} onClick={()=>removeDocument(document)}><Trash2 size={17}/></button>
   </div>)}</div>}
  </section>
- </>}
+ </>):<>
  {showCloseDialog&&bundle&&<div className="project-dialog-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)setShowCloseDialog(false)}}><section className="project-close-dialog" role="dialog" aria-modal="true" aria-labelledby="project-close-title"><div className="project-close-dialog-heading"><h3 id="project-close-title">Avsluta projekt</h3><button type="button" className="icon-button" aria-label="Stäng" disabled={busy} onClick={()=>setShowCloseDialog(false)}><X size={18}/></button></div><p>Vill du lämna en kommentar om projektet? Kommentaren är frivillig.</p><label htmlFor="project-closure-note">Avslutsnotering</label><textarea id="project-closure-note" rows="4" maxLength="2000" value={closureNote} onChange={e=>setClosureNote(e.target.value)} placeholder="Exempel: Kunden nöjd med jobbet. Allt färdigställt enligt överenskommelse." disabled={busy}/><div className="project-close-dialog-actions"><button type="button" className="secondary-btn" disabled={busy} onClick={()=>setShowCloseDialog(false)}>Avbryt</button><button type="button" className="primary-btn" disabled={busy} onClick={()=>changeProjectStatus('completed')}>{busy?'Sparar…':'Avsluta projekt'}</button></div></section></div>}
  {error&&<p className="status-message">{error}</p>}
  </div>;
