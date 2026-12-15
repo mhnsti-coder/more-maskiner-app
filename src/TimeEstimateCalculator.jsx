@@ -246,7 +246,7 @@ export default function TimeEstimateCalculator({
           <label className="te-field"><span>Mängd (valfritt)</span><input value={customDraft.quantity} onChange={event => setCustomDraft(value => ({ ...value, quantity: event.target.value }))} inputMode="decimal" placeholder="Ange mängd"/></label>
           <label className="te-field"><span>Enhet</span><select value={customDraft.unit} onChange={event => setCustomDraft(value => ({ ...value, unit: event.target.value }))}>{unitOptions.map(unit => <option key={unit}>{unit}</option>)}</select></label>
         </div>
-        <label className="te-field"><span>Egen uppskattad tid (timmar)</span><input value={customDraft.ownTime} onChange={event => setCustomDraft(value => ({ ...value, ownTime: event.target.value }))} inputMode="decimal" placeholder="Ange egen tid"/></label>
+        <label className="te-field"><span>Egen uppskattad tid</span><input value={customDraft.ownTime} onChange={event => setCustomDraft(value => ({ ...value, ownTime: event.target.value }))} inputMode="text" placeholder="0:30"/><small>Ange timmar:minuter, t.ex. 0:30 = 30 minuter eller 1:15 = 1 timme 15 minuter.</small></label>
         <button type="button" className="te-primary" onClick={addCustomLine}><Plus size={16}/> Lägg till egen rad</button>
       </div>}
       <div className="te-work-list">
@@ -278,7 +278,7 @@ export default function TimeEstimateCalculator({
               {special === 'concrete-method' && <label className="te-field" style={{ gridColumn: '1 / -1' }}><span>Gjutmetod</span><select value={line.concreteMethod || ''} onChange={event => updateLine(line.id, 'concreteMethod', event.target.value)}>
                 <option value="">Välj gjutmetod</option><option value="crane">Kran</option><option value="pumpVertical">Vertikal pump</option><option value="pumpHorizontal">Horisontell pump</option><option value="vibCrane">Vibrationsfri betong – kran</option><option value="vibPumpVertical">Vibrationsfri betong – vertikal pump</option><option value="vibPumpHorizontal">Vibrationsfri betong – horisontell pump</option>
               </select></label>}
-              <label className="te-field te-own-time"><span>Egen uppskattad tid (timmar)</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="decimal" placeholder="Valfritt"/></label>
+              <label className="te-field te-own-time"><span>Egen uppskattad tid</span><input value={line.ownTime || ''} onChange={event => updateLine(line.id, 'ownTime', event.target.value)} inputMode="text" placeholder="t.ex. 0:30"/><small>Ange timmar:minuter. Exempel: 0:30 = 30 min, 1:00 = 1 timme, 1:15 = 1 tim 15 min.</small></label>
             </div>
             {isUnscheduled && <div className="te-warning"><Info size={16}/> Referenstid saknas i underlaget. Ange snickarens egen uppskattade tid.</div>}
             {special === 'common-work-percent' && <div className="te-hint">Punkt 101 beräknas som 6 % av övriga kvalificerade referenstimmar i uppskattningen.</div>}
