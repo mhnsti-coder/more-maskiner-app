@@ -84,10 +84,6 @@ export async function saveProject(project) {
   const { data, error } = await query;
   if (error?.code === '23505') throw new Error(projectNumber ? 'Projektnumret används redan i företaget.' : 'Projektet kunde inte skapas eftersom det redan finns.');
   fail(error, 'Kunde inte spara projektet');
-  if (!project.id) {
-    const { error: memberError } = await client.from('project_members').insert({ project_id: data.id, company_id: project.companyId, user_id: project.createdBy, added_by: project.createdBy });
-    fail(memberError, 'Projektet skapades men projektmedlemmen kunde inte registreras');
-  }
   return data.id;
 }
 
