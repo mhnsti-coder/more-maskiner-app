@@ -30,7 +30,11 @@ export function buildCompanyInsightTimeEstimate(inputValues = {}, resultValues =
   });
   const referenceTotal = numeric(resultValues?.totalReferenceHours) ?? calculated.totalReferenceHours;
   const ownTotal = numeric(resultValues?.totalOwnHours) ?? calculated.totalOwnHours;
-  return { lines, referenceTotal, ownTotal, missingReferenceCount: calculated.missingReferenceCount };
+  const estimatedTotal = lines.reduce((total, line) => {
+    const selectedHours = line.ownHours !== null ? line.ownHours : line.referenceHours;
+    return total + (Number.isFinite(selectedHours) ? selectedHours : 0);
+  }, 0);
+  return { lines, referenceTotal, ownTotal, estimatedTotal, missingReferenceCount: calculated.missingReferenceCount };
 }
 
 export { hours as formatCompanyInsightHours };
