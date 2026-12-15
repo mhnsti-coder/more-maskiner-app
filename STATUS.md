@@ -139,3 +139,12 @@
 - Genomgången omfattar även Dagbok, Tidsuppskattning, Projektöverblick, Interninfo, Superuser, Adminmeny, Hjälp, Profil och Skapa projekt. Väljare/segment, statusfärger, expanderbara rader, projektkort, bilagor och informationsblock har lämnats med sina avsedda visuella uttryck.
 - Ändrat i denna etapp: `src/style.css`. Ingen affärslogik, databasstruktur, sparad data eller behörighet har ändrats.
 - Arbetet är fortsatt endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. Vercel Preview är fortfarande begränsad av build-kvoten; visuell kontroll i Preview återstår.
+
+
+## 2026-12-15 – Fönster & dörrar: projektets öppningsredigering
+- Projektvyns separata inline-formulär för öppningsmått har ersatts med en tydlig modal/dialog, så redigeraren inte längre hamnar långt ned i fasadlistan.
+- Dialogen visar fasadens namn och markeringens nummer i rubriken, så det framgår vilken öppning som redigeras.
+- Modulbredd och modulhöjd visas i dm, i linje med övriga Fönster & dörrar-vyn. Vid sparning omvandlas dm till mm för befintlig databaslagring; datamodell och sparade värden ändras inte.
+- Nya markeringar använder samma dialog och dm-enheter.
+- Ändrat: `src/ProjectsWorkspace.jsx` och `src/projects.css`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring av main, Production eller ByggKalk.se.
+- CI och Preview behöver köras och testas innan ändringen kan godkännas. Kontrollera särskilt befintliga öppningar, nya markeringar, decimalmått och sparning/återöppning.
