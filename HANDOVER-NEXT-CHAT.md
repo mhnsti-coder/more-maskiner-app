@@ -91,3 +91,12 @@
 - Knappen som öppnar hela Fönster & dörrar-redigeringen heter nu **Lägg till eller redigera fasadbilder**. Den öppnar samma befintliga redigeringsläge för fasadbilder och markeringar.
 - Ta bort-ikonen och dess befintliga bekräftelse/flöde är oförändrade. Separata **Lägg till bilder** och PDF-funktioner är oförändrade.
 - Ändrade filer: `src/ProjectsWorkspace.jsx` och `src/projects.css`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; CI och Preview återstår. Vercels tidigare kvotbegränsning kan fortfarande stoppa Preview. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Tydligare åtgärder och projektens faktiska slutdatum
+- Fönster & dörrar: redigeringsrutan för en enskild markering får rubriken **Redigera markering #F1/D1** och en tydligare visuell hierarki. Stängknappen får en tydlig röd knappform.
+- Projektets öppningsrader: **Ändra modulmått** och ta bort-markeringen får tydliga röda åtgärdsknappar. Dokumentradens ikonåtgärder får samma tydliga knappform. Funktionen bakom knapparna är oförändrad.
+- Projektöverblicken hämtar avslutsdatum från den befintliga `project_status_history`-postens `created_at` för projekt med aktuell status Avslutat. Det datumet används som tidslinjens slut och visas som projektets slutdatum. Återöppnade projekt använder åter sin planerade sluttid.
+- Ingen ny databasstruktur eller migrering. Befintlig statusändring och återöppning är oförändrade; avslutsdatumet hämtas ur redan befintlig statuslogg.
+- Ändrade filer hittills: `src/OpeningsSurvey.jsx`, `src/openings-survey.css`, `src/projects.css`, `src/ProjectOverviewWorkspace.jsx`.
+- Ändringarna är endast gjorda på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview återstår. Vercel-kvot kan stoppa Preview. Ingen ändring av main, Production eller ByggKalk.se.
