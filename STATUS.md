@@ -84,3 +84,10 @@
 - Varje projektberäkning har nu åtgärden **Ta bort beräkning** med bekräftelse. Endast den valda raden i `build_saved_calculations` tas bort, avgränsat med beräknings-ID, företag och aktuellt projekt. Projekt, foton, öppningsmarkeringar och Dagbok påverkas inte.
 - Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/OpeningsSurvey.jsx`, `src/projects.css`. Den tidigare ändringen i samma arbetsflöde lade till `project_id` i projektets beräkningshämtning.
 - Senaste ändringarna ligger endast på `byggkalk-boxar-och-fristaende-fonster-dorrar`. CI och Preview måste verifieras innan användartest. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-15 – Tydligare åtgärder i projektets Fönster & dörrar
+- Pennikonen vid varje öppning ersätts med en synlig knapp med texten **Ändra modulmått**. Den använder samma befintliga redigeringsfunktion och ändrar inte sparlogik eller data.
+- Knappen som öppnar hela Fönster & dörrar-redigeringen heter nu **Lägg till eller redigera fasadbilder**. Den öppnar samma befintliga redigeringsläge för fasadbilder och markeringar.
+- Ta bort-ikonen och dess befintliga bekräftelse/flöde är oförändrade. Separata **Lägg till bilder** och PDF-funktioner är oförändrade.
+- Ändrade filer: `src/ProjectsWorkspace.jsx` och `src/projects.css`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; CI och Preview återstår. Vercels tidigare kvotbegränsning kan fortfarande stoppa Preview. Ingen ändring av main, Production eller ByggKalk.se.
