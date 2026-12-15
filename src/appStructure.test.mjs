@@ -574,3 +574,13 @@ test('planned project end date can be edited in the existing project detail view
  assert.match(projectWorkspace, /updatePlannedProjectEndDate/);
  assert.match(projectStore, /export async function updatePlannedProjectEndDate/);
 });
+
+
+test('Project Overview supports a selectable start month and custom month range with dynamic timeline',()=>{
+ const overview=readFileSync(new URL('./ProjectOverviewWorkspace.jsx',import.meta.url),'utf8');
+ assert.match(overview,/type="month"/);assert.match(overview,/type="number"/);assert.match(overview,/min="1"/);assert.match(overview,/Array.from\(\{length:period\}/);assert.match(overview,/project-overview-timeline-scroll/);assert.match(overview,/setStartMonth\(monthKey\(new Date\(\)\)\)/);
+});
+test('Project Overview opens the exact selected project in the existing project workspace',()=>{
+ assert.match(main,/projectOverviewSelectedId/);assert.match(main,/onOpenProject=\{id=>\{setProjectOverviewSelectedId\(id\)/);
+ const workspace=readFileSync(new URL('./ProjectsWorkspace.jsx',import.meta.url),'utf8');assert.match(workspace,/initialProjectId/);assert.match(workspace,/open\(initialProjectId\)/);
+});

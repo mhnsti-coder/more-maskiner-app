@@ -4912,3 +4912,12 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Behörigheten är inte begränsad till företagsadmin eller projektets skapare.
 - Datumfältet visas därför för alla användare som kan öppna projektet. Uppdateringen använder befintligt projekt och befintlig datamodell.
 - Ändringen är gjord på den aktiva utvecklingsgrenen. CI och Preview ska verifieras innan funktionen betraktas som testad.
+
+## 2026-12-15 – Projektöverblick: omarbetad tidsskala och projektöppning
+- Periodvalet 3/6/12 månader tas bort. Startmånad väljs med månadsväljare, innevarande månad är förvald och användaren kan välja valfri månad/år.
+- Visningslängden anges i antal månader från 1 till 60; tidsskalan och rutnätskolumnerna skapas dynamiskt efter exakt valt antal månader. Föregående/Nästa flyttar startmånaden en månad, och Idag återställer innevarande månad.
+- Mobilens tidslinje får egen horisontell scroll så hela tidsperioden kan ses utan att projekt/ansvariga försvinner.
+- PDF-exporten använder vald startmånad och längd, A4 liggande och en lokal footerplacering inom liggande sidans mått. Den delade PDF-footern ändras inte.
+- Klick på projekt i överblicken skickar projektets ID vidare och öppnar exakt den posten i befintliga Våra Projekt-detaljvyn. Ingen ny projektvy eller datamodell.
+- Projektens befintliga namn, ansvariga, statusfärger och start-/slutdatum behålls. Endast projekt med både startdatum och planerat slutdatum kan ritas som tidsperiod.
+- Ändringen är på aktiv utvecklingsgren. CI ska köras och kontrolleras innan någon Preview skapas. Båda överlämningsfilerna uppdateras i samma commit.
