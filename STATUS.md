@@ -1,3 +1,34 @@
+# GÄLLANDE ARBETSLINJE – PROJEKTÖVERBLICK (15 december 2026)
+
+**Ny styrande kravspecifikation:** Projektöverblick ersätter den tidigare planen/kravspecifikationen för Kalender & planering. Kalendern ska inte byggas. Detta avsnitt har företräde framför äldre historiska statusnoteringar längre ned i filen.
+
+## Fastställd omfattning
+- **Skapa Projekt:** lägg till fältet **Planerat slutdatum**. Behåll befintlig projektmodell, startdatum, projektmedlemmar och befintliga arbetsflöden.
+- **Ny startsidesfunktion: Projektöverblick.** Vänsterdel visar status, projektnamn och ansvariga snickare. Högerdel visar en färgad tidslinje från startdatum till planerat slutdatum.
+- Datumskala ovanför tidslinjerna.
+- Växla tidsperiod i överblicken.
+- Samma statusfärger som Våra Projekt: Planerat blått, Aktiv grönt enligt befintlig visning, Avslutat grått.
+- Projekt ska kunna öppnas genom klick och leda till befintlig projektinformation/projektvy.
+- Responsiv presentation för dator och mobil.
+- **PDF:** A4 liggande, återger överblickens layout och valda tidsperiod, tydliga datum/tidslinjer/statusfärger, flera sidor vid behov och befintlig ByggKalk-profil/logotyp.
+
+## Uttryckliga avgränsningar
+- Ingen kalender eller Kalender & planering.
+- Ingen separat projektmodell eller dubbelregistrering.
+- Ingen överlappningsvarning.
+- Inga egna tillägg utan uttryckligt godkännande.
+- Ändra inte fungerande beräkningar, resultat, befintliga PDF-flöden eller Dagbokens tidsregistrering.
+- Befintliga projekt och data ska bevaras; ingen datamigrering/omskrivning utan uttryckligt godkännande.
+
+## Arbetsregler och nästa steg
+- Endast branch `byggkalk-boxar-och-fristaende-fonster-dorrar`; aldrig main, Production eller ByggKalk.se.
+- Uppdatera både HANDOVER-NEXT-CHAT.md och STATUS.md efter varje utvecklingssteg.
+- Kör tester/CI före Preview. Samla ändringar och minimera Preview-deployments för att spara Vercel-kvoten.
+- Nästa steg: kontrollera aktuell branch/HEAD, CI och Preview; granska befintlig projektkod och implementera därefter endast den fastställda Projektöverblicken.
+- Inget i denna kravbild är ännu implementerat genom denna dokumentationsuppdatering. Denna uppdatering ändrar endast dokumentationen.
+
+---
+
 
 
 ## 2026-12-14 – Verifiering efter märkning-/medlemskorrigering
