@@ -33,5 +33,5 @@ test('company insight supports custom work items and missing reference time', ()
   assert.equal(summary.lines[0].referenceHours, null);
   assert.equal(summary.lines[0].ownHours, 2.5);
   assert.equal(summary.missingReferenceCount, 1);
-  assert.equal(formatCompanyInsightHours(2.5), '2,50 timmar');
+  assert.equal(formatCompanyInsightHours(2.5), '2 tim 30 min');
 });
