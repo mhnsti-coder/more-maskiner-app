@@ -109,3 +109,10 @@
 - Filer ändrade i denna etapp: `src/time-estimate.css`, `src/style.css`.
 - Fortsatt arbete görs stegvis på den aktiva grenen. Ingen ändring av funktionernas affärslogik, sparade data, `main`, Production eller ByggKalk.se.
 - Preview/visuell testning återstår tills Vercel-kvoten tillåter ny deployment.
+
+
+## 2026-12-15 – Projektöverblick: behåll hämtat avslutsdatum
+- Rättat en dubbel state-uppdatering i `ProjectOverviewWorkspace.jsx` som omedelbart skrev över projektlistan med rådata efter att avslutsdatum från den befintliga statusloggen hade lagts till.
+- Projekt med status Avslutat behåller nu `closed_at` från statusloggen i den visade projektlistan; projektöverblickens filtrering och tidslinje kan därmed använda det faktiska avslutsdatumet.
+- Statusloggen används redan av projektarkivets befintliga `listProjectStatusHistory`-funktion. Ingen ny tabell, migrering eller ändring av sparade projektdata.
+- Ändringen är gjord på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Preview och visuell verifiering återstår; Vercels tidigare build-kvot kan fortfarande blockera deployment. Ingen ändring av `main`, Production eller ByggKalk.se.
