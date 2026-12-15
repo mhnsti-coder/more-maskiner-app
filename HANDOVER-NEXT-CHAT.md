@@ -4906,3 +4906,9 @@ Nästa test: prova att söka på Staket, Trall och Altan i mobilen. Bekräfta at
 - Efter sparning uppdateras projektvyn och projektlistan så att Projektöverblick kan läsa det nya datumet. Endast den nya datumkolumnen ändras.
 - Befintliga projekt, projektmedlemmar, beräkningar, PDF-flöden och Dagboken lämnas orörda. Endast utvecklingsgrenen; ingen main-merge, Production- eller ByggKalk.se-deploy.
 - CI och Preview från aktuell branch HEAD återstår. Vercel Preview skapas först när ändringen och den samlade Projektöverblick-funktionen är redo för test.
+
+## Behörighetsjustering – planerat slutdatum (2026-12-15)
+- Planerat slutdatum ska kunna läggas till, ändras och tas bort av alla användare som har samma möjlighet att skapa projekt.
+- Behörigheten är inte begränsad till företagsadmin eller projektets skapare.
+- Datumfältet visas därför för alla användare som kan öppna projektet. Uppdateringen använder befintligt projekt och befintlig datamodell.
+- Ändringen är gjord på den aktiva utvecklingsgrenen. CI och Preview ska verifieras innan funktionen betraktas som testad.
