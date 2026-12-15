@@ -769,3 +769,13 @@
 
 
 .diary-project-summary-item{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e8e8e8}.diary-project-summary-total{display:flex;justify-content:space-between;gap:12px;font-weight:600}.diary-project-moment-totals{display:grid;gap:4px;padding-left:12px}.diary-project-moment-totals small{display:flex;justify-content:space-between;gap:10px;color:#686868}.diary-entry-work-moment{display:block;color:#8a3035;font-size:.82rem;margin-top:2px}
+
+
+/* Tydliga åtgärdsknappar – behåll dag-/vecko-/månadsväljare och expanderbara rader neutrala. */
+.danger-btn{border-color:#d93434;background:#d93434;color:#fff}
+.member-reset-button{border-color:#d93434;background:#d93434;color:#fff}
+.member-reset-button:hover:not(:disabled){background:#bd2929;border-color:#bd2929}
+.diary-entry-actions .diary-edit-button,.diary-entry-actions .icon-button.danger,.diary-entry-actions-top>.secondary-btn,.diary-period>.icon-button,.diary-toolbar>.secondary-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 12px;border:1px solid #d93434;border-radius:8px;background:#d93434;color:#fff;font-weight:700}
+.diary-entry-actions .icon-button.danger{min-width:40px}
+.diary-entry-actions .diary-edit-button:hover,.diary-entry-actions .icon-button.danger:hover,.diary-entry-actions-top>.secondary-btn:hover,.diary-period>.icon-button:hover,.diary-toolbar>.secondary-btn:hover{background:#bd2929;border-color:#bd2929;color:#fff}
+.diary-entry-actions .diary-edit-button:focus-visible,.diary-entry-actions .icon-button.danger:focus-visible,.diary-entry-actions-top>.secondary-btn:focus-visible,.diary-period>.icon-button:focus-visible,.diary-toolbar>.secondary-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
