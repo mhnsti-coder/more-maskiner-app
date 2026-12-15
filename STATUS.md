@@ -5451,3 +5451,11 @@ Denna avstämning kompletterar och ersätter äldre planering längre ned i file
 - Startsideskortet Våra Projekt och sidomenyns Projektarkiv rensar nu det gamla `projectOverviewSelectedId` när arkivöversikten öppnas. Projektöverblicks avsiktliga öppning av valt projekt bevaras.
 - Ändringen är begränsad till navigeringsstate i `src/main.jsx`. Ingen projektdata, projektmodell, projektöverblick, beräkningslogik eller annan projektfunktion ändras.
 - CI och aktuell Preview ska verifieras innan användartest. Ingen Production-deploy eller merge till `main`.
+
+
+## 2026-12-15 – Projektmedlemskap väljs manuellt vid skapande
+- Den som skapar ett projekt läggs inte längre automatiskt till i `project_members`.
+- Skaparen finns kvar i listan **Välj person** och kan själv lägga till sig som deltagare via **Lägg till**, precis som övriga medarbetare.
+- Valfritt antal medarbetare kan läggas till; redan valda personer filtreras bort från listan och kan tas bort före skapandet.
+- Skaparens administrationsrätt är oförändrad eftersom den fortsatt baseras på `projects.created_by`. Om skaparen inte väljer sig själv blir projektet inte ett av personens **Mina projekt**, men det finns kvar under företagets projekt.
+- Ändrade filer: `src/CreateProjectWorkspace.jsx` och `src/projectStore.js`. Ingen databasmodell, befintliga projekt eller övriga projektflöden ändras. CI och Preview-test återstår.
