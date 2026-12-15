@@ -5,3 +5,14 @@
 - Ändringen sparas i Supabase Auth `user_metadata.full_name` och synkroniseras till samtliga befintliga `company_members.full_name`-rader för användaren, så namnet blir konsekvent i Superuser och företagets medlemsvyer.
 - E-post, telefonnummer, företagskopplingar, roller, projektmedlemskap och övriga kontouppgifter påverkas inte.
 - Ändrade filer: `src/SuperuserPanel.jsx` och `supabase/functions/superuser-admin/index.ts`. Kräver CI samt deploy av Edge Function och Preview innan praktiskt test. Endast aktiv utvecklingsgren; ingen Production-deploy eller merge till main.
+
+
+## 2026-12-15 – Senaste verifiering: Preview godkänd
+- Senaste commit: `b01c232710494849808e03003d2ccf6f1bf5b8dc` (`Align document action test with accessible file controls`).
+- CI-run `49558179130` är SUCCESS: npm install, npm test, npm run build och Deno-kontroller passerade.
+- Supabase Edge Function `superuser-admin` är deployad, version 25.
+- Vercel Preview är READY: https://more-maskiner-blfuo2lan-mhnsti-coder.vercel.app (deployment `dpl_24vegaeUE8JbUTqfWqGYSMoTjtk4`). Branch: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen Production-deploy.
+- Användaren har testat Preview och bekräftat att allt fungerar. Följande är därmed godkänt: ändra kontonamn i Superuser, synkronisering av namnet till företagets medlemslistor samt dokumenthantering (bildminiatyrer/förhandsvisning, öppna filer, byt namn, ladda ned och radera). Tidigare godkända projektflöden och Projektöverblick kvarstår som fungerande.
+- Den tidigare anteckningen om att CI, Edge Function och Preview återstod är inaktuell; dessa steg är nu klara.
+- Nästa steg: invänta användarens prioritering. Möjlig framtida funktion, ännu inte påbörjad eller beställd: tidsuppföljning per projekt i Våra Projekt, genom att jämföra befintlig Tidsuppskattning med registrerad tid i Dagbok. Ändra inte Tidsuppskattning eller Dagbok i detta arbete utan uttrycklig beställning.
+- Projektregler gäller fortsatt: arbeta endast på aktiv gren; ändra inte main/Production eller ByggKalk.se utan uttryckligt godkännande. Bevara befintliga projekt, medlemskap och fungerande beteenden.
