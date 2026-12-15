@@ -226,12 +226,12 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
      ensure(12);pdf.setFont('helvetica','italic');pdf.setFontSize(9);pdf.setTextColor(170,70,70);pdf.text('Fasadbild saknas – markeringar och mått visas i sammanställningen.',left,y);y+=8;
     }
     const items=bundle.openings.filter(o=>o.facadeId===facade.id);
-    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text((openingLabels[o.id]||('#'+o.number))+' · '+(o.type==='door'?'Dörr':'Fönster')+' · '+o.widthMm+' × '+o.heightMm+' mm'+(o.notes?' · '+o.notes:''),left,y);y+=5;}
+    for(const o of items){ensure(7);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(35,35,35);pdf.text((openingLabels[o.id]||('#'+o.number))+' · '+(o.type==='door'?'Dörr':'Fönster')+' · Bredd: '+displayNumber(Number(o.widthMm)/100)+' · Höjd: '+displayNumber(Number(o.heightMm)/100)+(o.notes?' · '+o.notes:''),left,y);y+=5;}
     y+=4;
    }
    ensure(18);pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.setTextColor(25,25,25);pdf.text('Sammanställning för beställning',left,y);y+=8;
-   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+15,y);pdf.text('Typ',left+65,y);pdf.text('Modulmått (mm)',left+100,y);pdf.text('Anteckning',left+145,y);y+=5;
-   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(openingLabels[o.id]||o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,22),left+15,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+65,y);pdf.text(o.widthMm+' × '+o.heightMm,left+100,y);pdf.text(String(o.notes||'–').slice(0,24),left+145,y);y+=6;}
+   pdf.setFontSize(8);pdf.text('Nr',left,y);pdf.text('Fasad',left+13,y);pdf.text('Typ',left+55,y);pdf.text('Bredd',left+83,y);pdf.text('Höjd',left+108,y);pdf.text('Anteckning',left+135,y);y+=5;
+   for(const o of bundle.openings){ensure(8);pdf.setFont('helvetica','normal');pdf.text(String(openingLabels[o.id]||o.number),left,y);pdf.text(facadeLabel(bundle.facades.find(f=>f.id===o.facadeId)?.name).slice(0,20),left+13,y);pdf.text(o.type==='door'?'Dörr':'Fönster',left+55,y);pdf.text(displayNumber(Number(o.widthMm)/100),left+83,y);pdf.text(displayNumber(Number(o.heightMm)/100),left+108,y);pdf.text(String(o.notes||'–').slice(0,28),left+135,y);y+=6;}
     addByggKalkPdfFooter(pdf);
    pdf.save('byggkalk-projekt-'+String(bundle.project.name||'underlag').replace(/[^a-z0-9åäö_-]+/gi,'_')+'.pdf');
   }catch(e){setError('PDF kunde inte skapas: '+(e.message||'Kontrollera projektets bilder och försök igen.'));}
