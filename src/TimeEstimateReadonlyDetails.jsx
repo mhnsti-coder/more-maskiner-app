@@ -12,6 +12,6 @@ export default function TimeEstimateReadonlyDetails({estimate}) {
     {line.referenceStatus&&<p className="company-insight-time-note">{line.referenceStatus}</p>}
    </article>)}
   </section>
-  <section className="company-insight-time-totals"><h3>Sammanställning</h3><div><span>Total referenstid</span><b>{formatCompanyInsightHours(summary.referenceTotal)}</b></div><div><span>Total egen uppskattad tid</span><b>{formatCompanyInsightHours(summary.ownTotal)}</b></div>{summary.missingReferenceCount>0&&<small>{summary.missingReferenceCount} arbetsmoment saknar beräkningsbar referenstid.</small>}</section>
+  <section className="company-insight-time-totals"><h3>Sammanställning</h3><div><span>Total tidsuppskattning</span><b>{formatCompanyInsightHours(summary.estimatedTotal)}</b></div>{summary.missingReferenceCount>0&&<small>{summary.missingReferenceCount} arbetsmoment saknar beräkningsbar referenstid.</small>}</section>
  </div>;
 }
