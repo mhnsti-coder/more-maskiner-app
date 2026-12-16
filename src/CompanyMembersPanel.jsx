@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Mail, UserPlus, Users, X, Trash2, KeyRound } from 'lucide-react';
 import { supabase } from './supabase.js';
+import { isGlobalSuperuserUser } from './superuserDisplay.js';
 
 const roleLabel = role => ({ owner: 'Ägare', admin: 'Administratör', member: 'Medarbetare' }[role] || 'Medarbetare');
 
@@ -44,7 +45,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       }
       const { data: authData } = await supabase.auth.getUser();
       const currentUser = authData?.user;
-      setMembers((fallbackRows || []).map(row => {
+      setMembers((fallbackRows || []).filter(row => !isGlobalSuperuserUser(row.user_id)).map(row => {
         const ownAccount = row.user_id === currentUser?.id;
         const metadata = currentUser?.user_metadata || {};
         const metadataName = typeof metadata.full_name === 'string' ? metadata.full_name.trim() : '';
@@ -69,7 +70,7 @@ export default function CompanyMembersPanel({ company, onClose }) {
       }));
       setLoading(false); return;
     }
-    setMembers((data?.members || []).map(row => ({
+    setMembers((data?.members || []).filter(row => !isGlobalSuperuserUser(row.user_id)).map(row => ({
       ...row,
       fullName: row.display_name?.trim() || row.full_name?.trim() || row.email?.trim() || 'Användare',
       phone: typeof row.phone === 'string' ? row.phone : '',
