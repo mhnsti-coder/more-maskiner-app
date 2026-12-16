@@ -1,3 +1,12 @@
+## 2026-12-16 – Återställ övre menyrad på startsidan
+- Användaren upptäckte att den övre menyraden/menyåtgärderna saknades på den nya startsidan. Orsaken var den startsidespecifika CSS-regeln `main.main:has(.home-screen) > .topbar { display:none; }` i `src/legacy.css`.
+- Den enda ändringen är att ta bort denna regel, så den befintliga `.topbar`-layouten och dess menyåtgärder åter visas även på startsidan. Ingen menyfunktion, navigering, knapphantering, data eller annan box har ändrats.
+- Ändrat endast: `src/legacy.css`. Kodcommit `13737d1f520c677bda407156bcf02695314d6535` (`Restore top navigation on homepage`) på aktiv gren.
+- Vercel Preview startad för denna commit: deployment `dpl_8MekFgQcCoKB3T1QbDrsjEbq9eNK`, URL https://more-maskiner-rhoqvh9tk-mhnsti-coder.vercel.app. Status vid dokumentation: BUILDING; invänta READY och be användaren verifiera att toppmenyerna är tillbaka.
+- Startsidan i övrigt är fortsatt godkänd och ska behållas. Inga andra visuella eller funktionella ändringar utan uttrycklig beställning. `main`, Production och ByggKalk.se är orörda.
+
+---
+
 ## 2026-12-16 – Startsida godkänd efter mobiltest och renderfelsrättning
 - Den nya visuella startsidan är nu manuellt testad av användaren på mobil och godkänd. Startsidan visas korrekt utan renderfel och samtliga boxar går att öppna.
 - Renderfelet var `Can't find variable: ChartNoAxesColumnIncreasing`. Orsaken var att startsidan refererade till ett ikonnamn som inte var importerat. Endast ikonreferensen i `src/HomeScreen.jsx` ändrades till den redan importerade `BarChart3`; inga funktioner, callbacks, navigeringar, beräkningar, sparflöden eller data ändrades i rättningen.
