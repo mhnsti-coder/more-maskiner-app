@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {listProjects} from './projectStore.js';
 import {supabase} from './supabase.js';
+import {isGlobalSuperuserUser} from './superuserDisplay.js';
 import {jsPDF,getCompanyLogoDataUrl} from './pdfExport.js';
 import {BYGGKALK_PDF_MARK} from './byggkalkPdfMark.js';
 import './projects.css';
@@ -31,7 +32,7 @@ export default function ProjectOverviewWorkspace({company,session,onOpenProject}
  }catch(e){if(active)setError('Projektöverblicken kunde inte hämtas: '+e.message);}finally{if(active)setBusy(false);}})();return()=>{active=false;};},[company.id]);
  const projectEndDate=p=>p.status==='completed'?(p.closed_at||p.planned_end_date):p.planned_end_date;
  const visible=projects.filter(p=>p.start_date&&(!projectEndDate(p)||dateValue(projectEndDate(p))>=start)&&dateValue(p.start_date)<end).sort((a,b)=>a.start_date.localeCompare(b.start_date)||String(a.name).localeCompare(b.name,'sv'));
- const memberNames=p=>members.filter(m=>m.project_id===p.id).map(m=>names[m.user_id]||(m.user_id===session.user.id?'Du':'Medarbetare'));
+ const memberNames=p=>members.filter(m=>m.project_id===p.id&&!isGlobalSuperuserUser(m.user_id)).map(m=>names[m.user_id]||(m.user_id===session.user.id?'Du':'Medarbetare'));
  const position=p=>{const endDate=projectEndDate(p);const ps=dateValue(p.start_date).getTime(),pe=endDate?dateValue(endDate).getTime()+86400000:end.getTime(),s=start.getTime(),e=end.getTime(),left=Math.max(0,(Math.max(ps,s)-s)/(e-s)*100),right=Math.min(100,(Math.min(pe,e)-s)/(e-s)*100);return {left:left+'%',width:Math.max(1,right-left)+'%'};};
  const shiftStart=n=>{if(viewMode==='fortnight')setFortnightStart(dayKey(addDays(start,n*14)));else setStartMonth(monthKey(addMonths(start,n)));};
  const goToday=()=>{const today=new Date();if(viewMode==='fortnight')setFortnightStart(dayKey(today));else setStartMonth(monthKey(today));};
