@@ -46,7 +46,7 @@ export default function HomeScreen({companyName,savedCount,onOpen,onCreateProjec
       <div className="home-project-grid">
         <HomeCard icon={CalendarDays} title="Dagbok" description="Följ arbetstid och anteckningar per projekt." onClick={onDiary}/>
         <HomeCard icon={FolderOpen} description="Samla projekt, bilder och dokumentation." onClick={onProjects} title="Våra Projekt"/>
-        <HomeCard icon={ChartNoAxesColumnIncreasing} title="Projektöverblick" description="Se projektens planerade perioder och ansvariga medarbetare." onClick={onProjectOverview}/>
+        <HomeCard icon={BarChart3} title="Projektöverblick" description="Se projektens planerade perioder och ansvariga medarbetare." onClick={onProjectOverview}/>
       </div>
     </section>
 
