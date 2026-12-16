@@ -1,3 +1,16 @@
+## 2026-12-16 – Startsida godkänd efter mobiltest och renderfelsrättning
+- Den nya visuella startsidan är nu manuellt testad av användaren på mobil och godkänd. Startsidan visas korrekt utan renderfel och samtliga boxar går att öppna.
+- Renderfelet var `Can't find variable: ChartNoAxesColumnIncreasing`. Orsaken var att startsidan refererade till ett ikonnamn som inte var importerat. Endast ikonreferensen i `src/HomeScreen.jsx` ändrades till den redan importerade `BarChart3`; inga funktioner, callbacks, navigeringar, beräkningar, sparflöden eller data ändrades i rättningen.
+- Användaren har även visat Dagboken efter test. Dagbokens vy bedöms fungera och se bra ut. Användaren vill behålla övriga boxar som de är; inga fler visuella ändringar ska göras där.
+- Startsidan är godkänd i nuvarande utseende: hero-bild, Skapa Projekt, tre projekt-/administrationskort, Tidsuppskattning och Sparade beräkningar samt åtta beräkningsverktyg i två kolumner. Behåll utseendet. Ändra inte andra boxar utan uttrycklig ny beställning.
+- Senaste commit: `788a4b09e924d31817d17b98dbab0197db700d34` (`Fix missing project overview icon`), på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste Vercel Preview: READY, deployment `dpl_6ZpTh7R51KGDLbPJM32sED4sZTMs`, URL https://more-maskiner-b3whb9l8j-mhnsti-coder.vercel.app. Användaren har därefter manuellt bekräftat att startsidan fungerar och att boxarna går att öppna.
+- CI-resultat för exakt commit `788a4b09` är inte verifierat här. Föregående CI-run `49766123402` gällde föregående startsidescommit och rapporterade 291 godkända tester samt 2 fel i tester för Calculation PDFs och Project workspace. Påstå inte att CI är grönt för senaste commit.
+- Fortsatta ramar: endast visuella ändringar om användaren uttryckligen beställer dem; inga funktionella ändringar eller nya funktioner på eget initiativ. Arbeta endast på aktiv utvecklingsgren. `main`, Production och ByggKalk.se är orörda och får inte ändras utan uttryckligt godkännande.
+- Nästa steg: invänta användarens fortsatta teståterkoppling/prioritering. Inga fler ändringar är beställda.
+ 
+---
+
 ## 2026-12-16 – Ny sidlayout för Fönster & dörrar-PDF
 - Fasadbilderna visas nu i ett 2×2-rutnät med upp till fyra bilder per A4-sida. F/D-markeringarna följer med och skalas proportionellt med bilderna.
 - Beställningssammanställningen börjar på en egen sida. Tabellen hålls på en sida genom att radhöjd och textstorlek anpassas efter antalet öppningar.
