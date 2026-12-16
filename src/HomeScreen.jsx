@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Layers, Ruler, Triangle, Hammer, ClipboardList, FolderOpen, FolderPlus,
   Save, Fence, House, CalendarDays, ChevronRight, UsersRound,
-  ChartNoAxesColumnIncreasing, Clock3, Calculator
+  BarChart3, Clock3, Calculator
 } from 'lucide-react';
 import HOME_HERO_IMAGE from './homeHeroImage.js';
 
