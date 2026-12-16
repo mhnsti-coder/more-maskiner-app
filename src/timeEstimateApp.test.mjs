@@ -63,14 +63,17 @@ test('global search renders with an empty query without a removed category state
 });
 
 
-test('adding a work item from the results list adds it directly and shows quantity and editable reference rate', () => {
+test('adding a work item shows a read-only reference rate and editable own estimated time', () => {
   const component = readFileSync(new URL('./TimeEstimateCalculator.jsx', import.meta.url), 'utf8');
   assert.match(component, /addSelectedItem\(item\.id, true\)/);
   assert.doesNotMatch(component, /Lägg till arbetsmoment<\/button>/);
   assert.match(component, /Ange mängd/);
   assert.match(component, /Referenstid per/);
-  assert.match(component, /Ursprungligt källvärde/);
+  assert.match(component, /readOnly aria-readonly="true"/);
+  assert.doesNotMatch(component, /updateLine\(line\.id, 'referenceRateOverride'/);
+  assert.match(component, /Referenstiden hämtas från källunderlaget och kan inte ändras/);
   assert.match(component, /Egen uppskattad tid/);
+  assert.match(component, /updateLine\(line\.id, 'ownTime'/);
 });
 
 
