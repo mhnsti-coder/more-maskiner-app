@@ -1,3 +1,15 @@
+## 2026-12-16 – Tidsuppskattning: referenstid skrivskyddad
+- Referenstidsfältet per enhet (exempelvis `0.06`) är nu skrivskyddat i `src/TimeEstimateCalculator.jsx` med `readOnly` och `aria-readonly="true"`. Källvärdet visas men kan inte längre skrivas över i gränssnittet.
+- Hjälptexten förtydligar att referenstiden hämtas från källunderlaget och inte kan ändras.
+- **Egen uppskattad tid** är fortsatt redigerbar. Mängd, beräkningsregler, totalsummor, sparande, PDF och projekt-/dagboksflöden är inte avsiktligt ändrade. Befintliga sparade värden/override-värden skrivs inte om av denna ändring.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx`, `src/timeEstimateApp.test.mjs`.
+- Kodcommit: `8abb25529db850ce4b0589a1898ae5f89f566365` på aktiv utvecklingsgren.
+- Riktat regressionstest passerade (test 261). CI-run `49775239152` misslyckades på två andra tester (Calculation PDFs, test 55; Project workspace facade placeholders/PDF output, test 229). Build- och Deno-stegen kördes inte eftersom teststeget misslyckades.
+- Vercel Preview READY: deployment `dpl_AW1uJT1a8CGQRgQGaMpz7FSuEmg9`, https://more-maskiner-l4cqm69d7-mhnsti-coder.vercel.app. Användartest av fältet återstår.
+- Invänta användarens test. Ändra inget mer innan återkoppling. `main`, Production och ByggKalk.se är orörda.
+
+---
+
 ## 2026-12-16 – Återställning av övre menyrad på startsidan
 - Identifierat att startsidans meny försvann på grund av CSS-regeln `main.main:has(.home-screen) > .topbar { display:none; }`.
 - Regeln är borttagen i `src/legacy.css`. Den befintliga topbaren visas därmed igen; inga funktioner, menyer/callbacks, navigation, data eller övriga boxar har ändrats.
