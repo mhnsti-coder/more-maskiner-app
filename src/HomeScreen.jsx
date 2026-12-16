@@ -45,7 +45,7 @@ export default function HomeScreen({companyName,savedCount,onOpen,onCreateProjec
       <SectionHeading icon={UsersRound}>Projekt och administration</SectionHeading>
       <div className="home-project-grid">
         <HomeCard icon={CalendarDays} title="Dagbok" description="Följ arbetstid och anteckningar per projekt." onClick={onDiary}/>
-        <HomeCard icon={FolderOpen} title="Våra Projekt" description="Samla projekt, bilder och dokumentation." onClick={onProjects}/>
+        <HomeCard icon={FolderOpen} description="Samla projekt, bilder och dokumentation." onClick={onProjects} title="Våra Projekt"/>
         <HomeCard icon={ChartNoAxesColumnIncreasing} title="Projektöverblick" description="Se projektens planerade perioder och ansvariga medarbetare." onClick={onProjectOverview}/>
       </div>
     </section>
@@ -53,8 +53,8 @@ export default function HomeScreen({companyName,savedCount,onOpen,onCreateProjec
     <section className="home-section">
       <SectionHeading icon={Clock3}>Planering och sparade beräkningar</SectionHeading>
       <div className="home-planning-grid">
-        <HomeCard icon={Clock3} title="Tidsuppskattning" description="Beräkna och samla arbetstid för projekt." onClick={()=>onOpen('time-estimate')}/>
-        <HomeCard icon={Save} title="Sparade beräkningar" description={savedCount + ' sparade beräkningar.'} onClick={onSaved}/>
+        <HomeCard icon={Clock3} description="Beräkna och samla arbetstid för projekt." onClick={()=>onOpen('time-estimate')} title="Tidsuppskattning"/>
+        <HomeCard icon={Save} description={savedCount + ' sparade beräkningar.'} onClick={onSaved} title="Sparade beräkningar"/>
       </div>
     </section>
 
