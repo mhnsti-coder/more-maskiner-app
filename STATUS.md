@@ -1,3 +1,15 @@
+## 2026-12-16 – Startsida och mobiltest: godkänd
+- Startsidan är manuellt testad av användaren på mobil och godkänd i nuvarande utseende. Startsidan laddar utan renderfel och användaren bekräftar att samtliga boxar går att öppna.
+- Renderfelet `Can't find variable: ChartNoAxesColumnIncreasing` rättades genom en enda ikonreferensändring i `src/HomeScreen.jsx`: använd den redan importerade `BarChart3`. Inga funktioner, callbacks, navigeringar, beräkningar, sparflöden eller data ändrades i denna rättning.
+- Användaren har även visat Dagbokens vy efter test och bedömer att den ser bra ut. Övriga boxar ska behållas som de är. Inga fler visuella ändringar ska göras utan ny uttrycklig beställning.
+- Startsidan behålls exakt i godkänt utförande: hero-bild, Skapa Projekt, tre projekt-/administrationskort, Tidsuppskattning och Sparade beräkningar samt åtta beräkningsverktyg i två kolumner.
+- Senaste kodcommit före dokumentationsuppdatering: `788a4b09e924d31817d17b98dbab0197db700d34` (`Fix missing project overview icon`) på `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Vercel Preview är READY: deployment `dpl_6ZpTh7R51KGDLbPJM32sED4sZTMs`, https://more-maskiner-b3whb9l8j-mhnsti-coder.vercel.app. Användaren har manuellt testat och bekräftat att startsidan och boxarna fungerar.
+- CI för exakt commit `788a4b09` är inte verifierat i denna kontroll. Föregående CI-run `49766123402` gällde föregående startsidescommit: 291 tester passerade och 2 tester misslyckades inom Calculation PDFs och Project workspace. Redovisa inte CI som grönt för senaste commit.
+- Endast aktiv utvecklingsgren. `main`, Production och ByggKalk.se är orörda. Inga nya funktioner eller funktionsändringar är beställda.
+ 
+---
+
 ## 2026-12-16 – Ny sidlayout för Fönster & dörrar-PDF
 - Fasadbilderna visas nu i ett 2×2-rutnät med upp till fyra bilder per A4-sida. F/D-markeringarna följer med och skalas proportionellt med bilderna.
 - Beställningssammanställningen börjar på en egen sida. Tabellen hålls på en sida genom att radhöjd och textstorlek anpassas efter antalet öppningar.
