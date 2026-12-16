@@ -215,3 +215,14 @@
 - CI-status för exakt HEAD `f87565b1ac47616a6b48d80ca1ef027a0d28e169` är inte verifierad i denna kontroll. Äldre CI-resultat i historiken gäller sina respektive commits.
 - Äldre noteringar om att Vercel-kvoten blockerar Preview beskriver tidigare försök och ska inte tolkas som aktuell status. De behålls som historik.
 - Nästa steg: användaren testar aktuell Preview, särskilt Dagbokens hopfällbara sammanfattningar/PDF-periodval och Fönster & dörrar-PDF:ens sidindelning, 2×2-bilder och sammanställningstabell. Gör inga nya ändringar innan återkoppling.
+
+
+## 2026-12-16 – Startsidan byggd enligt godkänd ByggKalk-design (visuellt arbete)
+- Startsidan är omarbetad för att följa den tidigare godkända designbilden: hero-bild med ByggKalk-identitet, stor Skapa Projekt-yta, tre projekt-/administrationskort, två kort för Tidsuppskattning och Sparade beräkningar samt åtta beräkningsverktyg i två kolumner.
+- Visuella delar: svart grund, metallgrå kort, röda accenter/glödande ikoner, rubriklinjer och kompakt mobilanpassad layout. Projektkorten är placerade i tre kolumner på mobil enligt målbilden.
+- Ändrat endast startsidans presentation: `src/HomeScreen.jsx`, startsidespecifik CSS i `src/legacy.css` och den visuella hero-bilden `src/homeHeroImage.js`. Befintliga verktygs-ID:n, onClick-callbacks, navigation, beräkningar, sparning, projektdata, databaskopplingar och övriga funktioner är inte avsiktligt ändrade.
+- Aktiv gren: `byggkalk-boxar-och-fristaende-fonster-dorrar`. Senaste commit: `a7fa5b80d2ea630038e1924a55d35a35b0a8a4c0`.
+- Vercel Preview READY: https://more-maskiner-gcitnuzxi-mhnsti-coder.vercel.app (deployment `dpl_4etyoVDqYm9djrCLmfoQnNmMrjr7`). Detta är Preview, inte Production.
+- CI-run `49766123402`: 291 tester passerade och 2 befintliga tester misslyckades i områdena Calculation PDFs och Project workspace. Dessa två områden har inte ändrats i detta visuella arbete. CI-jobbet stoppades därför före npm build-steget; Vercel Preview-builden blev READY.
+- Startsidan är inte användargodkänd ännu. Nästa steg är att användaren granskar Preview visuellt. Gör inga fler ändringar innan feedback.
+- `main`, Production och ByggKalk.se är orörda.
