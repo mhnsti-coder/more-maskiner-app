@@ -204,3 +204,14 @@
 - När avsnittet Registreringar dag för dag öppnas visas samma befintliga datumrader; varje datum kan fortfarande fällas ut individuellt och visa samma registreringar med befintliga redigera-/ta bort-åtgärder.
 - Endast presentationen i `src/ProjectDiary.jsx` och `src/style.css` är ändrad. Ingen ändring av registrering, redigering, borttagning, summering, periodval, databasfrågor, sparade poster eller PDF-export. Ingen ny historikfunktion, tabell eller migrering.
 - Ändringen är gjord på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Senaste kodcommits: `6f9d952485695998b5b7fa9f3143c08cc4a61b45` (Dagbok JSX) och `03b0a739962e30882bf88a036673d5c3dba19d6a` (CSS). CI och Vercel Preview återstår; användartest krävs innan godkännande. Ingen ändring av main, Production eller ByggKalk.se.
+
+
+## 2026-12-16 – Överlämningsstatus vid chattbyte (senast kontrollerad)
+- Aktiv gren: `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Senaste HEAD: `f87565b1ac47616a6b48d80ca1ef027a0d28e169` (dokumentationscommit för Dagbokens kompakta visning).
+- Senaste Vercel Preview för HEAD: READY, deployment `dpl_D6FqL7qNoKV2rghUbBsptsTepzph`, URL https://more-maskiner-gw0xq0elv-mhnsti-coder.vercel.app.
+- Kontroll av Vercel-deployments för den aktiva grenen: inga deployment-poster i status QUEUED, BUILDING eller INITIALIZING. Det finns alltså inga väntande Preview-byggen som ska över till Vercel just nu.
+- Previewn innehåller Dagbokens hopfällbara avsnitt samt de tidigare Fönster & dörrar-PDF-ändringarna eftersom de ligger före aktuell HEAD på samma gren. Användartest av dessa senaste PDF- och Dagboksvyer återstår; READY betyder byggd/deployerad, inte användargodkänd.
+- CI-status för exakt HEAD `f87565b1ac47616a6b48d80ca1ef027a0d28e169` är inte verifierad i denna kontroll. Äldre CI-resultat i historiken gäller sina respektive commits.
+- Äldre noteringar om att Vercel-kvoten blockerar Preview beskriver tidigare försök och ska inte tolkas som aktuell status. De behålls som historik.
+- Nästa steg: användaren testar aktuell Preview, särskilt Dagbokens hopfällbara sammanfattningar/PDF-periodval och Fönster & dörrar-PDF:ens sidindelning, 2×2-bilder och sammanställningstabell. Gör inga nya ändringar innan återkoppling.
