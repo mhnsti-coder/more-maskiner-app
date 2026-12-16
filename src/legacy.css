@@ -406,3 +406,81 @@ body {
   .home-utility-grid { gap: 8px; }
   .home-utility-card { min-height: 108px; }
 }
+
+/* ByggKalk startsida – godkänd visuell målbild. Endast startsidans presentation påverkas. */
+.home-screen{width:100%;max-width:760px;margin:0 auto;padding:0 0 18px;color:#f7f7f7}
+.home-hero{width:calc(100% + 24px);margin:0 -12px 8px;overflow:hidden;background:#08090b}
+.home-hero img{display:block;width:100%;height:auto;aspect-ratio:3.06/1;object-fit:cover}
+.home-create-project{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:78px;margin:0 0 18px;padding:10px 13px;overflow:hidden;border:1px solid #8e8e8e;border-radius:17px;color:#fff;text-align:left;background:linear-gradient(105deg,#9f090d 0%,#27282a 27%,#151617 78%,#38393a 100%);box-shadow:inset 0 0 0 1px #ffffff18,0 0 12px #e509183b,inset 0 0 18px #f51c2630}
+.home-create-project:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:#ff2029;box-shadow:0 0 12px 4px #f00}
+.home-create-icon,.home-section-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border:1px solid #a82d32;border-radius:12px;color:#fff;background:linear-gradient(145deg,#ff272d,#790b12 72%);box-shadow:0 0 13px #ed111b72,inset 0 1px 5px #ffffff55}
+.home-create-icon svg{width:30px;height:30px;stroke-width:2.2}
+.home-create-copy,.home-section-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.home-create-copy b{font-size:19px;line-height:1.15}
+.home-create-copy small{color:#eee;font-size:11px;line-height:1.35}
+.home-create-arrow,.home-section-arrow{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;color:#fff;background:linear-gradient(145deg,#f3212b,#79060b);box-shadow:0 0 10px #f21b2b80,inset 0 1px 4px #ffffff50}
+.home-create-arrow svg{width:25px;height:25px;stroke-width:3}
+.home-section{margin:0 0 19px}
+.home-section-heading{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;margin:0 0 10px}
+.home-heading-line{flex:1 1 25px;min-width:12px;height:3px;background:linear-gradient(90deg,transparent,#e20d18 35%,#fa2029);box-shadow:0 0 5px #e20d185c}
+.home-heading-line:last-child{transform:scaleX(-1)}
+.home-heading-icon{flex:0 0 27px;width:27px;height:27px;color:#f22631;filter:drop-shadow(0 0 5px #f00a);stroke-width:2.2}
+.home-section-heading h2{flex:0 1 auto;min-width:0;margin:0;color:#f5f5f5;font-size:16px;line-height:1.2;font-weight:750;text-align:center;white-space:nowrap}
+.home-project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.home-planning-grid,.home-calculation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-section-card{display:flex;align-items:center;gap:8px;min-width:0;min-height:98px;padding:10px;border:1px solid #77797b;border-radius:13px;color:#f5f5f5;text-align:left;background:linear-gradient(145deg,#303133 0%,#1c1d1f 48%,#111214 100%);box-shadow:inset 0 1px 1px #ffffff27,inset 0 -1px 2px #000,0 1px 2px #000;transition:border-color .15s,filter .15s}
+.home-section-card:hover{border-color:#e3474d;filter:brightness(1.12)}
+.home-section-icon{flex:0 0 36px;width:36px;height:36px;border-radius:10px}
+.home-section-icon svg{width:24px;height:24px;stroke-width:2.1;filter:drop-shadow(0 0 3px #ff333b)}
+.home-section-copy{gap:5px}
+.home-section-copy b{display:block;font-size:12px;line-height:1.18;font-weight:750;overflow-wrap:anywhere}
+.home-section-copy small{display:block;color:#e1e1e1;font-size:9px;line-height:1.28;overflow-wrap:anywhere}
+.home-section-arrow{flex:0 0 25px;width:25px;height:25px}
+.home-section-arrow svg{width:20px;height:20px;stroke-width:3}
+.home-planning-grid .home-section-card{min-height:78px}
+.home-planning-grid .home-section-icon{flex-basis:43px;width:43px;height:43px;border-radius:12px}
+.home-planning-grid .home-section-icon svg{width:29px;height:29px}
+.home-planning-grid .home-section-copy b{font-size:13px}
+.home-planning-grid .home-section-copy small{font-size:9px}
+.home-calculations{margin-bottom:4px}
+.home-calculation-grid .home-section-card{min-height:73px}
+.home-calculation-grid .home-section-icon{flex-basis:42px;width:42px;height:42px;border-radius:11px}
+.home-calculation-grid .home-section-icon svg{width:28px;height:28px}
+.home-calculation-grid .home-section-copy b{font-size:12px}
+.home-calculation-grid .home-section-copy small{font-size:9px}
+.home-bottom-accent{position:relative;height:23px;margin:8px -12px 0;overflow:hidden;border-bottom:1px solid #333638;background:linear-gradient(180deg,transparent,#101113)}
+.home-bottom-accent:before{content:"";position:absolute;left:-4%;right:45%;top:5px;height:24px;border-top:5px solid #e30e1b;border-radius:50% 50% 0 0;transform:rotate(-3deg);box-shadow:0 -2px 7px #e30e1b55}
+.home-bottom-accent:after{content:"";position:absolute;left:40%;right:-5%;top:7px;height:23px;border-top:4px solid #77797b;border-radius:50% 50% 0 0;transform:rotate(-2deg)}
+@media(min-width:760px){.home-hero{width:100%;margin:0 0 10px;border-radius:4px}.home-bottom-accent{margin-inline:0}}
+@media(max-width:520px){
+.home-screen{padding-bottom:10px}
+.home-create-project{min-height:72px;gap:10px;margin-bottom:15px;padding:8px 10px;border-radius:14px}
+.home-create-icon{flex-basis:43px;width:43px;height:43px}
+.home-create-copy b{font-size:17px}
+.home-create-copy small{font-size:9px}
+.home-create-arrow{flex-basis:30px;width:30px;height:30px}
+.home-section{margin-bottom:16px}
+.home-section-heading{gap:6px;margin-bottom:8px}
+.home-section-heading h2{font-size:13px}
+.home-heading-icon{flex-basis:24px;width:24px;height:24px}
+.home-project-grid,.home-planning-grid,.home-calculation-grid{gap:6px}
+.home-section-card{min-height:100px;gap:6px;padding:8px;border-radius:11px}
+.home-section-icon{flex-basis:30px;width:30px;height:30px;border-radius:8px}
+.home-section-icon svg{width:20px;height:20px}
+.home-section-copy{gap:4px}
+.home-section-copy b{font-size:10px}
+.home-section-copy small{font-size:8px;line-height:1.22}
+.home-section-arrow{flex-basis:22px;width:22px;height:22px}
+.home-section-arrow svg{width:17px;height:17px}
+.home-planning-grid .home-section-card{min-height:75px;padding:7px}
+.home-planning-grid .home-section-icon{flex-basis:35px;width:35px;height:35px}
+.home-planning-grid .home-section-icon svg{width:24px;height:24px}
+.home-planning-grid .home-section-copy b{font-size:10px}
+.home-planning-grid .home-section-copy small{font-size:8px}
+.home-calculation-grid .home-section-card{min-height:70px;padding:7px}
+.home-calculation-grid .home-section-icon{flex-basis:34px;width:34px;height:34px}
+.home-calculation-grid .home-section-icon svg{width:23px;height:23px}
+.home-calculation-grid .home-section-copy b{font-size:10px}
+.home-calculation-grid .home-section-copy small{font-size:8px}
+}
+@media(max-width:360px){.home-section-heading h2{font-size:11px}.home-section-card{gap:5px;padding:6px}.home-section-copy b{font-size:9px}.home-section-copy small{font-size:7px}.home-section-arrow{display:none}}
