@@ -22,6 +22,7 @@ import CreateProjectWorkspace from './CreateProjectWorkspace.jsx';
 import TimeEstimateCalculator from './TimeEstimateCalculator.jsx';
 import ProjectDiary from './ProjectDiary.jsx';
 import { supabase } from './supabase.js';
+import { isGlobalSuperuserUser } from './superuserDisplay.js';
 import { BYGGKALK_PDF_MARK } from './byggkalkPdfMark.js';
 import { downloadReportPdf, downloadSavedCalculationsPdf } from './pdfExport.js';
 import { buildCalculationPresentation } from './calculationPresentation.js';
@@ -221,7 +222,7 @@ function App({company,session,onSignOut,onChangePassword}){
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
   },[company.id,session.user.id,isSuperuser]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,userId:row.user_id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''})));});return()=>{alive=false};},[company.id]);
-  useEffect(()=>{let alive=true;supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(alive)setCompanyMembers(error?[]:(data||[]));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(alive)setCompanyMembers(error?[]:(data||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
     const refreshProjects=async()=>{
