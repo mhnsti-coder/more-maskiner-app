@@ -196,3 +196,11 @@
 - Beteckningen beräknas utifrån fasadernas ordning och markeringarnas befintliga nummer. Befintliga databasvärden, mått, positioner och sparade markeringar ändras inte; ingen databasmigration behövs.
 - Ändrat: `src/ProjectsWorkspace.jsx` och test i `src/ProjectsWorkspace.test.mjs`. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; main, Production och ByggKalk.se är orörda.
 - CI och Preview ska verifieras innan användartest. Kontrollera särskilt att F-numreringen fortsätter mellan fasader, att dörrar har egen D-serie och att redigering visar samma beteckning som markeringen.
+
+
+## 2026-12-16 – Dagbok: kompakt visning med hopfällbara avsnitt
+- **Tid per projekt** är hopfällt som standard och kan öppnas/stängas via rubriken. Den hopfällda rubriken visar antal projekt och sammanlagd tid för vald period/filter.
+- **Registreringar dag för dag** är hopfällt som standard och kan öppnas/stängas via rubriken. PDF-knappen och valet av egen PDF-period ligger kvar synliga och fungerar som tidigare.
+- När avsnittet Registreringar dag för dag öppnas visas samma befintliga datumrader; varje datum kan fortfarande fällas ut individuellt och visa samma registreringar med befintliga redigera-/ta bort-åtgärder.
+- Endast presentationen i `src/ProjectDiary.jsx` och `src/style.css` är ändrad. Ingen ändring av registrering, redigering, borttagning, summering, periodval, databasfrågor, sparade poster eller PDF-export. Ingen ny historikfunktion, tabell eller migrering.
+- Ändringen är gjord på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Senaste kodcommits: `6f9d952485695998b5b7fa9f3143c08cc4a61b45` (Dagbok JSX) och `03b0a739962e30882bf88a036673d5c3dba19d6a` (CSS). CI och Vercel Preview återstår; användartest krävs innan godkännande. Ingen ändring av main, Production eller ByggKalk.se.
