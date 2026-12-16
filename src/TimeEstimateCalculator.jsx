@@ -267,9 +267,9 @@ export default function TimeEstimateCalculator({
             {!line.custom && <div className="te-source-details"><b>{item?.chapterCode} {item?.chapterName} · Punkt {item?.point}</b>{item?.comment && <p>{item.comment}</p>}{conditionsFor(item).map((condition,index)=><p key={index}>{condition.meaning || condition.text} <small>(PDF s. {condition.pdfPage})</small></p>)}<small>Källa: Ny- och Ombyggnadslistan 2023, Version 2, s. {item?.pdfPage || '–'}.</small></div>}
             {!line.custom && item && !isUnscheduled && <div className="te-reference-rate">
               <label className="te-field"><span>Referenstid per {item.unit} (timmar)</span>
-                <input value={line.referenceRateOverride ?? String(item.referenceRate)} onChange={event => updateLine(line.id, 'referenceRateOverride', event.target.value)} inputMode="decimal" aria-label="Justerad referenstid per enhet"/>
+                <input value={line.referenceRateOverride ?? String(item.referenceRate)} readOnly aria-readonly="true" inputMode="decimal" aria-label="Referenstid per enhet"/>
               </label>
-              <small>Ursprungligt källvärde: {decimal(item.referenceRate)} tim/{item.unit}. Ändringar påverkar bara denna beräkning.</small>
+              <small>Referenstiden hämtas från källunderlaget och kan inte ändras.</small>
             </div>}
             <div className="te-line-inputs">
               {showQuantity && <label className="te-field te-quantity-field"><span>{item?.workArt === 42 && ['301','302','303','304','305','306'].includes(item.point) ? 'Hela ytans mängd' : 'Ange mängd'}{line.unit || item?.unit ? ` (${line.unit || item.unit})` : ''}</span>
