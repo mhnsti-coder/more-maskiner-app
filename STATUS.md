@@ -1,3 +1,17 @@
+## 2026-12-16 – Superuser ska inte visas som företags- eller projektmedlem
+- Användarens uttryckliga krav: appen ska fungera precis som idag, med enda skillnaden att det globalt provisionerade superuser-kontot inte visas som vanlig medlem i företagens medlems-/kollegelistor eller som valbar/tilldelad projektmedlem.
+- Superuser ska fortsatt kunna se och granska företagens projekt och uppgifter via befintliga superuser-funktioner. Befintliga medlemskopplingar och projektmedlemskap ska ligga kvar oförändrade.
+- Implementerat som ren visnings-/urvalsfiltrering i frontend med hjälparen `src/superuserDisplay.js`, som identifierar det redan provisionerade superuser-ID:t från migrationsgrunden. Ingen auth-, RLS-, roll-, behörighets- eller affärslogik har ändrats.
+- Filtreringen gäller företagsmedlemslistan, kollegor, sparade beräkningars personfilter, projektens tilldelade personer och personväljare samt Projektöverblickens ansvariga.
+- Inga SQL-frågor som skriver data, inga medlems-/projektkopplingar, inga tabeller, inga migreringar och inga Edge Functions har ändrats eller deployats. Befintliga projekt, beräkningar, dagböcker och dokument är orörda.
+- Ändrade filer: `src/superuserDisplay.js`, `src/CompanyMembersPanel.jsx`, `src/CompanyColleaguesPanel.jsx`, `src/main.jsx`, `src/ProjectsWorkspace.jsx`, `src/ProjectOverviewWorkspace.jsx`.
+- Kodcommits: `dfa3cfea95d1472f724d3b06a62ac624852e0130`, `6f3e6e007793a66988f88e221fbcf54a312e0843`, `dd6e959d3ce304a895c8df59587588235b8ecaa1`, `404e5c706d47d90d2bd204496b6808f6c6ffa998`, `ea1c11597f93422b5da8c7512597cf96f6a89701`, `2093db70d5bca690d57fd8c8444d8a9da9c26091`.
+- Vercel Preview för senaste kodcommit är READY: deployment `dpl_37TeV9rfuse45ECWB3NjkAMRkEgw`, https://more-maskiner-o0mo6rbuz-mhnsti-coder.vercel.app. CI-tester är inte verifierade för denna ändring.
+- Nästa steg: användaren testar Preview med superuser-kontot. Kontrollera medlemslistor, Kollegor, projektets tilldelade personer, personväljaren och Projektöverblicken. Kontrollera även att Superuser-panelens befintliga insyn och företagsdata fungerar som tidigare.
+- Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till main, ingen Production-deploy och ingen ändring av ByggKalk.se.
+
+---
+
 ## 2026-12-16 – Tidsuppskattning: referenstid skrivskyddad
 - Referenstidsfältet per enhet (exempelvis `0.06`) är nu skrivskyddat i `src/TimeEstimateCalculator.jsx` med `readOnly` och `aria-readonly="true"`. Källvärdet visas men kan inte längre skrivas över i gränssnittet.
 - Hjälptexten förtydligar att referenstiden hämtas från källunderlaget och inte kan ändras.
