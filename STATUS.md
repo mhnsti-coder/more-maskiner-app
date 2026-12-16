@@ -1,3 +1,12 @@
+## 2026-12-16 – Återställning av övre menyrad på startsidan
+- Identifierat att startsidans meny försvann på grund av CSS-regeln `main.main:has(.home-screen) > .topbar { display:none; }`.
+- Regeln är borttagen i `src/legacy.css`. Den befintliga topbaren visas därmed igen; inga funktioner, menyer/callbacks, navigation, data eller övriga boxar har ändrats.
+- Kodcommit: `13737d1f520c677bda407156bcf02695314d6535`, aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Preview deployment `dpl_8MekFgQcCoKB3T1QbDrsjEbq9eNK`, https://more-maskiner-rhoqvh9tk-mhnsti-coder.vercel.app. Status vid denna anteckning: BUILDING. Användartest återstår efter READY.
+- Behåll den i övrigt godkända startsidan. Ändra inget annat. main/Production/ByggKalk.se orörda.
+
+---
+
 ## 2026-12-16 – Startsida och mobiltest: godkänd
 - Startsidan är manuellt testad av användaren på mobil och godkänd i nuvarande utseende. Startsidan laddar utan renderfel och användaren bekräftar att samtliga boxar går att öppna.
 - Renderfelet `Can't find variable: ChartNoAxesColumnIncreasing` rättades genom en enda ikonreferensändring i `src/HomeScreen.jsx`: använd den redan importerade `BarChart3`. Inga funktioner, callbacks, navigeringar, beräkningar, sparflöden eller data ändrades i denna rättning.
