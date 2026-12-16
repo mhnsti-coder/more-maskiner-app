@@ -486,7 +486,6 @@ body {
 @media(max-width:360px){.home-section-heading h2{font-size:11px}.home-section-card{gap:5px;padding:6px}.home-section-copy b{font-size:9px}.home-section-copy small{font-size:7px}.home-section-arrow{display:none}}
 
 /* Finjusteringar av den godkända startsidans kortlayout. */
-main.main:has(.home-screen) > .topbar { display:none; }
 .home-project-grid .home-section-card {
   position:relative;
   flex-direction:column;
