@@ -280,3 +280,129 @@ body {
   .home-card-projects { min-height: 70px; padding: 9px 11px; gap: 9px; }
   .home-card-projects .home-card-arrow { font-size: 10px; }
 }
+
+
+/* Startsidan: samlad, kompakt och enhetlig yta för de åtta beräkningsverktygen. */
+.home-tools-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #383a3d;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1b1c1e, #151617);
+}
+.home-tools-heading,
+.home-utility-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.home-tools-heading { margin-bottom: 13px; }
+.home-tools-heading h2,
+.home-utility-heading h2 {
+  margin: 3px 0 0;
+  color: #f4f4f5;
+  font-size: 16px;
+}
+.home-tools-heading>span {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid #553333;
+  border-radius: 20px;
+  background: #2a1b1d;
+  color: #ef9999;
+  font-size: 10px;
+  font-weight: 700;
+}
+.home-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.home-tool-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 10px;
+  border: 1px solid #343639;
+  border-radius: 10px;
+  background: #202123;
+  color: #f4f4f5;
+  text-align: left;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.home-tool-option:hover {
+  border-color: #a83b3b;
+  background: #292123;
+}
+.home-tool-option:focus-visible {
+  outline: 2px solid #e34a4a;
+  outline-offset: 2px;
+}
+.home-tool-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #573033;
+  border-radius: 8px;
+  background: #302020;
+  color: #f07878;
+}
+.home-tool-icon svg { width: 17px; height: 17px; }
+.home-tool-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.home-tool-copy b {
+  font-size: 12px;
+  line-height: 1.25;
+}
+.home-tool-copy small {
+  color: #999;
+  font-size: 10px;
+  line-height: 1.35;
+}
+.home-tool-arrow {
+  flex: 0 0 auto;
+  color: #d96b6b;
+}
+.home-utility-section {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 2px;
+}
+.home-utility-heading { margin-bottom: 10px; }
+.home-utility-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-utility-card {
+  min-height: 112px;
+}
+.home-utility-card .home-card-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+@media (max-width: 950px) {
+  .home-tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .home-tools-panel { padding: 12px; }
+  .home-tools-grid { gap: 7px; }
+  .home-tool-option { min-height: 76px; gap: 7px; padding: 8px; }
+  .home-tool-icon { flex-basis: 28px; width: 28px; height: 28px; }
+  .home-tool-copy b { font-size: 11px; }
+  .home-tool-copy small { font-size: 9px; }
+  .home-utility-grid { gap: 8px; }
+  .home-utility-card { min-height: 108px; }
+}
