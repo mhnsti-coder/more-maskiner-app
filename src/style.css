@@ -852,3 +852,17 @@
   align-items:center;
   justify-content:center;
 }
+
+/* Dagbok: kompakt visning med hopfällbara huvudavsnitt */
+.project-diary .diary-collapse-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:0;background:transparent;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.project-diary .diary-collapse-toggle>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.project-diary .diary-collapse-toggle h2{margin:0}
+.project-diary .diary-collapse-toggle small{color:#999;font-size:12px;font-weight:500}
+.project-diary .diary-collapse-toggle>svg{flex-shrink:0;color:#aaa;transition:transform .18s ease}
+.project-diary .diary-collapse-toggle>svg.is-expanded{transform:rotate(180deg)}
+.project-diary .diary-section-head>.diary-collapse-toggle{flex:1}
+.project-diary .diary-entry-collapse-toggle{justify-content:flex-start}
+.project-diary .diary-entry-collapse-toggle>svg{margin-left:auto}
+.project-diary .diary-entry-head .diary-main-section-heading{display:block;flex:1;min-width:0}
+.project-diary .diary-entry-head .diary-entry-actions-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){.project-diary .diary-entry-head{align-items:flex-start;flex-direction:column}.project-diary .diary-entry-head .diary-entry-actions-top{width:100%}.project-diary .diary-section-head{align-items:flex-start}.project-diary .diary-section-head label{flex-shrink:0}}
