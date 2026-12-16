@@ -1,3 +1,16 @@
+## 2026-12-16 – Tidsuppskattning: referenstidsfältet låst
+- Användaren bad att fältet **Referenstid per m (timmar)**, exempelvis `0.06`, inte längre ska kunna ändras.
+- Befintlig specifikation `TIDSUPPSKATTNING-SPEC.md` anger redan att referenstiden är låst och inte får redigeras av snickaren. Den nuvarande komponenten avvek från detta genom att visa ett redigerbart inputfält.
+- Fältet är nu `readOnly` och har `aria-readonly="true"`. Det visas fortfarande med källvärdet; användaren kan markera/kopiera värdet men inte skriva över det. Hjälptexten anger att referenstiden hämtas från källunderlaget och inte kan ändras.
+- Fältet **Egen uppskattad tid** är fortsatt redigerbart. Mängd, beräkningsregler, totalsummor, sparande, PDF och projekt-/dagboksflöden är inte avsiktligt ändrade. Befintliga sparade värden/override-värden skrivs inte om av denna ändring.
+- Ändrade filer: `src/TimeEstimateCalculator.jsx` och riktat regressionstest i `src/timeEstimateApp.test.mjs`.
+- Kodcommit med test: `8abb25529db850ce4b0589a1898ae5f89f566365` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- Det nya riktade testet passerade (test 261). CI-run `49775239152` misslyckades på två andra befintliga tester: Calculation PDFs (test 55) och Project workspace facade placeholders/PDF output (test 229). `npm run build` och Deno-kontrollen hoppades över eftersom teststeget misslyckades. Vercel Preview är READY för kodcommitten: deployment `dpl_AW1uJT1a8CGQRgQGaMpz7FSuEmg9`, https://more-maskiner-l4cqm69d7-mhnsti-coder.vercel.app.
+- Nästa steg: användaren ska verifiera i Preview att referenstidsfältet inte går att skriva i och att Egen uppskattad tid fortfarande går att fylla i. Ändra inget mer innan återkoppling.
+- Endast aktiv utvecklingsgren. `main`, Production och ByggKalk.se är orörda.
+
+---
+
 ## 2026-12-16 – Återställ övre menyrad på startsidan
 - Användaren upptäckte att den övre menyraden/menyåtgärderna saknades på den nya startsidan. Orsaken var den startsidespecifika CSS-regeln `main.main:has(.home-screen) > .topbar { display:none; }` i `src/legacy.css`.
 - Den enda ändringen är att ta bort denna regel, så den befintliga `.topbar`-layouten och dess menyåtgärder åter visas även på startsidan. Ingen menyfunktion, navigering, knapphantering, data eller annan box har ändrats.
