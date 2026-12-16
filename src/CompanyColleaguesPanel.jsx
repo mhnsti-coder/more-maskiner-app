@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {Phone,Users,X} from 'lucide-react';
 import {supabase} from './supabase.js';
+import {isGlobalSuperuserUser} from './superuserDisplay.js';
 
 const roleLabel=role=>({owner:'Ägare',admin:'Administratör',member:'Medarbetare'}[role]||'Medarbetare');
 
@@ -18,7 +19,7 @@ export default function CompanyColleaguesPanel({company,onClose}){
     setError(data?.error||error?.message||'Kollegorna kunde inte hämtas.');
     setMembers([]);
    }else{
-    setMembers((data?.members||[]).map(member=>({
+    setMembers((data?.members||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)).map(member=>({
      id:member.user_id,
      name:member.display_name?.trim()||member.full_name?.trim()||member.email?.trim()||'Användare',
      role:member.role,
