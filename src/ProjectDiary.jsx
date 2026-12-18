@@ -57,7 +57,6 @@ export default function ProjectDiary({company,session,onBack}) {
       supabase.from('project_diary_entries').select('id,project_id,project_name,work_moment_id,work_moment_name,work_date,entry_type,hours,start_time,end_time,break_minutes,comment').eq('company_id',company.id).eq('user_id',session.user.id).gte('work_date',range[0]).lte('work_date',range[1]).order('work_date').order('created_at'),
       supabase.from('project_diary_comments').select('id,comment').eq('company_id',company.id).eq('user_id',session.user.id).order('comment')
     ]);
-    const projectIds=(projectResult.data||[]).map(project=>project.id);
     if(projectResult.error||entryResult.error||commentResult.error){setError('Kunde inte hämta dagboken.');setProjects(projectResult.data||[]);setEntries(entryResult.data||[]);setComments(commentResult.data||[]);}
     else{setProjects(projectResult.data||[]);setEntries(entryResult.data||[]);setComments(commentResult.data||[]);}
     setLoading(false);
