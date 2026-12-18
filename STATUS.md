@@ -273,3 +273,11 @@
 - CI-run `49766123402`: 291 tester passerade och 2 befintliga tester misslyckades i områdena Calculation PDFs och Project workspace. Dessa två områden har inte ändrats i detta visuella arbete. CI-jobbet stoppades därför före npm build-steget; Vercel Preview-builden blev READY.
 - Startsidan är inte användargodkänd ännu. Nästa steg är att användaren granskar Preview visuellt. Gör inga fler ändringar innan feedback.
 - `main`, Production och ByggKalk.se är orörda.
+
+
+## 2026-12-18 – Tydligare varning vid borttagning av projekt
+- Bekräftelsetexten när användaren trycker på papperskorgen bredvid projektnamnet är ändrad till: **”Är du säker på att du vill ta bort projektet? Projektet och dess tillhörande innehåll kommer att tas bort permanent.”**
+- Endast texten i den befintliga `window.confirm`-dialogen är ändrad. Själva `removeProject`-funktionen, `deleteProject`-anropet, bekräftelseflödet och uppdateringen efter borttagning är oförändrade.
+- Åtgärden **Ta bort beräkning** och dess separata borttagningslogik är helt orörda.
+- Kodcommit: `d88b54c4c991506a01c31fb80ec29a35dc8db8aa` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
+- CI och Vercel Preview för ändringen ska verifieras innan användartest. Ingen ändring av `main`, Production eller ByggKalk.se.
