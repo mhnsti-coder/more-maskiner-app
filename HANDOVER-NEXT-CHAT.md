@@ -283,3 +283,12 @@
 - Åtgärden **Ta bort beräkning** och dess separata borttagningslogik är helt orörda.
 - Kodcommit: `d88b54c4c991506a01c31fb80ec29a35dc8db8aa` på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`.
 - CI och Vercel Preview för ändringen ska verifieras innan användartest. Ingen ändring av `main`, Production eller ByggKalk.se.
+
+
+## 2026-12-18 – Fritt arbetsmoment i Dagboken
+- Arbetsmoment i formuläret **Registrera arbetstid** är nu ett frivilligt fritextfält. Användaren kan själv skriva exempelvis ”Rivning av tak”; fältet är inte längre beroende av arbetsmoment från sparade beräkningar.
+- Dagboken hämtar inte längre arbetsmoment från `build_saved_calculations`. Nya/uppdaterade tidsregistreringar sparar texten i det befintliga fältet `work_moment_name` och sätter `work_moment_id` till `null`.
+- Befintliga visningar i Dagbokens översikt och PDF fortsätter att använda `work_moment_name`. Kommentarer, datum, timmar, start/sluttid, raster, redigering och övrigt Dagboksflöde är inte avsiktligt ändrade. Ingen databasmigrering behövs.
+- Regressionstest tillagt i `src/projectDiaryFreeWorkMoment.test.mjs`.
+- Kodcommits: `bdbd4005a449b755efe9d2c3b4e389745b3b115d`, `f76368dfd1bb04fa8000447bb26741ae4de7738d`, `592067f593b8aa119efebd46f3c2a8e8395d3828`.
+- CI och Vercel Preview ska verifieras innan användartest. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring av `main`, Production eller ByggKalk.se.
