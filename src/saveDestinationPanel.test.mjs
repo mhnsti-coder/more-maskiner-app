@@ -45,12 +45,12 @@ test('project destination is shown before calculation name and hides standalone 
   const projectPosition = panel.indexOf('Spara till projekt');
   const namePosition = panel.indexOf('Namn på beräkningen');
   assert.ok(projectPosition >= 0 && namePosition > projectPosition);
-  assert.match(panel, /!projectId\s*&&\s*<button[^>]*onClick=\{onSaveCalculation\}/);
+  assert.match(panel, /projectId\s*\?\s*\([\s\S]*?onClick=\{onSaveToProject\}[\s\S]*?\)\s*:\s*\([\s\S]*?onClick=\{onSaveCalculation\}/);
   assert.match(panel, /onClick=\{onSaveToProject\}/);
 });
 
 test('Diary work moment is optional in the form and save handler', () => {
   assert.doesNotMatch(diary, /required=\{!editing\}/);
   assert.doesNotMatch(diary, /if\(!form\.work_moment_id\)/);
-  assert.match(diary, /work_moment_id:selectedMoment\?\.id\|\|form\.work_moment_id\|\|null/);
+  assert.match(diary, /work_moment_id:null/);
 });
