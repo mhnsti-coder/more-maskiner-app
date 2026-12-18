@@ -39,3 +39,11 @@ test('standalone calculations remain saved separately from project-bound records
 test('marking is not part of the shared calculation save panel', () => {
   assert.doesNotMatch(panel, /Märkning|onMarkingChange|marking/);
 });
+
+test('project destination is shown before calculation name and hides standalone save when selected', () => {
+  const projectPosition = panel.indexOf('Spara till projekt');
+  const namePosition = panel.indexOf('Namn på beräkningen');
+  assert.ok(projectPosition >= 0 && namePosition > projectPosition);
+  assert.match(panel, /!projectId\s*&&\s*<button[^>]*onClick=\{onSaveCalculation\}/);
+  assert.match(panel, /onClick=\{onSaveToProject\}/);
+});
