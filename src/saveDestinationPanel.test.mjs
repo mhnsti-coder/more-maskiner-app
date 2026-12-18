@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+const diary = readFileSync(new URL('./ProjectDiary.jsx', import.meta.url), 'utf8');
 const panel = readFileSync(new URL('./SaveDestinationPanel.jsx', import.meta.url), 'utf8');
 const sources = ['main.jsx','FenceCladdingCalculator.jsx','TimeEstimateCalculator.jsx','OpeningsSurvey.jsx']
   .map(file => readFileSync(new URL('./'+file, import.meta.url), 'utf8'));
@@ -46,4 +47,10 @@ test('project destination is shown before calculation name and hides standalone 
   assert.ok(projectPosition >= 0 && namePosition > projectPosition);
   assert.match(panel, /!projectId\s*&&\s*<button[^>]*onClick=\{onSaveCalculation\}/);
   assert.match(panel, /onClick=\{onSaveToProject\}/);
+});
+
+test('Diary work moment is optional in the form and save handler', () => {
+  assert.doesNotMatch(diary, /required=\{!editing\}/);
+  assert.doesNotMatch(diary, /if\(!form\.work_moment_id\)/);
+  assert.match(diary, /work_moment_id:selectedMoment\?\.id\|\|form\.work_moment_id\|\|null/);
 });
