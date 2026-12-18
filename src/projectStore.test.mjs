@@ -64,7 +64,7 @@ test('project workspace displays missing facade placeholders and preserves PDF o
   const source = await readFile(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   assert.match(source, /Fasadbilden saknas/);
   assert.match(source, /Projektet och sparade mått är kvar/);
-  assert.match(source, /Fasadbild saknas – markeringar och mått visas i sammanställningen/);
+  assert.match(source, /pdf\.text\('Fasadbild saknas',cellX,cellY\+22\)/);
 });
 
 
