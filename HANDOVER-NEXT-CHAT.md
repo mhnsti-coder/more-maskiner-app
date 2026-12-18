@@ -292,3 +292,14 @@
 - Regressionstest tillagt i `src/projectDiaryFreeWorkMoment.test.mjs`.
 - Kodcommits: `bdbd4005a449b755efe9d2c3b4e389745b3b115d`, `f76368dfd1bb04fa8000447bb26741ae4de7738d`, `592067f593b8aa119efebd46f3c2a8e8395d3828`.
 - CI och Vercel Preview ska verifieras innan användartest. Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`; ingen ändring av `main`, Production eller ByggKalk.se.
+
+
+## 2026-12-18 – Projektöverblick: arbetstid och slutlig visuell puts
+- Projektöverblicken har kompletterats med arbetstidsvisning som återanvänder befintliga data och hjälpfunktioner från Våra Projekt: `get_project_diary_summary`, `buildProjectWorkTimeSummary` och `buildProjectTimeComparison`.
+- Projekt med tidsuppskattning visar registrerad tid i förhållande till uppskattad tid med en diskret guldfärgad indikator. Projekt utan tidsuppskattning visar endast registrerade timmar. Projekt utan registrerad tid visar en diskret text.
+- Över 100 % kapas endast den grafiska indikatorns bredd; de verkliga timvärdena visas. Inga beräkningar, sparade poster eller källfunktioner i Dagboken/Tidsuppskattning/Våra Projekt har ändrats. Projektöverblicken gör endast läsande hämtningar av befintliga uppgifter.
+- Visuell puts: korta tidslinjestaplar visar inte längre avklippta statusord. Statusordet döljs när stapeln är för smal; stapelns befintliga klickfunktion och tillgängliga titel/aria-label finns kvar.
+- Ändrade filer i denna etapp: `src/ProjectOverviewWorkspace.jsx` och `src/projects.css`.
+- Commits: `68419e7a5eb4b56c8d30e3bb770bbf932558e957` (arbetstidsdata/visning), `f20ffa12241b968a2fa583b2adae14377c9ceafd` (CSS för arbetstidsindikatorn), `686e29c0d59281e15a0c79cbc727a7f069f74d74` (statusetiketter i korta staplar).
+- Senaste Vercel Preview är READY: deployment `dpl_CgVzbLG6x5wdXC35QPdakuDgmZqL`, https://more-maskiner-ntdszna2j-mhnsti-coder.vercel.app. Användaren har testat arbetstidsvisningen och sagt att den blev bättre; efter puts av korta statusetiketter har användaren sagt ”Det blev ok”. Projektöverblicken betraktas som visuellt godkänd tills vidare.
+- Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen merge till main, ingen Production-deploy och ingen ändring av ByggKalk.se. Ändra inget mer i Projektöverblick utan ny uttrycklig beställning.
