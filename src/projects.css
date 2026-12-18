@@ -690,3 +690,55 @@
     font-size:10px;
   }
 }
+
+
+/* Projektöverblick – sober Gantt-stil för projektperiodernas staplar.
+   Behåller befintlig position, statusfärg, text och klickfunktion. */
+.project-overview-track{
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(100% / var(--overview-month-count) - 1px),
+    rgba(190,198,207,.10) calc(100% / var(--overview-month-count) - 1px),
+    rgba(190,198,207,.10) calc(100% / var(--overview-month-count))
+  ) !important;
+}
+.project-overview-track button{
+  top:50% !important;
+  transform:translateY(-50%) !important;
+  height:27px !important;
+  min-width:12px;
+  padding:0 10px !important;
+  border:0 !important;
+  border-left:3px solid rgba(0,0,0,.22) !important;
+  border-radius:4px !important;
+  background-image:none !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+  color:#fff;
+  font-size:10px !important;
+  font-weight:700;
+  letter-spacing:.01em;
+  line-height:27px;
+  text-align:left;
+  transition:filter .14s ease;
+}
+.project-overview-track button::before{
+  content:none !important;
+}
+.project-overview-track button span{
+  position:relative;
+  z-index:1;
+}
+.project-overview-track button:hover{
+  filter:brightness(1.08) !important;
+  box-shadow:none !important;
+}
+@media(max-width:700px){
+  .project-overview-track button{
+    height:25px !important;
+    padding:0 8px !important;
+    font-size:9px !important;
+    line-height:25px;
+  }
+}
