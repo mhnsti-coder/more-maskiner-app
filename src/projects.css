@@ -630,3 +630,63 @@
     font-size:10px;
   }
 }
+
+
+/* Tidslinjens projektstaplar – tydligare, mjukare och mer premium.
+   Visuell styling only; position, statusfärg och text kommer fortsatt från befintlig data. */
+.project-overview-track{
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(100% / var(--overview-month-count) - 1px),
+    rgba(190,198,207,.13) calc(100% / var(--overview-month-count) - 1px),
+    rgba(190,198,207,.13) calc(100% / var(--overview-month-count))
+  );
+}
+.project-overview-track button{
+  height:38px;
+  min-width:16px;
+  padding:0 14px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;
+  background-image:linear-gradient(105deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 36%,rgba(0,0,0,.16) 100%);
+  box-shadow:
+    0 4px 10px rgba(0,0,0,.34),
+    0 1px 2px rgba(0,0,0,.28),
+    inset 0 1px 1px rgba(255,255,255,.38),
+    inset 0 -1px 1px rgba(0,0,0,.18);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.015em;
+  text-shadow:0 1px 2px rgba(0,0,0,.32);
+  transition:filter .16s ease,box-shadow .16s ease;
+}
+.project-overview-track button::before{
+  content:"";
+  position:absolute;
+  top:2px;
+  left:10px;
+  right:10px;
+  height:1px;
+  border-radius:999px;
+  background:rgba(255,255,255,.32);
+  pointer-events:none;
+}
+.project-overview-track button span{
+  position:relative;
+  z-index:1;
+}
+.project-overview-track button:hover{
+  filter:brightness(1.12) saturate(1.08);
+  box-shadow:
+    0 5px 13px rgba(0,0,0,.4),
+    0 0 0 2px rgba(255,255,255,.09),
+    inset 0 1px 1px rgba(255,255,255,.42);
+}
+@media(max-width:700px){
+  .project-overview-track button{
+    height:34px;
+    padding:0 10px;
+    font-size:10px;
+  }
+}
