@@ -430,7 +430,7 @@ test('Calculation PDFs show project name as Märkning and keep calculation name 
   assert.match(pdfExport, /String\(marking \|\| ''\)\.trim\(\)/);
   assert.doesNotMatch(savePanel, /Märkning|onMarkingChange/);
   assert.match(pdfExport, /item\.data\?\.marking/);
-  assert.match(projectWorkspace, /pdf\.text\('Märkning:',left,y\)/);
+  assert.match(projectWorkspace, /pdf\.text\('Märkning:',left,31\)/);
 });
 
 
@@ -605,7 +605,7 @@ test('Project Overview PDF uses the company logo in the landscape header and the
 test('project cards show the assigned teammates by name', () => {
   const workspace = readFileSync(new URL('./ProjectsWorkspace.jsx', import.meta.url), 'utf8');
   const styles = readFileSync(new URL('./projects.css', import.meta.url), 'utf8');
-  assert.match(workspace, /const assignedMembers=projectMemberships\.filter\(member=>member\.project_id===p\.id\)/);
+  assert.match(workspace, /const assignedMembers=projectMemberships\.filter\(member=>member\.project_id===p\.id&&!isGlobalSuperuserUser\(member\.user_id\)\)/);
   assert.match(workspace, /assignedMembers\.map\(member=>/);
   assert.match(workspace, /memberName\(member\.user_id\)/);
   assert.match(workspace, /Tilldelade:/);
