@@ -287,3 +287,346 @@
 .project-opening-modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .project-opening-modal-actions button{min-height:48px}
 @media(max-width:600px){.project-opening-modal-backdrop{align-items:flex-end;padding:0}.project-opening-modal{width:100%;max-height:88dvh;border-radius:16px 16px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border-bottom:0}.project-opening-modal-actions{position:sticky;bottom:-20px;background:#191919;padding:12px 0 4px}}
+
+
+/* Projektöverblick – visuell anpassning till ByggKalks startsida.
+   Endast presentation: befintlig tidslinje, data och interaktioner lämnas orörda. */
+.project-overview{
+  max-width:1180px;
+  margin:0 auto;
+  color:#f7f7f7;
+}
+.project-overview-heading{
+  align-items:center;
+  gap:16px;
+  margin:0 0 14px;
+  padding:15px 17px;
+  border:1px solid #77797b;
+  border-radius:14px;
+  background:linear-gradient(145deg,#303133 0%,#1c1d1f 48%,#111214 100%);
+  box-shadow:inset 0 1px 1px #ffffff20,inset 0 -1px 2px #000,0 1px 2px #000;
+}
+.project-overview-heading .eyebrow{
+  color:#ef555b;
+  letter-spacing:1.5px;
+}
+.project-overview-heading h1{
+  margin:3px 0 4px;
+  font-size:25px;
+  line-height:1.15;
+  font-weight:800;
+}
+.project-overview-heading p{
+  color:#c5c5c5;
+  font-size:13px;
+  line-height:1.4;
+}
+.project-overview-actions{
+  align-items:flex-end;
+  gap:8px;
+}
+.project-overview-actions label{
+  color:#c5c5c5;
+  font-size:11px;
+  font-weight:650;
+}
+.project-overview-actions input{
+  min-height:42px;
+  border:1px solid #55585b;
+  border-radius:9px;
+  background:#151617;
+  color:#f7f7f7;
+}
+.project-overview-actions .primary-btn{
+  min-height:44px;
+  padding:10px 17px;
+  border:1px solid #e33131;
+  border-radius:10px;
+  background:linear-gradient(145deg,#f13a40,#b51e25);
+  box-shadow:0 0 10px #e5091830,inset 0 1px 3px #ffffff35;
+}
+.project-overview-actions .primary-btn:hover:not(:disabled){
+  filter:brightness(1.12);
+}
+.project-overview-navigation{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0 0 14px;
+  padding:9px;
+  border:1px solid #45474a;
+  border-radius:13px;
+  background:linear-gradient(145deg,#282a2c,#171819);
+  box-shadow:inset 0 1px 1px #ffffff12,0 2px 5px #0005;
+}
+.project-overview-navigation strong{
+  flex:1 1 auto;
+  min-width:140px;
+  color:#f4f4f5;
+  font-size:13px;
+  font-weight:750;
+}
+.project-overview-navigation>button{
+  min-height:42px;
+  padding:9px 13px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap;
+  transition:filter .15s,background .15s,border-color .15s;
+}
+.project-overview-navigation>button:not([aria-pressed]){
+  border:1px solid #d93434;
+  background:linear-gradient(145deg,#e83a3e,#b9252b);
+  color:#fff;
+  box-shadow:inset 0 1px 2px #ffffff25,0 1px 3px #0005;
+}
+.project-overview-navigation>button:not([aria-pressed]):hover:not(:disabled){
+  background:linear-gradient(145deg,#f04449,#c52b31);
+  filter:brightness(1.04);
+}
+.project-overview-navigation>button[aria-pressed]{
+  border:1px solid #55585b;
+  background:#242629;
+  color:#e7e7e7;
+}
+.project-overview-navigation>button[aria-pressed="true"]{
+  border-color:#a83b3b;
+  background:#382020;
+  color:#fff;
+  box-shadow:inset 0 0 0 1px #e3313120;
+}
+.project-overview-grid{
+  grid-template-columns:minmax(210px,32%) minmax(0,1fr);
+  border:1px solid #55585b;
+  border-radius:14px;
+  background:#171819;
+  box-shadow:inset 0 1px 1px #ffffff10,0 3px 12px #0005;
+}
+.project-overview-left{
+  background:linear-gradient(180deg,#202123,#171819);
+}
+.project-overview-scale-spacer,
+.project-overview-scale{
+  height:48px;
+  border-bottom:1px solid #484a4d;
+  color:#e0e0e0;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.01em;
+  background:linear-gradient(180deg,#303235,#202224);
+}
+.project-overview-scale-spacer{
+  border-right:1px solid #424548;
+}
+.project-overview-scale{
+  background:linear-gradient(180deg,#303235,#202224);
+}
+.project-overview-scale span{
+  border-left:1px solid #424548;
+  color:#d5d5d5;
+  font-size:11px;
+}
+.project-overview-project{
+  min-height:108px;
+  padding:10px 12px;
+  gap:6px;
+  border-bottom:1px solid #393c3f;
+  border-left:3px solid #d93434;
+  background:linear-gradient(110deg,#292b2e,#1b1d1f 78%);
+  transition:background .15s,filter .15s;
+}
+.project-overview-project:hover{
+  background:linear-gradient(110deg,#343639,#222426 78%);
+  filter:brightness(1.08);
+}
+.project-overview-project b{
+  color:#f7f7f7;
+  font-size:13px;
+  line-height:1.3;
+  font-weight:800;
+}
+.project-overview-project small{
+  color:#b8bbc0;
+  font-size:10px;
+  line-height:1.35;
+}
+.project-overview-members>small:first-child{
+  color:#aeb2b7;
+  font-size:9px;
+}
+.project-overview-members .project-card-member{
+  border-color:#45494d;
+  background:#25282b;
+  color:#ededed;
+}
+.project-overview-members .project-card-member-avatar{
+  background:#493033;
+  color:#fff;
+}
+.project-overview-timeline-scroll{
+  background:#191b1d;
+  scrollbar-color:#666 #222;
+}
+.project-overview-track{
+  min-height:108px;
+  border-bottom:1px solid #393c3f;
+  background-color:#191b1d;
+  background-image:repeating-linear-gradient(to right,transparent 0,transparent calc(100% / var(--overview-month-count) - 1px),#3b3e41 calc(100% / var(--overview-month-count) - 1px),#3b3e41 calc(100% / var(--overview-month-count)));
+}
+.project-overview-track button{
+  height:32px;
+  border-radius:7px;
+  padding:0 10px;
+  font-size:10px;
+  box-shadow:0 2px 5px #0006,inset 0 1px 1px #ffffff35;
+}
+.project-overview-empty,
+.project-overview-empty-track{
+  color:#aeb2b7;
+}
+.project-overview-legend{
+  align-items:center;
+  gap:15px;
+  margin:12px 0 4px;
+  padding:11px 13px;
+  border:1px solid #383a3d;
+  border-radius:11px;
+  background:linear-gradient(145deg,#222426,#171819);
+  color:#d0d0d0;
+  font-size:11px;
+}
+.project-overview-legend span{
+  gap:7px;
+}
+.project-overview-legend i{
+  width:10px;
+  height:10px;
+  border-radius:3px;
+  box-shadow:0 0 5px #ffffff18;
+}
+.project-overview-navigation>button:focus-visible,
+.project-overview-project:focus-visible,
+.project-overview-track button:focus-visible{
+  outline:2px solid #f07878;
+  outline-offset:2px;
+}
+@media(max-width:700px){
+  .project-overview-heading{
+    align-items:stretch;
+    gap:11px;
+    padding:13px;
+  }
+  .project-overview-heading h1{
+    font-size:23px;
+  }
+  .project-overview-heading p{
+    font-size:12px;
+  }
+  .project-overview-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;
+  }
+  .project-overview-actions label{
+    min-width:0;
+  }
+  .project-overview-actions input{
+    width:100%;
+    min-width:0;
+  }
+  .project-overview-actions .primary-btn{
+    grid-column:1/-1;
+    width:100%;
+    min-height:43px;
+  }
+  .project-overview-navigation{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+    padding:8px;
+  }
+  .project-overview-navigation strong{
+    order:-1;
+    grid-column:1/-1;
+    min-width:0;
+    padding:2px 3px 5px;
+    text-align:left;
+    font-size:13px;
+  }
+  .project-overview-navigation>button{
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    padding:8px 7px;
+    font-size:11px;
+  }
+  .project-overview-grid{
+    grid-template-columns:minmax(132px,40%) minmax(0,1fr);
+    border-radius:12px;
+  }
+  .project-overview-scale-spacer,
+  .project-overview-scale{
+    height:44px;
+    padding-left:8px;
+    padding-right:8px;
+    font-size:10px;
+  }
+  .project-overview-scale span{
+    padding:0 3px;
+    font-size:10px;
+  }
+  .project-overview-project{
+    min-height:108px;
+    padding:8px 7px;
+    gap:5px;
+  }
+  .project-overview-project b{
+    font-size:11px;
+    line-height:1.25;
+  }
+  .project-overview-project small{
+    font-size:9px;
+  }
+  .project-overview-members{
+    gap:3px;
+  }
+  .project-overview-members .project-card-member{
+    gap:3px;
+    padding:2px 5px 2px 3px;
+    font-size:9px;
+  }
+  .project-overview-members .project-card-member-avatar{
+    width:17px;
+    height:17px;
+    flex-basis:17px;
+    font-size:8px;
+  }
+  .project-overview-track{
+    min-height:108px;
+  }
+  .project-overview-track button{
+    height:29px;
+    padding:0 6px;
+    font-size:9px;
+  }
+  .project-overview-timeline{
+    min-width:var(--overview-timeline-width);
+  }
+  .project-overview-legend{
+    gap:11px;
+    padding:10px;
+    font-size:10px;
+  }
+}
+@media(max-width:380px){
+  .project-overview-grid{
+    grid-template-columns:minmax(120px,42%) minmax(0,1fr);
+  }
+  .project-overview-navigation>button{
+    font-size:10px;
+  }
+  .project-overview-project b{
+    font-size:10px;
+  }
+}
