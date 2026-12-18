@@ -11,12 +11,19 @@ export default function SaveDestinationPanel({
       <label><span>Spara till projekt</span>
         <ProjectStatusPicker projects={projects} value={projectId} onChange={onProjectChange} placeholder="Välj projekt" includeCompleted={false} disabled={busy}/>
       </label>
-      <button type="button" className="primary-btn" onClick={onSaveToProject} disabled={busy || !canSave || !projectId}><FolderOpen size={16}/>Spara till projekt</button>
     </div>
     <div className="save-destination-row">
       <label><span>Namn på beräkningen (valfritt)</span><input value={name} onChange={event => onNameChange?.(event.target.value)} placeholder="Namn på beräkningen"/></label>
-      {!projectId && <button type="button" className="primary-btn" onClick={onSaveCalculation} disabled={busy || !canSave}><Save size={16}/>Spara beräkning</button>}
     </div>
+    {projectId ? (
+      <div className="project-save-action-row">
+        <button type="button" className="primary-btn" onClick={onSaveToProject} disabled={busy || !canSave}><FolderOpen size={16}/>Spara till projekt</button>
+      </div>
+    ) : (
+      <div className="save-destination-row">
+        <button type="button" className="primary-btn" onClick={onSaveCalculation} disabled={busy || !canSave}><Save size={16}/>Spara beräkning</button>
+      </div>
+    )}
     {status && <p className="project-save-status" role="status">{status}</p>}
     {error && <p className="status-message" role="status">{error}</p>}
     <div className="pdf-action-row"><button type="button" className="primary-btn" onClick={onShowPdf} disabled={busy || !canSave}><FileText size={17}/>Visa PDF</button></div>
