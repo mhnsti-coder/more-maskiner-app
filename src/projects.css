@@ -753,3 +753,20 @@
 .project-overview-worktime-empty{border-color:#484b50;background:rgba(65,68,73,.24);color:#aeb2b8;font-weight:500}
 .project-overview-worktime-error{display:block;margin-top:5px;color:#e5a0a0;font-size:10px}
 @media(max-width:700px){.project-overview-worktime{gap:6px;padding:4px 7px;font-size:10px}.project-overview-worktime-meter{width:42px}}
+
+
+/* Förhindra avklippta statusord i korta tidslinjestaplar. */
+.project-overview-track button{
+  container-type:inline-size;
+  min-width:12px;
+}
+.project-overview-track button span{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+@container (max-width:64px){
+  .project-overview-track button span{display:none}
+}
