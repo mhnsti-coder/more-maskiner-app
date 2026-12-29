@@ -770,3 +770,10 @@
 @container (max-width:64px){
   .project-overview-track button span{display:none}
 }
+
+
+/* Datumrad per arbetsmoment i projektets arbetstidssammanställning. */
+.project-worktime-moment-group{display:grid;gap:3px;margin:0 0 7px}
+.project-worktime-date{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 10px 3px 18px;color:#aeb4bb;font-size:12px;line-height:1.35}
+.project-worktime-date span:last-child{flex:0 0 auto;color:#c9cdd1;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.project-worktime-date{padding-left:14px;font-size:11px}}
