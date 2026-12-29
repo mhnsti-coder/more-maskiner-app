@@ -36,7 +36,10 @@ Deno.serve(async (req) => {
   if (auditError) return reply({ error: "Länken skickades inte eftersom revisionsloggen inte kunde sparas." }, 500, origin);
   const redirectTo = "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app";
   const mailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error: resetError } = await mailClient.auth.resetPasswordForEmail(targetEmail, { redirectTo });
-  if (resetError) { const rateLimited = resetError.status === 429 || /rate limit|too many requests/i.test(resetError.message || ""); return reply({ error: rateLimited ? "Supabase har tillfälligt begränsat antalet återställningsmejl. Vänta innan du försöker igen." : "Återställningsmejlet kunde inte skickas. Kontrollera e-postinställningarna eller försök senare." }, rateLimited ? 429 : 502, origin); }
+  const { error: linkError } = await mailClient.auth.signInWithOtp({
+    email: targetEmail,
+    options: { emailRedirectTo: redirectTo, shouldCreateUser: false },
+  });
+  if (linkError) { const rateLimited = linkError.status === 429 || /rate limit|too many requests/i.test(linkError.message || ""); return reply({ error: rateLimited ? "Supabase har tillfälligt begränsat antalet inloggningsmejl. Vänta innan du försöker igen." : "Inloggningslänken kunde inte skickas. Kontrollera e-postinställningarna eller försök senare." }, rateLimited ? 429 : 502, origin); }
   return reply({ success: true }, 200, origin);
 });
