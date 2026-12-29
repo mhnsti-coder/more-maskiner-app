@@ -78,10 +78,11 @@ const orderedSections = [
     'Resultatet visar beräknad mängd staketbrädor och ett separat inköpsförslag.'
   ] },
   { title: 'Fasad & panel', body: [
-    'Öppna Fasad & panel från startsidan. Välj Panel med lockläkt i beräkningsvyn om det valet visas.',
+    'Öppna Fasad & panel från startsidan. Beräkningsvyn visar direkt fälten för fasadens och materialens mått.',
     'Ange väggens längd och höjd i meter.',
-    'Ange panelbrädans bredd, fritt mellanrum och lockläktens bredd i millimeter.',
-    'Ange inköpslängd för panelbrädor och lockläkt samt önskat spill i procent.',
+    'Ange panelbrädans bredd och fritt mellanrum i millimeter.',
+    'Ange lockläktens bredd i millimeter och önskat spill i procent.',
+    'Ange separat inköpslängd i meter för panelbrädor och lockläkt.',
     'Resultatet visar panelbrädor och lockläkt var för sig, med beräknad löpmeter och separat inköpsförslag.',
     'Beräkningen avser stående material. Kantavslut, hörn, över- och underliggande konstruktion samt infästning ingår inte och behöver vid behov läggas till separat.'
   ] },
