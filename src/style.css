@@ -866,3 +866,5 @@
 .project-diary .diary-entry-head .diary-main-section-heading{display:block;flex:1;min-width:0}
 .project-diary .diary-entry-head .diary-entry-actions-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:640px){.project-diary .diary-entry-head{align-items:flex-start;flex-direction:column}.project-diary .diary-entry-head .diary-entry-actions-top{width:100%}.project-diary .diary-section-head{align-items:flex-start}.project-diary .diary-section-head label{flex-shrink:0}}
+
+.project-end-date-field>label{display:flex;flex-direction:column;gap:6px}.project-clear-end-date{min-height:40px;padding:9px 12px;font-size:13px;align-self:flex-start}
