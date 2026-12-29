@@ -1,3 +1,16 @@
+## 2026-12-29 – Personlig åtkomstlänk till befintligt konto (implementerad och användartestad)
+
+- Superuser-panelen har en separat åtgärd **Skicka personlig länk** för ett redan registrerat ByggKalk-konto.
+- Funktionen skickar en Supabase Magic Link via `signInWithOtp` till användarens redan registrerade e-postadress, med `shouldCreateUser: false`. Den skapar alltså inte ett nytt konto och använder inte lösenordsåterställning.
+- Länken går till den befintliga ByggKalk Preview-adressen och låter användaren passera Vercels skyddade Preview-inloggning. Syftet är att användaren på en ny mobil ska kunna öppna ByggKalk och lägga till appen på hemskärmen.
+- Användaren har bekräftat praktiskt: mejlet kom med texten ”Sign in”, länken tog användaren förbi Vercels inloggningssida och in i ByggKalk, och det gamla lösenordet fungerar fortfarande. Flödet är därmed bekräftat i Preview.
+- Superuser-auktorisering och revisionsloggning är kvar. Inbjudningsflödet och `company-member-password-reset` är inte ändrade. Inga användarkonton, lösenord, roller, medlemskap, projekt eller projektdata ändras av åtkomstlänken.
+- Frontendknappen finns i `src/SuperuserPanel.jsx`. Edge Function `supabase/functions/superuser-member-access-link/index.ts` skickar Magic Link (tidigare version använde felaktigt password recovery; detta är korrigerat).
+- UI-commit: `334c0d84a4ba29d4ce8bd8797281b92ca33efade`. Edge Function Magic Link-commit: `636d3797f96d6c094818d2a5f7c1b72fe8742f34`.
+- Supabase Edge Function `superuser-member-access-link`: ACTIVE, version 2, `verify_jwt=true`.
+- Vercel Preview: READY, commit `636d3797f96d6c094818d2a5f7c1b72fe8742f34`, deployment `dpl_4i2PowWe2L5cTDfKSitcUm3qS9yE`, branch-URL https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app.
+- Ingen Production-deploy, ingen ändring av main eller ByggKalk.se. Endast aktiv utvecklingsgren.
+
 ## 2026-12-16 – Superuser ska inte visas som företags- eller projektmedlem
 - Användarens uttryckliga krav: appen ska fungera precis som idag, med enda skillnaden att det globalt provisionerade superuser-kontot inte visas som vanlig medlem i företagens medlems-/kollegelistor eller som valbar/tilldelad projektmedlem.
 - Superuser ska fortsatt kunna se och granska företagens projekt och uppgifter via befintliga superuser-funktioner. Befintliga medlemskopplingar och projektmedlemskap ska ligga kvar oförändrade.
