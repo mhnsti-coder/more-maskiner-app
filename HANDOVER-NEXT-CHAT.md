@@ -1,12 +1,23 @@
+## 2026-12-29 – Projektanteckningar: användartest godkänt
+
+- Användaren har testat Projektanteckningar i Vercel Preview och bekräftat att anteckningar kan sparas och tas bort samt att de kommer med i **Visa arbetstid PDF**.
+- Beslutad och godkänd princip: sparade anteckningar är oföränderliga i gränssnittet. De kan inte redigeras i efterhand. Behöver innehållet rättas skrivs en ny anteckning; anteckningar kan tas bort av behörig användare.
+- Funktionen är därmed praktiskt verifierad av användaren i Preview. Den ska inte beskrivas som väntande användartest.
+- Vercel Preview uppgavs vara grön/READY av användaren. Användartestet bekräftar anteckningsflödet och att PDF-exporten innehåller anteckningarna.
+- Ingen ytterligare kodändring behövs för att lägga till redigering; den ska inte införas. Behåll nuvarande beteende.
+- Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av `main`, Production eller ByggKalk.se.
+
+---
+
 ## 2026-12-29 – Separata projektanteckningar (implementerade i Preview-grenen)
 
 - Ny tabell `public.project_notes` lagrar anteckningar separat från `projects.notes` och projektets dagbok. Befintliga projektfält och dagboksdata återanvänds eller skrivs inte över.
 - Projektvyn visar en egen sektion **Projektanteckningar** med datum, författare och text. Inloggade företagsmedlemmar kan läsa och lägga till anteckningar; författaren och företagets administratör kan ta bort anteckningar.
-- **Visa arbetstid PDF** innehåller nu en separat sektion med projektanteckningarna i tidsordning. Befintliga arbetstidssammanställningar lämnas oförändrade.
+- **Visa arbetstid PDF** innehåller en separat sektion med projektanteckningarna i tidsordning. Detta är bekräftat i användartest. Befintliga arbetstidssammanställningar lämnas oförändrade.
 - RLS begränsar åtkomst till aktiva företagsmedlemmar och säkerställer att projektet hör till samma företag. Författar-ID måste motsvara inloggad användare vid skapande.
 - Ändrade filer: `src/ProjectsWorkspace.jsx`, `src/projects.css`, `supabase/migrations/20261229180000_create_project_notes.sql`.
 - Kodcommits: `eca29915334d5b006b2684bdf4eaad06ec8e8713` (projektvy), `d5ef17b5b1289852b17eaba180f9bca7b01caecf` (CSS), `d98ba579947d436a0e85fb9c7c4b4669c2e2f6af` (migrationsfil).
-- SQL-migreringen har körts i Supabase-projektet `gjjtavsxpznxcuzfoqfq`. Funktionell testning och Vercel Preview-status återstår; markera inte funktionen som användartestad innan detta är verifierat.
+- SQL-migreringen har körts i Supabase-projektet `gjjtavsxpznxcuzfoqfq`. Vercel Preview var grön/READY och användaren har testat anteckningsflödet samt PDF-innehållet. Anteckningar kan inte redigeras, men kan tas bort av behörig användare.
 - Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av main, Production eller ByggKalk.se.
 
 ---
