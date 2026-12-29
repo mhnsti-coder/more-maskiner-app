@@ -71,7 +71,20 @@ const orderedSections = [
   { ...sections.find(section => section.title === 'Fönster och dörrar – dokumentation'), title: 'Fönster & dörrar' },
   sections.find(section => section.title === 'Reglar, stomme och panel'),
   sections.find(section => section.title === 'Takberäkning'),
-  { ...sections.find(section => section.title === 'Staket och panel'), title: 'Staket' },
+  { title: 'Staket', body: [
+    'Öppna Staket och välj de mått och material som ska användas.',
+    'Ange staketets längd och höjd i meter.',
+    'Ange brädans bredd, fritt mellanrum och önskad inköpslängd. Fyll även i spill i procent.',
+    'Resultatet visar beräknad mängd staketbrädor och ett separat inköpsförslag.'
+  ] },
+  { title: 'Fasad & panel', body: [
+    'Öppna Staket & panel och välj Panel med lockläkt.',
+    'Ange väggens längd och höjd i meter.',
+    'Ange panelbrädans bredd, fritt mellanrum och lockläktens bredd i millimeter.',
+    'Ange inköpslängd för panelbrädor och lockläkt samt önskat spill i procent.',
+    'Resultatet visar panelbrädor och lockläkt var för sig, med beräknad löpmeter och separat inköpsförslag.',
+    'Beräkningen avser stående material. Kantavslut, hörn, över- och underliggande konstruktion samt infästning ingår inte och behöver vid behov läggas till separat.'
+  ] },
   sections.find(section => section.title === 'Trall'),
   sections.find(section => section.title === 'Smyg och foder'),
   sections.find(section => section.title === 'Interninfo – meddelanden inom företaget'),
