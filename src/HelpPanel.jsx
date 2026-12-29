@@ -78,7 +78,7 @@ const orderedSections = [
     'Resultatet visar beräknad mängd staketbrädor och ett separat inköpsförslag.'
   ] },
   { title: 'Fasad & panel', body: [
-    'Öppna Staket & panel och välj Panel med lockläkt.',
+    'Öppna Fasad & panel från startsidan. Välj Panel med lockläkt i beräkningsvyn om det valet visas.',
     'Ange väggens längd och höjd i meter.',
     'Ange panelbrädans bredd, fritt mellanrum och lockläktens bredd i millimeter.',
     'Ange inköpslängd för panelbrädor och lockläkt samt önskat spill i procent.',
