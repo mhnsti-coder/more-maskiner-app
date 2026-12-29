@@ -25,6 +25,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  const [editingCompanyId,setEditingCompanyId]=useState('');
  const [editingCompanyDetails,setEditingCompanyDetails]=useState({name:'',organization_number:'',street_address:'',postal_code:'',city:'',phone:'',email:''});
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const [accessLinkBusyUserId,setAccessLinkBusyUserId]=useState('');
  const [companyChoice,setCompanyChoice]=useState(''),[inviteCompany,setInviteCompany]=useState(''),[inviteRole,setInviteRole]=useState('member'),[roleChoice,setRoleChoice]=useState('member');
  const [selected,setSelected]=useState(''),[deleteTarget,setDeleteTarget]=useState(''),[accountActionTarget,setAccountActionTarget]=useState(''),[membershipActionTarget,setMembershipActionTarget]=useState('');
  const [releaseRows,setReleaseRows]=useState([]),[releaseLoading,setReleaseLoading]=useState(true),[releaseError,setReleaseError]=useState('');
@@ -211,6 +212,17 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
  };
 
  const addMembership=async e=>{e.preventDefault();if(!selected||!companyChoice)return;const saved=await act('set_membership',{userId:selected,companyId:companyChoice,role:roleChoice},'Användaren har flyttats. Den nya företagskopplingen är aktiv och tidigare företagskopplingar är borttagna.');if(saved){setSelected('');setCompanyChoice('');setRoleChoice('member');}};
+ const sendPersonalAccessLink=async user=>{
+  if(!user?.id||!user.email||accessLinkBusyUserId||busy)return;
+  if(!window.confirm('Skicka en personlig återställningslänk till '+user.email+'? Länken skickas till kontots redan registrerade e-postadress.'))return;
+  setAccessLinkBusyUserId(user.id);setError('');setNotice('');
+  try{
+   const {data,error:invokeError}=await supabase.functions.invoke('superuser-member-access-link',{body:{userId:user.id}});
+   if(invokeError||data?.error||!data?.success)throw new Error(data?.error||invokeError?.message||'Länken kunde inte skickas.');
+   setNotice('En personlig återställningslänk har skickats till '+user.email+'.');
+  }catch(e){setError(e?.message||'Länken kunde inte skickas.');}
+  finally{setAccessLinkBusyUserId('');}
+ };
  const toggle=async user=>{const banned=Boolean(user.banned_until&&new Date(user.banned_until)>new Date());await act('set_ban',{userId:user.id,ban:!banned},banned?'Kontot har aktiverats.':'Kontot har inaktiverats.');};
  const removeMembership=async(user,membership)=>{if(!user||!membership)return;const removed=await act('remove_membership',{userId:user.id,companyId:membership.company_id},'Företagskopplingen har tagits bort.');if(removed)setDeleteTarget('');};
  const removeUser=async user=>{if(!user||user.is_superuser||(user.memberships||[]).length)return;const removed=await act('delete_user',{userId:user.id},'Användarkontot har raderats.');if(removed)setDeleteTarget('');};
@@ -321,6 +333,7 @@ function SuperuserPanelContent({onClose,onEnterCompany}){
         <b className="superuser-subsection-label">Kontoåtgärder</b>
         <div className="superuser-account-actions">
          <button type="button" className="secondary-btn" disabled={busy||user.is_superuser} onClick={()=>{setAccountActionTarget(accountActionTarget===user.id?'':user.id);setDeleteTarget('');setMembershipActionTarget('');}}><Power size={14}/>{banned?'Aktivera konto':'Inaktivera konto'}</button>
+         <button type="button" className="secondary-btn" disabled={busy||!!accessLinkBusyUserId||!user.email} onClick={()=>sendPersonalAccessLink(user)}><Link2 size={14}/>{accessLinkBusyUserId===user.id?'Skickar länk…':'Skicka personlig länk'}</button>
          <button type="button" className="danger-btn" disabled={busy||user.is_superuser||(user.memberships||[]).length>0} onClick={()=>{setDeleteTarget(deleteTarget===user.id?'':user.id);setAccountActionTarget('');setMembershipActionTarget('');}}>Radera konto</button>
         </div>
         {accountActionTarget===user.id&&<div className="superuser-inline-confirm">
