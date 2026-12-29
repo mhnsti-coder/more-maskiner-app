@@ -58,6 +58,27 @@ const sections = [
   { title: 'Aktivera pushnotiser', body: ['Öppna ByggKalk på mobilen och logga in. På iPhone måste ByggKalk först vara tillagd på hemskärmen och öppnas från appikonen – pushnotiser fungerar inte när appen bara används som en vanlig Safari-flik.', 'Öppna Interninfo och tryck på Aktivera under Pushnotiser.', 'När mobilen frågar om tillåtelse väljer du Tillåt. Därefter visas att pushnotiser är aktiverade på enheten.', 'På Android: använd Chrome och välj Tillåt när frågan om notiser visas. Om appen erbjuder installation på hemskärmen bör du installera den först.', 'Om det inte fungerar: kontrollera att notiser är tillåtna för ByggKalk i mobilens inställningar. På iPhone hittar du appens notisinställningar under Inställningar > Notiser. Öppna sedan ByggKalk igen och försök aktivera på nytt.'] }
 ];
 
+
+const orderedSections = [
+  sections.find(section => section.title === 'Kom igång med beräkningarna'),
+  sections.find(section => section.title === 'Skapa Projekt'),
+  sections.find(section => section.title === 'Dagbok'),
+  { ...sections.find(section => section.title === 'Projektarkiv'), title: 'Våra Projekt' },
+  sections.find(section => section.title === 'Projektöverblick'),
+  sections.find(section => section.title === 'Tidsuppskattning'),
+  { ...sections.find(section => section.title === 'Spara beräkningar och skapa PDF'), title: 'Sparade beräkningar' },
+  sections.find(section => section.title === 'Materialåtgång'),
+  { ...sections.find(section => section.title === 'Fönster och dörrar – dokumentation'), title: 'Fönster & dörrar' },
+  sections.find(section => section.title === 'Reglar, stomme och panel'),
+  sections.find(section => section.title === 'Takberäkning'),
+  { ...sections.find(section => section.title === 'Staket och panel'), title: 'Staket' },
+  sections.find(section => section.title === 'Trall'),
+  sections.find(section => section.title === 'Smyg och foder'),
+  sections.find(section => section.title === 'Interninfo – meddelanden inom företaget'),
+  sections.find(section => section.title === 'Installera ByggKalk på hemskärmen'),
+  sections.find(section => section.title === 'Aktivera pushnotiser')
+].filter(Boolean);
+
 function HelpSection({ section, open, onToggle }) {
   return <section className="help-section">
     <button className="help-section-toggle" onClick={onToggle} aria-expanded={open}>
@@ -76,7 +97,7 @@ export default function HelpPanel({ isAdmin, onClose }) {
         <button className="icon-button" onClick={onClose} aria-label="Stäng hjälp"><X/></button>
       </header>
       <div className="help-content">
-        {sections.map((section,index)=><HelpSection key={section.title} section={section} open={openSection===index} onToggle={()=>setOpenSection(current=>current===index?-1:index)}/>)}
+        {orderedSections.map((section,index)=><HelpSection key={section.title} section={section} open={openSection===index} onToggle={()=>setOpenSection(current=>current===index?-1:index)}/>)}
         {isAdmin && <section className="help-admin">
           <h3>För administratörer – lägg till användare</h3>
           <ol>
