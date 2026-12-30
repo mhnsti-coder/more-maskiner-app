@@ -61,14 +61,14 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
    if(!active)return;
    if(!error&&!data?.error){
-    setCompanyMembers((data?.members||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)).map(member=>({
+    setCompanyMembers((data?.members||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)&&member.user_id!==session.user.id).map(member=>({
      user_id:member.user_id,
      full_name:member.display_name?.trim()||member.full_name?.trim()||member.email?.trim()||'Användare'
     })));
     return;
    }
    const {data:rows,error:rowsError}=await supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id);
-   if(active&&!rowsError)setCompanyMembers((rows||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)));
+   if(active&&!rowsError)setCompanyMembers((rows||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)&&member.user_id!==session.user.id));
   };
   loadCompanyMembers();
   return ()=>{active=false;};
@@ -343,7 +343,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
  {statusHistory.length>0&&<section className="project-summary project-status-history"><b>Projektets historik</b>{statusHistory.map(event=><div className="project-status-history-item" key={event.id}><span><strong>{event.status==='completed'?'Projekt avslutat':'Projekt återöppnat'}</strong><small>{new Date(event.created_at).toLocaleString('sv-SE')} · {memberName(event.changed_by)}</small></span>{event.note&&<p>{event.note}</p>}</div>)}</section>}
  <section className="project-summary"><b>Projektmedlemmar</b>
   <div className="project-member-list">{projectMembers.filter(member=>!isGlobalSuperuserUser(member.user_id)).map(member=><div key={member.user_id}><span>{memberName(member.user_id)}</span>{canManage&&<button type="button" className="icon-button" disabled={busy} aria-label={'Ta bort '+memberName(member.user_id)} onClick={()=>removeMember(member.user_id)}><Trash2 size={14}/></button>}</div>)}</div>
-  {canManage&&<div className="project-member-add"><select value={memberToAdd} onChange={e=>setMemberToAdd(e.target.value)}><option value="">Välj person</option>{companyMembers.filter(member=>!isGlobalSuperuserUser(member.user_id)&&!projectMembers.some(projectMember=>projectMember.user_id===member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Användare'}</option>)}</select><button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addMember}>Lägg till</button></div>}
+  {canManage&&<div className="project-member-add"><select value={memberToAdd} onChange={e=>setMemberToAdd(e.target.value)}><option value="">Välj person</option>{companyMembers.filter(member=>!isGlobalSuperuserUser(member.user_id)&&member.user_id!==session.user.id&&!projectMembers.some(projectMember=>projectMember.user_id===member.user_id)).map(member=><option key={member.user_id} value={member.user_id}>{member.full_name||'Användare'}</option>)}</select><button type="button" className="secondary-btn" disabled={busy||!memberToAdd} onClick={addMember}>Lägg till</button></div>}
  </section>
  {bundle.project.notes&&<section className="project-summary"><b>Projektanteckningar</b><p>{bundle.project.notes}</p></section>}
  {(bundle.facades.length>0||bundle.openings.length>0)&&<section className="project-facades"><div className="section-title"><h3>Fönster & dörrar</h3></div>
