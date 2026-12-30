@@ -121,7 +121,7 @@ export default function ProjectDiary({company,session,onBack}) {
         .sort((a,b)=>a.sortDate.localeCompare(b.sortDate)||(a.sortTime||'').localeCompare(b.sortTime||''))
         .map(({sortDate,sortTime,...entry})=>entry)}))
       .sort((a,b)=>a.name.localeCompare(b.name,'sv'));
-    const driveGroups=[...groupedDrives.values()].map(group=>({...group,entries:group.entries.sort((a,b)=>a.sortDate.localeCompare(b.sortDate)).map(({sortDate,...entry})=>entry)})).sort((a,b)=>a.name.localeCompare(b.name,'sv'));
+    const driveReportRows=[...groupedDrives.values()].sort((a,b)=>a.name.localeCompare(b.name,'sv')).flatMap(group=>[...group.entries.sort((a,b)=>a.sortDate.localeCompare(b.sortDate)).map(entry=>[group.name+' – '+entry.date,entry.hours]),['Summa '+group.name,fmtHours(group.hours)+' km']]);
     const pdfTotal=selectedEntries.reduce((sum,item)=>sum+Number(item.hours||0),0);
     const subtitle=`Period: ${exportRange[0]} – ${exportRange[1]} · ${projectFilter==='all'?'Samtliga projekt':projectLabel(projects.find(item=>item.id===projectFilter))||''}`;
     await downloadReportPdf({
@@ -132,7 +132,7 @@ export default function ProjectDiary({company,session,onBack}) {
       subtitle,
       sections:[
         {title:'Arbetstid per projekt',projectGroups},
-        ...(driveGroups.length?[{title:'Körsträcka per projekt',projectGroups:driveGroups}]:[]),
+        ...(driveReportRows.length?[{title:'Körsträcka per projekt',rows:driveReportRows}]:[]),
         {title:'Total arbetstid',rows:[['Totalt',fmtHours(pdfTotal)+' tim']]}
       ],
       filename:'byggkalk-dagbok'
