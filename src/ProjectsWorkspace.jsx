@@ -34,7 +34,6 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    supabase.rpc('get_project_diary_kilometers',{p_company_id:company.id,p_project_id:null})
   ]);
   if(calcResponse.error)throw calcResponse.error;
-  if(notesResponse.error)throw notesResponse.error;
   if(photoResponse.error)throw photoResponse.error;
   if(driveResponse.error)throw driveResponse.error;
   const stats={};
