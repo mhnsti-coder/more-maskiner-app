@@ -1,3 +1,13 @@
+## 2026-12-30 – Körsträcka i Dagboken och Våra Projekt
+- Dagbokens befintliga tidsregistrering har utökats med ett frivilligt fält **Körsträcka (km)**. Körsträckan sparas på samma tidsregistrering som arbetstid och följer med vid redigering och borttagning. Flera registreringar samma dag kan användas för flera körningar.
+- Databasen har fått kolumnen `project_diary_entries.kilometers` (numeric, standardvärde 0, kontroll att värdet inte är negativt) och ett partiellt index för projektens körsträcka. Befintliga tidsregistreringar bevaras och får 0 km.
+- Dagbokens PDF redovisar körningar per projekt med datum och km samt separat projektgruppering; ingen totalsumma för samtliga projekt.
+- Våra Projekt visar sammanlagd körsträcka per projekt både i projektlistan och när projektet öppnas.
+- ”Visa arbetstid PDF” kompletteras med körningar per datum och projektsumma.
+- Ändrat: `src/ProjectDiary.jsx`, `src/ProjectsWorkspace.jsx`, `src/projects.css`; migration `20261230130000_add_project_diary_kilometers.sql`.
+- Databasmigrationen är applicerad i Supabase-projektet `gjjtavsxpznxcuzfoqfq`. Kod och Preview/CI ska verifieras innan funktionen anses klar. Användartest återstår.
+- Endast aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ingen ändring av `main`, Production eller ByggKalk.se.
+
 ## 2026-12-30 – Inbjudningslänk och testguide använder app.byggkalk.se
 
 - Den publika appadressen är nu `https://app.byggkalk.se`.
