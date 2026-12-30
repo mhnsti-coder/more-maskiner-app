@@ -187,6 +187,8 @@ function App({company,session,onSignOut,onChangePassword}){
   const [saved,setSaved]=useState([]);
   const [companyMembers,setCompanyMembers]=useState([]),[savedOwnerFilter,setSavedOwnerFilter]=useState('mine');
   const [savedProjects,setSavedProjects]=useState([]);
+  const [projectMemberIds,setProjectMemberIds]=useState([]);
+  const [projectMembershipLoaded,setProjectMembershipLoaded]=useState(false);
   const [unreadInterninfoCount,setUnreadInterninfoCount]=useState(0);
   const [globalUnreadInterninfoCount,setGlobalUnreadInterninfoCount]=useState(0);
   const refreshUnreadInterninfo=async()=>{
@@ -223,6 +225,32 @@ function App({company,session,onSignOut,onChangePassword}){
   },[company.id,session.user.id,isSuperuser]);
   useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).is('project_id',null).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,userId:row.user_id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''})));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{let alive=true;supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(alive)setCompanyMembers(error?[]:(data||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{
+    let alive=true;
+    const refreshProjectMemberships=async()=>{
+      if(['owner','admin'].includes(effectiveCompany.role)){
+        setProjectMemberIds([]);
+        setProjectMembershipLoaded(true);
+        return;
+      }
+      setProjectMembershipLoaded(false);
+      const {data,error}=await supabase.from('project_members').select('project_id')
+        .eq('company_id',company.id).eq('user_id',session.user.id);
+      if(!alive)return;
+      setProjectMemberIds(error?[]:(data||[]).map(row=>row.project_id));
+      setProjectMembershipLoaded(true);
+    };
+    refreshProjectMemberships();
+    const onFocus=()=>refreshProjectMemberships();
+    window.addEventListener('focus',onFocus);
+    const channel=supabase.channel('byggkalk-project-membership-picker-'+company.id+'-'+session.user.id)
+      .on('postgres_changes',{event:'*',schema:'public',table:'project_members',filter:'company_id=eq.'+company.id},refreshProjectMemberships)
+      .subscribe();
+    return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
+  },[company.id,session.user.id,effectiveCompany.role]);
+  const saveableProjects=['owner','admin'].includes(effectiveCompany.role)
+    ? savedProjects
+    : projectMembershipLoaded ? savedProjects.filter(project=>projectMemberIds.includes(project.id)) : [];
   useEffect(()=>{
     let alive=true;
     const refreshProjects=async()=>{
@@ -617,7 +645,7 @@ function App({company,session,onSignOut,onChangePassword}){
               
               {editingCalculationId&&<div className="editing-calculation-banner"><span>Du redigerar en sparad beräkning. Ändra måtten och spara för att uppdatera projektet.</span><button type="button" onClick={()=>{setEditingCalculationId("");setTitle("");}}>Avbryt redigering</button></div>}
               <SaveDestinationPanel
-                name={title} onNameChange={setTitle} projects={savedProjects}
+                name={title} onNameChange={setTitle} projects={saveableProjects}
                 projectId={selectedProjectId} onProjectChange={value=>{setSelectedProjectId(value);setProjectSaveStatus('');}}
                 onSaveCalculation={saveCurrent} onSaveToProject={saveCurrentToProject}
                 onShowPdf={exportCurrentPdf}
