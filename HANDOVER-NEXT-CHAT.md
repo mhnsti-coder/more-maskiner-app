@@ -1,3 +1,9 @@
+## 2026-12-30 – Projektsummering av körsträcka för hela företaget
+- Projektens körsträcka hämtas via `get_project_diary_kilometers`, som summerar körningar per projekt och datum över företagets registreringar, inte bara den inloggade användarens egna rader.
+- RPC-funktionen kräver inloggad användare, aktivt medlemskap i företaget och verifierar att valt projekt tillhör företaget. Endast summerade km per datum/projekt returneras.
+- Migration applicerad och versionshanterad: `20261230133000_add_project_diary_kilometers_summary_rpc.sql`.
+- Ingen ändring av befintlig tidsåtkomst eller RLS på `project_diary_entries`.
+
 ## 2026-12-30 – Körsträcka i Dagboken och Våra Projekt
 - Dagbokens befintliga tidsregistrering har utökats med ett frivilligt fält **Körsträcka (km)**. Körsträckan sparas på samma tidsregistrering som arbetstid och följer med vid redigering och borttagning. Flera registreringar samma dag kan användas för flera körningar.
 - Databasen har fått kolumnen `project_diary_entries.kilometers` (numeric, standardvärde 0, kontroll att värdet inte är negativt) och ett partiellt index för projektens körsträcka. Befintliga tidsregistreringar bevaras och får 0 km.
