@@ -234,10 +234,14 @@ function App({company,session,onSignOut,onChangePassword}){
         return;
       }
       setProjectMembershipLoaded(false);
-      const {data,error}=await supabase.from('project_members').select('project_id')
-        .eq('company_id',company.id).eq('user_id',session.user.id);
+      const {data,error}=await supabase.rpc('list_my_project_ids',{p_company_id:company.id});
       if(!alive)return;
-      setProjectMemberIds(error?[]:(data||[]).map(row=>row.project_id));
+      if(error){
+        setProjectMemberIds([]);
+        setError('Projektbehörigheten kunde inte hämtas. Ladda om sidan innan du sparar i ett projekt.');
+      }else{
+        setProjectMemberIds((data||[]).map(row=>row.project_id));
+      }
       setProjectMembershipLoaded(true);
     };
     refreshProjectMemberships();
