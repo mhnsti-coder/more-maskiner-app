@@ -419,3 +419,11 @@
 - Databasmigration: `20261230160000_list_current_user_project_ids.sql`, applicerad i Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
 - Frontendcommit: `c50c1ea662a899c6f3d1bdbd37d06bba64f53729`. Migreringsfil commit: `33f132bf4c2309d29f28ba95b62214525fcad553`.
 - Status: implementerad på aktiv utvecklingsgren. Preview måste testas igen med Test Testssons konto. Förväntat: `Testing – Test igen` visas, `G – G` visas inte. Ingen ändring i Production.
+
+
+## Slutlig korrigering – filtrering i samtliga kalkylatorer – 2026-12-30
+- Bilden från användartestet visade att staketberäkningen fortfarande skickade hela `savedProjects` till `FenceCladdingCalculator`, trots att huvudkalkylatorns `SaveDestinationPanel` använde `saveableProjects`.
+- Rättat i `src/main.jsx`: `FenceCladdingCalculator`, `TimeEstimateCalculator` och `OpeningsSurvey` får nu alla `saveableProjects`, filtrerade via den säkra medlems-RPC:n. Den vanliga kalkylatorn använder samma filtrerade lista.
+- Frontendcommit: `68d7e561f49c12a6090084e3a95e19ad90f829ed`.
+- Tidigare databas-RPC och migrationsfil kvarstår; ingen ändring av medlemskap eller Production.
+- Kräver nytt Preview-test på staketberäkningen: Test Testsson ska se Testing – Test igen men inte G – G.
