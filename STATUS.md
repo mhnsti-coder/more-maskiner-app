@@ -392,3 +392,12 @@
 - Företagsadministratörer kan läsa alla företagets dagboksregistreringar; vanliga medlemmar ser fortsatt endast sina egna. Projektöversiktens aggregerade arbetstid och körsträcka är bevarad.
 - Databasmigrationer: project_member_permissions_core och project_permissions_status_and_calculation_guard. Projektstatus-RPC uppdaterad med samma behörighetskontroll.
 - Preview bygger på aktiv gren; funktionerna behöver testas med ett vanligt företagskonto, projektmedlem och företagsadmin innan de kan betraktas som verifierade.
+
+
+## 2026-12-30 – Radering av projekt och kopplade beräkningar
+- Orsaken till att projektberäkningar dök upp under Sparade beräkningar efter projektradering var FK-regeln `ON DELETE SET NULL` på `build_saved_calculations(project_id, company_id)`. När projektet raderades blev beräkningarna fristående i stället för att tas bort.
+- Ändrat databaskopplingen till `ON DELETE CASCADE`: beräkningar som hör till projektet raderas automatiskt och atomärt när projektet tas bort. Fristående beräkningar (`project_id IS NULL`) påverkas inte.
+- Dagboksregistreringar ska bevaras. Tabellen har inget projekt-FK som raderar posterna; varje post innehåller redan `project_name` som historisk märkning. Befintlig migration `20261212141714_preserve_project_diary_after_project_deletion.sql` tar uttryckligen bort tidigare projekt-FK. Arbetstid, körsträcka och historiskt projektnamn lämnas därför kvar.
+- Databasmigration körd och verifierad: `delete_project_calculations_with_project`. Samma SQL finns i `supabase/migrations/20261230143000_delete_project_calculations_with_project.sql`.
+- Ingen frontendändring behövdes. Ingen befintlig beräkning eller dagboksrad raderades vid själva migreringen; CASCADE gäller först när ett projekt senare tas bort. Ändringen är på aktiv utvecklingsgrenens migrationshistorik och Supabase-databasen. Ingen ändring av main eller Vercel Production.
+- Nästa test: skapa ett testprojekt, spara en projektkopplad beräkning och registrera arbetstid/körsträcka. Radera testprojektet och kontrollera att beräkningen försvinner medan dagboksraden finns kvar med ursprungligt projektnamn.
