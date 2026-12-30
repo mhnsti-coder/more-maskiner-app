@@ -54,7 +54,8 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
         projectId=await saveProject({...draft,companyId:company.id,createdBy:session.user.id});
         setCreatedProjectId(projectId);
       }
-      for(const userId of selectedMembers){
+      const membersToAdd=[...new Set([session.user.id,...selectedMembers])];
+      for(const userId of membersToAdd){
         await addProjectMember({projectId,companyId:company.id,userId,addedBy:session.user.id});
       }
       await onCreated?.(projectId);
