@@ -410,3 +410,12 @@
 - Databasen har redan motsvarande skydd: `private.can_edit_project_calculation` tillåter projektkopplade beräkningar endast för projektmedlem eller företagsadmin. INSERT- och UPDATE-policyerna använder funktionen; detta verifierades i `pg_policies` 2026-12-30. Ingen ny databasändring behövdes.
 - Frontendcommit: `c8a43fa69b427032eed1589df24350cd8429f986`.
 - Status: implementerad på aktiv utvecklingsgren. Kräver Preview-test med vanlig medlem utan projekt, projektmedlem och företagsadmin. Ingen Production-ändring.
+
+
+## Korrigering av projektval i kalkylatorn – 2026-12-30
+- Första filtreringen läste `project_members` direkt från klienten. För Test Testssons konto returnerade den läsningen inte medlemsrader på grund av tabellens åtkomstpolicy, vilket gjorde att projektväljaren inte fick en korrekt medlemslista. Detta var orsaken till att G – G fortfarande visades.
+- Åtgärdat genom den autentiserade RPC-funktionen `public.list_my_project_ids(p_company_id)`, som returnerar endast den inloggade användarens projekt-ID:n efter kontroll av aktivt företagsmedlemskap. Funktionen är `SECURITY DEFINER`, har tom `search_path`, kräver `auth.uid()` och kontrollerar företagsmedlemskap.
+- Kalkylatorns projektväljare använder nu RPC-resultatet. Vanlig medlem får endast se egna projekt som sparmål; företagsadmin/owner behåller åtkomst till alla företagets projekt. Vid fel i behörighetsanropet visas inga projekt för vanlig medlem (fail closed).
+- Databasmigration: `20261230160000_list_current_user_project_ids.sql`, applicerad i Supabase-projektet `gjjtavsxpznxcuzfoqfq`.
+- Frontendcommit: `c50c1ea662a899c6f3d1bdbd37d06bba64f53729`. Migreringsfil commit: `33f132bf4c2309d29f28ba95b62214525fcad553`.
+- Status: implementerad på aktiv utvecklingsgren. Preview måste testas igen med Test Testssons konto. Förväntat: `Testing – Test igen` visas, `G – G` visas inte. Ingen ändring i Production.
