@@ -377,3 +377,10 @@
 - Tidigare read-only-kontroll visade att Vercel-projektet `more-maskiner-app` har SSO-skydd aktiverat för Vercel-domäner men undantar custom domains. `app.byggkalk.se` fanns inte då som registrerad Vercel-domän. DNS-konfigurationen i Cloudflare har inte granskats. Inga domän-, DNS-, Vercel-, Supabase- eller appinställningar har ändrats.
 - **Nästa steg om frågorna tas upp igen:** först granska befintlig auth-kod och nuvarande Vercel-/Cloudflare-konfiguration read-only. Redovisa en konkret lösning, eventuella kostnader och risker innan någon implementation eller konfigurationsändring. Ingen ny Supabase-miljö, inget nytt Vercel-projekt och inga extra kostnader utan uttryckligt godkännande.
 - Arbeta fortsatt endast på den aktiva utvecklingsgrenen `byggkalk-boxar-och-fristaende-fonster-dorrar`. Ändra inte `main`, Production, ByggKalk.se eller fungerande inbjudningsflöde utan uttryckligt godkännande.
+
+## Superuser i formuläret Skapa Projekt – 2026-12-30
+- `src/CreateProjectWorkspace.jsx` filtrerar nu bort global superuser från ”Medarbetare i projektet” vid skapande av nytt projekt.
+- Filtreringen gäller både `company-list-members` och reservhämtningen från `company_members`.
+- Vanliga användare kan fortfarande välja sig själva; endast global superuser-identitet filtreras bort via `isGlobalSuperuserUser`.
+- Commit: `661e14d663fb597ebb666867b5413efed30fda76`.
+- Funktionaliteten inväntar verifiering i Vercel Preview.
