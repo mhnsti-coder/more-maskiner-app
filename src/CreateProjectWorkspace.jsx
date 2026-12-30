@@ -3,6 +3,7 @@ import {Check,Users,ArrowLeft} from 'lucide-react';
 import {supabase} from './supabase.js';
 import {saveProject,addProjectMember} from './projectStore.js';
 import ProjectCreationFields,{emptyProjectDraft} from './ProjectCreationFields.jsx';
+import {isGlobalSuperuserUser} from './superuserDisplay.js';
 import './projects.css';
 
 export default function CreateProjectWorkspace({company,session,onBack,onCreated}){
@@ -22,14 +23,14 @@ export default function CreateProjectWorkspace({company,session,onBack,onCreated
         const {data,error}=await supabase.functions.invoke('company-list-members',{body:{companyId:company.id}});
         let members=[];
         if(!error&&!data?.error){
-          members=(data?.members||[]).map(member=>({
+          members=(data?.members||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)).map(member=>({
             user_id:member.user_id,
             full_name:member.display_name?.trim()||member.full_name?.trim()||member.email?.trim()||'Användare'
           }));
         }else{
           const fallback=await supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id);
           if(fallback.error)throw fallback.error;
-          members=(fallback.data||[]);
+          members=(fallback.data||[]).filter(member=>!isGlobalSuperuserUser(member.user_id));
         }
         if(active){
           setCompanyMembers(members);
