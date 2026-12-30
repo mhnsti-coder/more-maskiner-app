@@ -221,7 +221,7 @@ function App({company,session,onSignOut,onChangePassword}){
     window.addEventListener('focus',onFocus);
     return()=>{alive=false;window.removeEventListener('focus',onFocus);supabase.removeChannel(channel);};
   },[company.id,session.user.id,isSuperuser]);
-  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,userId:row.user_id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:row.project_id||''})));});return()=>{alive=false};},[company.id]);
+  useEffect(()=>{let alive=true;supabase.from('build_saved_calculations').select('*').eq('company_id',company.id).is('project_id',null).order('created_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setError(error.message);else setSaved((data||[]).map(row=>({id:row.id,title:row.title,tool:row.calculation_type,toolName:tools.find(t=>t[0]===row.calculation_type)?.[1]||row.calculation_type,userId:row.user_id,data:row.input_values,result:row.result_values,createdAt:row.created_at,projectId:''})));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{let alive=true;supabase.from('company_members').select('user_id,full_name').eq('company_id',company.id).then(({data,error})=>{if(alive)setCompanyMembers(error?[]:(data||[]).filter(member=>!isGlobalSuperuserUser(member.user_id)));});return()=>{alive=false};},[company.id]);
   useEffect(()=>{
     let alive=true;
@@ -458,7 +458,7 @@ function App({company,session,onSignOut,onChangePassword}){
     if(s.tool==='fence'){setFenceMode(s.data?.mode||'fence');setFenceDraft(s.data||null);setFenceRecordId(s.id);setFenceTitle(s.title||'');setActive('fence');return;}
     changeActiveTool(s.tool);setData(x=>({...x,[s.tool]:s.data}));setTitle(s.title||'');setEditingCalculationId(s.id);setSelectedProjectId(s.projectId||'');
   };
-  const removeSaved=async id=>{const {error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id);if(error){setError(error.message);return;}setSaved(x=>x.filter(item=>item.id!==id));};
+  const removeSaved=async id=>{setError('');const {data,error}=await supabase.from('build_saved_calculations').delete().eq('id',id).eq('company_id',company.id).is('project_id',null).select('id');if(error){setError('Beräkningen kunde inte tas bort: '+error.message);return;}if(!data?.length){setError('Beräkningen finns kvar i databasen men ditt konto saknar behörighet att ta bort den. Endast den som äger en fristående beräkning eller företagets administratör kan ta bort den.');return;}setSaved(x=>x.filter(item=>item.id!==id));};
   const exportCurrentPdf=async()=>{
     if(!result){setError(calculation.error||'Fyll i uppgifterna så att det finns ett beräkningsresultat att exportera.');return;}
     setError('');
