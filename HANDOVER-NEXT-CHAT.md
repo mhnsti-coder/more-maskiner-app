@@ -424,3 +424,11 @@ Migrationer körda: `project_member_permissions_core` och `project_permissions_s
 - Frontendcommit: `68d7e561f49c12a6090084e3a95e19ad90f829ed`.
 - Tidigare databas-RPC och migrationsfil kvarstår; ingen ändring av medlemskap eller Production.
 - Kräver nytt Preview-test på staketberäkningen: Test Testsson ska se Testing – Test igen men inte G – G.
+
+
+## Användartest bekräftat – projektval i samtliga beräkningsverktyg – 2026-12-30
+- Användaren har testat den nya Preview-versionen med Test Testssons konto och bekräftat att filtreringen nu fungerar.
+- Projektet `Testing – Test igen`, där användaren är projektmedlem, visas som sparmål. `G – G`, där användaren inte är projektmedlem, visas inte.
+- Bekräftat i staketberäkningen. Samma filtrerade `saveableProjects` skickas till vanlig kalkylator, staketberäkning, tidsuppskattning och Fönster & dörrar.
+- Den faktiska missen var att `FenceCladdingCalculator` fortfarande fick `savedProjects` i stället för `saveableProjects`. Korrigerad i commit `68d7e561f49c12a6090084e3a95e19ad90f829ed`.
+- Ändringen är verifierad i Preview av användaren. Production har inte ändrats.
