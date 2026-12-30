@@ -398,3 +398,12 @@ Migrationer körda: `project_member_permissions_core` och `project_permissions_s
 - Databasmigration körd och verifierad: `delete_project_calculations_with_project`. Samma SQL finns i `supabase/migrations/20261230143000_delete_project_calculations_with_project.sql`.
 - Ingen frontendändring behövdes. Ingen befintlig beräkning eller dagboksrad raderades vid själva migreringen; CASCADE gäller först när ett projekt senare tas bort. Ändringen är på aktiv utvecklingsgrenens migrationshistorik och Supabase-databasen. Ingen ändring av main eller Vercel Production.
 - Nästa test: skapa ett testprojekt, spara en projektkopplad beräkning och registrera arbetstid/körsträcka. Radera testprojektet och kontrollera att beräkningen försvinner medan dagboksraden finns kvar med ursprungligt projektnamn.
+
+
+## Kalkylatorns projektval – 2026-12-30
+- Kalkylatorns ”Spara till projekt”-väljare visar nu endast projekt där den inloggade användaren är registrerad som projektmedlem. Företagsmedlemmar kan fortfarande se alla projekt i Projektarkivet, men projekt de inte tillhör visas inte som sparmål.
+- Företagsrollerna `admin` och `owner` får fortsatt välja samtliga företagets projekt. I superuserns medlemsförhandsvisning används medlemsbehörigheten, inte adminundantaget.
+- Projektmedlemskap hämtas från `project_members` och uppdateras vid fokus/ändringar. Projektlistan i övriga delar av appen har inte filtrerats.
+- Databasen har redan motsvarande skydd: `private.can_edit_project_calculation` tillåter projektkopplade beräkningar endast för projektmedlem eller företagsadmin. INSERT- och UPDATE-policyerna använder funktionen; detta verifierades i `pg_policies` 2026-12-30. Ingen ny databasändring behövdes.
+- Frontendcommit: `c8a43fa69b427032eed1589df24350cd8429f986`.
+- Status: implementerad på aktiv utvecklingsgren. Kräver Preview-test med vanlig medlem utan projekt, projektmedlem och företagsadmin. Ingen Production-ändring.
