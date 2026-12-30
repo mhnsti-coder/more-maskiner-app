@@ -383,4 +383,4 @@
 - Filtreringen gäller både `company-list-members` och reservhämtningen från `company_members`.
 - Vanliga användare kan fortfarande välja sig själva; endast global superuser-identitet filtreras bort via `isGlobalSuperuserUser`.
 - Commit: `661e14d663fb597ebb666867b5413efed30fda76`.
-- Funktionaliteten inväntar verifiering i Vercel Preview.
+- Användaren har verifierat i Preview den 2026-12-30 att Micke Stigsson inte längre visas som valbar i formuläret Skapa Projekt. Funktionen är därmed bekräftad fungerande i användartest.
