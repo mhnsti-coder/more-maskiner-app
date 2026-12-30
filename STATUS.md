@@ -1,3 +1,13 @@
+## 2026-12-30 – Inbjudningslänk och testguide använder app.byggkalk.se
+
+- Den publika appadressen är nu `https://app.byggkalk.se`.
+- Supabase Edge Function `company-invite-member` är uppdaterad och aktiv i version 11. Nya inbjudningsmejl får `https://app.byggkalk.se` som redirect efter aktivering; den nya domänen är också tillåten som CORS-origin. `verify_jwt=true` är oförändrat.
+- Källfilen är uppdaterad på den aktiva grenen `byggkalk-boxar-och-fristaende-fonster-dorrar` (commit `7678e3e6ba17b3942c8ce7a11e229a4342f96370`).
+- Testarguiden har uppdaterats med klickbar länk och synlig adress `https://app.byggkalk.se`; ny PDF finns i Library som `ByggKalkguide_slutlig_appadress.pdf`.
+- Ingen ändring av `main` eller Vercel Production har gjorts.
+
+---
+
 ## 2026-12-29 – Projektanteckningar: användartest godkänt
 
 - Användaren har testat Projektanteckningar i Vercel Preview och bekräftat att anteckningar kan sparas och tas bort samt att de kommer med i **Visa arbetstid PDF**.
