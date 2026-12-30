@@ -384,3 +384,9 @@
 - Vanliga användare kan fortfarande välja sig själva; endast global superuser-identitet filtreras bort via `isGlobalSuperuserUser`.
 - Commit: `661e14d663fb597ebb666867b5413efed30fda76`.
 - Användaren har verifierat i Preview den 2026-12-30 att Micke Stigsson inte längre visas som valbar i formuläret Skapa Projekt. Funktionen är därmed bekräftad fungerande i användartest.
+
+
+## Överlämning 2026-12-30 – projektbehörigheter
+Behörighetsmodellen har införts i databasen och UI på aktiv gren `byggkalk-boxar-och-fristaende-fonster-dorrar`. Alla företagsmedlemmar ska kunna se företagets projekt. Ändringar av projekt, projektanteckningar, beräkningar, dokument, fasader/foton, öppningar och projektmedlemmar kräver projektmedlemskap eller företagsrollen admin/owner. Projektmedlemmar kan lägga till/ta bort andra projektmedlemmar; UI visar inte borttagning av den egna medlemsraden. Nya projekt lägger automatiskt till skaparen. Företagsadmin kan läsa alla dagboksregistreringar, medan vanliga medlemmar bara ser sina egna. Projektöversiktens aggregerade tid och körsträcka ska fortsätta fungera.
+
+Migrationer körda: `project_member_permissions_core` och `project_permissions_status_and_calculation_guard`. Status-RPC kontrollerar nu projektmedlem eller företagsadmin. Inga ändringar i main/Production. Testa Preview med separata konton (företagsmedlem utan projekt, projektmedlem och företagsadmin) innan release.
