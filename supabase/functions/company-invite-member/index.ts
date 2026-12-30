@@ -5,6 +5,7 @@ const allowedOrigins = new Set([
   "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
   "https://more-maskiner-app.vercel.app",
   "https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app",
+  "https://app.byggkalk.se",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
@@ -20,7 +21,7 @@ const isAllowedOrigin = (origin: string | null) => {
   }
 };
 const corsHeaders = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin! : "https://byggkalk-test.vercel.app",
+  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin! : "https://app.byggkalk.se",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -110,8 +111,7 @@ Deno.serve(async (req) => {
       if (phoneError) return reply({ error: "Telefonnumret kunde inte sparas på användarprofilen." }, 400, origin);
     }
   } else {
-    const appUrl = Deno.env.get("APP_URL");
-    const redirectTo = appUrl && /^https:\/\//.test(appUrl) ? appUrl : (isAllowedOrigin(origin) ? origin! : "https://byggkalk-test.vercel.app");
+    const redirectTo = "https://app.byggkalk.se";
     const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
       data: { ...(fullName ? { full_name: fullName } : {}), ...(phone ? { phone } : {}) },
       redirectTo,
