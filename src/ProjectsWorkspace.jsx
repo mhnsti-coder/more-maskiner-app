@@ -31,7 +31,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   const [calcResponse,photoResponse,driveResponse]=await Promise.all([
    supabase.from('build_saved_calculations').select('project_id,calculation_type,created_at').eq('company_id',company.id).in('project_id',rows.map(project=>project.id)),
    supabase.from('project_photos').select('project_id').eq('company_id',company.id).in('project_id',rows.map(project=>project.id)),
-   supabase.from('project_diary_entries').select('project_id,kilometers').eq('company_id',company.id).in('project_id',rows.map(project=>project.id))
+   supabase.rpc('get_project_diary_kilometers',{p_company_id:company.id,p_project_id:null})
   ]);
   if(calcResponse.error)throw calcResponse.error;
   if(notesResponse.error)throw notesResponse.error;
@@ -46,7 +46,7 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
    stats[calc.project_id]=current;
   }
   for(const photo of photoResponse.data||[]){const current=stats[photo.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false,kilometers:0};current.hasOpenings=true;stats[photo.project_id]=current;}
-  for(const drive of driveResponse.data||[]){const current=stats[drive.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false,kilometers:0};current.kilometers=(current.kilometers||0)+Number(drive.kilometers||0);stats[drive.project_id]=current;}
+  for(const drive of driveResponse.data||[]){const current=stats[drive.project_id]||{count:0,types:[],latestAt:'',hasOpenings:false,kilometers:0};current.kilometers=(current.kilometers||0)+Number(drive.total_kilometers||0);stats[drive.project_id]=current;}
   setProjectStats(stats);
  };
  const memberName=userId=>companyMembers.find(member=>member.user_id===userId)?.full_name||(userId===session.user.id?'Du':'Medarbetare');
@@ -82,10 +82,10 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
     supabase.rpc('get_project_diary_summary',{p_project_id:id,p_company_id:company.id}),
     supabase.rpc('get_project_diary_date_summary',{p_project_id:id,p_company_id:company.id}),
     supabase.from('project_notes').select('id,author_id,body,created_at,updated_at').eq('project_id',id).eq('company_id',company.id).order('created_at',{ascending:false}),
-    supabase.from('project_diary_entries').select('id,work_date,kilometers').eq('project_id',id).eq('company_id',company.id).gt('kilometers',0).order('work_date')
+    supabase.rpc('get_project_diary_kilometers',{p_company_id:company.id,p_project_id:id})
   ]);
   if(calcResponse.error)throw calcResponse.error;
-  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setProjectNotes(notesResponse.data||[]);setNoteDraft('');setDocuments(await Promise.all(nextDocuments.map(async document=>{const imageFile=(document.mime_type||'').startsWith('image/')||/\\.(jpe?g|png|webp|heic|heif)$/i.test(document.file_name||'');return imageFile?{...document,preview_url:await getProjectDocumentUrl(document)}:document;})));setPreviewDocument(null);setPreviewUrl('');setWorkTimeSummary(workTimeResponse.data||[]);setWorkTimeDates(workTimeDateResponse.data||[]);setProjectKilometers((driveResponse.data||[]).reduce((sum,row)=>sum+Number(row.kilometers||0),0));setWorkTimeError(workTimeResponse.error?.message||workTimeDateResponse.error?.message||'');setProjectMembers(await listProjectMembers(id,company.id));setStatusHistory(await listProjectStatusHistory(id,company.id));setStartDateDraft(nextBundle.project.start_date||'');setStartDateFeedback('');setPlannedEndDateDraft(nextBundle.project.planned_end_date||'');setPlannedEndDateFeedback('');setShowCloseDialog(false);setClosureNote('');setPending(null);setEditingOpeningId(null);
+  setBundle(nextBundle);setCalculations(calcResponse.data||[]);setProjectNotes(notesResponse.data||[]);setNoteDraft('');setDocuments(await Promise.all(nextDocuments.map(async document=>{const imageFile=(document.mime_type||'').startsWith('image/')||/\\.(jpe?g|png|webp|heic|heif)$/i.test(document.file_name||'');return imageFile?{...document,preview_url:await getProjectDocumentUrl(document)}:document;})));setPreviewDocument(null);setPreviewUrl('');setWorkTimeSummary(workTimeResponse.data||[]);setWorkTimeDates(workTimeDateResponse.data||[]);setProjectKilometers((driveResponse.data||[]).reduce((sum,row)=>sum+Number(row.total_kilometers||0),0));setWorkTimeError(workTimeResponse.error?.message||workTimeDateResponse.error?.message||'');setProjectMembers(await listProjectMembers(id,company.id));setStatusHistory(await listProjectStatusHistory(id,company.id));setStartDateDraft(nextBundle.project.start_date||'');setStartDateFeedback('');setPlannedEndDateDraft(nextBundle.project.planned_end_date||'');setPlannedEndDateFeedback('');setShowCloseDialog(false);setClosureNote('');setPending(null);setEditingOpeningId(null);
  }catch(e){setError('Projektet kunde inte öppnas: '+e.message)}finally{setBusy(false)}};
  useEffect(()=>{if(initialProjectId)open(initialProjectId);},[initialProjectId]);
  const upload=async e=>{const files=Array.from(e.target.files||[]);if(!files.length||!bundle)return;setBusy(true);setError('');try{const maxBytes=20*1024*1024;const tooLarge=files.find(file=>file.size>maxBytes);if(tooLarge)throw new Error('"'+tooLarge.name+'" är större än 20 MB. Välj mindre bilder.');for(let index=0;index<files.length;index+=1){const file=files[index];const baseName=file.name.replace(/\.[^.]+$/,'')||'Fasad';const name=files.length===1?baseName:baseName+' '+(index+1);await saveFacade({projectId:bundle.project.id,companyId:company.id,userId:session.user.id,name,imageBlob:file,mimeType:file.type});}await open(bundle.project.id);}catch(e){setError(e.message)}finally{setBusy(false);e.target.value=''}};
@@ -191,10 +191,10 @@ export default function ProjectsWorkspace({company,session,onEditCalculation,onE
   if(!bundle)return;setBusy(true);setError('');
   try{
    const summary=buildProjectWorkTimeSummary(workTimeSummary);
-   const {data:driveRows,error:driveError}=await supabase.from('project_diary_entries').select('work_date,kilometers').eq('project_id',bundle.project.id).eq('company_id',company.id).gt('kilometers',0).order('work_date');
+   const {data:driveRows,error:driveError}=await supabase.rpc('get_project_diary_kilometers',{p_company_id:company.id,p_project_id:bundle.project.id});
    if(driveError)throw driveError;
-   const driveTotal=(driveRows||[]).reduce((sum,row)=>sum+Number(row.kilometers||0),0);
-   const driveDetailRows=(driveRows||[]).map(row=>[new Date(row.work_date+'T00:00:00').toLocaleDateString('sv-SE'),new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(row.kilometers)||0)+' km']);
+   const driveTotal=(driveRows||[]).reduce((sum,row)=>sum+Number(row.total_kilometers||0),0);
+   const driveDetailRows=(driveRows||[]).map(row=>[new Date(row.work_date+'T00:00:00').toLocaleDateString('sv-SE'),new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2}).format(Number(row.total_kilometers)||0)+' km']);
    const personRows=summary.people.flatMap(person=>[
     ...person.moments.map(moment=>[person.name+' – '+moment.name,formatWorkHours(moment.hours)]),
     ['Summa '+person.name,formatWorkHours(person.totalHours)]
