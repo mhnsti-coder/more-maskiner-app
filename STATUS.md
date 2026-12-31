@@ -435,3 +435,10 @@
 - Bekräftat i staketberäkningen. Samma filtrerade `saveableProjects` skickas till vanlig kalkylator, staketberäkning, tidsuppskattning och Fönster & dörrar.
 - Den faktiska missen var att `FenceCladdingCalculator` fortfarande fick `savedProjects` i stället för `saveableProjects`. Korrigerad i commit `68d7e561f49c12a6090084e3a95e19ad90f829ed`.
 - Ändringen är verifierad i Preview av användaren. Production har inte ändrats.
+
+
+## Personlig inloggningslänk använder app.byggkalk.se – 2026-12-30
+- Funktionen `superuser-member-access-link` har uppdaterats så att `https://app.byggkalk.se` finns i tillåtna origins och används som `emailRedirectTo` för personliga inloggningslänkar.
+- Supabase Edge Function är ACTIVE version 3 med `verify_jwt=true`. Den deployade källkoden har hämtats tillbaka och verifierats: både allowed origin och redirect pekar på app.byggkalk.se.
+- Git-commit: `67eb2444a175dd0bba80421abdcf9900c52ef4e6`.
+- Ingen Production- eller annan domäninställning ändrad. Behöver praktiskt verifieras genom att skicka en ny personlig länk och öppna den.
