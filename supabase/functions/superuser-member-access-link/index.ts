@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const allowedOrigins = new Set(["https://byggkalk-test.vercel.app","https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app","https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app","http://localhost:5173","http://127.0.0.1:5173"]);
+const allowedOrigins = new Set(["https://app.byggkalk.se","https://byggkalk-test.vercel.app","https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app","https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app","http://localhost:5173","http://127.0.0.1:5173"]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const isAllowedOrigin = (origin: string | null) => {
   if (!origin) return false;
@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   if (targetError || !targetEmail) return reply({ error: "Användarens registrerade e-postadress kunde inte hämtas." }, 404, origin);
   const { error: auditError } = await callerClient.rpc("record_superuser_audit", { p_action: "send_personal_access_link", p_target_user_id: body.userId, p_details: { target_email: targetEmail } });
   if (auditError) return reply({ error: "Länken skickades inte eftersom revisionsloggen inte kunde sparas." }, 500, origin);
-  const redirectTo = "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app";
+  const redirectTo = "https://app.byggkalk.se";
   const mailClient = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
   const { error: linkError } = await mailClient.auth.signInWithOtp({
     email: targetEmail,
