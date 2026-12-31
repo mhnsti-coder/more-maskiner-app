@@ -442,3 +442,13 @@
 - Supabase Edge Function är ACTIVE version 3 med `verify_jwt=true`. Den deployade källkoden har hämtats tillbaka och verifierats: både allowed origin och redirect pekar på app.byggkalk.se.
 - Git-commit: `67eb2444a175dd0bba80421abdcf9900c52ef4e6`.
 - Ingen Production- eller annan domäninställning ändrad. Behöver praktiskt verifieras genom att skicka en ny personlig länk och öppna den.
+
+## 2026-12-31 – Beslutad prismodell och framtida debiteringsunderlag
+
+- Prisprincip: **72 kr per aktiv debiterbar användare och månad exklusive moms**. Det finns inga fasta företagsabonnemang; företaget faktureras utifrån antalet debiterbara användare.
+- De första två månaderna är kostnadsfria inom företagets första avtalsår.
+- En ny användare som tillkommer under företagets första avtalsår kan få återstående kostnadsfri period, men perioden får inte förlängas in i företagets andra avtalsår. Exempel: start 1 november ger november–december kostnadsfritt och debitering från 1 januari; start 1 december ger ingen kostnadsfri månad.
+- Från företagets andra avtalsår får nytillkommande användare ingen ny kostnadsfri period.
+- Debiteringsöversikten ska framöver visa per företag: aktiva debiterbara användare, användare i kostnadsfri period, kommande fakturadatum och beräknat fakturaunderlag (antal × 72 kr, exkl. moms samt moms/inkl. moms).
+- För att kunna följa upp och fakturera korrekt behöver systemet spara företagets avtalsstart/avtalsår samt användarnas tillkomstdatum och eventuell sista kostnadsfria dag. Månadsvisa debiteringsunderlag bör sparas som historik så att tidigare fakturaperioder inte ändras när medlemsantalet ändras.
+- Detta är ett **affärsbeslut och framtida krav**, inte en implementerad funktion. Ingen kod, databas, fakturering eller Superuser-panel har ändrats i samband med beslutet. Utformning och implementation skjuts upp till ett senare tillfälle.
