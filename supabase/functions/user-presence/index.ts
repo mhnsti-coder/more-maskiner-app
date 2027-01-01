@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
+  "https://app.byggkalk.se",
   "https://byggkalk-test.vercel.app",
   "https://more-maskiner-app-git-byggkalk-boxar-och-fr-dfebce-mhnsti-coder.vercel.app",
   "https://more-maskiner-3w9plat6b-mhnsti-coder.vercel.app",
@@ -18,7 +19,7 @@ const isAllowedOrigin = (origin: string | null) => {
   }
 };
 const cors = (origin: string | null) => ({
-  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin! : "https://byggkalk-test.vercel.app",
+  "Access-Control-Allow-Origin": isAllowedOrigin(origin) ? origin! : "https://app.byggkalk.se",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
